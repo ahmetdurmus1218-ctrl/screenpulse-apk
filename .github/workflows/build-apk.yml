@@ -2,6 +2,7 @@ name: Build Debug APK
 
 on:
   push:
+    branches-ignore: [claude/artifact-cleanup]
   workflow_dispatch:
 
 permissions:
