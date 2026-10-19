@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.database.BatteryLogEntity
 import com.example.data.database.UsageHistoryEntity
+import com.example.ui.theme.PulseAqua
+import com.example.ui.theme.PulseBlue
+import com.example.ui.theme.PulseGreen
+import com.example.ui.theme.PulsePeriwinkle
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -53,9 +58,10 @@ fun ScreenOnOffRing(
         val total = (screenOnMs + screenOffMs).toFloat()
         val screenOnPct = if (total > 0) (screenOnMs / total) else 0f
 
-        val screenOnColor = Color(0xFF2B66FF)   // Royal Blue (Screen On)
-        val screenOffColor = Color(0xFF6F98FF)  // Light Pastel Blue (Screen Off)
-        val trackColor = MaterialTheme.colorScheme.outlineVariant      // Theme-aware track color
+        val screenOnColor = PulseBlue                                   // Screen On
+        val screenOnGlow = PulseAqua                                    // gradient tail of the on-arc
+        val screenOffColor = PulsePeriwinkle.copy(alpha = 0.55f)       // Screen Off / standby
+        val trackColor = MaterialTheme.colorScheme.surfaceContainerHigh // Theme-aware track color
 
         val animatedOnPct by animateFloatAsState(
             targetValue = screenOnPct,
@@ -86,7 +92,7 @@ fun ScreenOnOffRing(
             val sweepOn = animatedOnPct * 360f
             val sweepOff = (1f - animatedOnPct) * 360f
 
-            // 2. Draw Screen Off Sector (Light Pastel Blue)
+            // 2. Draw Screen Off Sector (soft periwinkle)
             if (sweepOff > 0) {
                 drawArc(
                     color = screenOffColor,
@@ -99,20 +105,29 @@ fun ScreenOnOffRing(
                 )
             }
 
-            // 3. Draw Screen On Sector (Royal Blue)
+            // 3. Draw Screen On Sector (cobalt → aqua sweep). A sweep gradient starts
+            // at 3 o'clock, so the arc is drawn in a frame rotated -90° to make the
+            // gradient begin exactly where the arc does (12 o'clock).
             if (sweepOn > 0) {
-                drawArc(
-                    color = screenOnColor,
-                    startAngle = -90f,
-                    sweepAngle = sweepOn,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = rectSize,
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-                )
+                rotate(degrees = -90f, pivot = center) {
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            0f to screenOnColor,
+                            animatedOnPct.coerceIn(0.001f, 1f) to screenOnGlow,
+                            center = center
+                        ),
+                        startAngle = 0f,
+                        sweepAngle = sweepOn,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = rectSize,
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
+                    )
+                }
             }
 
             // 4. Draw Beautiful Golden Sun Indicator at the end of the Screen On sector
+            // (soft halo first so it lifts off the ring)
             val angleRad = Math.toRadians((-90f + sweepOn).toDouble())
             val r = diameter / 2
             val cx = size.width / 2
@@ -121,6 +136,11 @@ fun ScreenOnOffRing(
             val sunY = cy + r * kotlin.math.sin(angleRad).toFloat()
             val sunCenter = Offset(sunX, sunY)
 
+            drawCircle(
+                color = Color(0xFFFFD54F).copy(alpha = 0.22f),
+                radius = outerRayRDp.toPx() * 1.25f,
+                center = sunCenter
+            )
             // Golden Sun Core
             drawCircle(
                 color = Color(0xFFFFD54F),
@@ -169,9 +189,10 @@ fun ScreenOnOffRing(
             Text(
                 text = displaySot,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = if (isCompact) 18.sp else 32.sp
+                    fontSize = if (isCompact) 18.sp else 30.sp,
+                    letterSpacing = if (isCompact) 0.sp else (-0.8).sp
                 ),
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1
@@ -197,7 +218,8 @@ fun BatteryDrainChart(
     onRangeSelected: ((startTime: Long, endTime: Long) -> Unit)? = null,
     onSelectionCleared: (() -> Unit)? = null
 ) {
-    val chartColor = Color(0xFF00C853) // ElectricGreen — battery charts use green, distinct from the blue brand accent
+    val chartColor = PulseGreen // battery charts use green, distinct from the blue brand accent
+    val selectionColor = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
     val textMeasurer = rememberTextMeasurer()
 
@@ -355,7 +377,8 @@ fun BatteryDrainChart(
                     color = onSurface.copy(alpha = 0.1f),
                     start = Offset(0f, gridY),
                     end = Offset(width, gridY),
-                    strokeWidth = 1.dp.toPx()
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
                 )
             }
             val pctLabel = "${100 - i * 25}%"
@@ -383,18 +406,18 @@ fun BatteryDrainChart(
             val loFrac = minOf(dragStartFrac!!, dragEndFrac!!)
             val hiFrac = maxOf(dragStartFrac!!, dragEndFrac!!)
             drawRect(
-                color = Color(0xFF2B66FF).copy(alpha = 0.16f),
+                color = selectionColor.copy(alpha = 0.16f),
                 topLeft = Offset(loFrac * width, 0f),
                 size = Size((hiFrac - loFrac) * width, plotHeight)
             )
             drawLine(
-                color = Color(0xFF2B66FF).copy(alpha = 0.6f),
+                color = selectionColor.copy(alpha = 0.6f),
                 start = Offset(loFrac * width, 0f),
                 end = Offset(loFrac * width, plotHeight),
                 strokeWidth = 1.5.dp.toPx()
             )
             drawLine(
-                color = Color(0xFF2B66FF).copy(alpha = 0.6f),
+                color = selectionColor.copy(alpha = 0.6f),
                 start = Offset(hiFrac * width, 0f),
                 end = Offset(hiFrac * width, plotHeight),
                 strokeWidth = 1.5.dp.toPx()
@@ -402,9 +425,9 @@ fun BatteryDrainChart(
             // Grab handles — small filled circles at each edge, sized generously enough
             // to be an easy touch target for fine-tuning the selection afterwards.
             val handleRadius = 6.dp.toPx()
-            drawCircle(color = Color(0xFF2B66FF), radius = handleRadius, center = Offset(loFrac * width, plotHeight / 2f))
+            drawCircle(color = selectionColor, radius = handleRadius, center = Offset(loFrac * width, plotHeight / 2f))
             drawCircle(color = Color.White, radius = handleRadius * 0.4f, center = Offset(loFrac * width, plotHeight / 2f))
-            drawCircle(color = Color(0xFF2B66FF), radius = handleRadius, center = Offset(hiFrac * width, plotHeight / 2f))
+            drawCircle(color = selectionColor, radius = handleRadius, center = Offset(hiFrac * width, plotHeight / 2f))
             drawCircle(color = Color.White, radius = handleRadius * 0.4f, center = Offset(hiFrac * width, plotHeight / 2f))
         }
 
@@ -424,8 +447,8 @@ fun BatteryDrainChart(
 
         drawPath(
             path = path,
-            color = chartColor,
-            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+            brush = Brush.horizontalGradient(listOf(chartColor.copy(alpha = 0.65f), chartColor)),
+            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
 
         // Draw glowing area under the path
@@ -440,7 +463,8 @@ fun BatteryDrainChart(
                 path = fillPath,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        chartColor.copy(alpha = 0.25f),
+                        chartColor.copy(alpha = 0.28f),
+                        chartColor.copy(alpha = 0.06f),
                         chartColor.copy(alpha = 0.0f)
                     )
                 )
@@ -461,7 +485,7 @@ fun BatteryDrainChart(
         // Floating rounded badge on the last point showing the current battery %
         val lastPoint = points.last()
         val badgeText = "%${activeLogs.last().batteryLevel}"
-        val badgeTextStyle = TextStyle(color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        val badgeTextStyle = TextStyle(color = Color(0xFF04261A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         val measuredBadge = textMeasurer.measure(badgeText, badgeTextStyle)
         val badgePaddingH = 10.dp.toPx()
         val badgePaddingV = 5.dp.toPx()
@@ -483,6 +507,11 @@ fun BatteryDrainChart(
             style = badgeTextStyle
         )
         drawCircle(
+            color = chartColor.copy(alpha = 0.25f),
+            radius = 9.dp.toPx(),
+            center = lastPoint
+        )
+        drawCircle(
             color = chartColor,
             radius = 5.dp.toPx(),
             center = lastPoint
@@ -501,7 +530,7 @@ fun UsageBarChart(
     modifier: Modifier = Modifier
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
-    val containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val onSurface = MaterialTheme.colorScheme.onSurface
     val textMeasurer = rememberTextMeasurer()
 
@@ -536,12 +565,17 @@ fun UsageBarChart(
             val x = spacing + index * (barWidth + spacing)
             val y = height - 20.dp.toPx() - barHeight
 
+            // The most recent period (the last bar) is drawn at full strength so
+            // "now" stands out; earlier periods sit back slightly.
+            val isCurrent = index == displayHistory.lastIndex
+            val barAlpha = if (isCurrent) 1f else 0.62f
+
             // Draw background track of bar
             drawRoundRect(
-                color = containerColor.copy(alpha = 0.5f),
+                color = containerColor.copy(alpha = 0.7f),
                 topLeft = Offset(x, 0f),
                 size = Size(barWidth, height - 20.dp.toPx()),
-                cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx())
+                cornerRadius = CornerRadius(10.dp.toPx(), 10.dp.toPx())
             )
 
             // Draw actual bar
@@ -549,15 +583,15 @@ fun UsageBarChart(
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            primaryColor,
-                            primaryColor.copy(alpha = 0.55f)
+                            primaryColor.copy(alpha = barAlpha),
+                            primaryColor.copy(alpha = 0.45f * barAlpha)
                         ),
                         startY = y,
                         endY = y + barHeight
                     ),
                     topLeft = Offset(x, y),
                     size = Size(barWidth, barHeight),
-                    cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx())
+                    cornerRadius = CornerRadius(10.dp.toPx(), 10.dp.toPx())
                 )
             }
 
@@ -573,7 +607,11 @@ fun UsageBarChart(
 
             val textLayoutResult = textMeasurer.measure(
                 text = label,
-                style = TextStyle(color = onSurface.copy(alpha = 0.6f), fontSize = 10.sp)
+                style = TextStyle(
+                    color = onSurface.copy(alpha = if (isCurrent) 0.9f else 0.55f),
+                    fontSize = 10.sp,
+                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                )
             )
             drawText(
                 textLayoutResult = textLayoutResult,
@@ -584,7 +622,11 @@ fun UsageBarChart(
             val valueStr = String.format(Locale.getDefault(), "%.1fsa", sotHours)
             val valueLayoutResult = textMeasurer.measure(
                 text = valueStr,
-                style = TextStyle(color = onSurface, fontSize = 9.sp)
+                style = TextStyle(
+                    color = if (isCurrent) primaryColor else onSurface.copy(alpha = 0.75f),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             )
             drawText(
                 textLayoutResult = valueLayoutResult,

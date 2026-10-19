@@ -11,7 +11,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -38,7 +41,22 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.R
 import com.example.data.model.BatteryInfo
+import com.example.ui.components.AppIcon
+import com.example.ui.components.IconTile
+import com.example.ui.components.LegendDot
+import com.example.ui.components.PulseCard
+import com.example.ui.components.PulseIconButton
+import com.example.ui.components.PulseProgressBar
 import com.example.ui.components.ScreenOnOffRing
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.SegmentedControl
+import com.example.ui.components.StatusChip
+import com.example.ui.theme.PulseAmber
+import com.example.ui.theme.PulseAqua
+import com.example.ui.theme.PulseBlue
+import com.example.ui.theme.PulseGreen
+import com.example.ui.theme.PulsePeriwinkle
+import com.example.ui.theme.PulseViolet
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import java.text.SimpleDateFormat
@@ -135,54 +153,72 @@ fun DashboardScreen(
 
 @Composable
 fun PermissionOnboarding(onRequestPermission: () -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight)
+            .padding(horizontal = 24.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_permission_pulse_1783019355690),
-                    contentDescription = "Kullanım İzni Görseli",
-                    modifier = Modifier.size(140.dp).clip(RoundedCornerShape(28.dp))
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "Kullanım Erişimi Gerekli",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "ScreenPulse; ekran açık kalma süresini, pil sağlığını ve uygulama kullanım verilerini güvenli Android sistem API'leri ile yalnızca cihazınızda takip eder. Hiçbir kişisel veri cihazınızdan dışarı çıkmaz.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 22.sp
-                )
-                Spacer(modifier = Modifier.height(28.dp))
-                Button(
-                    onClick = onRequestPermission,
-                    shape = RoundedCornerShape(32.dp),
-                    modifier = Modifier.fillMaxWidth().height(56.dp)
-                ) {
-                    Icon(imageVector = Icons.Filled.OpenInNew, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("İzin Ver", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                }
-            }
+        Box(contentAlignment = Alignment.Center) {
+            // Soft brand halo behind the illustration
+            Box(
+                modifier = Modifier
+                    .size(220.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+            Image(
+                painter = painterResource(id = R.drawable.img_permission_pulse_1783019355690),
+                contentDescription = "Kullanım İzni Görseli",
+                modifier = Modifier
+                    .size(148.dp)
+                    .clip(RoundedCornerShape(36.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(36.dp))
+            )
         }
+        Spacer(modifier = Modifier.height(20.dp))
+        StatusChip(
+            text = "Yalnızca cihazınızda",
+            color = MaterialTheme.colorScheme.primary,
+            icon = Icons.Outlined.Lock
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = "Kullanım Erişimi Gerekli",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "ScreenPulse; ekran açık kalma süresini, pil sağlığını ve uygulama kullanım verilerini güvenli Android sistem API'leri ile yalnızca cihazınızda takip eder. Hiçbir kişisel veri cihazınızdan dışarı çıkmaz.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
+        )
+        Spacer(modifier = Modifier.height(28.dp))
+        Button(
+            onClick = onRequestPermission,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+        ) {
+            Icon(imageVector = Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+            Text("İzin Ver", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        }
+    }
     }
 }
 
@@ -209,8 +245,8 @@ fun DashboardContent(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 96.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
         ) {
             item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh) }
             item { WidgetDiagnosticBanner() }
@@ -249,26 +285,49 @@ private fun DashboardHeader(
     onToggleTheme: () -> Unit,
     onRefresh: () -> Unit
 ) {
+    // Purely presentational: today's date as a small overline above the wordmark.
+    val today = remember {
+        SimpleDateFormat("EEEE, d MMMM", Locale("tr")).format(Date())
+            .replaceFirstChar { it.uppercase() }
+    }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_widget_pulse),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(26.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "ScreenPulse",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Black,
-                color = MaterialTheme.colorScheme.onSurface,
-                letterSpacing = (-0.5).sp
+                text = today,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(
+                            Brush.linearGradient(listOf(PulseBlue, PulseAqua))
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_widget_pulse),
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "ScreenPulse",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    letterSpacing = (-0.6).sp
+                )
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton(
@@ -288,97 +347,122 @@ private fun DashboardHeader(
 
 @Composable
 private fun RoundIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp)
-        )
-    }
+    PulseIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick)
 }
 
 @Composable
 private fun HeroRingCard(state: MainUiState.Success) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    val heroShape = RoundedCornerShape(32.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(heroShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.surfaceContainer
+                    )
+                )
+            )
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), heroShape)
     ) {
+        // Ambient glow behind the ring
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 24.dp)
+                .size(240.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(PulseBlue.copy(alpha = 0.22f), Color.Transparent)
+                    )
+                )
+        )
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
-            Text(
+            StatusChip(
                 text = "Son Şarjdan Beri",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                icon = Icons.Outlined.Bolt
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Box(contentAlignment = Alignment.TopCenter) {
                 ScreenOnOffRing(
                     screenOnMs = state.screenOnTimeMs,
                     screenOffMs = state.screenOffTimeMs,
-                    modifier = Modifier.size(168.dp)
+                    modifier = Modifier.size(184.dp)
                 )
-                // Small sun accent, matching the reference image
-                Box(
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.WbSunny,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                LegendDot(color = PulseBlue, label = "Ekran açık")
+                LegendDot(color = PulsePeriwinkle.copy(alpha = 0.7f), label = "Ekran kapalı")
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                HeroStat(value = "${state.batteryInfo.percentage}%", label = "Pil Seviyesi")
-                HeroStat(value = formatTime(state.timeSinceLastChargeMs), label = "Şarjdan Beri")
+                HeroStat(
+                    value = "${state.batteryInfo.percentage}%",
+                    label = "Pil Seviyesi",
+                    icon = Icons.Outlined.BatteryStd,
+                    accent = PulseGreen,
+                    modifier = Modifier.weight(1f)
+                )
+                HeroStat(
+                    value = formatTime(state.timeSinceLastChargeMs),
+                    label = "Şarjdan Beri",
+                    icon = Icons.Outlined.Schedule,
+                    accent = PulseAmber,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
 }
 
 @Composable
-private fun HeroStat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f)
-        )
+private fun HeroStat(
+    value: String,
+    label: String,
+    icon: ImageVector,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconTile(icon = icon, tint = accent, size = 34.dp, iconSize = 17.dp, corner = 11.dp)
+        Spacer(modifier = Modifier.width(10.dp))
+        Column {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
     }
 }
 
@@ -390,7 +474,7 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
             value = formatTime(state.screenOffTimeMs),
             icon = Icons.Outlined.VisibilityOff,
             modifier = Modifier.weight(1f),
-            accentColor = Color(0xFF7A97FF)
+            accentColor = PulseViolet
         )
         StatCard(
             title = "Kilit Açma",
@@ -398,7 +482,7 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
             subtitle = "Açılış",
             icon = Icons.Outlined.LockOpen,
             modifier = Modifier.weight(1f),
-            accentColor = Color(0xFFFFC857)
+            accentColor = PulseAmber
         )
     }
 }
@@ -406,28 +490,41 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
 @Composable
 private fun MostUsedAppsCard(state: MainUiState.Success, onNavigateToApps: () -> Unit) {
     DashboardSectionCard {
-        Text(
-            text = "En Çok Kullanılan Uygulamalar",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+        SectionHeader(
+            icon = Icons.Outlined.Apps,
+            title = "En Çok Kullanılan Uygulamalar",
+            trailing = {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .clickable { onNavigateToApps() }
+                        .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Tümünü Gör",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
         val maxUsage = topApps.maxOfOrNull { it.screenTimeSinceChargeMs }?.coerceAtLeast(1L) ?: 1L
 
         topApps.forEachIndexed { index, app ->
             MostUsedAppRow(app.appName, app.icon, app.screenTimeSinceChargeMs, app.percentageOfTotal, maxUsage)
-            if (index != topApps.lastIndex) Spacer(modifier = Modifier.height(14.dp))
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        TextButton(onClick = onNavigateToApps, modifier = Modifier.fillMaxWidth()) {
-            Text("Tümünü Gör")
-            Spacer(modifier = Modifier.width(4.dp))
-            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp))
+            if (index != topApps.lastIndex) Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -441,28 +538,16 @@ private fun MostUsedAppRow(
     maxUsage: Long
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            if (icon != null) {
-                val bitmap = remember(icon) {
-                    icon.toBitmap(120, 120, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
-                }
-                Image(bitmap = bitmap, contentDescription = appName, modifier = Modifier.size(28.dp))
-            } else {
-                Icon(imageVector = Icons.Default.Android, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-            }
-        }
+        AppIcon(icon = icon, contentDescription = appName, size = 42.dp, imageSize = 30.dp, corner = 14.dp)
 
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = appName,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
@@ -472,21 +557,19 @@ private fun MostUsedAppRow(
                     text = formatTime(usageMs),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+            PulseProgressBar(
+                progress = (usageMs.toFloat() / maxUsage.toFloat()).coerceIn(0.02f, 1f),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = String.format(Locale.getDefault(), "Toplamın %%%.1f'i", percentage),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { (usageMs.toFloat() / maxUsage.toFloat()).coerceIn(0.02f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
             )
         }
     }
@@ -495,20 +578,32 @@ private fun MostUsedAppRow(
 @Composable
 private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
     DashboardSectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Pil Bilgisi", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            IconButton(onClick = onRefresh) {
-                Icon(imageVector = Icons.Default.Refresh, contentDescription = "Yenile")
+        SectionHeader(
+            icon = Icons.Outlined.BatteryChargingFull,
+            title = "Pil Bilgisi",
+            accent = PulseGreen,
+            trailing = {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable { onRefresh() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Yenile",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // Left: vertical battery illustration + big percentage
             Row(
                 modifier = Modifier.weight(1f),
@@ -517,7 +612,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 VerticalBatteryIcon(
                     percentage = state.batteryInfo.percentage,
                     isCharging = state.batteryInfo.isCharging,
-                    modifier = Modifier.size(width = 26.dp, height = 46.dp)
+                    modifier = Modifier.size(width = 30.dp, height = 54.dp)
                 )
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
@@ -527,22 +622,22 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
+                    StatusChip(
                         text = state.batteryInfo.chargingStatus,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (state.batteryInfo.isCharging) PulseAmber else PulseGreen
                     )
                 }
             }
 
-            VerticalDivider(
-                modifier = Modifier.height(72.dp).padding(horizontal = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-            )
+            Spacer(modifier = Modifier.width(12.dp))
 
             // Right: compact 3-row info list
             Column(
-                modifier = Modifier.weight(1f).padding(start = 8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 CompactStatRow("Sıcaklık", String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature))
@@ -552,7 +647,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
         Spacer(modifier = Modifier.height(16.dp))
 
         // Secondary metrics not shown in the compact summary above
@@ -571,7 +666,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
             BatteryMetricItem(
@@ -588,7 +683,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
             val dateStr = if (state.batteryInfo.lastUnpluggedTimeMs > 0) {
@@ -604,7 +699,8 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
 private fun CompactStatRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -614,38 +710,44 @@ private fun CompactStatRow(label: String, value: String) {
 /** Realistic vertical battery illustration that fills proportionally to charge level. */
 @Composable
 private fun VerticalBatteryIcon(percentage: Int, isCharging: Boolean, modifier: Modifier = Modifier) {
-    val fillColor = if (isCharging) Color(0xFFFFC857) else Color(0xFF00C853)
+    val fillColor = if (isCharging) PulseAmber else PulseGreen
+    val outlineColor = MaterialTheme.colorScheme.onSurface
     Canvas(modifier = modifier) {
         val capHeight = size.height * 0.08f
         val bodyTop = capHeight
         val bodyHeight = size.height - capHeight
-        val cornerRadius = CornerRadius(size.width * 0.25f, size.width * 0.25f)
+        val cornerRadius = CornerRadius(size.width * 0.28f, size.width * 0.28f)
 
         // Cap (the little nub on top)
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.6f),
+            color = outlineColor.copy(alpha = 0.45f),
             topLeft = Offset(size.width * 0.3f, 0f),
             size = Size(size.width * 0.4f, capHeight + 2f),
-            cornerRadius = CornerRadius(2f, 2f)
+            cornerRadius = CornerRadius(3f, 3f)
         )
 
         // Outline
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.5f),
+            color = outlineColor.copy(alpha = 0.35f),
             topLeft = Offset(0f, bodyTop),
             size = Size(size.width, bodyHeight),
             cornerRadius = cornerRadius,
             style = Stroke(width = 2.5f)
         )
 
-        // Fill, from the bottom up
-        val inset = 4f
+        // Fill, from the bottom up, with a soft vertical gradient
+        val inset = 5f
         val fillHeight = (bodyHeight - inset * 2) * (percentage.coerceIn(0, 100) / 100f)
+        val fillTop = bodyTop + bodyHeight - inset - fillHeight
         drawRoundRect(
-            color = fillColor,
-            topLeft = Offset(inset, bodyTop + bodyHeight - inset - fillHeight),
+            brush = Brush.verticalGradient(
+                listOf(fillColor, fillColor.copy(alpha = 0.7f)),
+                startY = fillTop,
+                endY = fillTop + fillHeight.coerceAtLeast(4f)
+            ),
+            topLeft = Offset(inset, fillTop),
             size = Size(size.width - inset * 2, fillHeight.coerceAtLeast(4f)),
-            cornerRadius = CornerRadius(size.width * 0.18f, size.width * 0.18f)
+            cornerRadius = CornerRadius(size.width * 0.2f, size.width * 0.2f)
         )
     }
 }
@@ -653,14 +755,7 @@ private fun VerticalBatteryIcon(percentage: Int, isCharging: Boolean, modifier: 
 /** Shared rounded card shell used by every dashboard section below the hero card. */
 @Composable
 private fun DashboardSectionCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-        border = CardDefaults.outlinedCardBorder()
-    ) {
-        Column(modifier = Modifier.padding(20.dp), content = content)
-    }
+    PulseCard(modifier = Modifier.fillMaxWidth(), content = content)
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -710,12 +805,7 @@ fun GridBatteryMetrics(info: BatteryInfo) {
 @Composable
 fun BatteryMetricItem(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
     Row(modifier = modifier.padding(4.dp), verticalAlignment = Alignment.Top) {
-        Box(
-            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        }
+        IconTile(icon = icon, tint = MaterialTheme.colorScheme.primary, size = 40.dp, iconSize = 19.dp, corner = 13.dp)
         Spacer(modifier = Modifier.width(12.dp))
         Column {
             Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -731,31 +821,31 @@ fun StatCard(
     value: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accentColor: Color = Color(0xFF7A97FF),
+    accentColor: Color = PulseViolet,
     subtitle: String? = null
 ) {
-    Card(
+    PulseCard(
         modifier = modifier,
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-        border = CardDefaults.outlinedCardBorder()
+        contentPadding = PaddingValues(18.dp)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(icon = icon, tint = accentColor)
+            Spacer(modifier = Modifier.weight(1f))
             Box(
-                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(accentColor.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(imageVector = icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(18.dp))
-            }
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(text = title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
-            Spacer(modifier = Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 2.dp))
-                }
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(accentColor.copy(alpha = 0.8f))
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(text = value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            if (subtitle != null) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             }
         }
     }
@@ -783,12 +873,11 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     val dividerColor = if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
 
     Column {
-        Text(
-            text = "Widget Örnekleri",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
+        SectionHeader(
+            icon = Icons.Outlined.Widgets,
+            title = "Widget Örnekleri",
+            accent = PulseViolet,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 14.dp)
         )
 
         androidx.compose.foundation.lazy.LazyRow(
@@ -1001,63 +1090,49 @@ private fun BackgroundMediaAccessCard() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            icon = Icons.Outlined.MusicNote,
+            title = "Arka Plan Medya Takibi",
+            accent = Color(0xFFF472B6)
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            "YouTube, Spotify gibi uygulamaların ekran kapalıyken arka planda çalma süresini görmek için Bildirim Erişimi izni gerekir.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+
+        if (hasAccess) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.MusicNote,
+                    imageVector = Icons.Outlined.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    tint = PulseGreen,
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    "Arka Plan Medya Takibi",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    "İzin verildi — takip aktif",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = PulseGreen,
+                    fontWeight = FontWeight.Bold
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                "YouTube, Spotify gibi uygulamaların ekran kapalıyken arka planda çalma süresini görmek için Bildirim Erişimi izni gerekir.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-
-            if (hasAccess) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.CheckCircle,
-                        contentDescription = null,
-                        tint = Color(0xFF00C853),
-                        modifier = Modifier.size(16.dp)
+        } else {
+            Button(
+                onClick = {
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "İzin verildi — takip aktif",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFF00C853),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            } else {
-                Button(
-                    onClick = {
-                        context.startActivity(
-                            Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                        )
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("İzin Ver")
-                }
+                },
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Text("İzin Ver", fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1076,93 +1151,47 @@ private fun LockScreenNotificationCard(
     currentMode: String,
     onSelectMode: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    "Kilit Ekranı Bildirimi",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(4.dp))
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            icon = Icons.Outlined.Notifications,
+            title = "Kilit Ekranı Bildirimi",
+            accent = PulseAmber
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            "Pil % ve ekran açık süresini bildirim olarak gösterir. Cihazınızın bildirim ayarlarından kilit ekranı/AOD'de görünmesini açabilirsiniz.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        val options = listOf(
+            Triple("off", "Kapalı", Icons.Outlined.NotificationsOff),
+            Triple("continuous", "Sürekli Açık", Icons.Outlined.Bolt),
+            Triple("periodic", "Periyodik", Icons.Outlined.Schedule)
+        )
+
+        SegmentedControl(
+            options = options.map { it.second },
+            icons = options.map { it.third },
+            selectedIndex = options.indexOfFirst { it.first == currentMode },
+            onSelect = { index -> onSelectMode(options[index].first) }
+        )
+
+        if (currentMode == "continuous") {
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Pil % ve ekran açık süresini bildirim olarak gösterir. Cihazınızın bildirim ayarlarından kilit ekranı/AOD'de görünmesini açabilirsiniz.",
-                style = MaterialTheme.typography.bodySmall,
+                "Sürekli açık modda bildirim her zaman görünür kalır ve yaklaşık her dakika güncellenir.",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val options = listOf(
-                Triple("off", "Kapalı", Icons.Outlined.NotificationsOff),
-                Triple("continuous", "Sürekli Açık", Icons.Outlined.Bolt),
-                Triple("periodic", "Periyodik", Icons.Outlined.Schedule)
+        } else if (currentMode == "periodic") {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                "Periyodik modda bildirim yaklaşık 15 dakikada bir güncellenir, daha az pil kullanır.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                options.forEach { (value, label, icon) ->
-                    val selected = currentMode == value
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                                else Color.Transparent
-                            )
-                            .clickable { onSelectMode(value) }
-                            .padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }
-
-            if (currentMode == "continuous") {
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    "Sürekli açık modda bildirim her zaman görünür kalır ve yaklaşık her dakika güncellenir.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else if (currentMode == "periodic") {
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    "Periyodik modda bildirim yaklaşık 15 dakikada bir güncellenir, daha az pil kullanır.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }
@@ -1181,25 +1210,34 @@ private fun WidgetDiagnosticBanner() {
     val lastError = prefs.getString("last_error", null)
 
     if (!lastError.isNullOrBlank()) {
-        Card(
+        PulseCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF2A1414))
+            shape = RoundedCornerShape(22.dp),
+            contentPadding = PaddingValues(16.dp),
+            containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.10f),
+            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(
                     "Widget güncellemesi hata verdi:",
-                    color = Color(0xFFFF8A80),
+                    color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    lastError.take(500),
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 11.sp
-                )
             }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                lastError.take(500),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                fontSize = 11.sp
+            )
         }
     }
 }

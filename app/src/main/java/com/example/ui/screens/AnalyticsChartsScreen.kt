@@ -10,8 +10,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
@@ -27,7 +29,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.data.database.UsageHistoryEntity
+import com.example.ui.components.AppIcon
 import com.example.ui.components.BatteryDrainChart
+import com.example.ui.components.IconTile
+import com.example.ui.components.PulseCard
+import com.example.ui.components.PulseProgressBar
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.SegmentedControl
+import com.example.ui.theme.PulseBlue
+import com.example.ui.theme.PulseCoral
+import com.example.ui.theme.PulseGreen
+import com.example.ui.theme.PulsePeriwinkle
+import com.example.ui.theme.PulseViolet
 import com.example.ui.components.ScreenOnOffRing
 import com.example.ui.components.UsageBarChart
 import com.example.ui.viewmodel.MainUiState
@@ -53,14 +66,7 @@ fun AnalyticsChartsScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.surface,
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-                    )
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
     ) {
         when (val state = uiState) {
             is MainUiState.Loading -> {
@@ -70,10 +76,24 @@ fun AnalyticsChartsScreen(
             }
             is MainUiState.Success -> {
                 if (!state.hasPermission) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        IconTile(
+                            icon = Icons.Outlined.BarChart,
+                            tint = MaterialTheme.colorScheme.primary,
+                            size = 64.dp,
+                            iconSize = 30.dp,
+                            corner = 22.dp
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = "Analizleri görüntülemek için izin verin.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 } else {
@@ -81,284 +101,238 @@ fun AnalyticsChartsScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        contentPadding = PaddingValues(top = 16.dp, bottom = 90.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)
                     ) {
                         // Title
                         item {
-                            Text(
-                                text = "Analiz Raporları",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
+                                Text(
+                                    text = "Analiz Raporları",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Ekran süresi, pil ve uygulama örüntüleri",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
 
                         // Usage Period Tabs & Bar Chart
                         item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(32.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                ),
-                                border = CardDefaults.outlinedCardBorder()
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Timer,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Ekran Süresi Örüntüleri",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
+                            PulseCard(modifier = Modifier.fillMaxWidth()) {
+                                SectionHeader(
+                                    icon = Icons.Outlined.Timer,
+                                    title = "Ekran Süresi Örüntüleri"
+                                )
 
-                                    Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
 
-                                    // Segmented pill control with a glowing selected state
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                                            .padding(4.dp),
-                                        horizontalArrangement = Arrangement.SpaceEvenly
-                                    ) {
-                                        tabLabels.forEachIndexed { index, label ->
-                                            val selected = selectedTab == index
-                                            val bgColor by androidx.compose.animation.animateColorAsState(
-                                                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                                label = "tabBg"
-                                            )
-                                            val textColor by androidx.compose.animation.animateColorAsState(
-                                                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                label = "tabText"
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .clip(RoundedCornerShape(16.dp))
-                                                    .background(bgColor)
-                                                    .clickable { selectedTab = index }
-                                                    .padding(vertical = 10.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = label,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 13.sp,
-                                                    color = textColor
-                                                )
-                                            }
-                                        }
-                                    }
+                                // Segmented pill control with a filled selected state
+                                SegmentedControl(
+                                    options = tabLabels,
+                                    selectedIndex = selectedTab,
+                                    onSelect = { index -> selectedTab = index }
+                                )
 
-                                    Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(24.dp))
 
-                                    // Get filtered chart items based on tab
-                                    val filteredHistory = remember(selectedTab, state.usageHistory) {
-                                        getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets)
-                                    }
-
-                                    UsageBarChart(
-                                        history = filteredHistory,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(200.dp)
-                                    )
+                                // Get filtered chart items based on tab
+                                val filteredHistory = remember(selectedTab, state.usageHistory) {
+                                    getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets)
                                 }
+
+                                UsageBarChart(
+                                    history = filteredHistory,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(200.dp)
+                                )
                             }
                         }
 
                         // Battery Drain Chart
                         item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(32.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                ),
-                                border = CardDefaults.outlinedCardBorder()
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                            PulseCard(modifier = Modifier.fillMaxWidth()) {
+                                SectionHeader(
+                                    icon = Icons.Outlined.BatteryAlert,
+                                    title = "Pil Tüketim Eğrisi (24s)",
+                                    accent = PulseGreen
+                                )
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                BatteryDrainChart(
+                                    logs = state.batteryLogs,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(180.dp),
+                                    onRangeSelected = { start, end ->
+                                        selectedRange = start to end
+                                        isLoadingRangeApps = true
+                                        coroutineScope.launch {
+                                            selectedRangeApps = viewModel.getAppUsageForRange(start, end)
+                                            isLoadingRangeApps = false
+                                        }
+                                    },
+                                    onSelectionCleared = {
+                                        selectedRange = null
+                                        selectedRangeApps = emptyList()
+                                    }
+                                )
+
+                                if (selectedRange == null) {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(top = 12.dp)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.BatteryAlert,
+                                            imageVector = Icons.Outlined.TouchApp,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "Pil Tüketim Eğrisi (24s)",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.height(20.dp))
-
-                                    BatteryDrainChart(
-                                        logs = state.batteryLogs,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(180.dp),
-                                        onRangeSelected = { start, end ->
-                                            selectedRange = start to end
-                                            isLoadingRangeApps = true
-                                            coroutineScope.launch {
-                                                selectedRangeApps = viewModel.getAppUsageForRange(start, end)
-                                                isLoadingRangeApps = false
-                                            }
-                                        },
-                                        onSelectionCleared = {
-                                            selectedRange = null
-                                            selectedRangeApps = emptyList()
-                                        }
-                                    )
-
-                                    if (selectedRange == null) {
-                                        Text(
                                             text = "İpucu: bir aralığı parmağınızla sürükleyip seçerek o saatlerde hangi uygulamaların kullanıldığını görebilirsiniz",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                            modifier = Modifier.padding(top = 10.dp)
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                    } else {
-                                        val range = selectedRange!!
-                                        val rangeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+                                    }
+                                } else {
+                                    val range = selectedRange!!
+                                    val rangeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
-                                        // Real measured battery % drop within this exact window — linearly
-                                        // interpolated between the surrounding log points (not snapped to
-                                        // "nearest point before", which could return 0% for narrow windows
-                                        // that fall entirely between two sparse data points).
-                                        val logsInOrder = state.batteryLogs.sortedBy { it.timestamp }
-                                        fun batteryAt(t: Long): Int? {
-                                            if (logsInOrder.isEmpty()) return null
-                                            val before = logsInOrder.lastOrNull { it.timestamp <= t }
-                                            val after = logsInOrder.firstOrNull { it.timestamp >= t }
-                                            return when {
-                                                before != null && after != null && before.timestamp != after.timestamp -> {
-                                                    val frac = (t - before.timestamp).toFloat() / (after.timestamp - before.timestamp)
-                                                    (before.batteryLevel + ((after.batteryLevel - before.batteryLevel) * frac)).toInt()
-                                                }
-                                                before != null -> before.batteryLevel
-                                                after != null -> after.batteryLevel
-                                                else -> null
+                                    // Real measured battery % drop within this exact window — linearly
+                                    // interpolated between the surrounding log points (not snapped to
+                                    // "nearest point before", which could return 0% for narrow windows
+                                    // that fall entirely between two sparse data points).
+                                    val logsInOrder = state.batteryLogs.sortedBy { it.timestamp }
+                                    fun batteryAt(t: Long): Int? {
+                                        if (logsInOrder.isEmpty()) return null
+                                        val before = logsInOrder.lastOrNull { it.timestamp <= t }
+                                        val after = logsInOrder.firstOrNull { it.timestamp >= t }
+                                        return when {
+                                            before != null && after != null && before.timestamp != after.timestamp -> {
+                                                val frac = (t - before.timestamp).toFloat() / (after.timestamp - before.timestamp)
+                                                (before.batteryLevel + ((after.batteryLevel - before.batteryLevel) * frac)).toInt()
                                             }
+                                            before != null -> before.batteryLevel
+                                            after != null -> after.batteryLevel
+                                            else -> null
                                         }
-                                        val batteryAtStart = batteryAt(range.first)
-                                        val batteryAtEnd = batteryAt(range.second)
-                                        val realDropPct = if (batteryAtStart != null && batteryAtEnd != null) {
-                                            (batteryAtStart - batteryAtEnd).coerceAtLeast(0)
-                                        } else null
-                                        val totalActiveMs = selectedRangeApps.sumOf { it.foregroundTimeMs + it.backgroundTimeMs }
+                                    }
+                                    val batteryAtStart = batteryAt(range.first)
+                                    val batteryAtEnd = batteryAt(range.second)
+                                    val realDropPct = if (batteryAtStart != null && batteryAtEnd != null) {
+                                        (batteryAtStart - batteryAtEnd).coerceAtLeast(0)
+                                    } else null
+                                    val totalActiveMs = selectedRangeApps.sumOf { it.foregroundTimeMs + it.backgroundTimeMs }
 
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "${rangeFormat.format(Date(range.first))} – ${rangeFormat.format(Date(range.second))} arasında en çok kullanılanlar",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = "Temizle",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.clickable {
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "${rangeFormat.format(Date(range.first))} – ${rangeFormat.format(Date(range.second))} arasında en çok kullanılanlar",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "Temizle",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                                .clickable {
                                                     selectedRange = null
                                                     selectedRangeApps = emptyList()
                                                 }
-                                            )
-                                        }
-                                        if (realDropPct != null) {
-                                            Text(
-                                                text = "Bu aralıkta pil %$realDropPct düştü — aşağıdaki dağılım, her uygulamanın bu düşüşteki tahmini payı",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(top = 4.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(10.dp))
+                                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                    if (realDropPct != null) {
+                                        Text(
+                                            text = "Bu aralıkta pil %$realDropPct düştü — aşağıdaki dağılım, her uygulamanın bu düşüşteki tahmini payı",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(top = 4.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(10.dp))
 
-                                        if (isLoadingRangeApps) {
-                                            Text(
-                                                text = "Yükleniyor…",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        } else if (selectedRangeApps.isEmpty()) {
-                                            Text(
-                                                text = "Bu aralıkta kayıtlı kullanım bulunamadı",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        } else {
-                                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                                selectedRangeApps.take(5).forEach { app ->
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        if (app.icon != null) {
-                                                            Image(
-                                                                bitmap = app.icon.toBitmap().asImageBitmap(),
-                                                                contentDescription = null,
-                                                                modifier = Modifier
-                                                                    .size(28.dp)
-                                                                    .clip(RoundedCornerShape(10.dp))
-                                                            )
-                                                        } else {
-                                                            Box(
-                                                                modifier = Modifier
-                                                                    .size(28.dp)
-                                                                    .clip(RoundedCornerShape(10.dp))
-                                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                                            )
-                                                        }
-                                                        Spacer(modifier = Modifier.width(10.dp))
-                                                        Column(modifier = Modifier.weight(1f)) {
-                                                            Text(
-                                                                text = app.appName,
-                                                                style = MaterialTheme.typography.bodySmall,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                            if (realDropPct != null && realDropPct > 0 && totalActiveMs > 0) {
-                                                                val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
-                                                                val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
-                                                                Text(
-                                                                    text = "~%.1f%% pil".format(estPct),
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = Color(0xFFFF7043)
-                                                                )
-                                                            }
-                                                        }
-                                                        Spacer(modifier = Modifier.width(8.dp))
-                                                        val mins = (app.foregroundTimeMs + app.backgroundTimeMs) / 60000
-                                                        val label = if (mins >= 60) {
-                                                            "${mins / 60}sa ${mins % 60}dk"
-                                                        } else {
-                                                            "${mins}dk"
-                                                        }
+                                    if (isLoadingRangeApps) {
+                                        Text(
+                                            text = "Yükleniyor…",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else if (selectedRangeApps.isEmpty()) {
+                                        Text(
+                                            text = "Bu aralıkta kayıtlı kullanım bulunamadı",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            selectedRangeApps.take(5).forEach { app ->
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    AppIcon(
+                                                        icon = app.icon,
+                                                        contentDescription = null,
+                                                        size = 32.dp,
+                                                        imageSize = 24.dp,
+                                                        corner = 10.dp
+                                                    )
+                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    Column(modifier = Modifier.weight(1f)) {
                                                         Text(
-                                                            text = label,
+                                                            text = app.appName,
                                                             style = MaterialTheme.typography.bodySmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.primary
+                                                            color = MaterialTheme.colorScheme.onSurface
                                                         )
+                                                        if (realDropPct != null && realDropPct > 0 && totalActiveMs > 0) {
+                                                            val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
+                                                            val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
+                                                            Text(
+                                                                text = "~%.1f%% pil".format(estPct),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = PulseCoral
+                                                            )
+                                                        }
                                                     }
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    val mins = (app.foregroundTimeMs + app.backgroundTimeMs) / 60000
+                                                    val label = if (mins >= 60) {
+                                                        "${mins / 60}sa ${mins % 60}dk"
+                                                    } else {
+                                                        "${mins}dk"
+                                                    }
+                                                    Text(
+                                                        text = label,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
                                                 }
                                             }
                                         }
@@ -369,18 +343,9 @@ fun AnalyticsChartsScreen(
 
                         // Screen balance donut
                         item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(32.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                ),
-                                border = CardDefaults.outlinedCardBorder()
-                            ) {
+                            PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(20.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     ScreenOnOffRing(
@@ -391,15 +356,16 @@ fun AnalyticsChartsScreen(
 
                                     Spacer(modifier = Modifier.width(20.dp))
 
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.PieChart,
-                                                contentDescription = null,
+                                            IconTile(
+                                                icon = Icons.Outlined.PieChart,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp)
+                                                size = 32.dp,
+                                                iconSize = 17.dp,
+                                                corner = 10.dp
                                             )
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(10.dp))
                                             Text(
                                                 text = "Kullanım Oranı",
                                                 style = MaterialTheme.typography.titleSmall,
@@ -407,21 +373,20 @@ fun AnalyticsChartsScreen(
                                             )
                                         }
 
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Spacer(modifier = Modifier.height(14.dp))
 
                                         val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
                                         val onPct = if (total > 0) (state.screenOnTimeMs / total) * 100 else 0f
                                         val offPct = if (total > 0) (state.screenOffTimeMs / total) * 100 else 0f
 
-                                        Text(
-                                            text = String.format(Locale.getDefault(), "Ekran Açık: %.1f%%", onPct),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        RatioLegendRow(
+                                            color = PulseBlue,
+                                            text = String.format(Locale.getDefault(), "Ekran Açık: %.1f%%", onPct)
                                         )
-                                        Text(
-                                            text = String.format(Locale.getDefault(), "Bekleme/Kapalı: %.1f%%", offPct),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RatioLegendRow(
+                                            color = PulsePeriwinkle.copy(alpha = 0.7f),
+                                            text = String.format(Locale.getDefault(), "Bekleme/Kapalı: %.1f%%", offPct)
                                         )
                                     }
                                 }
@@ -430,45 +395,28 @@ fun AnalyticsChartsScreen(
 
                         // Most Used Apps Leaderboard
                         item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(32.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                                ),
-                                border = CardDefaults.outlinedCardBorder()
-                            ) {
-                                Column(modifier = Modifier.padding(20.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.TrendingUp,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "En Çok Kullanılan Uygulamalar",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
+                            PulseCard(modifier = Modifier.fillMaxWidth()) {
+                                SectionHeader(
+                                    icon = Icons.Default.TrendingUp,
+                                    title = "En Çok Kullanılan Uygulamalar",
+                                    accent = PulseViolet
+                                )
 
-                                    Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
 
-                                    val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(5)
-                                    if (topApps.isEmpty()) {
-                                        Text(
-                                            text = "Henüz hiçbir uygulama için ekran süresi kaydedilmedi.",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.fillMaxWidth().padding(16.dp)
-                                        )
-                                    } else {
-                                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                            topApps.forEach { app ->
-                                                AppProgressRow(app = app)
-                                            }
+                                val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(5)
+                                if (topApps.isEmpty()) {
+                                    Text(
+                                        text = "Henüz hiçbir uygulama için ekran süresi kaydedilmedi.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth().padding(16.dp)
+                                    )
+                                } else {
+                                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                        topApps.forEach { app ->
+                                            AppProgressRow(app = app)
                                         }
                                     }
                                 }
@@ -487,31 +435,7 @@ fun AppProgressRow(app: com.example.data.model.AppUsageItem) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            if (app.icon != null) {
-                val bitmap = remember(app.icon) {
-                    app.icon.toBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
-                }
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = app.appName,
-                    modifier = Modifier.size(26.dp)
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Android,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
+        AppIcon(icon = app.icon, contentDescription = app.appName, size = 40.dp, imageSize = 28.dp, corner = 13.dp)
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -524,29 +448,46 @@ fun AppProgressRow(app: com.example.data.model.AppUsageItem) {
                 Text(
                     text = app.appName,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = formatTime(app.screenTimeSinceChargeMs),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(7.dp))
 
-            LinearProgressIndicator(
-                progress = { (app.percentageOfTotal / 100).toFloat() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.secondaryContainer
+            PulseProgressBar(
+                progress = (app.percentageOfTotal / 100).toFloat(),
+                color = MaterialTheme.colorScheme.primary
             )
         }
+    }
+}
+
+@Composable
+private fun RatioLegendRow(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

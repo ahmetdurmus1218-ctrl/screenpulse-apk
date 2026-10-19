@@ -17,7 +17,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +35,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -167,18 +170,28 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
 
     Scaffold(
         bottomBar = {
+            // Floating pill nav. navigationBarsPadding keeps it clear of the system
+            // gesture/3-button bar now that the activity draws edge-to-edge.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 28.dp, vertical = 14.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .shadow(
+                            elevation = 16.dp,
+                            shape = RoundedCornerShape(32.dp),
+                            ambientColor = Color.Black.copy(alpha = 0.35f),
+                            spotColor = Color.Black.copy(alpha = 0.35f)
+                        )
                         .clip(RoundedCornerShape(32.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -186,8 +199,12 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                     screens.forEach { screen ->
                         val selected = currentRoute == screen.route
                         val bgColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent,
+                            targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                             label = "navItemBg"
+                        )
+                        val fgColor by androidx.compose.animation.animateColorAsState(
+                            targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            label = "navItemFg"
                         )
                         val interactionSource = remember { MutableInteractionSource() }
                         val isPressed by interactionSource.collectIsPressedAsState()
@@ -199,7 +216,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                         Row(
                             modifier = Modifier
                                 .graphicsLayer { scaleX = scale; scaleY = scale }
-                                .clip(RoundedCornerShape(24.dp))
+                                .clip(RoundedCornerShape(26.dp))
                                 .background(bgColor)
                                 .clickable(
                                     interactionSource = interactionSource,
@@ -213,13 +230,14 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                         restoreState = true
                                     }
                                 }
-                                .padding(horizontal = 18.dp, vertical = 10.dp),
+                                .animateContentSize()
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
                                 contentDescription = screen.title,
-                                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = fgColor,
                                 modifier = Modifier.size(22.dp)
                             )
                             if (selected) {
@@ -228,7 +246,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                     text = screen.title,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = fgColor
                                 )
                             }
                         }
