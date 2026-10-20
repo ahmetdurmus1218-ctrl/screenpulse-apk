@@ -11,9 +11,9 @@ Exception in thread "AWT-EventQueue-0" java.lang.NullPointerException: Cannot in
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 ShowcaseDetailTest > opensAndCloses FAILED
-    androidx.compose.ui.test.ComposeTimeoutException at ShowcaseDetailTest.kt:56
+    java.lang.AssertionError at ShowcaseDetailTest.kt:81
 > Task :app:testDebugUnitTest FAILED
 > Task :app:finalizeTestRoborazziDebug SKIPPED
 Execution failed for task ':app:testDebugUnitTest'.
 > There were failing tests. See the report at: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/build/reports/tests/testDebugUnitTest/index.html
-BUILD FAILED in 39s
+BUILD FAILED in 32s
