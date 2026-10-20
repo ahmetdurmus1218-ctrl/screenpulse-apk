@@ -304,23 +304,35 @@ waveGroup.position.set(0, -1.05, -1.8);
 waveGroup.rotation.x = -0.35;
 scene.add(waveGroup);
 const waves = [];
+// RGBA vertex colours: the fade towards both ends is in alpha, so the same lines work
+// additively on the dark stage and with normal blending on the light one.
 for (let i = 0; i < WAVE_LINES; i++) {
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(WAVE_PTS * 3);
-  const col = new Float32Array(WAVE_PTS * 3);
+  const col = new Float32Array(WAVE_PTS * 4);
   for (let j = 0; j < WAVE_PTS; j++) {
     const u = j / (WAVE_PTS - 1);
-    const fade = Math.pow(Math.sin(Math.PI * u), 1.6) * (1 - i / WAVE_LINES) * 0.9;
-    col[j * 3] = 0.16 * fade; col[j * 3 + 1] = 0.3 * fade; col[j * 3 + 2] = 0.75 * fade;
+    col[j * 4 + 3] = Math.pow(Math.sin(Math.PI * u), 1.6) * (1 - i / WAVE_LINES) * 0.9;
   }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
   const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
     vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false,
   }));
   waveGroup.add(line);
   waves.push(line);
 }
+function setWaveColour(r, g, b, blending, opacity) {
+  waves.forEach((line) => {
+    const col = line.geometry.attributes.color;
+    for (let j = 0; j < WAVE_PTS; j++) col.setXYZ(j, r, g, b);
+    col.needsUpdate = true;
+    line.material.blending = blending;
+    line.material.opacity = opacity;
+    line.material.needsUpdate = true;
+  });
+}
+setWaveColour(0.16, 0.3, 0.75, THREE.AdditiveBlending, 0.7);
 function updateWaves(t, energy) {
   waves.forEach((line, i) => {
     const pos = line.geometry.attributes.position;
@@ -352,6 +364,22 @@ const pMat = new THREE.PointsMaterial({
 });
 const particles = new THREE.Points(pGeo, pMat);
 scene.add(particles);
+
+// Light app theme: pale stage (CSS), deeper blue lines drawn normally, darker particles.
+let lightTheme = false;
+function applyTheme(light) {
+  if (light === lightTheme) return;
+  lightTheme = light;
+  document.body.classList.toggle('light', light);
+  if (light) {
+    setWaveColour(0.18, 0.36, 0.95, THREE.NormalBlending, 0.55);
+    pMat.color.set(0x5b8cff); pMat.blending = THREE.NormalBlending;
+  } else {
+    setWaveColour(0.16, 0.3, 0.75, THREE.AdditiveBlending, 0.7);
+    pMat.color.set(0x9db8ff); pMat.blending = THREE.AdditiveBlending;
+  }
+  pMat.needsUpdate = true;
+}
 
 // ---------------------------------------------------------------- motion
 const ease = (x) => 1 - Math.pow(1 - x, 4);           // easeOutQuart (position)
@@ -401,7 +429,7 @@ function frame() {
     pp.setY(i, y);
   }
   pp.needsUpdate = true;
-  pMat.opacity = 0.4 + Math.sin(t * 0.8) * 0.1;
+  pMat.opacity = (lightTheme ? 0.3 : 0.4) + Math.sin(t * 0.8) * 0.1;
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
@@ -435,6 +463,7 @@ window.Showcase = {
     const brandChanged = d.brand && d.brand !== state.data.brand;
     Object.assign(state.data, d);
     if (d.skipIntro) state.skipIntro = true;
+    if (typeof d.light === 'boolean') applyTheme(d.light);
     if (familyChanged || brandChanged) buildBack(state.data.family);
     drawScreen();
   },

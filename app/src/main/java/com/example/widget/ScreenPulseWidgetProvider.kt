@@ -101,7 +101,12 @@ open class ScreenPulseWidgetProvider(
                 val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
                 val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
 
-                // Widgets always use the dark "stage" of the home-screen showcase.
+                // Same stage as the home-screen showcase, dark or light with the app theme.
+                val isDark = try {
+                    settingsManager.isDarkTheme.first()
+                } catch (t: Throwable) {
+                    true
+                }
                 val identity = cachedIdentity ?: DeviceIdentity.resolve(context).also { cachedIdentity = it }
 
                 // Battery-wear figures. Small widgets show one at a time, advancing on every
@@ -130,7 +135,8 @@ open class ScreenPulseWidgetProvider(
                         screenOffMs = cleanScreenOff,
                         timeSinceChargeMs = cleanTimeSinceCharge,
                         metric = metric,
-                        allMetrics = metrics
+                        allMetrics = metrics,
+                        isDark = isDark
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -163,9 +169,15 @@ open class ScreenPulseWidgetProvider(
         screenOffMs: Long,
         timeSinceChargeMs: Long,
         metric: WidgetMetric,
-        allMetrics: List<WidgetMetric>
+        allMetrics: List<WidgetMetric>,
+        isDark: Boolean
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
+        views.setInt(
+            R.id.widget_root,
+            "setBackgroundResource",
+            if (isDark) R.drawable.widget_background else R.drawable.widget_background_light
+        )
         val battery = "%${batteryInfo.percentage}"
         val sot = formatWidgetTime(screenOnMs)
         val since = formatWidgetTime(timeSinceChargeMs)
@@ -176,7 +188,7 @@ open class ScreenPulseWidgetProvider(
         fun waves(heightDp: Int) = views.setImageViewBitmap(R.id.widget_waves, waveBitmap(context, heightDp))
         fun ring(sizeDp: Int, withText: Boolean) = views.setImageViewBitmap(
             R.id.widget_ring,
-            drawSunRing(context, sizeDp, screenOnMs, screenOffMs, if (withText) sot else null)
+            drawSunRing(context, sizeDp, screenOnMs, screenOffMs, if (withText) sot else null, isDark)
         )
         // Large widgets show the phone image the 3D showcase saved; until the app has been
         // opened once there is none, so the ring stands in.
@@ -184,7 +196,7 @@ open class ScreenPulseWidgetProvider(
             val phone = loadPhoneImage(context, heightDp)
             views.setImageViewBitmap(
                 R.id.widget_visual,
-                phone ?: drawSunRing(context, (heightDp * 0.75f).toInt(), screenOnMs, screenOffMs, sot)
+                phone ?: drawSunRing(context, (heightDp * 0.75f).toInt(), screenOnMs, screenOffMs, sot, isDark)
             )
         }
 
@@ -254,12 +266,51 @@ open class ScreenPulseWidgetProvider(
                 views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
             }
         }
+        applyTextColors(views, targetLayoutResId, isDark)
         return views
+    }
+
+    private enum class Tone { MAIN, DIM, CAPTION, BLUE }
+
+    /** Text colours per layout; the XML holds the dark-stage colours, so light needs them all. */
+    private fun applyTextColors(views: RemoteViews, layout: Int, isDark: Boolean) {
+        val roles: List<Pair<Int, Tone>> = when (layout) {
+            R.layout.widget_4x2, R.layout.widget_2x4 -> listOf(
+                R.id.widget_device to Tone.CAPTION, R.id.widget_battery to Tone.DIM, R.id.widget_metric to Tone.CAPTION
+            )
+            R.layout.widget_4x4 -> listOf(
+                R.id.widget_device to Tone.CAPTION, R.id.widget_brand to Tone.MAIN, R.id.widget_model to Tone.MAIN,
+                R.id.widget_battery to Tone.MAIN, R.id.widget_label1 to Tone.DIM, R.id.widget_extra1 to Tone.DIM,
+                R.id.widget_extra2 to Tone.DIM, R.id.widget_extra3 to Tone.CAPTION
+            )
+            R.layout.widget_1x4 -> listOf(
+                R.id.widget_battery to Tone.MAIN, R.id.widget_label1 to Tone.DIM, R.id.widget_sot to Tone.BLUE,
+                R.id.widget_label2 to Tone.DIM, R.id.widget_since to Tone.MAIN, R.id.widget_metric to Tone.DIM
+            )
+            R.layout.widget_4x1 -> listOf(
+                R.id.widget_battery to Tone.MAIN, R.id.widget_metric to Tone.DIM, R.id.widget_sot to Tone.DIM
+            )
+            R.layout.widget_2x1 -> listOf(
+                R.id.widget_battery to Tone.MAIN, R.id.widget_metric to Tone.CAPTION, R.id.widget_sot to Tone.BLUE
+            )
+            else -> listOf( // widget_2x2
+                R.id.widget_battery to Tone.MAIN, R.id.widget_since to Tone.DIM, R.id.widget_metric to Tone.CAPTION
+            )
+        }
+        for ((id, tone) in roles) {
+            val color = when (tone) {
+                Tone.MAIN -> if (isDark) "#F1F4FA" else "#0E1220"
+                Tone.DIM -> if (isDark) "#AAB3C8" else "#4E5668"
+                Tone.CAPTION -> if (isDark) "#7F8AA6" else "#7A8499"
+                Tone.BLUE -> if (isDark) "#7EA2FF" else "#2F5BFF"
+            }
+            views.setTextColor(id, Color.parseColor(color))
+        }
     }
 
     /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
      *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. */
-    private fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?): Bitmap {
+    private fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true): Bitmap {
         val density = context.resources.displayMetrics.density.coerceAtMost(3f)
         val size = (sizeDp * density).toInt().coerceAtLeast(16)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -277,7 +328,7 @@ open class ScreenPulseWidgetProvider(
         val off = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = stroke
-            color = Color.parseColor("#73A9BCFF")
+            color = Color.parseColor(if (isDark) "#73A9BCFF" else "#66A9BCFF")
         }
         canvas.drawArc(rect, 0f, 360f, false, off)
         if (frac > 0f) {
@@ -316,13 +367,13 @@ open class ScreenPulseWidgetProvider(
 
         if (centerText != null) {
             val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#F1F4FA")
+                color = Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220")
                 textSize = size * if (centerText.length > 6) 0.15f else 0.19f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
             }
             val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#AAB3C8")
+                color = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
                 textSize = size * 0.075f
                 textAlign = Paint.Align.CENTER
             }

@@ -171,8 +171,6 @@ class ScreenPulseViewModel(
                 val timeSinceCharge = now - lastUnpluggedTime
                 val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
 
-                // Get app usages since unplugged (for the per-app breakdown / Apps screen)
-                val rawAppUsages = repository.getAppUsageList(lastUnpluggedTime, now)
 
                 // Real screen on/off split, from Android's own screen-interactive events —
                 // NOT a sum of per-app foreground time, which can overcount (apps' reported
@@ -181,6 +179,32 @@ class ScreenPulseViewModel(
                 val (realScreenOn, realScreenOff) = repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
                 val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
                 val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
+
+                // Show the home screen right away with what's quick to get (battery, screen
+                // on/off since unplug) — it used to wait on the spinner until everything below
+                // (app list with icons, hourly buckets, charge history…) was done, ~1-2s,
+                // which is also why the showcase phone appeared late. Lists keep their
+                // previous values until the full refresh replaces them.
+                val previous = _uiState.value as? MainUiState.Success
+                _uiState.value = previous?.copy(
+                    batteryInfo = batteryInfo,
+                    screenOnTimeMs = cleanScreenOn,
+                    screenOffTimeMs = cleanScreenOff,
+                    timeSinceLastChargeMs = cleanTimeSinceCharge,
+                    hasPermission = true
+                ) ?: MainUiState.Success(
+                    batteryInfo = batteryInfo,
+                    screenOnTimeMs = cleanScreenOn,
+                    screenOffTimeMs = cleanScreenOff,
+                    timeSinceLastChargeMs = cleanTimeSinceCharge,
+                    appUsageList = emptyList(),
+                    usageHistory = emptyList(),
+                    batteryLogs = emptyList(),
+                    hasPermission = true
+                )
+
+                // Get app usages since unplugged (for the per-app breakdown / Apps screen)
+                val rawAppUsages = repository.getAppUsageList(lastUnpluggedTime, now)
 
                 // Filter app usages based on search and sort
                 val appUsages = rawAppUsages

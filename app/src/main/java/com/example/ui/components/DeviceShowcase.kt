@@ -92,8 +92,13 @@ fun DeviceShowcase(
     screenOffMs: Long,
     scrollProgress: () -> Float,
     view3d: Showcase3DView,
+    isDark: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    // Stage colours follow the app theme; the phone itself (and its screen) stays dark.
+    val textMain = if (isDark) StageText else Color(0xFF0E1220)
+    val textDim = if (isDark) StageTextDim else Color(0xFF4E5668)
+    val textCaption = if (isDark) StageCaption else Color(0xFF7A8499)
     val shape = RoundedCornerShape(28.dp)
     val transition = rememberInfiniteTransition(label = "showcase")
     val phase = transition.animateFloat(
@@ -126,8 +131,8 @@ fun DeviceShowcase(
         animationSpec = tween(350),
         label = "drawnPhone"
     )
-    LaunchedEffect(identity, screenOnMs, screenOffMs) {
-        view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed)
+    LaunchedEffect(identity, screenOnMs, screenOffMs, isDark) {
+        view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed, light = !isDark)
     }
     LaunchedEffect(view3d) {
         snapshotFlow { Triple(scrollProgress(), tilt.x, tilt.y) }.collectLatest { (p, x, y) ->
@@ -145,7 +150,7 @@ fun DeviceShowcase(
         modifier = modifier
             .fillMaxWidth()
             .height(400.dp)
-            .border(1.dp, Color(0xFF16203A), shape)
+            .border(1.dp, if (isDark) Color(0xFF16203A) else Color(0xFFD9E1F0), shape)
     ) {
         if (use3d) {
             // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
@@ -158,7 +163,7 @@ fun DeviceShowcase(
             )
         }
         if (drawnAlpha > 0f) {
-            StageBackground(phase = phase, modifier = Modifier.fillMaxSize().clip(shape).graphicsLayer { alpha = drawnAlpha })
+            StageBackground(phase = phase, isDark = isDark, modifier = Modifier.fillMaxSize().clip(shape).graphicsLayer { alpha = drawnAlpha })
         }
 
         // Left: the name and battery facts, Apple-like type, fading out on scroll.
@@ -178,7 +183,7 @@ fun DeviceShowcase(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.14.em,
-                color = StageCaption
+                color = textCaption
             )
             Spacer(modifier = Modifier.height(8.dp))
             val longest = maxOf(identity.brand.length, identity.model.length)
@@ -193,7 +198,7 @@ fun DeviceShowcase(
                 lineHeight = nameSize * 1.05f,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.02).em,
-                color = StageText,
+                color = textMain,
                 maxLines = 1
             )
             Text(
@@ -202,24 +207,24 @@ fun DeviceShowcase(
                 lineHeight = nameSize * 1.05f,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.02).em,
-                color = StageText,
+                color = textMain,
                 maxLines = 2
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = identity.androidVersion,
                 fontSize = 12.5.sp,
-                color = StageTextDim
+                color = textDim
             )
             Text(
                 text = "Pil sağlığı $health · " + "%.1f°C".format(temperatureC),
                 fontSize = 12.5.sp,
-                color = StageTextDim
+                color = textDim
             )
             Spacer(modifier = Modifier.height(24.dp))
-            ShowcaseFact(value = "%$batteryPct", label = "Pil seviyesi")
+            ShowcaseFact(value = "%$batteryPct", label = "Pil seviyesi", main = textMain, dim = textDim)
             Spacer(modifier = Modifier.height(12.dp))
-            ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = "Şarjdan beri")
+            ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = "Şarjdan beri", main = textMain, dim = textDim)
         }
 
         // Right: the drawn phone (stand-in until the 3D scene is up, or fallback).
@@ -252,9 +257,9 @@ fun DeviceShowcase(
 }
 
 @Composable
-private fun ShowcaseFact(value: String, label: String) {
-    Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = StageText, maxLines = 1)
-    Text(text = label, fontSize = 11.5.sp, color = StageTextDim)
+private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) {
+    Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = main, maxLines = 1)
+    Text(text = label, fontSize = 11.5.sp, color = dim)
 }
 
 private const val INTRO_MS = 2800
@@ -268,7 +273,10 @@ private data class Particle(val x: Float, val y: Float, val radiusDp: Float, val
 
 /** Radial dark stage, a slow flowing blue wave field near the bottom, drifting particles. */
 @Composable
-private fun StageBackground(phase: State<Float>, modifier: Modifier = Modifier) {
+private fun StageBackground(phase: State<Float>, isDark: Boolean, modifier: Modifier = Modifier) {
+    val stage = if (isDark) listOf(StageTop, StageMid, StageEdge)
+        else listOf(Color(0xFFD9E4FF), Color(0xFFEEF2FB), Color(0xFFF6F8FC))
+    val particleColor = if (isDark) Color(0xFF9DB8FF) else Color(0xFF5B8CFF)
     val particles = remember {
         val rnd = Random(7)
         List(24) {
@@ -286,7 +294,7 @@ private fun StageBackground(phase: State<Float>, modifier: Modifier = Modifier) 
         val t = phase.value
         drawRect(
             Brush.radialGradient(
-                colors = listOf(StageTop, StageMid, StageEdge),
+                colors = stage,
                 center = Offset(size.width * 0.7f, size.height * 0.4f),
                 radius = size.maxDimension * 0.8f
             )
@@ -318,7 +326,7 @@ private fun StageBackground(phase: State<Float>, modifier: Modifier = Modifier) 
             val y = ((p.y - t * p.speed) % 1f + 1f) % 1f
             val tw = 0.5f + 0.5f * sin(2f * PI.toFloat() * (t * 4f + p.twinkle))
             drawCircle(
-                color = Color(0xFF9DB8FF),
+                color = particleColor,
                 radius = p.radiusDp.dp.toPx(),
                 center = Offset(p.x * size.width, y * size.height),
                 alpha = p.alpha * tw
@@ -627,7 +635,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         }
     }
 
-    fun setData(identity: DeviceIdentity, screenOnMs: Long, screenOffMs: Long, skipIntro: Boolean) {
+    fun setData(identity: DeviceIdentity, screenOnMs: Long, screenOffMs: Long, skipIntro: Boolean, light: Boolean) {
         val json = JSONObject()
             .put("brand", identity.brand)
             .put("model", identity.model)
@@ -635,6 +643,7 @@ class Showcase3DView(context: Context) : WebView(context) {
             .put("screenOnMs", screenOnMs)
             .put("screenOffMs", screenOffMs)
             .put("skipIntro", skipIntro)
+            .put("light", light)
             .toString()
         pendingData = json
         if (ready) evaluateJavascript("Showcase.setData($json)", null)

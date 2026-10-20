@@ -282,7 +282,8 @@ fun DashboardContent(
                     screenOnMs = state.screenOnTimeMs,
                     screenOffMs = state.screenOffTimeMs,
                     scrollProgress = showcaseProgress,
-                    view3d = showcase3d
+                    view3d = showcase3d,
+                    isDark = isDarkTheme
                 )
             }
             item { TwoStatCardsRow(state) }
@@ -854,9 +855,11 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     val battery = "%${state.batteryInfo.percentage}"
     val sot = formatTime(state.screenOnTimeMs)
     val since = formatTime(state.timeSinceLastChargeMs)
-    val stageText = Color(0xFFF1F4FA)
-    val stageDim = Color(0xFFAAB3C8)
-    val stageCaption = Color(0xFF7F8AA6)
+    // Same colours as the real widgets, which follow the app theme.
+    val stageText = if (isDark) Color(0xFFF1F4FA) else Color(0xFF0E1220)
+    val stageDim = if (isDark) Color(0xFFAAB3C8) else Color(0xFF4E5668)
+    val stageCaption = if (isDark) Color(0xFF7F8AA6) else Color(0xFF7A8499)
+    val stageBlue = if (isDark) Color(0xFF7EA2FF) else Color(0xFF2F5BFF)
     val identity = remember { com.example.data.model.DeviceIdentity.quick() }.let { quick ->
         produceState(quick) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -881,52 +884,52 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
             contentPadding = PaddingValues(horizontal = 4.dp)
         ) {
             item {
-                WidgetPreviewFrame(label = "4x2", width = 240.dp, height = 120.dp) {
+                WidgetPreviewFrame(label = "4x2", width = 240.dp, height = 120.dp, isDark = isDark) {
                     Column(modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp)) {
-                        PreviewCaption(deviceCaption)
+                        PreviewCaption(deviceCaption, stageCaption)
                         Spacer(Modifier.height(2.dp))
-                        StageRing(state, 58.dp)
+                        StageRing(isDark, state, 58.dp)
                         Spacer(Modifier.height(2.dp))
                         Text("$battery · Şarjdan beri $since", color = stageDim, fontSize = 9.5.sp, maxLines = 1)
                         Text("Tahmini döngü ~${state.batteryInfo.cycleCount}", color = stageCaption, fontSize = 8.5.sp, maxLines = 1)
                     }
-                    PreviewPhone(phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight())
+                    PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight())
                 }
             }
             item {
-                WidgetPreviewFrame(label = "4x4", width = 240.dp, height = 240.dp) {
+                WidgetPreviewFrame(label = "4x4", width = 240.dp, height = 240.dp, isDark = isDark) {
                     Column(modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 14.dp)) {
-                        PreviewCaption("CİHAZINIZ")
+                        PreviewCaption("CİHAZINIZ", stageCaption)
                         Text(identity.brand, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
                         Text(identity.model, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
                         Spacer(Modifier.height(6.dp))
                         Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        StageRing(state, 66.dp)
+                        StageRing(isDark, state, 66.dp)
                         Spacer(Modifier.height(4.dp))
                         Text("Kapalı ${formatTime(state.screenOffTimeMs)} · " + String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
                         Text("Döngü ~${state.batteryInfo.cycleCount} · Fiş ${state.batteryInfo.plugInCount}", color = stageCaption, fontSize = 8.5.sp)
                     }
-                    PreviewPhone(phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = 20.dp, bottom = 20.dp).fillMaxHeight())
+                    PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = 20.dp, bottom = 20.dp).fillMaxHeight())
                 }
             }
             item {
-                WidgetPreviewFrame(label = "2x4", width = 120.dp, height = 240.dp) {
+                WidgetPreviewFrame(label = "2x4", width = 120.dp, height = 240.dp, isDark = isDark) {
                     Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-                        PreviewPhone(phone, state, Modifier.fillMaxWidth().weight(1f))
-                        PreviewCaption(deviceCaption)
-                        StageRing(state, 56.dp)
+                        PreviewPhone(isDark, phone, state, Modifier.fillMaxWidth().weight(1f))
+                        PreviewCaption(deviceCaption, stageCaption)
+                        StageRing(isDark, state, 56.dp)
                         Text("$battery · $since", color = stageDim, fontSize = 9.sp, maxLines = 1)
                     }
                 }
             }
             item {
-                WidgetPreviewFrame(label = "2x2", width = 120.dp, height = 120.dp) {
+                WidgetPreviewFrame(label = "2x2", width = 120.dp, height = 120.dp, isDark = isDark) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        StageRing(state, 70.dp)
+                        StageRing(isDark, state, 70.dp)
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -936,17 +939,17 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                 }
             }
             item {
-                WidgetPreviewFrame(label = "1x4", width = 60.dp, height = 240.dp) {
+                WidgetPreviewFrame(label = "1x4", width = 60.dp, height = 240.dp, isDark = isDark) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        StageRing(state, 44.dp, showText = false)
+                        StageRing(isDark, state, 44.dp, showText = false)
                         Spacer(Modifier.height(8.dp))
                         Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Spacer(Modifier.height(10.dp))
                         Text("Ekran", color = stageDim, fontSize = 8.5.sp)
-                        Text(sot, color = Color(0xFF7EA2FF), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                        Text(sot, color = stageBlue, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
                         Spacer(Modifier.height(10.dp))
                         Text("Şarjdan", color = stageDim, fontSize = 8.5.sp)
                         Text(since, color = stageText, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
@@ -954,12 +957,12 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                 }
             }
             item {
-                WidgetPreviewFrame(label = "4x1", width = 240.dp, height = 60.dp) {
+                WidgetPreviewFrame(label = "4x1", width = 240.dp, height = 60.dp, isDark = isDark) {
                     Row(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StageRing(state, 40.dp, showText = false)
+                        StageRing(isDark, state, 40.dp, showText = false)
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -969,16 +972,16 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                 }
             }
             item {
-                WidgetPreviewFrame(label = "2x1", width = 120.dp, height = 60.dp) {
+                WidgetPreviewFrame(label = "2x1", width = 120.dp, height = 60.dp, isDark = isDark) {
                     Row(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StageRing(state, 38.dp, showText = false)
+                        StageRing(isDark, state, 38.dp, showText = false)
                         Spacer(Modifier.width(6.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("$sot açık", color = Color(0xFF7EA2FF), fontSize = 9.sp, maxLines = 1)
+                            Text("$sot açık", color = stageBlue, fontSize = 9.sp, maxLines = 1)
                         }
                     }
                 }
@@ -988,31 +991,31 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
 }
 
 @Composable
-private fun PreviewCaption(text: String) {
-    Text(text, color = Color(0xFF7F8AA6), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
+private fun PreviewCaption(text: String, color: Color) {
+    Text(text, color = color, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
 }
 
 /** The real widgets' phone still if the 3D showcase has saved one, else the ring. */
 @Composable
-private fun PreviewPhone(phone: androidx.compose.ui.graphics.ImageBitmap?, state: MainUiState.Success, modifier: Modifier) {
+private fun PreviewPhone(isDark: Boolean, phone: androidx.compose.ui.graphics.ImageBitmap?, state: MainUiState.Success, modifier: Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (phone != null) {
             androidx.compose.foundation.Image(bitmap = phone, contentDescription = null, modifier = Modifier.fillMaxHeight())
         } else {
-            StageRing(state, 70.dp)
+            StageRing(isDark, state, 70.dp)
         }
     }
 }
 
 /** The app's ring, recoloured for the widgets' dark stage whatever the app theme is. */
 @Composable
-private fun StageRing(state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, showText: Boolean = true) {
+private fun StageRing(isDark: Boolean, state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, showText: Boolean = true) {
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme.copy(
+        colorScheme = if (isDark) MaterialTheme.colorScheme.copy(
             onSurface = Color(0xFFF1F4FA),
             onSurfaceVariant = Color(0xFFAAB3C8),
             surfaceContainerHigh = Color(0xFF1C2742)
-        ),
+        ) else MaterialTheme.colorScheme,
         typography = MaterialTheme.typography,
         shapes = MaterialTheme.shapes
     ) {
@@ -1022,7 +1025,7 @@ private fun StageRing(state: MainUiState.Success, size: androidx.compose.ui.unit
             // Ring only: the compact ring's centre text would not fit at this size.
             Box(Modifier.size(size), contentAlignment = Alignment.Center) {
                 ScreenOnOffRing(state.screenOnTimeMs, state.screenOffTimeMs, Modifier.size(size))
-                Box(Modifier.size(size * 0.62f).clip(CircleShape).background(Color(0xFF0B1226)))
+                Box(Modifier.size(size * 0.62f).clip(CircleShape).background(if (isDark) Color(0xFF0B1226) else Color(0xFFEEF2FB)))
             }
         }
     }
@@ -1034,6 +1037,7 @@ private fun WidgetPreviewFrame(
     label: String,
     width: androidx.compose.ui.unit.Dp,
     height: androidx.compose.ui.unit.Dp,
+    isDark: Boolean,
     content: @Composable BoxScope.() -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1042,15 +1046,20 @@ private fun WidgetPreviewFrame(
                 .width(width)
                 .height(height)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF0A1226), Color(0xFF070B16), Color(0xFF05070D))))
+                .background(
+                    Brush.verticalGradient(
+                        if (isDark) listOf(Color(0xFF0A1226), Color(0xFF070B16), Color(0xFF05070D))
+                        else listOf(Color(0xFFF6F8FC), Color(0xFFEEF2FB), Color(0xFFE8EDF8))
+                    )
+                )
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF13244D), Color.Transparent),
+                        listOf(if (isDark) Color(0xFF13244D) else Color(0xFFD9E4FF), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(width.value * 2f, height.value * 0.6f),
                         radius = 400f
                     )
                 )
-                .border(1.dp, Color(0xFF1D2A48), RoundedCornerShape(24.dp)),
+                .border(1.dp, if (isDark) Color(0xFF1D2A48) else Color(0xFFD9E1F0), RoundedCornerShape(24.dp)),
             content = content
         )
         Spacer(Modifier.height(8.dp))

@@ -76,7 +76,9 @@ fun ChargeHistoryCard(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        val visible = if (showAll) periods else periods.take(5)
+        // Only the latest two at first (the ongoing one + the last finished): the full list
+        // made the Analiz page very long.
+        val visible = if (showAll) periods else periods.take(INITIAL_PERIODS)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             visible.forEach { period ->
                 ChargePeriodCard(
@@ -89,7 +91,7 @@ fun ChargeHistoryCard(
                 )
             }
         }
-        if (periods.size > 5) {
+        if (periods.size > INITIAL_PERIODS) {
             Text(
                 text = if (showAll) "Daha az göster" else "Tümünü göster (${periods.size})",
                 style = MaterialTheme.typography.labelMedium,
@@ -104,7 +106,10 @@ fun ChargeHistoryCard(
     }
 }
 
-/** One period in its own tile: big "% used", screen on/off split bar, details below. */
+private const val INITIAL_PERIODS = 2
+
+/** One period in its own tile: one compact row (dates, "% used", duration); tapping
+ *  opens the screen on/off bar, the details and the apps used. */
 @Composable
 private fun ChargePeriodCard(
     period: ChargePeriod,
@@ -125,7 +130,7 @@ private fun ChargePeriodCard(
                 if (period.isOngoing) Modifier.border(1.5.dp, PulseAmber.copy(alpha = 0.5f), shape) else Modifier
             )
             .clickable(onClick = onClick)
-            .padding(14.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -143,7 +148,7 @@ private fun ChargePeriodCard(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = "%${period.usedPct}",
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (period.usedPct > 0) PulseCoral else MaterialTheme.colorScheme.onSurface
             )
@@ -151,16 +156,24 @@ private fun ChargePeriodCard(
                 text = " gitti",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 6.dp).weight(1f)
+                modifier = Modifier.padding(bottom = 3.dp).weight(1f)
             )
             Text(
                 text = formatPeriodDuration(period.durationMs),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 2.dp)
+            )
+            Text(
+                text = if (expanded) "  ▴" else "  ▾",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 3.dp)
             )
         }
+
+        if (!expanded) return@Column
 
         // Screen on vs off share of the period.
         val total = (period.screenOnMs + period.screenOffMs).coerceAtLeast(1L)
@@ -191,14 +204,12 @@ private fun ChargePeriodCard(
         Text(
             // Built by concatenation: "%100" inside a format string would be read as a specifier.
             text = "%${period.startLevel} → %${period.endLevel} · saatte %" +
-                "%.1f".format(Locale("tr"), rate) + " · Uygulamalar " + if (expanded) "▴" else "▾",
+                "%.1f".format(Locale("tr"), rate),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        if (expanded) {
-            PeriodApps(period = period, viewModel = viewModel)
-        }
+        PeriodApps(period = period, viewModel = viewModel)
     }
 }
 
