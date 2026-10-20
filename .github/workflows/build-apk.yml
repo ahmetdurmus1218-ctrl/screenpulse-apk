@@ -7,6 +7,13 @@ on:
 permissions:
   contents: write
 
+# One build per branch at a time: a newer push cancels the older run. Two runs finishing
+# together both tried to commit dist/app-debug.apk back and the second hit a merge
+# conflict on the binary APK; only the latest APK matters anyway.
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
