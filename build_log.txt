@@ -10,11 +10,10 @@ For more details see https://docs.gradle.org/9.3.1/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
 Calculating task graph as no cached configuration is available for tasks: assembleDebug
-> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateDebugBuildConfig
 
 > Task :app:processDebugGoogleServices
 File google-services.json is missing.
@@ -22,28 +21,29 @@ The Google Services Plugin cannot function without it.
 Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/Debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/google-services.json
 
 > Task :app:generateDebugResources
+> Task :app:generateDebugBuildConfig
 > Task :app:packageDebugResources
 > Task :app:javaPreCompileDebug
 > Task :app:processDebugNavigationResources
-> Task :app:parseDebugLocalResources
-> Task :app:generateDebugRFile
-> Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugNavigationResources
+> Task :app:parseDebugLocalResources
 > Task :app:kspDebugKotlin
-> Task :app:checkDebugAarMetadata
 > Task :app:mergeExtDexDebug
 > Task :app:mergeLibDexDebug
+> Task :app:generateDebugRFile
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
-> Task :app:mergeDebugJniLibFolders
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugResources
 > Task :app:mergeDebugNativeLibs
 
 > Task :app:stripDebugDebugSymbols
@@ -82,8 +82,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792525290261.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792532544410.json
 
-BUILD SUCCESSFUL in 3m 30s
+BUILD SUCCESSFUL in 4m 22s
 39 actionable tasks: 39 executed
 Configuration cache entry stored.
