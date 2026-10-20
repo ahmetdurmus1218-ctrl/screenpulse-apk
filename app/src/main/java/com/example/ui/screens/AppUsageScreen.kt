@@ -53,6 +53,28 @@ fun AppUsageScreen(
     val sortBy by viewModel.sortBy.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
     val hasNotificationAccess = remember { viewModel.hasNotificationAccess(context) }
+    AppUsageContent(
+        uiState = uiState,
+        searchQuery = searchQuery,
+        sortBy = sortBy,
+        hasNotificationAccess = hasNotificationAccess,
+        onSearchQuery = viewModel::setSearchQuery,
+        onSortBy = viewModel::setSortBy,
+        modifier = modifier
+    )
+}
+
+/** The Apps screen itself, without the ViewModel (also rendered by the screenshot tests). */
+@Composable
+fun AppUsageContent(
+    uiState: MainUiState,
+    searchQuery: String,
+    sortBy: ScreenPulseViewModel.SortOption,
+    hasNotificationAccess: Boolean,
+    onSearchQuery: (String) -> Unit,
+    onSortBy: (ScreenPulseViewModel.SortOption) -> Unit,
+    modifier: Modifier = Modifier
+) {
 
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -109,12 +131,12 @@ fun AppUsageScreen(
                     ) {
                         TextField(
                             value = searchQuery,
-                            onValueChange = { viewModel.setSearchQuery(it) },
+                            onValueChange = { onSearchQuery(it) },
                             placeholder = { Text(stringResource(R.string.apps_search)) },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                                    IconButton(onClick = { onSearchQuery("") }) {
                                         Icon(Icons.Default.Close, contentDescription = stringResource(R.string.apps_search_clear))
                                     }
                                 }
@@ -164,7 +186,7 @@ fun AppUsageScreen(
                                     icon = Icons.Outlined.Timer,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.USAGE_TIME,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.USAGE_TIME)
+                                        onSortBy(ScreenPulseViewModel.SortOption.USAGE_TIME)
                                         showSortMenu = false
                                     }
                                 )
@@ -173,7 +195,7 @@ fun AppUsageScreen(
                                     icon = Icons.Outlined.SortByAlpha,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.APP_NAME,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.APP_NAME)
+                                        onSortBy(ScreenPulseViewModel.SortOption.APP_NAME)
                                         showSortMenu = false
                                     }
                                 )
@@ -182,7 +204,7 @@ fun AppUsageScreen(
                                     icon = Icons.Outlined.PieChart,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.PERCENTAGE,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.PERCENTAGE)
+                                        onSortBy(ScreenPulseViewModel.SortOption.PERCENTAGE)
                                         showSortMenu = false
                                     }
                                 )

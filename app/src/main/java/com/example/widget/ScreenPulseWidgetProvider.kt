@@ -162,7 +162,7 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    private fun populateWidgetViews(
+    internal fun populateWidgetViews(
         context: Context,
         targetLayoutResId: Int,
         batteryInfo: BatteryInfo,

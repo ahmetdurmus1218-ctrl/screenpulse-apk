@@ -26,7 +26,6 @@ import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulseCoral
 import com.example.ui.theme.PulseGreen
 import com.example.ui.theme.PulsePeriwinkle
-import com.example.ui.viewmodel.ScreenPulseViewModel
 import java.text.SimpleDateFormat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,7 +42,7 @@ import java.util.*
 @Composable
 fun ChargeHistoryCard(
     periods: List<ChargePeriod>,
-    viewModel: ScreenPulseViewModel,
+    loadApps: RangeAppsLoader,
     modifier: Modifier = Modifier
 ) {
     var showAll by remember { mutableStateOf(false) }
@@ -91,7 +90,7 @@ fun ChargeHistoryCard(
                 ChargePeriodCard(
                     period = period,
                     expanded = expandedStart == period.startTime,
-                    viewModel = viewModel,
+                    loadApps = loadApps,
                     onClick = {
                         expandedStart = if (expandedStart == period.startTime) null else period.startTime
                     }
@@ -121,7 +120,7 @@ private const val INITIAL_PERIODS = 2
 private fun ChargePeriodCard(
     period: ChargePeriod,
     expanded: Boolean,
-    viewModel: ScreenPulseViewModel,
+    loadApps: RangeAppsLoader,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -220,15 +219,15 @@ private fun ChargePeriodCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        PeriodApps(period = period, viewModel = viewModel)
+        PeriodApps(period = period, loadApps = loadApps)
     }
 }
 
 @Composable
-private fun PeriodApps(period: ChargePeriod, viewModel: ScreenPulseViewModel) {
+private fun PeriodApps(period: ChargePeriod, loadApps: RangeAppsLoader) {
     var apps by remember(period.startTime) { mutableStateOf<List<AppUsageItem>?>(null) }
     LaunchedEffect(period.startTime) {
-        apps = viewModel.getAppUsageForRange(period.startTime, period.endTime)
+        apps = loadApps(period.startTime, period.endTime)
     }
     Spacer(modifier = Modifier.height(10.dp))
     val list = apps

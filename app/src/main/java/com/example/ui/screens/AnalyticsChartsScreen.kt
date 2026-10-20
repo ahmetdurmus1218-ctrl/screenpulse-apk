@@ -59,6 +59,19 @@ fun AnalyticsChartsScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    AnalyticsChartsContent(uiState = uiState, loadRangeApps = viewModel::getAppUsageForRange, modifier = modifier)
+}
+
+/** Loads the apps used between two timestamps (ScreenPulseViewModel.getAppUsageForRange). */
+typealias RangeAppsLoader = suspend (Long, Long) -> List<com.example.data.model.AppUsageItem>
+
+/** The Analytics screen itself, without the ViewModel (also rendered by the screenshot tests). */
+@Composable
+fun AnalyticsChartsContent(
+    uiState: MainUiState,
+    loadRangeApps: RangeAppsLoader,
+    modifier: Modifier = Modifier
+) {
     var selectedTab by remember { mutableStateOf(0) } // 0 = Hourly, 1 = Daily, 2 = Weekly, 3 = Monthly
     val tabLabels = listOf(stringResource(R.string.tab_hour), stringResource(R.string.tab_day), stringResource(R.string.tab_week), stringResource(R.string.tab_month))
     val weekLabel = stringResource(R.string.chart_week_n)
@@ -184,7 +197,7 @@ fun AnalyticsChartsScreen(
                                         selectedRange = start to end
                                         isLoadingRangeApps = true
                                         coroutineScope.launch {
-                                            selectedRangeApps = viewModel.getAppUsageForRange(start, end)
+                                            selectedRangeApps = loadRangeApps(start, end)
                                             isLoadingRangeApps = false
                                         }
                                     },
@@ -349,7 +362,7 @@ fun AnalyticsChartsScreen(
 
                         // Charge-to-charge periods
                         item {
-                            ChargeHistoryCard(periods = state.chargePeriods, viewModel = viewModel)
+                            ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
                         }
 
                         // Screen balance donut
