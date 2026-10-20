@@ -346,7 +346,7 @@ fun DashboardContent(
             item { WidgetPreviewsSection(state, isDarkTheme) }
             item {
                 Text(
-                    stringResource(R.string.footer_copyright),
+                    stringResource(R.string.footer_copyright) + "\n" + com.example.BuildConfig.VERSION_NAME + " · " + com.example.BuildConfig.BUILD_ID,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     textAlign = TextAlign.Center,

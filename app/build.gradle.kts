@@ -19,6 +19,9 @@ android {
     targetSdk = 36
     versionCode = 2
     versionName = "2.0"
+    // Which commit this APK was built from (CI sets GITHUB_SHA), shown under the home
+    // screen so it's clear whether the newest build is installed.
+    buildConfigField("String", "BUILD_ID", "\"${(System.getenv("GITHUB_SHA") ?: "local").take(7)}\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

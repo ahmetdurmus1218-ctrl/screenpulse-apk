@@ -124,7 +124,7 @@ private class DetailItem(val title: String, val value: String, val text: String,
 
 /** Colours of the four "worlds", also used for the phone's screen and the rim light. */
 private val ITEM_COLORS = listOf(Color(0xFF5B8CFF), Color(0xFF37D98B), Color(0xFFFFB547), Color(0xFFA57CFF))
-private fun hex(c: Color) = String.format("#%06X", 0xFFFFFF and android.graphics.Color.rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()))
+private fun hex(c: Color) = String.format(java.util.Locale.US, "#%06X", 0xFFFFFF and android.graphics.Color.rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()))
 
 @Composable
 private fun detailItems(state: MainUiState.Success): List<DetailItem> {
@@ -188,7 +188,8 @@ private suspend fun copyWindow(activity: Activity, r: Rect): ImageBitmap? {
     if (Build.VERSION.SDK_INT < 26 || r.width < 2f || r.height < 2f) return null
     val rect = android.graphics.Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt())
     val bitmap = try { Bitmap.createBitmap(rect.width(), rect.height(), Bitmap.Config.ARGB_8888) } catch (_: Throwable) { return null }
-    return suspendCancellableCoroutine { cont ->
+    // Never hold the open up on the copy: without it the swap is just less smooth.
+    return kotlinx.coroutines.withTimeoutOrNull(400) { suspendCancellableCoroutine { cont ->
         try {
             PixelCopy.request(activity.window, rect, bitmap, { result ->
                 if (cont.isActive) cont.resume(if (result == PixelCopy.SUCCESS) bitmap.asImageBitmap() else null)
@@ -196,7 +197,7 @@ private suspend fun copyWindow(activity: Activity, r: Rect): ImageBitmap? {
         } catch (_: Throwable) {
             if (cont.isActive) cont.resume(null)
         }
-    }
+    } }
 }
 
 /**
