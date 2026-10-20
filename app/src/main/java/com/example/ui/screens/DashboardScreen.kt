@@ -845,10 +845,18 @@ fun formatTime(timeMs: Long): String {
 
 @Composable
 private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
-    val textPrimary = if (isDark) Color.White else Color(0xFF1A1A2E)
-    val textDim = if (isDark) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f)
-    val textDimmer = if (isDark) Color.White.copy(alpha = 0.6f) else Color.Black.copy(alpha = 0.6f)
-    val dividerColor = if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
+    val context = LocalContext.current
+    // The same phone still the real widgets use (saved by the 3D showcase), if made yet.
+    val phone = remember(state.timeSinceLastChargeMs / 60_000) {
+        val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+        if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path)?.asImageBitmap() else null
+    }
+    val battery = "%${state.batteryInfo.percentage}"
+    val sot = formatTime(state.screenOnTimeMs)
+    val since = formatTime(state.timeSinceLastChargeMs)
+    val stageText = Color(0xFFF1F4FA)
+    val stageDim = Color(0xFFAAB3C8)
+    val stageBlue = Color(0xFF7EA2FF)
 
     Column {
         SectionHeader(
@@ -863,93 +871,50 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
             contentPadding = PaddingValues(horizontal = 4.dp)
         ) {
             item {
-                WidgetPreviewFrame(label = "4x2 Widget", width = 220.dp, height = 110.dp, isDark = isDark) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(Icons.Outlined.WbSunny, null, tint = Color(0xFFFFC857), modifier = Modifier.align(Alignment.Start).size(14.dp))
-                            MiniRing(state, size = 62.dp, isDark = isDark)
-                        }
-                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("Pil Seviyesi", color = textDim, fontSize = 8.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(formatTime(state.timeSinceLastChargeMs), color = Color(0xFF7A97FF), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("Şarjdan Beri", color = textDim, fontSize = 8.sp)
+                WidgetPreviewFrame(label = "4x2 Widget", width = 240.dp, height = 120.dp) {
+                    Column(modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp)) {
+                        Text("CİHAZINIZ", color = Color(0xFF7F8AA6), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                        Text("Ekran açık $sot", color = stageBlue, fontSize = 9.5.sp)
+                        Text("Şarjdan beri $since", color = stageDim, fontSize = 9.5.sp)
+                    }
+                    Box(modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight()) {
+                        if (phone != null) {
+                            androidx.compose.foundation.Image(bitmap = phone, contentDescription = null, modifier = Modifier.fillMaxHeight())
+                        } else {
+                            StageRing(state, 80.dp)
                         }
                     }
                 }
             }
             item {
-                WidgetPreviewFrame(label = "2x2 Widget", width = 130.dp, height = 130.dp, isDark = isDark) {
+                WidgetPreviewFrame(label = "2x2 Widget", width = 130.dp, height = 130.dp) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        MiniRing(state, size = 66.dp, isDark = isDark)
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Spacer(Modifier.width(4.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, isDark = isDark)
+                        StageRing(state, 80.dp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(" · $since", color = stageDim, fontSize = 9.sp, modifier = Modifier.padding(bottom = 2.dp))
                         }
                     }
                 }
             }
             item {
-                WidgetPreviewFrame(label = "2x4 Widget", width = 130.dp, height = 220.dp, isDark = isDark) {
-                    Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.WbSunny, null, tint = Color(0xFFFFC857), modifier = Modifier.size(12.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Son Şarjdan Beri", color = textDimmer, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Text(formatTime(state.screenOnTimeMs), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        Text("Ekran Açık Süresi", color = Color(0xFF7A97FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        HorizontalDivider(color = dividerColor)
-                        Spacer(Modifier.height(10.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Spacer(Modifier.width(4.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, isDark = isDark)
-                        }
-                        Text("Pil Seviyesi", color = textDim, fontSize = 8.sp)
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "1x4 Widget", width = 88.dp, height = 220.dp, isDark = isDark) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                WidgetPreviewFrame(label = "4x1 Widget", width = 240.dp, height = 60.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Spacer(Modifier.weight(1f))
-                        MiniRing(state, size = 48.dp, isDark = isDark)
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Spacer(Modifier.width(3.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, small = true, isDark = isDark)
+                        StageRing(state, 40.dp, showText = false)
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("Ekran açık $sot · Şarjdan beri $since", color = stageDim, fontSize = 9.sp, maxLines = 1)
                         }
-                        Spacer(Modifier.weight(1f))
-                        Icon(Icons.Outlined.Bolt, null, tint = Color(0xFFFFC857), modifier = Modifier.size(12.dp))
-                        Text(
-                            formatTime(state.timeSinceLastChargeMs),
-                            color = Color(0xFF7A97FF),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Text("Şarjdan Beri", color = textDim, fontSize = 7.sp)
-                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -957,12 +922,36 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     }
 }
 
+/** The app's ring, recoloured for the widgets' dark stage whatever the app theme is. */
+@Composable
+private fun StageRing(state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, showText: Boolean = true) {
+    MaterialTheme(
+        colorScheme = MaterialTheme.colorScheme.copy(
+            onSurface = Color(0xFFF1F4FA),
+            onSurfaceVariant = Color(0xFFAAB3C8),
+            surfaceContainerHigh = Color(0xFF1C2742)
+        ),
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes
+    ) {
+        if (showText) {
+            ScreenOnOffRing(state.screenOnTimeMs, state.screenOffTimeMs, Modifier.size(size))
+        } else {
+            // Ring only: the compact ring's centre text would not fit at this size.
+            Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+                ScreenOnOffRing(state.screenOnTimeMs, state.screenOffTimeMs, Modifier.size(size))
+                Box(Modifier.size(size * 0.62f).clip(CircleShape).background(Color(0xFF0B1226)))
+            }
+        }
+    }
+}
+
+/** A widget-sized tile on the same dark stage as the real widgets (widget_background.xml). */
 @Composable
 private fun WidgetPreviewFrame(
     label: String,
     width: androidx.compose.ui.unit.Dp,
     height: androidx.compose.ui.unit.Dp,
-    isDark: Boolean,
     content: @Composable BoxScope.() -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -971,20 +960,15 @@ private fun WidgetPreviewFrame(
                 .width(width)
                 .height(height)
                 .clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF0A1226), Color(0xFF070B16), Color(0xFF05070D))))
                 .background(
-                    Brush.linearGradient(
-                        colors = if (isDark) {
-                            listOf(Color(0xFF181B26), Color(0xFF12141C), Color(0xFF08090D))
-                        } else {
-                            listOf(Color(0xFFFFFFFF), Color(0xFFF7F8FC), Color(0xFFEDEFF7))
-                        }
+                    Brush.radialGradient(
+                        listOf(Color(0xFF13244D), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(width.value * 2f, height.value * 0.6f),
+                        radius = 400f
                     )
                 )
-                .border(
-                    1.dp,
-                    if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.1f),
-                    RoundedCornerShape(24.dp)
-                ),
+                .border(1.dp, Color(0xFF1D2A48), RoundedCornerShape(24.dp)),
             content = content
         )
         Spacer(Modifier.height(8.dp))
@@ -992,62 +976,6 @@ private fun WidgetPreviewFrame(
     }
 }
 
-@Composable
-private fun MiniRing(state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, isDark: Boolean) {
-    val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
-    val onPct = if (total > 0) state.screenOnTimeMs / total else 0f
-    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = size.toPx() * 0.12f
-            drawArc(
-                color = Color(0xFF6F98FF).copy(alpha = 0.25f),
-                startAngle = 0f, sweepAngle = 360f, useCenter = false,
-                style = Stroke(stroke, cap = StrokeCap.Round)
-            )
-            drawArc(
-                color = Color(0xFF2B66FF),
-                startAngle = -90f, sweepAngle = 360f * onPct, useCenter = false,
-                style = Stroke(stroke, cap = StrokeCap.Round)
-            )
-        }
-        Text(
-            formatTime(state.screenOnTimeMs),
-            color = if (isDark) Color.White else Color(0xFF1A1A2E),
-            fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.16f).sp,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun MiniBatteryIcon(percentage: Int, small: Boolean = false, isDark: Boolean = true) {
-    val w = if (small) 16.dp else 20.dp
-    val h = if (small) 8.dp else 10.dp
-    Canvas(modifier = Modifier.size(width = w, height = h)) {
-        val bodyRight = size.width - 3f
-        drawRoundRect(
-            color = if (isDark) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f),
-            topLeft = Offset(0f, 0f),
-            size = Size(bodyRight, size.height),
-            cornerRadius = CornerRadius(2f, 2f),
-            style = Stroke(width = 1.5f)
-        )
-        drawRoundRect(
-            color = Color(0xFF00C853),
-            topLeft = Offset(2f, 2f),
-            size = Size((bodyRight - 4f) * (percentage / 100f), size.height - 4f),
-            cornerRadius = CornerRadius(1f, 1f)
-        )
-    }
-}
-
-/**
- * Prompts for Notification Access, the one permission that lets us see real background
- * media playback (e.g. YouTube/Spotify running with the screen off) via MediaSession —
- * something regular screen-time tracking can never see, since it only knows about apps
- * that were actually visible on screen.
- */
 @Composable
 private fun BackgroundMediaAccessCard() {
     val context = androidx.compose.ui.platform.LocalContext.current

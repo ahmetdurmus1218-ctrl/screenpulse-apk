@@ -12,6 +12,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.ScreenPulseApplication
 import com.example.data.model.BatteryInfo
+import com.example.data.model.DeviceIdentity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -100,39 +101,18 @@ open class ScreenPulseWidgetProvider(
                 val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
                 val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
 
-                val isDark = try {
-                    settingsManager.isDarkTheme.first()
-                } catch (t: Throwable) {
-                    true
-                }
-
-                // Rotating widget metric: cycles through Fiş D. / Dnnm D. (if supported) /
-                // Sğlk D. on every refresh, entirely automatically — no user toggle needed.
-                val availableMetrics = buildList {
-                    add("Fiş D." to "${batteryInfo.plugInCount}")
-                    if (batteryInfo.hardwareCycleCount >= 0) {
-                        add("Dnnm D." to "${batteryInfo.hardwareCycleCount}")
-                    }
-                    add("Sğlk D." to "~${batteryInfo.cycleCount}")
-                }
-                val rotationIndex = try {
-                    settingsManager.advanceAndGetWidgetMetricRotation()
-                } catch (t: Throwable) {
-                    0
-                }
-                val (activeMetricLabel, activeMetricValue) = availableMetrics[rotationIndex % availableMetrics.size]
+                // Widgets always use the dark "stage" of the home-screen showcase.
+                val identity = cachedIdentity ?: DeviceIdentity.resolve(context).also { cachedIdentity = it }
 
                 appWidgetIds.forEach { widgetId ->
                     val views = populateWidgetViews(
                         context = context,
                         targetLayoutResId = layoutResId,
                         batteryInfo = batteryInfo,
+                        identity = identity,
                         screenOnMs = cleanScreenOn,
                         screenOffMs = cleanScreenOff,
-                        timeSinceChargeMs = cleanTimeSinceCharge,
-                        isDark = isDark,
-                        metricLabel = activeMetricLabel,
-                        metricValue = activeMetricValue
+                        timeSinceChargeMs = cleanTimeSinceCharge
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -160,374 +140,239 @@ open class ScreenPulseWidgetProvider(
         context: Context,
         targetLayoutResId: Int,
         batteryInfo: BatteryInfo,
+        identity: DeviceIdentity,
         screenOnMs: Long,
         screenOffMs: Long,
-        timeSinceChargeMs: Long,
-        isDark: Boolean,
-        metricLabel: String,
-        metricValue: String
+        timeSinceChargeMs: Long
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
-        views.setInt(
-            R.id.widget_root,
-            "setBackgroundResource",
-            if (isDark) R.drawable.widget_background else R.drawable.widget_background_light
+        val battery = "%${batteryInfo.percentage}"
+        val sot = formatWidgetTime(screenOnMs)
+        val since = formatWidgetTime(timeSinceChargeMs)
+        val deviceName = "${identity.brand} ${identity.model}".trim()
+
+        fun waves(heightDp: Int) = views.setImageViewBitmap(R.id.widget_waves, waveBitmap(context, heightDp))
+        fun ring(sizeDp: Int, withText: Boolean) = views.setImageViewBitmap(
+            R.id.widget_ring,
+            drawSunRing(context, sizeDp, screenOnMs, screenOffMs, if (withText) sot else null)
         )
-
-        // Same semantic roles used consistently across every widget layout's XML —
-        // just swapped for light-background-appropriate values when isDark is false.
-        val colorPrimary = if (isDark) Color.parseColor("#FFFFFF") else Color.parseColor("#1A1A2E")
-        val colorSecondary = if (isDark) Color.parseColor("#99AAB8E8") else Color.parseColor("#995A6478")
-        val colorDim = if (isDark) Color.parseColor("#66FFFFFF") else Color.parseColor("#66000000")
-        val colorAccent = Color.parseColor("#7A97FF") // brand blue reads fine on both backgrounds
-        val colorDivider = if (isDark) Color.parseColor("#14FFFFFF") else Color.parseColor("#14000000")
-
-        val sotStr = formatWidgetTime(screenOnMs)
-        val soffStr = formatWidgetTime(screenOffMs)
-        val sinceChargeStr = formatWidgetTime(timeSinceChargeMs)
-        val lastChargeStr = if (batteryInfo.lastChargeTimeMs > 0) {
-            "Fişe Takıldı: " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(batteryInfo.lastChargeTimeMs))
-        } else {
-            "Fişe Takıldı: Bilinmiyor"
+        // Large widgets show the phone image the 3D showcase saved; until the app has been
+        // opened once there is none, so the ring stands in.
+        fun phoneOrRing(heightDp: Int) {
+            val phone = loadPhoneImage(context, heightDp)
+            views.setImageViewBitmap(
+                R.id.widget_visual,
+                phone ?: drawSunRing(context, (heightDp * 0.75f).toInt(), screenOnMs, screenOffMs, sot)
+            )
         }
-
-        val batteryIconBitmap = drawMiniBatteryIcon(batteryInfo.percentage, batteryInfo.isCharging, isDark)
-
-        val cycleStr = "$metricLabel $metricValue"
-        val cycleDotStr = "• $metricLabel $metricValue"
 
         when (targetLayoutResId) {
-            R.layout.widget_1x4 -> {
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setTextViewText(R.id.widget_cycle_value, cycleStr)
-                views.setTextColor(R.id.widget_cycle_value, colorSecondary)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                views.setTextViewText(R.id.widget_sot_value, sinceChargeStr)
-                views.setTextColor(R.id.widget_sot_value, colorAccent)
-                views.setTextColor(R.id.widget_label_since_charge, colorDim)
-                getVectorBitmap(context, R.drawable.ic_widget_bolt, 12, 12)?.let {
-                    views.setImageViewBitmap(R.id.widget_bolt_icon, it)
-                }
-                val ring = drawScreenTimeRing(context, sotStr, screenOnMs, screenOffMs, compact = true, isDark = isDark)
-                views.setImageViewBitmap(R.id.widget_sot_ring, ring)
-            }
-            R.layout.widget_2x4 -> {
-                views.setTextViewText(R.id.widget_sot_value, sotStr)
-                views.setTextColor(R.id.widget_sot_value, colorPrimary)
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setTextViewText(R.id.widget_cycle_value, cycleDotStr)
-                views.setTextColor(R.id.widget_cycle_value, colorSecondary)
-                views.setTextColor(R.id.widget_label_since_charge_title, colorSecondary)
-                views.setTextColor(R.id.widget_label_pil, colorDim)
-                views.setInt(R.id.widget_divider, "setBackgroundColor", colorDivider)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                getVectorBitmap(context, R.drawable.ic_widget_sun, 14, 14)?.let {
-                    views.setImageViewBitmap(R.id.widget_sun_icon, it)
-                }
+            R.layout.widget_4x2 -> {
+                waves(44)
+                phoneOrRing(130)
+                views.setTextViewText(R.id.widget_device, deviceName)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_sot, "Ekran açık $sot")
+                views.setTextViewText(R.id.widget_since, "Şarjdan beri $since")
             }
             R.layout.widget_4x4 -> {
-                views.setTextViewText(R.id.widget_sot_value, sotStr)
-                views.setTextColor(R.id.widget_sot_value, colorPrimary)
-                views.setTextViewText(R.id.widget_screen_off_value, soffStr)
-                views.setTextColor(R.id.widget_screen_off_value, colorPrimary)
-                views.setTextViewText(R.id.widget_last_charge_time, lastChargeStr)
-                views.setTextColor(R.id.widget_last_charge_time, colorDim)
-                views.setTextColor(R.id.widget_label_brand, colorSecondary)
-                views.setTextColor(R.id.widget_label_standby, colorDim)
-                views.setTextColor(R.id.widget_label_temp, colorDim)
-                views.setTextColor(R.id.widget_label_voltage, colorDim)
-                views.setTextColor(R.id.widget_label_cycle_title, colorDim)
-                views.setTextViewText(R.id.widget_label_cycle_title, metricLabel)
-                views.setInt(R.id.widget_divider_1, "setBackgroundColor", colorDivider)
-                views.setInt(R.id.widget_divider_2, "setBackgroundColor", colorDivider)
-                getVectorBitmap(context, R.drawable.ic_widget_pulse, 14, 14)?.let {
-                    views.setImageViewBitmap(R.id.widget_pulse_icon, it)
-                }
+                waves(64)
+                phoneOrRing(250)
+                ring(92, withText = true)
+                views.setTextViewText(R.id.widget_brand, identity.brand)
+                views.setTextViewText(R.id.widget_model, identity.model)
+                views.setTextViewText(R.id.widget_battery, battery)
                 views.setTextViewText(
-                    R.id.widget_temp_value,
-                    String.format(Locale.getDefault(), "%.1f°C", batteryInfo.temperature)
+                    R.id.widget_extra1,
+                    "Kapalı ${formatWidgetTime(screenOffMs)} · " +
+                        String.format(Locale.getDefault(), "%.1f°C", batteryInfo.temperature)
                 )
-                views.setTextColor(R.id.widget_temp_value, colorPrimary)
+                val unplugged = batteryInfo.lastUnpluggedTimeMs
                 views.setTextViewText(
-                    R.id.widget_voltage_value,
-                    String.format(Locale.getDefault(), "%.1fV", batteryInfo.voltage)
+                    R.id.widget_extra2,
+                    if (unplugged > 0) "Fişten çekilme " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(unplugged))
+                    else "Şarjdan beri $since"
                 )
-                views.setTextColor(R.id.widget_voltage_value, colorPrimary)
-                views.setTextViewText(R.id.widget_cycle_value, metricValue)
-                views.setTextColor(R.id.widget_cycle_value, colorPrimary)
-                val bitmap = drawCircularBattery(context, batteryInfo.percentage, batteryInfo.isCharging, isDark = isDark)
-                views.setImageViewBitmap(R.id.widget_battery_circle, bitmap)
             }
-            R.layout.widget_4x2 -> {
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setTextViewText(R.id.widget_cycle_value, cycleStr)
-                views.setTextColor(R.id.widget_cycle_value, colorSecondary)
-                views.setTextViewText(R.id.widget_sot_value, sinceChargeStr)
-                views.setTextColor(R.id.widget_sot_value, colorAccent)
-                views.setTextColor(R.id.widget_label_pil_seviyesi, colorDim)
-                views.setTextColor(R.id.widget_label_since_charge, colorDim)
-                views.setInt(R.id.widget_divider, "setBackgroundColor", colorDivider)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                getVectorBitmap(context, R.drawable.ic_widget_sun, 16, 16)?.let {
-                    views.setImageViewBitmap(R.id.widget_sun_icon, it)
-                }
-                val ring = drawScreenTimeRing(context, sotStr, screenOnMs, screenOffMs, compact = false, isDark = isDark)
-                views.setImageViewBitmap(R.id.widget_sot_ring, ring)
+            R.layout.widget_2x4 -> {
+                waves(56)
+                phoneOrRing(170)
+                views.setTextViewText(R.id.widget_device, deviceName)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_sot, "Ekran açık $sot")
+                views.setTextViewText(R.id.widget_since, "Şarjdan beri $since")
+            }
+            R.layout.widget_1x4 -> {
+                ring(56, withText = false)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_sot, sot)
+                views.setTextViewText(R.id.widget_since, since)
             }
             R.layout.widget_4x1 -> {
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                views.setTextViewText(R.id.widget_sot_value, sotStr)
-                views.setTextColor(R.id.widget_sot_value, colorAccent)
-                views.setTextViewText(R.id.widget_plug_count_value, metricValue)
-                views.setTextColor(R.id.widget_plug_count_value, colorPrimary)
-                views.setTextColor(R.id.widget_label_plug_count, colorDim)
-                views.setTextViewText(R.id.widget_label_plug_count, metricLabel)
-                views.setInt(R.id.widget_divider, "setBackgroundColor", colorDivider)
-                getVectorBitmap(context, R.drawable.ic_widget_sun, 14, 14)?.let {
-                    views.setImageViewBitmap(R.id.widget_sun_icon, it)
-                }
-                getVectorBitmap(context, R.drawable.ic_widget_bolt, 14, 14)?.let {
-                    views.setImageViewBitmap(R.id.widget_bolt_icon, it)
-                }
+                waves(24)
+                ring(46, withText = false)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_device, "· $deviceName")
+                views.setTextViewText(R.id.widget_sot, "Ekran açık $sot · Şarjdan beri $since")
             }
             R.layout.widget_2x1 -> {
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                views.setTextViewText(R.id.widget_plug_count_value, metricValue)
-                views.setTextColor(R.id.widget_plug_count_value, colorPrimary)
-                getVectorBitmap(context, R.drawable.ic_widget_bolt, 12, 12)?.let {
-                    views.setImageViewBitmap(R.id.widget_bolt_icon, it)
-                }
+                waves(24)
+                ring(44, withText = false)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_sot, "$sot açık")
             }
             else -> { // widget_2x2
-                views.setTextViewText(R.id.widget_battery, "%${batteryInfo.percentage}")
-                views.setTextColor(R.id.widget_battery, colorPrimary)
-                views.setTextViewText(R.id.widget_cycle_value, cycleStr)
-                views.setTextColor(R.id.widget_cycle_value, colorSecondary)
-                views.setImageViewBitmap(R.id.widget_battery_icon, batteryIconBitmap)
-                val ring = drawScreenTimeRing(context, sotStr, screenOnMs, screenOffMs, compact = true, isDark = isDark)
-                views.setImageViewBitmap(R.id.widget_sot_ring, ring)
+                waves(40)
+                ring(96, withText = true)
+                views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_since, "· $since")
             }
         }
-
         return views
     }
 
-    private fun getVectorBitmap(context: Context, resId: Int, widthDp: Int = 16, heightDp: Int = 16): Bitmap? {
+    /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
+     *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. */
+    private fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?): Bitmap {
+        val density = context.resources.displayMetrics.density.coerceAtMost(3f)
+        val size = (sizeDp * density).toInt().coerceAtLeast(16)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val total = (screenOnMs + screenOffMs).toFloat()
+        val frac = if (total > 0) (screenOnMs / total).coerceIn(0f, 1f) else 0f
+
+        val stroke = size * 0.085f
+        val sunHalo = size * 0.08f
+        val r = size / 2f - maxOf(stroke / 2f, sunHalo) - 1f
+        val cx = size / 2f
+        val cy = size / 2f
+        val rect = RectF(cx - r, cy - r, cx + r, cy + r)
+
+        val off = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            color = Color.parseColor("#73A9BCFF")
+        }
+        canvas.drawArc(rect, 0f, 360f, false, off)
+        if (frac > 0f) {
+            val on = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                shader = SweepGradient(
+                    cx, cy,
+                    intArrayOf(Color.parseColor("#5B8CFF"), Color.parseColor("#3CE3D3"), Color.parseColor("#5B8CFF")),
+                    floatArrayOf(0f, frac.coerceAtLeast(0.001f), 1f)
+                ).also { g -> g.setLocalMatrix(Matrix().apply { setRotate(-90f, cx, cy) }) }
+            }
+            canvas.drawArc(rect, -90f, 360f * frac, false, on)
+        }
+
+        // Sun: halo, core and 8 rays.
+        val angle = Math.toRadians((-90.0 + 360.0 * frac))
+        val sx = cx + r * Math.cos(angle).toFloat()
+        val sy = cy + r * Math.sin(angle).toFloat()
+        val sun = Color.parseColor("#FFD54F")
+        canvas.drawCircle(sx, sy, sunHalo, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun; alpha = 56 })
+        canvas.drawCircle(sx, sy, size * 0.035f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun })
+        val ray = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = sun
+            strokeWidth = size * 0.012f
+            strokeCap = Paint.Cap.ROUND
+        }
+        for (i in 0 until 8) {
+            val a = i * Math.PI / 4
+            canvas.drawLine(
+                sx + (size * 0.05f) * Math.cos(a).toFloat(), sy + (size * 0.05f) * Math.sin(a).toFloat(),
+                sx + (size * 0.072f) * Math.cos(a).toFloat(), sy + (size * 0.072f) * Math.sin(a).toFloat(),
+                ray
+            )
+        }
+
+        if (centerText != null) {
+            val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#F1F4FA")
+                textSize = size * if (centerText.length > 6) 0.15f else 0.19f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+            }
+            val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#AAB3C8")
+                textSize = size * 0.075f
+                textAlign = Paint.Align.CENTER
+            }
+            canvas.drawText(centerText, cx, cy + size * 0.04f, big)
+            canvas.drawText("Ekran açık", cx, cy + size * 0.15f, small)
+        }
+        return bitmap
+    }
+
+    /** Thin flowing blue lines, brightest in the middle, like the showcase's wave field. */
+    private fun waveBitmap(context: Context, heightDp: Int): Bitmap {
+        wavesCache[heightDp]?.let { return it }
+        val density = context.resources.displayMetrics.density.coerceAtMost(2f)
+        val w = (360 * density).toInt()
+        val h = (heightDp * density).toInt().coerceAtLeast(8)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val blue = Color.parseColor("#5B8CFF")
+        val transparent = Color.argb(0, 61, 107, 255)
+        for (i in 0 until 4) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = density
+                shader = LinearGradient(
+                    0f, 0f, w.toFloat(), 0f,
+                    intArrayOf(transparent, blue, transparent), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
+                )
+                alpha = (150 * (1f - i * 0.22f)).toInt()
+            }
+            val y0 = h * 0.45f + i * 5 * density
+            val amp = h * 0.3f
+            val path = Path().apply {
+                moveTo(0f, y0)
+                cubicTo(w * 0.25f, y0 - amp, w * 0.45f, y0 + amp * 0.8f, w * 0.65f, y0)
+                cubicTo(w * 0.8f, y0 - amp * 0.7f, w * 0.92f, y0 - amp * 0.4f, w.toFloat(), y0)
+            }
+            canvas.drawPath(path, paint)
+        }
+        wavesCache[heightDp] = bitmap
+        return bitmap
+    }
+
+    /** The phone still saved by the 3D showcase, scaled for a widget [heightDp] tall. */
+    private fun loadPhoneImage(context: Context, heightDp: Int): Bitmap? {
+        val file = java.io.File(context.filesDir, PHONE_IMAGE_FILE)
+        if (!file.exists()) return null
+        val key = "${file.lastModified()}:$heightDp"
+        phoneCache[key]?.let { return it }
         return try {
-            val drawable = androidx.core.content.ContextCompat.getDrawable(context, resId) ?: return null
-            val density = context.resources.displayMetrics.density
-            val w = (widthDp * density).toInt().coerceAtLeast(1)
-            val h = (heightDp * density).toInt().coerceAtLeast(1)
-            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            drawable.setBounds(0, 0, w, h)
-            drawable.draw(canvas)
-            bitmap
+            val density = context.resources.displayMetrics.density.coerceAtMost(2.5f)
+            val target = (heightDp * density).toInt()
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            var sample = 1
+            while (bounds.outHeight / (sample * 2) >= target) sample *= 2
+            val decoded = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                ?: return null
+            val scaled = if (decoded.height > target) {
+                Bitmap.createScaledBitmap(decoded, decoded.width * target / decoded.height, target, true)
+            } else decoded
+            phoneCache.clear()
+            phoneCache[key] = scaled
+            scaled
         } catch (_: Throwable) {
             null
         }
     }
 
-    private fun drawMiniBatteryIcon(percentage: Int, isCharging: Boolean, isDark: Boolean): Bitmap {
-        val w = 120
-        val h = 60
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        val bodyRight = w - 14f
-        val nubWidth = 10f
-        val nubHeight = h * 0.4f
-        val strokeW = 5f
-
-        val outlineColor = if (isDark) Color.parseColor("#66FFFFFF") else Color.parseColor("#66000000")
-        val outlinePaint = Paint().apply {
-            color = outlineColor
-            style = Paint.Style.STROKE
-            strokeWidth = strokeW
-            isAntiAlias = true
-        }
-        val bodyRect = RectF(strokeW / 2, strokeW / 2, bodyRight, h - strokeW / 2)
-        canvas.drawRoundRect(bodyRect, 10f, 10f, outlinePaint)
-
-        val nubPaint = Paint().apply {
-            color = outlineColor
-            style = Paint.Style.FILL
-            isAntiAlias = true
-        }
-        val nubRect = RectF(bodyRight, (h - nubHeight) / 2f, bodyRight + nubWidth, (h + nubHeight) / 2f)
-        canvas.drawRoundRect(nubRect, 4f, 4f, nubPaint)
-
-        val fillColor = if (isCharging) Color.parseColor("#FFC857") else Color.parseColor("#00C853")
-        val fillPaint = Paint().apply {
-            color = fillColor
-            style = Paint.Style.FILL
-            isAntiAlias = true
-        }
-        val inset = strokeW + 4f
-        val maxFillWidth = bodyRight - inset * 2
-        val fillWidth = (maxFillWidth * (percentage.coerceIn(0, 100) / 100f)).coerceAtLeast(6f)
-        val fillRect = RectF(inset, inset, inset + fillWidth, h - inset)
-        canvas.drawRoundRect(fillRect, 6f, 6f, fillPaint)
-
-        return bitmap
-    }
-
-    private fun drawScreenTimeRing(context: Context, valueLabel: String, screenOnMs: Long, screenOffMs: Long, compact: Boolean, isDark: Boolean): Bitmap {
-        val size = 200
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        val total = (screenOnMs + screenOffMs).toFloat()
-        val onPct = if (total > 0) (screenOnMs.toFloat() / total).coerceIn(0f, 1f) else 0f
-
-        val ringStrokeWidth = if (compact) 16f else 20f
-        val pad = ringStrokeWidth + 6f
-        val rect = RectF(pad, pad, size - pad, size - pad)
-
-        val paintTrack = Paint().apply {
-            color = if (isDark) Color.parseColor("#336F98FF") else Color.parseColor("#332B66FF")
-            style = Paint.Style.STROKE
-            strokeWidth = ringStrokeWidth
-            strokeCap = Paint.Cap.ROUND
-            isAntiAlias = true
-        }
-        val paintProgress = Paint().apply {
-            color = Color.parseColor("#2B66FF")
-            style = Paint.Style.STROKE
-            strokeWidth = ringStrokeWidth
-            strokeCap = Paint.Cap.ROUND
-            isAntiAlias = true
-        }
-        val paintText = Paint().apply {
-            color = if (isDark) Color.WHITE else Color.parseColor("#1A1A2E")
-            textSize = if (compact) 28f else 34f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            isAntiAlias = true
-        }
-
-        canvas.drawArc(rect, 0f, 360f, false, paintTrack)
-        val sweepAngle = 360f * onPct
-        canvas.drawArc(rect, -90f, sweepAngle, false, paintProgress)
-
-        // Draw sun indicator orb at the tip of the progress arc
-        val endAngleDeg = -90f + sweepAngle
-        val endAngleRad = Math.toRadians(endAngleDeg.toDouble())
-        val centerX = size / 2f
-        val centerY = size / 2f
-        val radius = (size - 2 * pad) / 2f
-
-        val tipX = centerX + radius * Math.cos(endAngleRad).toFloat()
-        val tipY = centerY + radius * Math.sin(endAngleRad).toFloat()
-
-        // Glowing backdrop circle for the sun
-        val glowPaint = Paint().apply {
-            color = Color.parseColor("#80FFC857")
-            style = Paint.Style.FILL
-            isAntiAlias = true
-        }
-        val glowRadius = if (compact) 12f else 15f
-        canvas.drawCircle(tipX, tipY, glowRadius, glowPaint)
-
-        // Draw sun vector icon centered at tip
-        val sunSizeDp = if (compact) 16 else 20
-        getVectorBitmap(context, R.drawable.ic_widget_sun, sunSizeDp, sunSizeDp)?.let { sunBmp ->
-            canvas.drawBitmap(sunBmp, tipX - sunBmp.width / 2f, tipY - sunBmp.height / 2f, null)
-        }
-
-        val parts = valueLabel.split(" ")
-        if (parts.size == 2) {
-            canvas.drawText(parts[0], size / 2f, size / 2f - 6f, paintText)
-            val paintText2 = Paint(paintText).apply { textSize = paintText.textSize * 0.7f }
-            canvas.drawText(parts[1], size / 2f, size / 2f + 22f, paintText2)
-        } else {
-            canvas.drawText(valueLabel, size / 2f, size / 2f + 10f, paintText)
-        }
-
-        return bitmap
-    }
-
-    private fun drawCircularBattery(context: Context, percentage: Int, isCharging: Boolean, isDark: Boolean): Bitmap {
-        val size = 160
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        val pad = 22f
-        val rect = RectF(pad, pad, size - pad, size - pad)
-
-        val paintTrack = Paint().apply {
-            color = if (isDark) Color.parseColor("#15FFFFFF") else Color.parseColor("#15000000")
-            style = Paint.Style.STROKE
-            strokeWidth = 14f
-            isAntiAlias = true
-        }
-
-        val progressColorStr = if (isCharging) "#4CAF50" else "#2196F3"
-        val paintProgress = Paint().apply {
-            color = Color.parseColor(progressColorStr)
-            style = Paint.Style.STROKE
-            strokeWidth = 14f
-            strokeCap = Paint.Cap.ROUND
-            isAntiAlias = true
-        }
-
-        val sweepAngle = (percentage.coerceIn(0, 100) / 100f) * 360f
-        canvas.drawArc(rect, 0f, 360f, false, paintTrack)
-        canvas.drawArc(rect, -90f, sweepAngle, false, paintProgress)
-
-        // Sun or bolt icon at progress tip on battery circle
-        val endAngleDeg = -90f + sweepAngle
-        val endAngleRad = Math.toRadians(endAngleDeg.toDouble())
-        val centerX = size / 2f
-        val centerY = size / 2f
-        val radius = (size - 2 * pad) / 2f
-
-        val tipX = centerX + radius * Math.cos(endAngleRad).toFloat()
-        val tipY = centerY + radius * Math.sin(endAngleRad).toFloat()
-
-        val glowColorStr = if (isCharging) "#80FFC857" else "#802196F3"
-        val glowPaint = Paint().apply {
-            color = Color.parseColor(glowColorStr)
-            style = Paint.Style.FILL
-            isAntiAlias = true
-        }
-        canvas.drawCircle(tipX, tipY, 13f, glowPaint)
-
-        val iconRes = if (isCharging) R.drawable.ic_widget_bolt else R.drawable.ic_widget_sun
-        getVectorBitmap(context, iconRes, 16, 16)?.let { iconBmp ->
-            canvas.drawBitmap(iconBmp, tipX - iconBmp.width / 2f, tipY - iconBmp.height / 2f, null)
-        }
-
-        val paintText = Paint().apply {
-            color = if (isDark) Color.WHITE else Color.parseColor("#1A1A2E")
-            textSize = 34f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            isAntiAlias = true
-        }
-
-        val paintLabel = Paint().apply {
-            color = if (isDark) Color.parseColor("#88FFFFFF") else Color.parseColor("#88000000")
-            textSize = 18f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
-            textAlign = Paint.Align.CENTER
-            isAntiAlias = true
-        }
-
-        canvas.drawText("${percentage}%", 80f, 85f, paintText)
-        canvas.drawText("PİL", 80f, 112f, paintLabel)
-
-        return bitmap
-    }
-
     companion object {
+        /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
+        const val PHONE_IMAGE_FILE = "widget_phone.png"
+
+        @Volatile private var cachedIdentity: DeviceIdentity? = null
+        private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+        private val phoneCache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+
         fun updateAllWidgets(context: Context) {
             try {
                 val appWidgetManager = AppWidgetManager.getInstance(context)

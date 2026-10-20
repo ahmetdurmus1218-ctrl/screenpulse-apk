@@ -558,6 +558,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         fun onReady() {
             post {
                 ready = true
+                saveSnapshot()
                 pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
                 if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
             }
@@ -566,6 +567,27 @@ class Showcase3DView(context: Context) : WebView(context) {
         @JavascriptInterface
         fun onWebGlFailed() {
             post { webGlFailed = true }
+        }
+    }
+
+    /** Saves a still of the 3D phone for the home-screen widgets (which can't run WebGL)
+     *  and refreshes them. Once per showcase, i.e. each time the home screen is opened —
+     *  done before the intro starts, so the brief resize for the still isn't visible. */
+    private fun saveSnapshot() {
+        evaluateJavascript("Showcase.snapshot(360,560)") { result ->
+            val appContext = context.applicationContext
+            Thread {
+                try {
+                    val dataUrl = org.json.JSONTokener(result).nextValue() as? String ?: return@Thread
+                    val bytes = android.util.Base64.decode(dataUrl.substringAfter(','), android.util.Base64.DEFAULT)
+                    val target = java.io.File(appContext.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+                    val tmp = java.io.File(appContext.filesDir, target.name + ".tmp")
+                    tmp.writeBytes(bytes)
+                    tmp.renameTo(target)
+                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(appContext)
+                } catch (_: Throwable) {
+                }
+            }.start()
         }
     }
 
