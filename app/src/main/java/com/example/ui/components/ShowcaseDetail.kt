@@ -218,16 +218,19 @@ fun ShowcaseDetailOverlay(
     val density = LocalDensity.current
     val success = uiState as? MainUiState.Success
 
-    // Open: copy the card, move the WebView up here, let the scene take over.
+    // Open: copy the card, move the WebView up here, let the scene take over. The request is
+    // cleared only at the end: clearing it first restarted this effect and cancelled the
+    // open at its first suspension, so a tap did nothing.
     LaunchedEffect(openRequest) {
         val rect = openRequest ?: return@LaunchedEffect
+        if (view3d != null && success != null && state.phase == ShowcaseDetailState.Phase.Closed) {
+            state.cover = activity?.let { copyWindow(it, rect) }
+            state.cardRect = rect
+            state.item = 0
+            state.phase = ShowcaseDetailState.Phase.Opening
+            state.hosted = true
+        }
         onOpenHandled()
-        if (view3d == null || success == null || state.phase != ShowcaseDetailState.Phase.Closed) return@LaunchedEffect
-        state.cover = activity?.let { copyWindow(it, rect) }
-        state.cardRect = rect
-        state.item = 0
-        state.phase = ShowcaseDetailState.Phase.Opening
-        state.hosted = true
     }
     if (state.phase == ShowcaseDetailState.Phase.Closed || view3d == null || success == null) return
 
@@ -278,22 +281,19 @@ fun ShowcaseDetailOverlay(
             .fillMaxSize()
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } } // the home screen below is not touchable
     ) {
-        var started by remember { mutableStateOf(false) }
         if (state.hosted) {
             AndroidView(
                 factory = { view3d.also { (it.parent as? ViewGroup)?.removeView(it) } },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned { c ->
-                        // Once the WebView is full screen, tell the scene where the card was.
-                        if (!started && c.size.width > 0 && view3d.isAttachedToWindow) {
-                            started = true
-                            val d = density.density
-                            val r = state.cardRect
-                            view3d.openDetail(r.left / d, r.top / d, r.width / d, r.height / d, c.size.width / d, c.size.height / d, itemsJson)
-                        }
-                    }
+                modifier = Modifier.fillMaxSize()
             )
+            // Once the WebView is attached and full size, tell the scene where the card was.
+            LaunchedEffect(Unit) {
+                var tries = 0
+                while ((!view3d.isAttachedToWindow || view3d.width == 0) && tries < 60) { delay(16); tries++ }
+                val d = density.density
+                val r = state.cardRect
+                view3d.openDetail(r.left / d, r.top / d, r.width / d, r.height / d, view3d.width / d, view3d.height / d, itemsJson)
+            }
         }
         state.cover?.let { img ->
             val r = state.cardRect

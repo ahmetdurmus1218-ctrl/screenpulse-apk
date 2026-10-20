@@ -581,8 +581,13 @@ function frustumOfDetail() {
 // Moves the phone, camera framing and stage between the card and the detail view; returns
 // the eased amount (0 = card, 1 = detail).
 function detailFrame(t) {
-  if (detail.waiting && Math.abs(window.innerWidth - detail.vw) < 3 && Math.abs(window.innerHeight - detail.vh) < 3) {
-    detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+  if (detail.waiting) {
+    const sized = Math.abs(window.innerWidth - detail.vw) < 3 && Math.abs(window.innerHeight - detail.vh) < 3;
+    // Normally the page has its new size within a frame or two; never wait for ever.
+    if (sized || performance.now() - detail.askedAt > 450) {
+      detail.vw = window.innerWidth; detail.vh = window.innerHeight;
+      detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+    }
   }
   if (!detail.on) return 0;
   const now = performance.now();
@@ -635,6 +640,7 @@ let firstFrameSent = false;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   if (detail.returning && !detail.on) { detail.returning = false; cardFramePending = true; }
+  if (detail.on) { detail.vw = w; detail.vh = h; } // a late resize while the view is open
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // Keep the whole phone readable on narrow/tall stages too.
@@ -706,7 +712,7 @@ window.Showcase = {
     detail.rect = rect; detail.vw = vw; detail.vh = vh;
     detail.items = items || [];
     detail.item = 0; detail.yawFrom = detail.yawTo = ITEM_YAW[0]; detail.turnStart = 0; detail.swapped = true;
-    detail.closing = false; detail.waiting = true;
+    detail.closing = false; detail.waiting = true; detail.askedAt = performance.now();
   },
   selectItem(k) {
     if (!detail.on || k === detail.item) return;
