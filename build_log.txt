@@ -10,8 +10,8 @@ For more details see https://docs.gradle.org/9.3.1/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
 Calculating task graph as no cached configuration is available for tasks: assembleDebug
-> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 
@@ -20,22 +20,18 @@ File google-services.json is missing.
 The Google Services Plugin cannot function without it.
 Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/Debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/google-services.json
 
-> Task :app:generateDebugResources
 > Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugAssets
 > Task :app:processDebugNavigationResources
-> Task :app:parseDebugLocalResources
-> Task :app:compressDebugAssets
-> Task :app:desugarDebugFileDependencies
-> Task :app:generateDebugRFile
-> Task :app:mapDebugSourceSetPaths
-> Task :app:checkDebugAarMetadata
-> Task :app:compileDebugNavigationResources
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
 > Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:parseDebugLocalResources
+> Task :app:mergeDebugAssets
+> Task :app:generateDebugRFile
+> Task :app:compressDebugAssets
 > Task :app:kspDebugKotlin
 
 Exception in thread "AWT-EventQueue-0" java.lang.NullPointerException: Cannot invoke "ksp.com.intellij.openapi.application.Application.getService(java.lang.Class)" because the return value of "ksp.com.intellij.openapi.application.ApplicationManager.getApplication()" is null
@@ -55,7 +51,14 @@ Exception in thread "AWT-EventQueue-0" java.lang.NullPointerException: Cannot in
 	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
 	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:90)
 
-> Task :app:mergeDebugResources
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
 > Task :app:mergeExtDexDebug
 > Task :app:compileDebugKotlin
@@ -71,6 +74,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeDebugResources
 > Task :app:processDebugResources
 
 > Task :app:compileDebugKotlin
@@ -102,8 +106,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792518924573.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792519203239.json
 
-BUILD SUCCESSFUL in 3m 47s
+BUILD SUCCESSFUL in 4m 15s
 39 actionable tasks: 39 executed
 Configuration cache entry stored.
