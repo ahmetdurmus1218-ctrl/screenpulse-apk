@@ -248,7 +248,8 @@ fun DashboardContent(
     notificationMode: String = "off",
     onSetNotificationMode: (String) -> Unit = {}
 ) {
-    var visible by remember { mutableStateOf(false) }
+    // No fade-in when the ring transition brings the page back: it is already revealing it.
+    var visible by remember { mutableStateOf(returningFromAnalytics) }
     LaunchedEffect(Unit) { visible = true }
 
     val context = LocalContext.current

@@ -306,10 +306,10 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                     DashboardScreen(
                         viewModel = viewModel,
                         onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
-                        // Tap on the showcase phone: it dives into its screen, then the ring
-                        // covers the page from that point and opens onto Analytics.
+                        // Tap on the showcase phone: it dives into its screen, then one ring
+                        // spreads from that point with Analytics already behind it.
                         onOpenAnalytics = { origin ->
-                            if (!ring.active) scope.launch {
+                            if (!ring.busy) scope.launch {
                                 ringOrigin = origin
                                 ring.run(origin, approachMs = 420L, reducedMotion = reducedMotion) {
                                     enteredByRing = true
@@ -326,7 +326,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 }
                 composable(ScreenRoute.CHARTS.route) {
                     // Back after opening it from the phone: the same ring, back to the phone.
-                    BackHandler(enabled = enteredByRing && !ring.active) {
+                    BackHandler(enabled = enteredByRing && !ring.busy) {
                         scope.launch {
                             ring.run(ringOrigin, approachMs = 0L, reducedMotion = reducedMotion) {
                                 enteredByRing = false

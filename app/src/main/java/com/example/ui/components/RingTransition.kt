@@ -1,40 +1,60 @@
 package com.example.ui.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.view.PixelCopy
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
@@ -42,53 +62,71 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * The scene change of Kan Haritası (apps/web/src/explore/SceneDirector.tsx), brought over
- * as faithfully as possible: after a short approach (the 3D phone dives into its screen,
- * like the camera diving into an organ) a dark, grainy cover spreads from the tapped point
- * behind a glowing ring of cell-like grains, the page changes behind it, and the ring opens
- * again from the same point onto the new page, whose panels then flicker in ([HoloIn]).
+ * Scene change between the showcase phone and Analytics, in the visual language of Kan
+ * Haritası's SceneDirector (Codrops "radial noise"): the 3D phone first dives into its
+ * screen, then ONE ring with a noisy edge, a smoky dark band and glowing cell-like grains
+ * spreads from the tapped point; ahead of it is the old page, behind it already the new one.
  *
- * Same maths as the WebGL shader (value-noise fbm edge, gaussian band, cells, grain, the
- * near-black base in either theme, linear → sRGB), evaluated on the CPU into a low-res
- * bitmap that is drawn scaled up. That looks the same on every phone; a RuntimeShader would
- * need Android 13 and could fail to compile on some GPUs.
+ * The old page is a full-resolution copy of the screen (PixelCopy, so the 3D WebView is in
+ * it too) and the new page is live, so both stay sharp; only the soft band is computed on
+ * the CPU at 1/[RingField.SCALE] resolution (same maths as the WebGL shader) and scaled up.
+ * Without PixelCopy (Android 7) the pages simply cross-fade.
  */
 @Stable
 class RingTransitionState {
     var active by mutableStateOf(false)
         private set
-    internal val progress = Animatable(0f) // 0..1 covering, 1..2 opening (eased per half)
+    /** From the tap until the ring has finished (including the approach). */
+    var busy by mutableStateOf(false)
+        private set
+    internal val progress = Animatable(0f) // 0 = all old page, 1 = all new page
     internal var origin by mutableStateOf(Offset.Zero) // root (window) pixels
-    internal var simple = false
-    /** When the new page was revealed (uptime ms), for [HoloIn]; 0 = no entrance to play. */
+    internal var snapshot: ImageBitmap? = null
+    /** Copies what the overlay's area shows right now; set by [RingTransitionOverlay]. */
+    internal var capture: (suspend () -> Bitmap?)? = null
+    /** When the new page appeared (uptime ms), for [HoloIn]; 0 = no entrance to play. */
     var revealedAt by mutableLongStateOf(0L)
         private set
 
-    /** Approach → cover → [onSwap] (page changes while hidden) → hold → reveal. */
+    /** Approach (the phone dives) → copy the old page → [onSwap] → the ring reveals. */
     suspend fun run(origin: Offset, approachMs: Long, reducedMotion: Boolean, onSwap: () -> Unit) {
-        if (active) return
+        // A second tap during the approach must not start a second transition.
+        if (busy) return
+        busy = true
+        try {
+            play(origin, approachMs, reducedMotion, onSwap)
+        } finally {
+            busy = false
+        }
+    }
+
+    private suspend fun play(origin: Offset, approachMs: Long, reducedMotion: Boolean, onSwap: () -> Unit) {
         this.origin = origin
-        simple = reducedMotion
+        if (approachMs > 0) delay(if (reducedMotion) minOf(120L, approachMs) else approachMs)
+        val shot = if (reducedMotion) null else capture?.invoke()
+        if (shot == null) { // plain navigation with the normal fade
+            onSwap()
+            return
+        }
+        snapshot = shot.asImageBitmap()
         progress.snapTo(0f)
         active = true
         try {
-            delay(if (reducedMotion) minOf(150L, approachMs) else approachMs)
-            progress.animateTo(1f, tween(if (reducedMotion) 220 else COVER_MS, easing = LinearEasing))
+            withFrameNanos { } // the copy is on screen, identical to the page under it
             onSwap()
             revealedAt = android.os.SystemClock.uptimeMillis()
-            // A few frames for the new page to compose and draw under the cover.
-            repeat(3) { withFrameNanos { } }
-            delay(120)
-            progress.animateTo(2f, tween(if (reducedMotion) 300 else REVEAL_MS, easing = LinearEasing))
+            withFrameNanos { }
+            progress.animateTo(1f, tween(RING_MS, easing = RingEasing))
         } finally {
             active = false
+            snapshot = null
             progress.snapTo(0f)
         }
     }
 
     companion object {
-        const val COVER_MS = 850 // as in SceneDirector
-        const val REVEAL_MS = 1000
+        const val RING_MS = 1000
+        private val RingEasing = CubicBezierEasing(0.45f, 0f, 0.2f, 1f)
     }
 }
 
@@ -104,6 +142,15 @@ fun rememberReducedMotion(): Boolean {
     }
 }
 
+private fun Context.findActivity(): Activity? {
+    var c: Context? = this
+    while (c is ContextWrapper) {
+        if (c is Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
 /**
  * Draws the transition over the area it is placed on (the pages, not the bottom bar) and
  * blocks touches while it runs. [color] is the ring's glow (sRGB).
@@ -112,11 +159,21 @@ fun rememberReducedMotion(): Boolean {
 fun RingTransitionOverlay(state: RingTransitionState, color: Color) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var topLeft by remember { mutableStateOf(Offset.Zero) }
-    val field by androidx.compose.runtime.produceState<RingField?>(null, size) {
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val field by produceState<RingField?>(null, size) {
         if (size.width > 0 && size.height > 0) {
-            delay(1500) // not while the app is starting up; until then a tap gets the short fade
+            delay(1500) // not while the app is starting up; until then a tap gets the plain fade
             value = withContext(Dispatchers.Default) { RingField.build(size) }
         }
+    }
+    val activity = LocalView.current.context.findActivity()
+    DisposableEffect(state, activity, field) {
+        val f = field
+        state.capture = if (activity == null || f == null || Build.VERSION.SDK_INT < 26) null else suspend {
+            val b = bounds
+            if (b.width < 1f || b.height < 1f) null else copyWindow(activity, b)
+        }
+        onDispose { state.capture = null }
     }
     Box(
         modifier = Modifier
@@ -124,15 +181,17 @@ fun RingTransitionOverlay(state: RingTransitionState, color: Color) {
             .onGloballyPositioned {
                 size = it.size
                 topLeft = it.positionInRoot()
+                bounds = it.boundsInWindow()
             }
     ) {
-        if (!state.active) return@Box
-        var time by remember { mutableStateOf(0f) }
+        val old = state.snapshot
+        val f = field
+        if (!state.active || old == null || f == null) return@Box
+        var time by remember { mutableFloatStateOf(0f) }
         LaunchedEffect(Unit) {
             val start = withFrameNanos { it }
             while (true) withFrameNanos { time = (it - start) / 1e9f }
         }
-        val f = field
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -142,44 +201,56 @@ fun RingTransitionOverlay(state: RingTransitionState, color: Color) {
                     }
                 }
         ) {
-            val p = state.progress.value
-            if (state.simple || f == null) {
-                // Short fade (animations off, or the noise field not ready yet).
-                val a = if (p <= 1f) p else 2f - p
-                drawRect(Color(0xFF1B1F2B), alpha = a.coerceIn(0f, 1f))
-                return@Canvas
-            }
             val o = state.origin - topLeft
-            f.render(easeInOut(p), time, o.x / this.size.width, o.y / this.size.height, color)
-            drawImage(
-                f.image,
-                srcSize = IntSize(f.w, f.h),
-                dstOffset = IntOffset.Zero,
-                dstSize = IntSize(this.size.width.toInt(), this.size.height.toInt()),
-                filterQuality = FilterQuality.Low
-            )
+            f.render(state.progress.value, time, o.x / size.width, o.y / size.height, color)
+            val full = IntSize(size.width.toInt(), size.height.toInt())
+            // The old page, with the ring's hole cut out of it…
+            drawIntoCanvas { canvas ->
+                canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+                drawImage(old, dstSize = full, filterQuality = FilterQuality.Low)
+                drawImage(f.mask, srcSize = IntSize(f.w, f.h), dstSize = full, blendMode = BlendMode.DstIn, filterQuality = FilterQuality.Low)
+                canvas.restore()
+            }
+            // …and the smoky band with its glowing grains along the edge.
+            drawImage(f.band, srcSize = IntSize(f.w, f.h), dstOffset = IntOffset.Zero, dstSize = full, filterQuality = FilterQuality.Low)
         }
     }
 }
 
-/** 0..1 and 1..2 eased separately (cubic in-out), like SceneDirector's easeInOut. */
-private fun easeInOut(p: Float): Float {
-    val half = if (p <= 1f) p else p - 1f
-    val e = if (half < 0.5f) 4f * half * half * half else 1f - (-2f * half + 2f).pow(3) / 2f
-    return if (p <= 1f) e else 1f + e
+private suspend fun copyWindow(activity: Activity, bounds: Rect): Bitmap? {
+    if (Build.VERSION.SDK_INT < 26) return null
+    val rect = android.graphics.Rect(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt())
+    val bitmap = try {
+        Bitmap.createBitmap(rect.width(), rect.height(), Bitmap.Config.ARGB_8888)
+    } catch (_: Throwable) {
+        return null
+    }
+    return suspendCancellableCoroutine { cont ->
+        try {
+            PixelCopy.request(activity.window, rect, bitmap, { result ->
+                if (cont.isActive) cont.resume(if (result == PixelCopy.SUCCESS) bitmap else null)
+            }, Handler(Looper.getMainLooper()))
+        } catch (_: Throwable) {
+            if (cont.isActive) cont.resume(null)
+        }
+    }
 }
 
 /**
  * Precomputed noise for one page size, at 1/[SCALE] resolution: the fbm that roughens the
- * ring's edge, a few frames of the cell grains (cycled), and film grain.
+ * ring's edge, a few frames of the cell grains (cycled), and film grain. [render] fills
+ * [mask] (where the old page still shows) and [band] (the ring itself).
  */
 internal class RingField private constructor(val w: Int, val h: Int, private val aspect: Float) {
     private val n = FloatArray(w * h)
-    private val cells = Array(CELL_FRAMES) { FloatArray(w * h) }
-    private val grain = Array(GRAIN_FRAMES) { FloatArray(w * h) }
-    private val pixels = IntArray(w * h)
-    private val bitmap: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    val image = bitmap.asImageBitmap()
+    private val cells = Array(CELL_FRAMES) { ByteArray(w * h) }
+    private val grain = Array(GRAIN_FRAMES) { ByteArray(w * h) }
+    private val maskPx = IntArray(w * h)
+    private val bandPx = IntArray(w * h)
+    private val maskBitmap: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    private val bandBitmap: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val mask = maskBitmap.asImageBitmap()
+    val band = bandBitmap.asImageBitmap()
 
     // p in the shader's units: x from -aspect to aspect, y from -1 to 1 (y down here).
     private fun px(i: Int) = ((i + 0.5f) / w * 2f - 1f) * aspect
@@ -192,29 +263,27 @@ internal class RingField private constructor(val w: Int, val h: Int, private val
             val y = py(j)
             n[k] = fbm(x * 2.6f, y * 2.6f, 0f)
             for (c in 0 until CELL_FRAMES) {
-                val v = vnoise(x * 42f, y * 42f, c * 0.35f)
-                cells[c][k] = smoothstep(0.58f, 0.72f, v)
+                cells[c][k] = (smoothstep(0.6f, 0.78f, vnoise(x * 30f, y * 30f, c * 0.4f)) * 255f).toInt().toByte()
             }
             for (g in 0 until GRAIN_FRAMES) {
                 val s = kotlin.math.sin((i * 12.9898f + j * 78.233f + g * 17.13f).toDouble()) * 43758.5453
-                grain[g][k] = (s - floor(s)).toFloat() - 0.5f
+                grain[g][k] = (((s - floor(s)).toFloat()) * 255f).toInt().toByte()
             }
         }
     }
 
-    /** [p] eased progress 0..2; origin as fractions of the page; [color] sRGB. */
+    /** [p] eased progress 0..1; origin as fractions of the page; [color] sRGB. */
     fun render(p: Float, time: Float, originX: Float, originY: Float, color: Color) {
         val ox = (originX * 2f - 1f) * aspect
         val oy = originY * 2f - 1f
-        val farX = (kotlin.math.abs(originX * 2f - 1f) + 1f) * aspect
-        val farY = kotlin.math.abs(originY * 2f - 1f) + 1f
+        val farX = (abs(originX * 2f - 1f) + 1f) * aspect
+        val farY = abs(originY * 2f - 1f) + 1f
         val maxD = sqrt(farX * farX + farY * farY) + 0.7f
-        val covering = p <= 1f
-        val front = (if (covering) p else p - 1f) * maxD
+        val front = p * maxD
+        // The accent, lifted a little towards white; kept soft so the ring reads as glowing
+        // smoke rather than a band of white blocks.
         val cr = toLinear(color.red); val cg = toLinear(color.green); val cb = toLinear(color.blue)
-        // The ring burns towards white (Kan Haritası's ring reads as white-hot grains with a
-        // tint of the accent); the cover stays a near-neutral dark grain.
-        val wr = cr + (1f - cr) * 0.45f; val wg = cg + (1f - cg) * 0.45f; val wb = cb + (1f - cb) * 0.45f
+        val wr = cr + (1f - cr) * 0.2f; val wg = cg + (1f - cg) * 0.2f; val wb = cb + (1f - cb) * 0.2f
         val cellFrame = cells[((time * 6f).toInt()) % CELL_FRAMES]
         val grainFrame = grain[((time * 24f).toInt()) % GRAIN_FRAMES]
         for (j in 0 until h) {
@@ -222,33 +291,35 @@ internal class RingField private constructor(val w: Int, val h: Int, private val
             for (i in 0 until w) {
                 val k = j * w + i
                 val dx = px(i) - ox
-                val d = sqrt(dx * dx + dy * dy)
-                val nn = n[k]
-                val edge = d + (nn - 0.5f) * 0.6f
-                val covered = if (covering) 1f - smoothstep(front - 0.06f, front, edge) else smoothstep(front - 0.06f, front, edge)
-                val bx = (edge - front) / 0.085f
-                val band = if (bx > -4f && bx < 4f) exp(-bx * bx) else 0f
-                val alpha = max(covered, band * 0.95f).coerceIn(0f, 1f)
-                if (alpha <= 0.003f) { pixels[k] = 0; continue }
-                val glow = band * (0.55f + 1.1f * cellFrame[k])
-                val tint = 0.05f * nn * covered
-                val g = grainFrame[k] * 0.035f
-                val r = BASE_R + cr * tint + wr * glow + g
-                val gg = BASE_G + cg * tint + wg * glow + g
-                val b = BASE_B + cb * tint + wb * glow + g
+                val edge = sqrt(dx * dx + dy * dy) + (n[k] - 0.5f) * 0.6f
+                val rel = edge - front
+                // Old page: everything the ring has not reached yet.
+                val old = if (rel >= 0f) 1f else if (rel <= -0.06f) 0f else smoothstep(-0.06f, 0f, rel)
+                maskPx[k] = (old * 255f + 0.5f).toInt() shl 24
+                val bx = rel / 0.085f
+                if (bx <= -4f || bx >= 4f) { bandPx[k] = 0; continue }
+                val bandV = exp(-bx * bx)
+                val glow = bandV * (0.4f + 0.6f * ((cellFrame[k].toInt() and 0xFF) / 255f))
+                val g = (((grainFrame[k].toInt() and 0xFF) / 255f) - 0.5f) * 0.035f
+                val a = (bandV * 0.85f + glow * 0.1f).coerceIn(0f, 1f)
+                if (a <= 0.004f) { bandPx[k] = 0; continue }
+                val r = BASE_R + wr * glow + g
+                val gg = BASE_G + wg * glow + g
+                val b = BASE_B + wb * glow + g
                 // sRGB, like the WebGL output with colorspace_fragment (setPixels premultiplies).
-                val a8 = (alpha * 255f + 0.5f).toInt()
-                pixels[k] = (a8 shl 24) or (toSrgb8(r) shl 16) or (toSrgb8(gg) shl 8) or toSrgb8(b)
+                bandPx[k] = ((a * 255f + 0.5f).toInt() shl 24) or (toSrgb8(r) shl 16) or (toSrgb8(gg) shl 8) or toSrgb8(b)
             }
         }
-        bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
-        bitmap.prepareToDraw()
+        maskBitmap.setPixels(maskPx, 0, w, 0, 0, w, h)
+        bandBitmap.setPixels(bandPx, 0, w, 0, 0, w, h)
+        maskBitmap.prepareToDraw()
+        bandBitmap.prepareToDraw()
     }
 
     companion object {
-        private const val SCALE = 5
-        private const val CELL_FRAMES = 6
-        private const val GRAIN_FRAMES = 4
+        const val SCALE = 3
+        private const val CELL_FRAMES = 4
+        private const val GRAIN_FRAMES = 2
         // vec3(0.012, 0.016, 0.028), linear: the shader's base colour.
         private const val BASE_R = 0.012f
         private const val BASE_G = 0.016f
@@ -300,33 +371,25 @@ internal class RingField private constructor(val w: Int, val h: Int, private val
 val LocalRingReveal = staticCompositionLocalOf { 0L }
 
 /**
- * A panel of the page the ring opens onto: it flickers in like Kan Haritası's holographic
- * panels (kh-holo-in: rises a little, brightens, dips, settles), one after another by
- * [order]. Only right after a ring transition; otherwise it simply shows.
+ * A panel of the page the ring opens onto: it settles in with a short rise as the ring
+ * passes, one after another by [order]. Only right after a ring transition; otherwise it
+ * simply shows. (No flicker: with the ring already moving, a second blink read as the
+ * transition playing twice.)
  */
 @Composable
 fun HoloIn(order: Int, content: @Composable () -> Unit) {
     val revealedAt = LocalRingReveal.current
-    val fresh = revealedAt > 0 && android.os.SystemClock.uptimeMillis() - revealedAt < 1500
+    val fresh = revealedAt > 0 && android.os.SystemClock.uptimeMillis() - revealedAt < 1200
     val k = remember { Animatable(if (fresh) 0f else 1f) }
     if (fresh) LaunchedEffect(Unit) {
-        delay(180L + order * 90L) // the ring reaches it, then the next one
-        k.animateTo(1f, tween(420, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.9f, 0.2f, 1f)))
+        delay(120L + order * 70L)
+        k.animateTo(1f, tween(520, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)))
     }
     Box(
         modifier = Modifier.graphicsLayer {
             val t = k.value
-            // kh-holo-in keyframes: 0 → .35, 35% → .85, 50% → .4, 65% → 1.
-            alpha = when {
-                t < 0.35f -> 0f + (0.85f - 0f) * (t / 0.35f)
-                t < 0.5f -> 0.85f + (0.4f - 0.85f) * ((t - 0.35f) / 0.15f)
-                t < 0.65f -> 0.4f + (1f - 0.4f) * ((t - 0.5f) / 0.15f)
-                else -> 1f
-            }
-            translationY = (1f - t) * 6.dp.toPx()
-            val s = 0.96f + 0.04f * t
-            scaleX = s
-            scaleY = s
+            alpha = 0.55f + 0.45f * t
+            translationY = (1f - t) * 14.dp.toPx()
         }
     ) { content() }
 }
