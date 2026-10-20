@@ -57,7 +57,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
 
     fun attach() {
         (view.parent as? ViewGroup)?.removeView(view)
-        container.addView(view, FrameLayout.LayoutParams(1, 1))
+        // Full size until the card places it: a page laid out at 1x1 px picked a zoom it kept.
+        container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view.visibility = View.INVISIBLE
         scope.launch { view.detailEvents.collect { onEvent(it) } }
     }

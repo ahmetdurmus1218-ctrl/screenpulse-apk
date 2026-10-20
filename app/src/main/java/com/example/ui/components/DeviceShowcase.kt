@@ -576,6 +576,14 @@ class Showcase3DView(context: Context) : WebView(context) {
         overScrollMode = OVER_SCROLL_NEVER
         settings.javaScriptEnabled = true
         settings.allowContentAccess = false
+        // One CSS px = one dp, always: no page zoom, and no text zoom from a large system
+        // font size (the page sizes its own type). The page was showing ~3x too big.
+        settings.textZoom = 100
+        settings.setSupportZoom(false)
+        settings.builtInZoomControls = false
+        settings.displayZoomControls = false
+        settings.useWideViewPort = true
+        settings.loadWithOverviewMode = false
         addJavascriptInterface(Bridge(), "AndroidShowcase")
         // If the page's renderer dies (GPU driver trouble), the app must not die with it:
         // drop the 3D view and let the flat phone stand in.
