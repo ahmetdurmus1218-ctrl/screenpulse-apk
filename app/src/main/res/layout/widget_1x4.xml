@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="%100"
+            android:text="96"
             android:textColor="#F1F4FA"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Ekran"
+            android:text="@string/w_screen"
             android:textColor="#AAB3C8"
             android:textSize="10.5sp" />
 
@@ -44,7 +44,7 @@
             android:id="@+id/widget_sot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="40dk"
+            android:text="@string/label_screen_on"
             android:textColor="#7EA2FF"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -55,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Şarjdan"
+            android:text="@string/w_since"
             android:textColor="#AAB3C8"
             android:textSize="10.5sp" />
 
@@ -63,7 +63,7 @@
             android:id="@+id/widget_since"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1sa 30dk"
+            android:text="@string/label_since_charge"
             android:textColor="#F1F4FA"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -75,7 +75,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Döngü\n~68"
+            android:text="@string/metric_est_cycles"
             android:textColor="#AAB3C8"
             android:textSize="10.5sp"
             android:maxLines="2" />

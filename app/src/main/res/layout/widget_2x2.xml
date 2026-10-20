@@ -38,7 +38,7 @@
                 android:id="@+id/widget_battery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="%100"
+                android:text="96"
                 android:textColor="#F1F4FA"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="2dp"
-                android:text="· 1sa 30dk"
+                android:text="@string/label_since_charge"
                 android:textColor="#AAB3C8"
                 android:textSize="11sp"
                 android:maxLines="1" />
@@ -59,7 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:text="Tahmini döngü ~68"
+            android:text="@string/metric_est_cycles"
             android:textColor="#7F8AA6"
             android:textSize="10.5sp"
             android:maxLines="1" />

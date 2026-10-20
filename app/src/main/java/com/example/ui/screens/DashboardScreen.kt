@@ -35,6 +35,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.example.i18n.Fmt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -182,7 +184,7 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
             )
             Image(
                 painter = painterResource(id = R.drawable.img_permission_pulse_1783019355690),
-                contentDescription = "Kullanım İzni Görseli",
+                contentDescription = stringResource(R.string.perm_image_desc),
                 modifier = Modifier
                     .size(148.dp)
                     .clip(RoundedCornerShape(36.dp))
@@ -191,20 +193,20 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
         }
         Spacer(modifier = Modifier.height(20.dp))
         StatusChip(
-            text = "Yalnızca cihazınızda",
+            text = stringResource(R.string.perm_on_device),
             color = MaterialTheme.colorScheme.primary,
             icon = Icons.Outlined.Lock
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Kullanım Erişimi Gerekli",
+            text = stringResource(R.string.perm_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "ScreenPulse; ekran açık kalma süresini, pil sağlığını ve uygulama kullanım verilerini güvenli Android sistem API'leri ile yalnızca cihazınızda takip eder. Hiçbir kişisel veri cihazınızdan dışarı çıkmaz.",
+            text = stringResource(R.string.perm_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -219,7 +221,7 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
         ) {
             Icon(imageVector = Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text("İzin Ver", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.action_allow), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
     }
@@ -243,8 +245,45 @@ fun DashboardContent(
     LaunchedEffect(Unit) { visible = true }
 
     val context = LocalContext.current
-    val identity by produceState(initialValue = remember { DeviceIdentity.quick() }) {
+    var nameVersion by remember { mutableIntStateOf(0) } // bumped when the name is edited
+    var editingName by remember { mutableStateOf(false) }
+    var choosingLanguage by remember { mutableStateOf(false) }
+    if (choosingLanguage) {
+        LanguageDialog(
+            current = remember { com.example.i18n.AppLanguage.get(context) },
+            onSelect = { tag ->
+                choosingLanguage = false
+                if (tag != com.example.i18n.AppLanguage.get(context)) {
+                    com.example.i18n.AppLanguage.set(context, tag)
+                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+                    // Re-created activity picks the language up in attachBaseContext.
+                    context.findActivity()?.recreate()
+                }
+            },
+            onDismiss = { choosingLanguage = false }
+        )
+    }
+    val identity by produceState(initialValue = remember { DeviceIdentity.quick() }, nameVersion) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
+    }
+    if (editingName) {
+        DeviceNameDialog(
+            current = identity,
+            isCustom = remember { DeviceIdentity.hasCustomName(context) },
+            onSave = { brand, model ->
+                DeviceIdentity.setCustomName(context, brand, model)
+                nameVersion++
+                editingName = false
+                com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+            },
+            onReset = {
+                DeviceIdentity.clearCustomName(context)
+                nameVersion++
+                editingName = false
+                com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+            },
+            onDismiss = { editingName = false }
+        )
     }
     val showcase3d = com.example.ui.components.rememberShowcase3D()
     // How far the showcase has scrolled off the top (0 → 1), read by its animation layers.
@@ -268,7 +307,7 @@ fun DashboardContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
         ) {
-            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh) }
+            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh, onLanguage = { choosingLanguage = true }) }
             item { WidgetDiagnosticBanner() }
             // The person's own phone with the "since last charge" ring on its screen
             // (replaces the old ring card; battery % and time since charge moved in too).
@@ -283,7 +322,8 @@ fun DashboardContent(
                     screenOffMs = state.screenOffTimeMs,
                     scrollProgress = showcaseProgress,
                     view3d = showcase3d,
-                    isDark = isDarkTheme
+                    isDark = isDarkTheme,
+                    onEditName = { editingName = true }
                 )
             }
             item { TwoStatCardsRow(state) }
@@ -301,7 +341,7 @@ fun DashboardContent(
             item { WidgetPreviewsSection(state, isDarkTheme) }
             item {
                 Text(
-                    "© 2026 ScreenPulseDev — Tüm hakları saklıdır",
+                    stringResource(R.string.footer_copyright),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     textAlign = TextAlign.Center,
@@ -314,15 +354,111 @@ fun DashboardContent(
     }
 }
 
+private fun android.content.Context.findActivity(): android.app.Activity? {
+    var c: android.content.Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
+/** The app's language, independent of the phone's (AppLanguage); each in its own name. */
+@Composable
+private fun LanguageDialog(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.language_title)) },
+        text = {
+            androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                items(com.example.i18n.AppLanguage.options.size) { index ->
+                    val (tag, name) = com.example.i18n.AppLanguage.options[index]
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelect(tag) }
+                            .padding(vertical = 10.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = tag == current, onClick = { onSelect(tag) })
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (tag.isEmpty()) stringResource(R.string.language_system) else name,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
+}
+
+/** Lets the person type their phone's real brand and model when detection is off. */
+@Composable
+private fun DeviceNameDialog(
+    current: DeviceIdentity,
+    isCustom: Boolean,
+    onSave: (brand: String, model: String) -> Unit,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var brand by remember { mutableStateOf(current.brand) }
+    var model by remember { mutableStateOf(current.model) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.device_name_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.device_name_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = brand,
+                    onValueChange = { brand = it.take(24) },
+                    label = { Text(stringResource(R.string.device_name_brand)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = model,
+                    onValueChange = { model = it.take(32) },
+                    label = { Text(stringResource(R.string.device_name_model)) },
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(brand, model) },
+                enabled = brand.isNotBlank()
+            ) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            Row {
+                if (isCustom) {
+                    TextButton(onClick = onReset) { Text(stringResource(R.string.device_name_auto)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
+    )
+}
+
 @Composable
 private fun DashboardHeader(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onLanguage: () -> Unit
 ) {
     // Purely presentational: today's date as a small overline above the wordmark.
     val today = remember {
-        SimpleDateFormat("EEEE, d MMMM", Locale("tr")).format(Date())
+        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
             .replaceFirstChar { it.uppercase() }
     }
     Row(
@@ -366,14 +502,20 @@ private fun DashboardHeader(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton(
+                icon = Icons.Outlined.Language,
+                contentDescription = stringResource(R.string.language_title),
+                onClick = onLanguage
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            RoundIconButton(
                 icon = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                contentDescription = if (isDarkTheme) "Açık temaya geç" else "Koyu temaya geç",
+                contentDescription = stringResource(if (isDarkTheme) R.string.theme_to_light else R.string.theme_to_dark),
                 onClick = onToggleTheme
             )
             Spacer(modifier = Modifier.width(10.dp))
             RoundIconButton(
                 icon = Icons.Default.Refresh,
-                contentDescription = "Yenile",
+                contentDescription = stringResource(R.string.action_refresh),
                 onClick = onRefresh
             )
         }
@@ -389,16 +531,16 @@ private fun RoundIconButton(icon: ImageVector, contentDescription: String, onCli
 private fun TwoStatCardsRow(state: MainUiState.Success) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StatCard(
-            title = "Ekran Kapalı Süresi",
+            title = stringResource(R.string.screen_off_time),
             value = formatTime(state.screenOffTimeMs),
             icon = Icons.Outlined.VisibilityOff,
             modifier = Modifier.weight(1f),
             accentColor = PulseViolet
         )
         StatCard(
-            title = "Kilit Açma",
+            title = stringResource(R.string.unlocks),
             value = "${state.unlockCount}",
-            subtitle = "Açılış",
+            subtitle = stringResource(R.string.unlocks_unit),
             icon = Icons.Outlined.LockOpen,
             modifier = Modifier.weight(1f),
             accentColor = PulseAmber
@@ -411,7 +553,7 @@ private fun MostUsedAppsCard(state: MainUiState.Success, onNavigateToApps: () ->
     DashboardSectionCard {
         SectionHeader(
             icon = Icons.Outlined.Apps,
-            title = "En Çok Kullanılan Uygulamalar",
+            title = stringResource(R.string.most_used_apps),
             trailing = {
                 Row(
                     modifier = Modifier
@@ -422,7 +564,7 @@ private fun MostUsedAppsCard(state: MainUiState.Success, onNavigateToApps: () ->
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Tümünü Gör",
+                        stringResource(R.string.see_all),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -486,7 +628,7 @@ private fun MostUsedAppRow(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = String.format(Locale.getDefault(), "Toplamın %%%.1f'i", percentage),
+                text = stringResource(R.string.share_of_total, percentage),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -499,7 +641,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
     DashboardSectionCard {
         SectionHeader(
             icon = Icons.Outlined.BatteryChargingFull,
-            title = "Pil Bilgisi",
+            title = stringResource(R.string.battery_info),
             accent = PulseGreen,
             trailing = {
                 Box(
@@ -512,7 +654,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Yenile",
+                        contentDescription = stringResource(R.string.action_refresh),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -536,7 +678,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Text(
-                        text = "${state.batteryInfo.percentage}%",
+                        text = Fmt.percent(LocalContext.current, state.batteryInfo.percentage),
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.onSurface
@@ -559,9 +701,9 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CompactStatRow("Sıcaklık", String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature))
-                CompactStatRow("Voltaj", String.format(Locale.getDefault(), "%.2f V", state.batteryInfo.voltage))
-                CompactStatRow("Pil Sağlığı", state.batteryInfo.health)
+                CompactStatRow(stringResource(R.string.temperature), String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature))
+                CompactStatRow(stringResource(R.string.voltage), String.format(Locale.getDefault(), "%.2f V", state.batteryInfo.voltage))
+                CompactStatRow(stringResource(R.string.battery_health), state.batteryInfo.health)
             }
         }
 
@@ -579,15 +721,15 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
             ) {
                 val unplugged = info.lastUnpluggedTimeMs
                 MetricTile(
-                    label = "Fişten çekilme",
+                    label = stringResource(R.string.metric_unplugged),
                     value = if (unplugged > 0) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(unplugged)) else "—",
-                    caption = if (unplugged > 0) "${formatTime((System.currentTimeMillis() - unplugged).coerceAtLeast(0L))} önce" else "bilinmiyor",
+                    caption = if (unplugged > 0) stringResource(R.string.metric_ago, formatTime((System.currentTimeMillis() - unplugged).coerceAtLeast(0L))) else stringResource(R.string.metric_unknown_lower),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 MetricTile(
-                    label = "Harcanan",
-                    value = "%${info.batteryUsedSinceCharge}",
-                    caption = "bu şarjda",
+                    label = stringResource(R.string.metric_used),
+                    value = Fmt.percent(LocalContext.current, info.batteryUsedSinceCharge),
+                    caption = stringResource(R.string.metric_this_charge),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
@@ -596,15 +738,15 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MetricTile(
-                    label = "Tahmini döngü",
+                    label = stringResource(R.string.metric_est_cycles),
                     value = "~${info.cycleCount}",
                     progress = info.cycleProgressPct / 100f,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 MetricTile(
-                    label = "Donanım döngüsü",
+                    label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
-                    caption = if (info.hardwareCycleCount >= 0) "telefonun verdiği" else "desteklenmiyor",
+                    caption = stringResource(if (info.hardwareCycleCount >= 0) R.string.metric_from_phone else R.string.metric_not_supported),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
@@ -617,7 +759,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Fişe takma sayısı",
+                    text = stringResource(R.string.metric_plug_ins),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -742,59 +884,6 @@ private fun DashboardSectionCard(content: @Composable ColumnScope.() -> Unit) {
 // ─────────────────────────────────────────────────────────────────────────
 
 @Composable
-fun GridBatteryMetrics(info: BatteryInfo) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem("Pil Tüketimi", "${info.batteryUsedSinceCharge}%", Icons.Outlined.TrendingDown, Modifier.weight(1f))
-            BatteryMetricItem("Sıcaklık", String.format(Locale.getDefault(), "%.1f°C", info.temperature), Icons.Outlined.Thermostat, Modifier.weight(1f))
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem("Voltaj", String.format(Locale.getDefault(), "%.2f V", info.voltage), Icons.Outlined.ElectricBolt, Modifier.weight(1f))
-            BatteryMetricItem("Pil Sağlığı", info.health, Icons.Outlined.HealthAndSafety, Modifier.weight(1f))
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Sağlık Döngüsü (Tahmini)",
-                "~${info.cycleCount} (sonraki: %${info.cycleProgressPct})",
-                Icons.Outlined.Cached,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Donanım Döngüsü",
-                if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "Desteklenmiyor",
-                Icons.Outlined.Memory,
-                Modifier.weight(1f)
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Fişe Takma Sayısı",
-                "${info.plugInCount}",
-                Icons.Outlined.Power,
-                Modifier.weight(1f)
-            )
-            val dateStr = if (info.lastUnpluggedTimeMs > 0) {
-                SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(info.lastUnpluggedTimeMs))
-            } else "Bilinmiyor"
-            BatteryMetricItem("Fişten Çekilme", dateStr, Icons.Outlined.Power, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-fun BatteryMetricItem(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.padding(4.dp), verticalAlignment = Alignment.Top) {
-        IconTile(icon = icon, tint = MaterialTheme.colorScheme.primary, size = 40.dp, iconSize = 19.dp, corner = 13.dp)
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
-}
-
-@Composable
 fun StatCard(
     title: String,
     value: String,
@@ -830,12 +919,7 @@ fun StatCard(
     }
 }
 
-fun formatTime(timeMs: Long): String {
-    val totalMinutes = (timeMs / 1000) / 60
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-    return if (hours > 0) "${hours}sa ${minutes}dk" else "${minutes}dk"
-}
+fun formatTime(timeMs: Long): String = com.example.i18n.Fmt.duration(timeMs)
 
 // ─────────────────────────────────────────────────────────────────────────
 // In-app "Widget Örnekleri" preview panel — shows what the real home-screen
@@ -852,7 +936,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
         val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
         if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path)?.asImageBitmap() else null
     }
-    val battery = "%${state.batteryInfo.percentage}"
+    val battery = Fmt.percent(context, state.batteryInfo.percentage)
     val sot = formatTime(state.screenOnTimeMs)
     val since = formatTime(state.timeSinceLastChargeMs)
     // Same colours as the real widgets, which follow the app theme.
@@ -872,7 +956,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     Column {
         SectionHeader(
             icon = Icons.Outlined.Widgets,
-            title = "Widget Örnekleri",
+            title = stringResource(R.string.widget_examples),
             accent = PulseViolet,
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 14.dp)
         )
@@ -890,8 +974,8 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.height(2.dp))
                         StageRing(isDark, state, 58.dp)
                         Spacer(Modifier.height(2.dp))
-                        Text("$battery · Şarjdan beri $since", color = stageDim, fontSize = 9.5.sp, maxLines = 1)
-                        Text("Tahmini döngü ~${state.batteryInfo.cycleCount}", color = stageCaption, fontSize = 8.5.sp, maxLines = 1)
+                        Text(stringResource(R.string.w_battery_since, battery, since), color = stageDim, fontSize = 9.5.sp, maxLines = 1)
+                        Text(stringResource(R.string.w_est_cycles_x, "~${state.batteryInfo.cycleCount}"), color = stageCaption, fontSize = 8.5.sp, maxLines = 1)
                     }
                     PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight())
                 }
@@ -899,15 +983,15 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
             item {
                 WidgetPreviewFrame(label = "4x4", width = 240.dp, height = 240.dp, isDark = isDark) {
                     Column(modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 14.dp)) {
-                        PreviewCaption("CİHAZINIZ", stageCaption)
+                        PreviewCaption(stringResource(R.string.showcase_caption), stageCaption)
                         Text(identity.brand, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
                         Text(identity.model, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
                         Spacer(Modifier.height(6.dp))
                         Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                         StageRing(isDark, state, 66.dp)
                         Spacer(Modifier.height(4.dp))
-                        Text("Kapalı ${formatTime(state.screenOffTimeMs)} · " + String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
-                        Text("Döngü ~${state.batteryInfo.cycleCount} · Fiş ${state.batteryInfo.plugInCount}", color = stageCaption, fontSize = 8.5.sp)
+                        Text(stringResource(R.string.w_off_temp, formatTime(state.screenOffTimeMs), state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
+                        Text(stringResource(R.string.w_cycles_short, "~${state.batteryInfo.cycleCount}", "${state.batteryInfo.plugInCount}"), color = stageCaption, fontSize = 8.5.sp)
                     }
                     PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = 20.dp, bottom = 20.dp).fillMaxHeight())
                 }
@@ -948,10 +1032,10 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.height(8.dp))
                         Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Spacer(Modifier.height(10.dp))
-                        Text("Ekran", color = stageDim, fontSize = 8.5.sp)
+                        Text(stringResource(R.string.w_screen), color = stageDim, fontSize = 8.5.sp)
                         Text(sot, color = stageBlue, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
                         Spacer(Modifier.height(10.dp))
-                        Text("Şarjdan", color = stageDim, fontSize = 8.5.sp)
+                        Text(stringResource(R.string.w_since), color = stageDim, fontSize = 8.5.sp)
                         Text(since, color = stageText, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
                     }
                 }
@@ -966,7 +1050,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Ekran açık $sot · Şarjdan beri $since", color = stageDim, fontSize = 9.sp, maxLines = 1)
+                            Text(stringResource(R.string.w_screen_on_since, sot, since), color = stageDim, fontSize = 9.sp, maxLines = 1)
                         }
                     }
                 }
@@ -981,7 +1065,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.width(6.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("$sot açık", color = stageBlue, fontSize = 9.sp, maxLines = 1)
+                            Text(stringResource(R.string.w_x_on, sot), color = stageBlue, fontSize = 9.sp, maxLines = 1)
                         }
                     }
                 }
@@ -1090,12 +1174,12 @@ private fun BackgroundMediaAccessCard() {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
             icon = Icons.Outlined.MusicNote,
-            title = "Arka Plan Medya Takibi",
+            title = stringResource(R.string.media_title),
             accent = Color(0xFFF472B6)
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            "YouTube, Spotify gibi uygulamaların ekran kapalıyken arka planda çalma süresini görmek için Bildirim Erişimi izni gerekir.",
+            stringResource(R.string.media_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1111,7 +1195,7 @@ private fun BackgroundMediaAccessCard() {
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    "İzin verildi — takip aktif",
+                    stringResource(R.string.media_granted),
                     style = MaterialTheme.typography.labelMedium,
                     color = PulseGreen,
                     fontWeight = FontWeight.Bold
@@ -1129,7 +1213,7 @@ private fun BackgroundMediaAccessCard() {
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
-                Text("İzin Ver", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_allow), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1151,21 +1235,21 @@ private fun LockScreenNotificationCard(
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
             icon = Icons.Outlined.Notifications,
-            title = "Kilit Ekranı Bildirimi",
+            title = stringResource(R.string.lock_title),
             accent = PulseAmber
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            "Pil % ve ekran açık süresini bildirim olarak gösterir. Cihazınızın bildirim ayarlarından kilit ekranı/AOD'de görünmesini açabilirsiniz.",
+            stringResource(R.string.lock_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(16.dp))
 
         val options = listOf(
-            Triple("off", "Kapalı", Icons.Outlined.NotificationsOff),
-            Triple("continuous", "Sürekli Açık", Icons.Outlined.Bolt),
-            Triple("periodic", "Periyodik", Icons.Outlined.Schedule)
+            Triple("off", stringResource(R.string.lock_off), Icons.Outlined.NotificationsOff),
+            Triple("continuous", stringResource(R.string.lock_continuous), Icons.Outlined.Bolt),
+            Triple("periodic", stringResource(R.string.lock_periodic), Icons.Outlined.Schedule)
         )
 
         SegmentedControl(
@@ -1178,14 +1262,14 @@ private fun LockScreenNotificationCard(
         if (currentMode == "continuous") {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Sürekli açık modda bildirim her zaman görünür kalır ve yaklaşık her dakika güncellenir.",
+                stringResource(R.string.lock_continuous_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else if (currentMode == "periodic") {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Periyodik modda bildirim yaklaşık 15 dakikada bir güncellenir, daha az pil kullanır.",
+                stringResource(R.string.lock_periodic_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1223,7 +1307,7 @@ private fun WidgetDiagnosticBanner() {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Widget güncellemesi hata verdi:",
+                    stringResource(R.string.widget_update_error),
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp

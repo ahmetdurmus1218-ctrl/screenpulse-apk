@@ -36,8 +36,41 @@ data class DeviceIdentity(
             return DeviceIdentity(brand, model, familyOf("${Build.MANUFACTURER} ${Build.BRAND}".lowercase()), "Android ${Build.VERSION.RELEASE}")
         }
 
-        /** Reads system properties (may spawn getprop) — call off the main thread. */
+        private const val PREFS = "device_identity"
+        @Volatile private var autoCache: DeviceIdentity? = null
+
+        /** The person's own name for their phone, used instead of the detected one
+         *  everywhere (home screen, widgets) — for models the lists don't know right. */
+        fun setCustomName(context: Context, brand: String, model: String) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("brand", brand.trim()).putString("model", model.trim()).apply()
+        }
+
+        fun clearCustomName(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+
+        fun hasCustomName(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains("brand")
+
+        /** Custom name if set, else the detected one (cached for the process: detection
+         *  reads system properties and scans the bundled device list). Off the main thread. */
         fun resolve(context: Context): DeviceIdentity {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val customBrand = prefs.getString("brand", null)
+            if (customBrand != null) {
+                val customModel = prefs.getString("model", "").orEmpty()
+                return DeviceIdentity(
+                    brand = customBrand,
+                    model = customModel,
+                    family = familyOf("$customBrand ${Build.MANUFACTURER}".lowercase()),
+                    androidVersion = "Android ${Build.VERSION.RELEASE}"
+                )
+            }
+            return autoCache ?: detect(context).also { autoCache = it }
+        }
+
+        private fun detect(context: Context): DeviceIdentity {
             val manufacturer = Build.MANUFACTURER.orEmpty().trim()
             val family = familyOf("${Build.MANUFACTURER} ${Build.BRAND}".lowercase())
 

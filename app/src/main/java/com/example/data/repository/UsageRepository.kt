@@ -16,6 +16,8 @@ import com.example.data.database.UsageHistoryEntity
 import com.example.data.datastore.SettingsManager
 import com.example.data.model.AppUsageItem
 import com.example.data.model.BatteryInfo
+import com.example.R
+import com.example.i18n.L10n
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -80,11 +82,11 @@ class UsageRepository(
             status == BatteryManager.BATTERY_STATUS_FULL || plugged != 0
 
         val statusStr = when (status) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj Oluyor"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Boşalıyor"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Şarj Olmuyor"
-            BatteryManager.BATTERY_STATUS_FULL -> "Dolu"
-            else -> "Boşalıyor"
+            BatteryManager.BATTERY_STATUS_CHARGING -> L10n.s(context, R.string.status_charging)
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> L10n.s(context, R.string.status_discharging)
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> L10n.s(context, R.string.status_not_charging)
+            BatteryManager.BATTERY_STATUS_FULL -> L10n.s(context, R.string.status_full)
+            else -> L10n.s(context, R.string.status_discharging)
         }
 
         val voltage = (batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0) / 1000f
@@ -92,13 +94,13 @@ class UsageRepository(
 
         val health = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN) ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
         val healthStr = when (health) {
-            BatteryManager.BATTERY_HEALTH_GOOD -> "İyi"
-            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Aşırı Isınmış"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Ölü"
-            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Aşırı Voltaj"
-            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Arızalı"
-            BatteryManager.BATTERY_HEALTH_COLD -> "Soğuk"
-            else -> "İyi" // Default to good if unknown but percentage is fine
+            BatteryManager.BATTERY_HEALTH_GOOD -> L10n.s(context, R.string.health_good)
+            BatteryManager.BATTERY_HEALTH_OVERHEAT -> L10n.s(context, R.string.health_overheat)
+            BatteryManager.BATTERY_HEALTH_DEAD -> L10n.s(context, R.string.health_dead)
+            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> L10n.s(context, R.string.health_over_voltage)
+            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> L10n.s(context, R.string.health_failure)
+            BatteryManager.BATTERY_HEALTH_COLD -> L10n.s(context, R.string.health_cold)
+            else -> L10n.s(context, R.string.health_good) // Default to good if unknown but percentage is fine
         }
 
         // Our own health-based estimate, computed purely from real charging sessions this

@@ -239,9 +239,13 @@ function buildBack(family) {
 }
 
 // Screen content: the ring (screen on vs off, with the sun at the end of "on").
+// Texts on the phone's screen, in the app's language (sent by the app in setData).
+const labels = { screenOn: 'Ekran açık', on: 'Açık {t}', off: 'Kapalı {t}', hm: '{h}sa {m}dk', m: '{m}dk' };
 function fmt(ms) {
   const m = Math.floor(ms / 60000);
-  return m >= 60 ? `${Math.floor(m / 60)}sa ${m % 60}dk` : `${m}dk`;
+  return m >= 60
+    ? labels.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60)
+    : labels.m.replace('{m}', m);
 }
 function drawScreen() {
   const c = screenCanvas, g = c.getContext('2d');
@@ -287,11 +291,11 @@ function drawScreen() {
   g.fillStyle = L ? '#0e1220' : '#f1f4fa'; g.font = `800 ${Math.round(w * 0.13)}px sans-serif`;
   g.fillText(fmt(on), cx, cy + w * 0.03);
   g.fillStyle = L ? '#5d6577' : '#aab3c8'; g.font = `500 ${Math.round(w * 0.05)}px sans-serif`;
-  g.fillText('Ekran açık', cx, cy + w * 0.1);
+  g.fillText(labels.screenOn, cx, cy + w * 0.1);
   // legend
   const ly = cy + r + w * 0.17;
   g.font = `500 ${Math.round(w * 0.045)}px sans-serif`;
-  const a = `Açık ${fmt(on)}`, b = `Kapalı ${fmt(off)}`;
+  const a = labels.on.replace('{t}', fmt(on)), b = labels.off.replace('{t}', fmt(off));
   const aw = g.measureText(a).width, bw = g.measureText(b).width, dot = w * 0.022, gap = w * 0.06;
   const total = dot * 2 + 10 + aw + gap + dot * 2 + 10 + bw;
   let x = cx - total / 2;
@@ -491,6 +495,7 @@ window.Showcase = {
     if (d.skipIntro) state.skipIntro = true;
     if (typeof d.light === 'boolean') applyTheme(d.light);
     if (d.finish) applyFinish(d.finish);
+    if (d.labels) Object.assign(labels, d.labels);
     if (familyChanged || brandChanged) buildBack(state.data.family);
     drawScreen();
   },

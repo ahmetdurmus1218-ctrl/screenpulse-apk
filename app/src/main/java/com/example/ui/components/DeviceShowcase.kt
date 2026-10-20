@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.Edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.data.model.DeviceIdentity
@@ -52,6 +55,8 @@ import com.example.ui.theme.PulsePeriwinkle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.json.JSONObject
+import com.example.i18n.Fmt
+import com.example.i18n.L10n
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -93,6 +98,7 @@ fun DeviceShowcase(
     scrollProgress: () -> Float,
     view3d: Showcase3DView,
     isDark: Boolean = true,
+    onEditName: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // Stage colours follow the app theme; the phone itself (and its screen) stays dark.
@@ -179,7 +185,7 @@ fun DeviceShowcase(
                 }
         ) {
             Text(
-                text = "CİHAZINIZ",
+                text = stringResource(com.example.R.string.showcase_caption),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.14.em,
@@ -192,24 +198,41 @@ fun DeviceShowcase(
                 longest > 8 -> 28.sp
                 else -> 34.sp
             }
-            Text(
-                text = identity.brand,
-                fontSize = nameSize,
-                lineHeight = nameSize * 1.05f,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.02).em,
-                color = textMain,
-                maxLines = 1
-            )
-            Text(
-                text = identity.model,
-                fontSize = nameSize,
-                lineHeight = nameSize * 1.05f,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.02).em,
-                color = textMain,
-                maxLines = 2
-            )
+            // Tapping the name lets the person correct it (DeviceIdentity.setCustomName).
+            Column(
+                modifier = if (onEditName != null) Modifier.clickable(onClick = onEditName) else Modifier
+            ) {
+                Text(
+                    text = identity.brand,
+                    fontSize = nameSize,
+                    lineHeight = nameSize * 1.05f,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.02).em,
+                    color = textMain,
+                    maxLines = 1
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = identity.model,
+                        fontSize = nameSize,
+                        lineHeight = nameSize * 1.05f,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.02).em,
+                        color = textMain,
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (onEditName != null) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        androidx.compose.material3.Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Outlined.Edit,
+                            contentDescription = stringResource(com.example.R.string.device_name_edit),
+                            tint = textCaption,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = identity.androidVersion,
@@ -217,14 +240,14 @@ fun DeviceShowcase(
                 color = textDim
             )
             Text(
-                text = "Pil sağlığı $health · " + "%.1f°C".format(temperatureC),
+                text = stringResource(com.example.R.string.showcase_health, health, temperatureC),
                 fontSize = 12.5.sp,
                 color = textDim
             )
             Spacer(modifier = Modifier.height(24.dp))
-            ShowcaseFact(value = "%$batteryPct", label = "Pil seviyesi", main = textMain, dim = textDim)
+            ShowcaseFact(value = Fmt.percent(LocalContext.current, batteryPct), label = stringResource(com.example.R.string.label_battery_level), main = textMain, dim = textDim)
             Spacer(modifier = Modifier.height(12.dp))
-            ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = "Şarjdan beri", main = textMain, dim = textDim)
+            ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = stringResource(com.example.R.string.label_since_charge), main = textMain, dim = textDim)
         }
 
         // Right: the drawn phone (stand-in until the 3D scene is up, or fallback).
@@ -269,15 +292,13 @@ private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) 
 
 /** 3D phone finish on the light stage (see FINISHES in showcase/src/scene.js): a dark
  *  graphite phone looked out of place there. */
-private const val LIGHT_FINISH = "white"
+private const val LIGHT_FINISH = "titanium"
 private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
 
-private fun formatShowcaseTime(ms: Long): String {
-    val totalMin = ms / 60_000
-    return if (totalMin >= 60) "${totalMin / 60}sa ${totalMin % 60}dk" else "${totalMin}dk"
-}
+@Composable
+private fun formatShowcaseTime(ms: Long): String = Fmt.duration(LocalContext.current, ms)
 
 private data class Particle(val x: Float, val y: Float, val radiusDp: Float, val speed: Float, val twinkle: Float, val alpha: Float)
 
@@ -350,7 +371,7 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
     val bodyShape = RoundedCornerShape(30.dp)
     // Same finish as the 3D phone (LIGHT_FINISH on the light stage), so the hand-over
     // from this stand-in to the 3D scene doesn't change the phone's colour.
-    val body = if (lightPhone) listOf(Color(0xFFF1F3F7), Color(0xFFD9DDE5), Color(0xFFC3C9D3)) else listOf(BodyLight, BodyMid, BodyDark)
+    val body = if (lightPhone) listOf(Color(0xFFC9C4BA), Color(0xFFA39E94), Color(0xFF8A857C)) else listOf(BodyLight, BodyMid, BodyDark)
     val screenBg = if (lightPhone) listOf(Color(0xFFF4F7FF), Color(0xFFE1E8F7)) else listOf(Color(0xFF16224A), Color(0xFF0A1024))
     val onScreen = if (lightPhone) Color(0xFF0E1220) else StageText
     val onScreenDim = if (lightPhone) Color(0xFF4E5668) else StageTextDim
@@ -358,7 +379,7 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
         modifier = modifier
             .clip(bodyShape)
             .background(Brush.linearGradient(body))
-            .border(1.5.dp, if (lightPhone) Color(0xFFB7BECB) else BodyEdge, bodyShape)
+            .border(1.5.dp, if (lightPhone) Color(0xFF7D786F) else BodyEdge, bodyShape)
             .padding(6.dp)
     ) {
         Box(
@@ -399,9 +420,9 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
                 }
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ScreenLegend(color = PulseBlue, text = "Açık ${formatShowcaseTime(screenOnMs)}", textColor = onScreenDim)
+                    ScreenLegend(color = PulseBlue, text = stringResource(com.example.R.string.label_on_x, formatShowcaseTime(screenOnMs)), textColor = onScreenDim)
                     Spacer(modifier = Modifier.width(8.dp))
-                    ScreenLegend(color = PulsePeriwinkle, text = "Kapalı ${formatShowcaseTime(screenOffMs)}", textColor = onScreenDim)
+                    ScreenLegend(color = PulsePeriwinkle, text = stringResource(com.example.R.string.label_off_x, formatShowcaseTime(screenOffMs)), textColor = onScreenDim)
                 }
             }
             // Soft diagonal glare across the glass.
@@ -662,12 +683,25 @@ class Showcase3DView(context: Context) : WebView(context) {
             .put("screenOffMs", screenOffMs)
             .put("skipIntro", skipIntro)
             .put("light", light)
+            .put(
+                "labels",
+                JSONObject()
+                    .put("screenOn", L10n.s(context, com.example.R.string.label_screen_on))
+                    // Raw templates (no formatting): formatting numbers here would give
+                    // locale digits (e.g. Arabic-Indic) that the replace() can't find.
+                    .put("on", rawTemplate(com.example.R.string.label_on_x).replace("%1\$s", "{t}"))
+                    .put("off", rawTemplate(com.example.R.string.label_off_x).replace("%1\$s", "{t}"))
+                    .put("hm", rawTemplate(com.example.R.string.fmt_duration_hm).replace("%1\$d", "{h}").replace("%2\$d", "{m}"))
+                    .put("m", rawTemplate(com.example.R.string.fmt_duration_m).replace("%1\$d", "{m}"))
+            )
             .put("finish", if (light) LIGHT_FINISH else "graphite")
             .toString()
         pendingData = json
         lightStage = light
         if (ready) evaluateJavascript("Showcase.setData($json)", null)
     }
+
+    private fun rawTemplate(id: Int): String = L10n.resources(context).getString(id)
 
     fun setMotion(scroll: Float, tiltX: Float, tiltY: Float) {
         val js = "Showcase.setScroll(%.3f);Showcase.setTilt(%.2f,%.2f)".format(java.util.Locale.US, scroll, tiltX, tiltY)

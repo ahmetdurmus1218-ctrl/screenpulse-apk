@@ -58,13 +58,13 @@ import kotlinx.coroutines.launch
 
 enum class ScreenRoute(
     val route: String,
-    val title: String,
+    @androidx.annotation.StringRes val titleRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    DASHBOARD("dashboard", "Özet", Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
-    APPS("apps", "Uygulamalar", Icons.Filled.Apps, Icons.Outlined.Apps),
-    CHARTS("charts", "Analiz", Icons.Filled.BarChart, Icons.Outlined.BarChart)
+    DASHBOARD("dashboard", R.string.nav_summary, Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
+    APPS("apps", R.string.nav_apps, Icons.Filled.Apps, Icons.Outlined.Apps),
+    CHARTS("charts", R.string.nav_analytics, Icons.Filled.BarChart, Icons.Outlined.BarChart)
 }
 
 class MainActivity : ComponentActivity() {
@@ -90,6 +90,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // The app's own language choice (AppLanguage), applied to everything this activity shows.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.example.i18n.AppLanguage.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -246,14 +251,14 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                         ) {
                             Icon(
                                 imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
-                                contentDescription = screen.title,
+                                contentDescription = androidx.compose.ui.res.stringResource(screen.titleRes),
                                 tint = fgColor,
                                 modifier = Modifier.size(22.dp)
                             )
                             if (selected) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = screen.title,
+                                    text = androidx.compose.ui.res.stringResource(screen.titleRes),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = fgColor

@@ -17,6 +17,7 @@ class ScreenPulseApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.example.i18n.L10n.init(this)
 
         // Register crash logger FIRST, before anything else can throw.
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()

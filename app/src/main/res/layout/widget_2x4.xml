@@ -34,7 +34,7 @@
             android:id="@+id/widget_device"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VIVO Y36"
+            android:text="vivo"
             android:letterSpacing="0.14"
             android:textColor="#7F8AA6"
             android:textSize="9.5sp"
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="%96 · Şarjdan beri 2sa 21dk"
+            android:text="96"
             android:textColor="#AAB3C8"
             android:textSize="11.5sp"
             android:maxLines="1" />
@@ -62,7 +62,7 @@
             android:id="@+id/widget_metric"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tahmini döngü ~68"
+            android:text="@string/metric_est_cycles"
             android:textColor="#7F8AA6"
             android:textSize="10.5sp"
             android:maxLines="1" />

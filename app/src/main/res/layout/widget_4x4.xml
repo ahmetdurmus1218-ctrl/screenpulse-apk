@@ -37,7 +37,7 @@
             android:id="@+id/widget_device"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="CİHAZINIZ"
+            android:text="@string/showcase_caption"
             android:letterSpacing="0.14"
             android:textColor="#7F8AA6"
             android:textSize="9.5sp"
@@ -70,7 +70,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="%100"
+            android:text="96"
             android:textColor="#F1F4FA"
             android:textSize="30sp"
             android:textStyle="bold" />
@@ -80,7 +80,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="-4dp"
-            android:text="Pil seviyesi"
+            android:text="@string/label_battery_level"
             android:textColor="#AAB3C8"
             android:textSize="11sp" />
 
@@ -100,7 +100,7 @@
             android:id="@+id/widget_extra1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Kapalı 50dk · 31,2°C"
+            android:text="@string/screen_off_time"
             android:textColor="#AAB3C8"
             android:textSize="11sp"
             android:maxLines="1" />
@@ -109,7 +109,7 @@
             android:id="@+id/widget_extra2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Fişten çekilme 12:34"
+            android:text="@string/metric_unplugged"
             android:textColor="#AAB3C8"
             android:textSize="11sp"
             android:maxLines="1" />
@@ -118,7 +118,7 @@
             android:id="@+id/widget_extra3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Döngü ~68 · Donanım 3 · Fiş 247"
+            android:text="@string/metric_est_cycles"
             android:textColor="#7F8AA6"
             android:textSize="10.5sp"
             android:maxLines="1" />

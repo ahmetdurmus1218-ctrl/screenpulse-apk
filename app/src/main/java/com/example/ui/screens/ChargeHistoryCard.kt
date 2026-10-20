@@ -28,6 +28,11 @@ import com.example.ui.theme.PulseGreen
 import com.example.ui.theme.PulsePeriwinkle
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import java.text.SimpleDateFormat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.i18n.Fmt
+import com.example.i18n.L10n
 import java.util.*
 
 /**
@@ -47,20 +52,22 @@ fun ChargeHistoryCard(
     // Averages over finished periods only — an ongoing one would pull them down.
     val finished = periods.filter { !it.isOngoing && it.durationMs >= 3600_000L }
     val caption = if (finished.isEmpty()) {
-        "Fişten çekmeden tekrar takana kadar"
+        stringResource(R.string.history_caption)
     } else {
         val avgDuration = finished.map { it.durationMs }.average().toLong()
         val avgScreenOn = finished.map { it.screenOnMs }.average().toLong()
         val totalHours = finished.sumOf { it.durationMs } / 3_600_000.0
         val avgRate = if (totalHours > 0) finished.sumOf { it.usedPct } / totalHours else 0.0
-        "Ort. ${formatPeriodDuration(avgDuration)} · ekran ${formatPeriodDuration(avgScreenOn)} · saatte %" +
-            "%.1f".format(Locale("tr"), avgRate)
+        stringResource(
+            R.string.history_averages,
+            formatPeriodDuration(avgDuration), formatPeriodDuration(avgScreenOn), percentRate(avgRate)
+        )
     }
 
     PulseCard(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
             icon = Icons.Outlined.History,
-            title = "Şarj Geçmişi",
+            title = stringResource(R.string.history_title),
             accent = PulseGreen,
             caption = caption
         )
@@ -68,7 +75,7 @@ fun ChargeHistoryCard(
         if (periods.isEmpty()) {
             Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = "Henüz kayıtlı şarj dönemi yok. Telefonu fişten çektiğiniz andan itibaren burada görünecek.",
+                text = stringResource(R.string.history_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -93,7 +100,7 @@ fun ChargeHistoryCard(
         }
         if (periods.size > INITIAL_PERIODS) {
             Text(
-                text = if (showAll) "Daha az göster" else "Tümünü göster (${periods.size})",
+                text = if (showAll) stringResource(R.string.show_less) else stringResource(R.string.show_all_n, periods.size),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
@@ -141,19 +148,19 @@ private fun ChargePeriodCard(
                 modifier = Modifier.weight(1f)
             )
             if (period.isOngoing) {
-                StatusChip(text = "Devam ediyor", color = PulseAmber)
+                StatusChip(text = stringResource(R.string.history_ongoing), color = PulseAmber)
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = "%${period.usedPct}",
+                text = Fmt.percent(LocalContext.current, period.usedPct),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (period.usedPct > 0) PulseCoral else MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = " gitti",
+                text = " " + stringResource(R.string.history_used),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 3.dp).weight(1f)
@@ -193,9 +200,9 @@ private fun ChargePeriodCard(
         }
         Spacer(modifier = Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LegendDot(color = PulseBlue, label = "açık ${formatPeriodDuration(period.screenOnMs)}")
+            LegendDot(color = PulseBlue, label = stringResource(R.string.history_on_x, formatPeriodDuration(period.screenOnMs)))
             Spacer(modifier = Modifier.width(12.dp))
-            LegendDot(color = PulsePeriwinkle, label = "kapalı ${formatPeriodDuration(period.screenOffMs)}")
+            LegendDot(color = PulsePeriwinkle, label = stringResource(R.string.history_off_x, formatPeriodDuration(period.screenOffMs)))
         }
 
         val hours = period.durationMs / 3_600_000.0
@@ -203,8 +210,12 @@ private fun ChargePeriodCard(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             // Built by concatenation: "%100" inside a format string would be read as a specifier.
-            text = "%${period.startLevel} → %${period.endLevel} · saatte %" +
-                "%.1f".format(Locale("tr"), rate),
+            text = stringResource(
+                R.string.history_levels,
+                Fmt.percent(LocalContext.current, period.startLevel),
+                Fmt.percent(LocalContext.current, period.endLevel),
+                percentRate(rate)
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -223,12 +234,12 @@ private fun PeriodApps(period: ChargePeriod, viewModel: ScreenPulseViewModel) {
     val list = apps
     when {
         list == null -> Text(
-            text = "Yükleniyor…",
+            text = stringResource(R.string.loading),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         list.isEmpty() -> Text(
-            text = "Bu dönemde kayıtlı uygulama kullanımı yok (Android uygulama verisini ~1 hafta saklar)",
+            text = stringResource(R.string.history_no_apps),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -241,7 +252,7 @@ private fun PeriodApps(period: ChargePeriod, viewModel: ScreenPulseViewModel) {
                         Text(text = app.appName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                         if (app.backgroundTimeMs > 0) {
                             Text(
-                                text = "Arka planda ${formatPeriodDuration(app.backgroundTimeMs)}",
+                                text = stringResource(R.string.history_background_x, formatPeriodDuration(app.backgroundTimeMs)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PulseCoral
                             )
@@ -259,22 +270,21 @@ private fun PeriodApps(period: ChargePeriod, viewModel: ScreenPulseViewModel) {
     }
 }
 
-private fun formatPeriodDuration(ms: Long): String {
-    val totalMin = ms / 60_000
-    val h = totalMin / 60
-    val m = totalMin % 60
-    return if (h > 0) "${h}sa ${m}dk" else "${m}dk"
-}
+private fun formatPeriodDuration(ms: Long): String = Fmt.duration(ms)
+
+/** "%3,4" / "3.4%" — a per-hour drain rate in the app's language. */
+@Composable
+private fun percentRate(rate: Double): String = stringResource(R.string.fmt_percent_decimal, rate)
 
 private fun formatPeriodRange(period: ChargePeriod): String {
-    val tr = Locale("tr")
-    val dayTime = SimpleDateFormat("EEE HH:mm", tr)
-    val timeOnly = SimpleDateFormat("HH:mm", tr)
-    val dayKey = SimpleDateFormat("yyyyMMdd", tr)
+    val locale = Locale.getDefault() // the app's language (AppLanguage sets the default)
+    val dayTime = SimpleDateFormat("EEE HH:mm", locale)
+    val timeOnly = SimpleDateFormat("HH:mm", locale)
+    val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US)
     val start = Date(period.startTime)
     val end = Date(period.endTime)
     val endStr = when {
-        period.isOngoing -> "şu an"
+        period.isOngoing -> L10n.s(L10n.appContext(), R.string.history_now)
         dayKey.format(start) == dayKey.format(end) -> timeOnly.format(end)
         else -> dayTime.format(end)
     }

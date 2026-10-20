@@ -35,6 +35,10 @@ import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulseGreen
 import com.example.ui.theme.PulsePeriwinkle
 import java.text.SimpleDateFormat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.i18n.Fmt
 import java.util.*
 
 @Composable
@@ -180,11 +184,7 @@ fun ScreenOnOffRing(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(if (isCompact) 6.dp else 12.dp)
         ) {
-            val totalSeconds = screenOnMs / 1000
-            val totalMinutes = totalSeconds / 60
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            val displaySot = if (hours > 0) "${hours}s ${minutes}dk" else "${minutes}dk"
+            val displaySot = Fmt.duration(LocalContext.current, screenOnMs)
 
             Text(
                 text = displaySot,
@@ -199,7 +199,7 @@ fun ScreenOnOffRing(
             )
             Spacer(modifier = Modifier.height(if (isCompact) 1.dp else 2.dp))
             Text(
-                text = if (isCompact) "Ekran Açık" else "Ekran Açık Süresi",
+                text = stringResource(if (isCompact) R.string.ring_screen_on_short else R.string.ring_screen_on_long),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = if (isCompact) 10.sp else 13.sp
                 ),
@@ -218,6 +218,7 @@ fun BatteryDrainChart(
     onRangeSelected: ((startTime: Long, endTime: Long) -> Unit)? = null,
     onSelectionCleared: (() -> Unit)? = null
 ) {
+    val ctx = LocalContext.current
     val chartColor = PulseGreen // battery charts use green, distinct from the blue brand accent
     val selectionColor = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -226,7 +227,7 @@ fun BatteryDrainChart(
     if (logs.size < 2) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Text(
-                text = "Eğriyi çizmek için henüz yeterli pil verisi yok",
+                text = stringResource(R.string.chart_battery_no_data),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onSurface.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center,
@@ -381,7 +382,7 @@ fun BatteryDrainChart(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
                 )
             }
-            val pctLabel = "${100 - i * 25}%"
+            val pctLabel = Fmt.percent(ctx, 100 - i * 25)
             drawText(
                 textMeasurer = textMeasurer,
                 text = pctLabel,
@@ -484,7 +485,7 @@ fun BatteryDrainChart(
 
         // Floating rounded badge on the last point showing the current battery %
         val lastPoint = points.last()
-        val badgeText = "%${activeLogs.last().batteryLevel}"
+        val badgeText = Fmt.percent(ctx, activeLogs.last().batteryLevel)
         val badgeTextStyle = TextStyle(color = Color(0xFF04261A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         val measuredBadge = textMeasurer.measure(badgeText, badgeTextStyle)
         val badgePaddingH = 10.dp.toPx()
@@ -533,6 +534,8 @@ fun UsageBarChart(
     // today): drawn as empty tracks with no "0dk" label.
     hideAfterCurrent: Boolean = false
 ) {
+    val ctx = LocalContext.current
+    val hoursFormat = stringResource(R.string.fmt_hours_decimal)
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -544,7 +547,7 @@ fun UsageBarChart(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Henüz veri yok",
+                text = stringResource(R.string.chart_no_data),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onSurface.copy(alpha = 0.5f)
             )
@@ -631,9 +634,9 @@ fun UsageBarChart(
             if (isFuture) return@forEachIndexed
             // Minutes below an hour: "0,1sa" was hard to read, "6dk" isn't.
             val valueStr = if (item.screenOnTimeMs < 3600 * 1000L) {
-                "${item.screenOnTimeMs / 60_000}dk"
+                Fmt.duration(ctx, item.screenOnTimeMs)
             } else {
-                String.format(Locale.getDefault(), "%.1fsa", sotHours)
+                hoursFormat.format(sotHours)
             }
             val valueLayoutResult = textMeasurer.measure(
                 text = valueStr,
