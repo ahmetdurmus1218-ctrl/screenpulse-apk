@@ -319,7 +319,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                 // Temporary diagnostics: why the detail view could not open.
                                 android.widget.Toast.makeText(
                                     navController.context,
-                                    "3D: " + (showcase3d?.failReason?.ifEmpty { "off" } ?: "none"),
+                                    "3D: " + (showcase3d?.failReason?.ifEmpty { "off" } ?: "none") + " · " + BuildConfig.BUILD_ID,
                                     android.widget.Toast.LENGTH_LONG
                                 ).show()
                                 goTo(ScreenRoute.CHARTS.route)

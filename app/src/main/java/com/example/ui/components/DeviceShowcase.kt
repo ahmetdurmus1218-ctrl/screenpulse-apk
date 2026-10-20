@@ -656,13 +656,18 @@ class Showcase3DView(context: Context) : WebView(context) {
         )
         try {
             android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
-                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) { failReason = "blank"; webGlFailed = true }
+                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) {
+                    failReason = "blank (luma ${lastRange}, ${rect.width()}x${rect.height()} @${rect.left},${rect.top}, try $attempt)"
+                    webGlFailed = true
+                }
                 bitmap.recycle()
             }, android.os.Handler(android.os.Looper.getMainLooper()))
         } catch (_: Throwable) {
             bitmap.recycle()
         }
     }
+
+    private var lastRange = -1
 
     private fun looksFlat(bitmap: android.graphics.Bitmap): Boolean {
         var min = 255
@@ -673,6 +678,7 @@ class Showcase3DView(context: Context) : WebView(context) {
             if (luma < min) min = luma
             if (luma > max) max = luma
         }
+        lastRange = max - min
         return max - min < 14 // the real scene has a lit metal frame and screen; a blank card doesn't
     }
 
