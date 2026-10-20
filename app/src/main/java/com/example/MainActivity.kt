@@ -71,6 +71,10 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var viewModel: ScreenPulseViewModel
 
+    // Home-screen 3D showcase, created right away so its page (three.js) loads while the
+    // stats are still being computed, instead of only once the home screen first shows.
+    private var showcase3d: com.example.ui.components.Showcase3DView? = null
+
     // Real-time Power Unplug/Plug State Broadcast Listener
     private val powerStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -123,22 +127,39 @@ class MainActivity : ComponentActivity() {
             registerReceiver(powerStateReceiver, filter)
         }
 
+        val showcase = try {
+            com.example.ui.components.Showcase3DView(this)
+        } catch (_: Throwable) {
+            null // no WebView on this device: the home screen falls back to the drawn phone
+        }
+        showcase3d = showcase
+
         setContent {
             val isDark by viewModel.isDarkTheme.collectAsState()
             MyApplicationTheme(darkTheme = isDark) {
-                MainContainer(viewModel = viewModel)
+                CompositionLocalProvider(com.example.ui.components.LocalShowcase3D provides showcase) {
+                    MainContainer(viewModel = viewModel)
+                }
             }
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        showcase3d?.setPaused(true)
+    }
+
     override fun onResume() {
         super.onResume()
+        showcase3d?.setPaused(false)
         // Auto-refresh when returning to app (useful if permission granted in settings)
         viewModel.checkPermissionAndRefresh()
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        showcase3d?.let { (it.parent as? android.view.ViewGroup)?.removeView(it); it.destroy() }
+        showcase3d = null
         try {
             unregisterReceiver(powerStateReceiver)
         } catch (e: Exception) {

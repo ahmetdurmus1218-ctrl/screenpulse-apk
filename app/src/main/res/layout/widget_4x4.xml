@@ -112,5 +112,14 @@
             android:textColor="#AAB3C8"
             android:textSize="11sp"
             android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_extra3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Döngü ~68 · Donanım 3 · Fiş 247"
+            android:textColor="#7F8AA6"
+            android:textSize="10.5sp"
+            android:maxLines="1" />
     </LinearLayout>
 </FrameLayout>

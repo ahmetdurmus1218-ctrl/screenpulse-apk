@@ -54,5 +54,14 @@
                 android:textSize="11sp"
                 android:maxLines="1" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/widget_metric"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:text="Tahmini döngü ~68"
+            android:textColor="#7F8AA6"
+            android:textSize="10.5sp"
+            android:maxLines="1" />
     </LinearLayout>
 </FrameLayout>

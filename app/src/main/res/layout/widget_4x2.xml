@@ -47,8 +47,8 @@
         <!-- Screen-on ring with the sun, where the battery % used to be big. -->
         <ImageView
             android:id="@+id/widget_ring"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:layout_marginTop="4dp"
             android:scaleType="fitCenter" />
 
@@ -60,6 +60,14 @@
             android:text="%96 · Şarjdan beri 2sa 21dk"
             android:textColor="#AAB3C8"
             android:textSize="11.5sp"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/widget_metric"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tahmini döngü ~68"
+            android:textColor="#7F8AA6"
+            android:textSize="10.5sp"
             android:maxLines="1" />
     </LinearLayout>
 </FrameLayout>

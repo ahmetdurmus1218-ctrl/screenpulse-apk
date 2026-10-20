@@ -14,6 +14,7 @@ const state = {
   tiltX: 0, tiltY: 0, // degrees, from the real phone's gravity sensor
   paused: false,
   introStart: null,   // performance.now() when the intro turn began
+  playing: false,     // intro waits for play(): the page is loaded early, before it's on screen
   skipIntro: false,
 };
 
@@ -129,7 +130,7 @@ phone.add(backGroup);
 
 const islandMat = new THREE.MeshPhysicalMaterial({ color: 0x151b2a, metalness: 0.5, roughness: 0.25, clearcoat: 1 });
 const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a96b5, metalness: 1, roughness: 0.22 });
-const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05070c, metalness: 0.2, roughness: 0.05, clearcoat: 1, iridescence: 0.6 });
+const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05070c, metalness: 0.2, roughness: 0.05, clearcoat: 1 }); // no iridescence: slow shader compile on phones
 const flashMat = new THREE.MeshStandardMaterial({ color: 0xe9e4d0, emissive: 0x443f30, roughness: 0.6 });
 
 function cylinder(r, h, mat, x, y, z = 0) {
@@ -371,8 +372,8 @@ function frame() {
   // Intro: from the back, lower and deeper, rising and turning to the front pose.
   let k = 1;
   if (!state.skipIntro) {
-    if (state.introStart === null) state.introStart = performance.now();
-    k = Math.min(1, (performance.now() - state.introStart) / 2800);
+    if (state.playing && state.introStart === null) state.introStart = performance.now();
+    k = state.introStart === null ? 0 : Math.min(1, (performance.now() - state.introStart) / 2800);
   }
   const ki = ease(k);
   const kr = easeTurn(k);
@@ -428,6 +429,8 @@ window.Showcase = {
     if (familyChanged || brandChanged) buildBack(state.data.family);
     drawScreen();
   },
+  // Called when the showcase is actually on screen; starts the intro turn (once).
+  play() { state.playing = true; },
   setScroll(p) { state.scroll = Math.max(0, Math.min(1, p)); },
   setTilt(x, y) { state.tiltX = x; state.tiltY = y; },
   pause(v) { state.paused = !!v; if (!v) clock.getDelta(); },

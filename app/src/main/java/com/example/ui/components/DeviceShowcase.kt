@@ -128,6 +128,7 @@ fun DeviceShowcase(
         // The 3D intro runs ~2.8s; after that, coming back to the page shouldn't replay it.
         delay(3200)
         introPlayed = true
+        view3d.saveSnapshotIfNeeded(identity)
     }
 
     Box(
@@ -561,8 +562,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         fun onReady() {
             post {
                 ready = true
-                saveSnapshot()
-                postDelayed({ checkActuallyVisible(attempt = 0) }, 3_000L)
+                if (isAttachedToWindow) onShown()
                 pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
                 if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
             }
@@ -630,9 +630,39 @@ class Showcase3DView(context: Context) : WebView(context) {
         return null
     }
 
+    // The page is loaded as soon as the app starts (see MainActivity), usually before the
+    // home screen is showing; the intro turn only starts once the view is actually on screen.
+    private var shownOnce = false
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (ready) onShown()
+    }
+
+    private fun onShown() {
+        evaluateJavascript("Showcase.play()", null)
+        if (!shownOnce) {
+            shownOnce = true
+            postDelayed({ checkActuallyVisible(attempt = 0) }, 3_000L)
+        }
+    }
+
+    /** Refreshes the widgets' phone still when there is none yet, the phone's name changed,
+     *  or it's a week old — not on every launch (taking it briefly resizes the scene). Call
+     *  after the intro, so that resize isn't noticeable. */
+    fun saveSnapshotIfNeeded(identity: DeviceIdentity) {
+        if (!ready || webGlFailed) return
+        val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+        val prefs = context.getSharedPreferences("showcase", Context.MODE_PRIVATE)
+        val id = "${identity.brand}|${identity.model}"
+        val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7L * 24 * 3600 * 1000
+        if (fresh && prefs.getString("snapshot_id", null) == id) return
+        prefs.edit().putString("snapshot_id", id).apply()
+        saveSnapshot()
+    }
+
     /** Saves a still of the 3D phone for the home-screen widgets (which can't run WebGL)
-     *  and refreshes them. Once per showcase, i.e. each time the home screen is opened —
-     *  done before the intro starts, so the brief resize for the still isn't visible. */
+     *  and refreshes them. */
     private fun saveSnapshot() {
         evaluateJavascript("Showcase.snapshot(360,560)") { result ->
             val appContext = context.applicationContext
@@ -684,8 +714,13 @@ class Showcase3DView(context: Context) : WebView(context) {
 
 /** One showcase WebView for the home screen's lifetime: paused with the app, destroyed
  *  when the home screen leaves composition. */
+/** The showcase view MainActivity creates at startup so the scene is loaded by the time
+ *  the home screen appears (null in previews/tests: then [rememberShowcase3D] makes one). */
+val LocalShowcase3D = androidx.compose.runtime.staticCompositionLocalOf<Showcase3DView?> { null }
+
 @Composable
 fun rememberShowcase3D(): Showcase3DView {
+    LocalShowcase3D.current?.let { return it }
     val context = LocalContext.current
     val view = remember { Showcase3DView(context) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current

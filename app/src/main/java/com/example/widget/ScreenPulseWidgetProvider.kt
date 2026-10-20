@@ -104,6 +104,22 @@ open class ScreenPulseWidgetProvider(
                 // Widgets always use the dark "stage" of the home-screen showcase.
                 val identity = cachedIdentity ?: DeviceIdentity.resolve(context).also { cachedIdentity = it }
 
+                // Battery-wear figures. Small widgets show one at a time, advancing on every
+                // refresh (as before the redesign); 4x4 shows all of them.
+                val metrics = buildList {
+                    add(WidgetMetric("Tahmini döngü", "Döngü", "~${batteryInfo.cycleCount}"))
+                    if (batteryInfo.hardwareCycleCount >= 0) {
+                        add(WidgetMetric("Donanım döngüsü", "Donanım", "${batteryInfo.hardwareCycleCount}"))
+                    }
+                    add(WidgetMetric("Fişe takma", "Fiş", "${batteryInfo.plugInCount}"))
+                }
+                val rotation = try {
+                    settingsManager.advanceAndGetWidgetMetricRotation()
+                } catch (t: Throwable) {
+                    0
+                }
+                val metric = metrics[rotation % metrics.size]
+
                 appWidgetIds.forEach { widgetId ->
                     val views = populateWidgetViews(
                         context = context,
@@ -112,7 +128,9 @@ open class ScreenPulseWidgetProvider(
                         identity = identity,
                         screenOnMs = cleanScreenOn,
                         screenOffMs = cleanScreenOff,
-                        timeSinceChargeMs = cleanTimeSinceCharge
+                        timeSinceChargeMs = cleanTimeSinceCharge,
+                        metric = metric,
+                        allMetrics = metrics
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -143,7 +161,9 @@ open class ScreenPulseWidgetProvider(
         identity: DeviceIdentity,
         screenOnMs: Long,
         screenOffMs: Long,
-        timeSinceChargeMs: Long
+        timeSinceChargeMs: Long,
+        metric: WidgetMetric,
+        allMetrics: List<WidgetMetric>
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         val battery = "%${batteryInfo.percentage}"
@@ -172,9 +192,10 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_4x2 -> {
                 waves(44)
                 phoneOrRing(130)
-                ring(72, withText = true)
+                ring(64, withText = true)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, "$battery · Şarjdan beri $since")
+                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
             }
             R.layout.widget_4x4 -> {
                 waves(64)
@@ -186,8 +207,9 @@ open class ScreenPulseWidgetProvider(
                 views.setTextViewText(
                     R.id.widget_extra1,
                     "Kapalı ${formatWidgetTime(screenOffMs)} · " +
-                        String.format(Locale.getDefault(), "%.1f°C", batteryInfo.temperature)
+                        String.format(Locale.getDefault(), "%.1f°C · %.2f V", batteryInfo.temperature, batteryInfo.voltage)
                 )
+                views.setTextViewText(R.id.widget_extra3, allMetrics.joinToString(" · ") { "${it.shortLabel} ${it.value}" })
                 val unplugged = batteryInfo.lastUnpluggedTimeMs
                 views.setTextViewText(
                     R.id.widget_extra2,
@@ -201,24 +223,27 @@ open class ScreenPulseWidgetProvider(
                 ring(72, withText = true)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, "$battery · $since")
+                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
             }
             R.layout.widget_1x4 -> {
                 ring(56, withText = false)
                 views.setTextViewText(R.id.widget_battery, battery)
                 views.setTextViewText(R.id.widget_sot, sot)
                 views.setTextViewText(R.id.widget_since, since)
+                views.setTextViewText(R.id.widget_metric, "${metric.shortLabel}\n${metric.value}")
             }
             R.layout.widget_4x1 -> {
                 waves(24)
                 ring(46, withText = false)
                 views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_device, "· $deviceName")
+                views.setTextViewText(R.id.widget_metric, "· ${metric.label} ${metric.value}")
                 views.setTextViewText(R.id.widget_sot, "Ekran açık $sot · Şarjdan beri $since")
             }
             R.layout.widget_2x1 -> {
                 waves(24)
                 ring(44, withText = false)
                 views.setTextViewText(R.id.widget_battery, battery)
+                views.setTextViewText(R.id.widget_metric, "${metric.shortLabel} ${metric.value}")
                 views.setTextViewText(R.id.widget_sot, "$sot açık")
             }
             else -> { // widget_2x2
@@ -226,6 +251,7 @@ open class ScreenPulseWidgetProvider(
                 ring(96, withText = true)
                 views.setTextViewText(R.id.widget_battery, battery)
                 views.setTextViewText(R.id.widget_since, "· $since")
+                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
             }
         }
         return views
@@ -422,3 +448,6 @@ class ScreenPulseWidgetProvider2x4 : ScreenPulseWidgetProvider(R.layout.widget_2
 class ScreenPulseWidgetProvider1x4 : ScreenPulseWidgetProvider(R.layout.widget_1x4)
 class ScreenPulseWidgetProvider4x1 : ScreenPulseWidgetProvider(R.layout.widget_4x1)
 class ScreenPulseWidgetProvider2x1 : ScreenPulseWidgetProvider(R.layout.widget_2x1)
+
+/** A battery-wear figure: long label for wide widgets, short one where space is tight. */
+data class WidgetMetric(val label: String, val shortLabel: String, val value: String)
