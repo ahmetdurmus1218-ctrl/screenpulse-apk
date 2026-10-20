@@ -39,6 +39,7 @@
     <string name="chart_no_data">Henüz veri yok</string>
     <string name="showcase_caption">CİHAZINIZ</string>
     <string name="showcase_health">Pil sağlığı %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Analizi aç</string>
     <string name="label_battery_level">Pil seviyesi</string>
     <string name="label_since_charge">Şarjdan beri</string>
     <string name="label_on_x">Açık %1$s</string>

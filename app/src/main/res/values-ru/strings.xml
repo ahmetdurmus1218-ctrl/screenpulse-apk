@@ -39,6 +39,7 @@
     <string name="chart_no_data">Данных пока нет</string>
     <string name="showcase_caption">ВАШЕ УСТРОЙСТВО</string>
     <string name="showcase_health">Состояние батареи %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Открыть аналитику</string>
     <string name="label_battery_level">Уровень заряда</string>
     <string name="label_since_charge">С зарядки</string>
     <string name="label_on_x">Вкл. %1$s</string>

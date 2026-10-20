@@ -39,6 +39,7 @@
     <string name="chart_no_data">अभी कोई डेटा नहीं</string>
     <string name="showcase_caption">आपका डिवाइस</string>
     <string name="showcase_health">बैटरी की सेहत %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">विश्लेषण खोलें</string>
     <string name="label_battery_level">बैटरी स्तर</string>
     <string name="label_since_charge">चार्ज के बाद से</string>
     <string name="label_on_x">चालू %1$s</string>

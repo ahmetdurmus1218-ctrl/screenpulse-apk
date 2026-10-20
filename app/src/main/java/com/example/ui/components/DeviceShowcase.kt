@@ -46,6 +46,17 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.Edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -99,6 +110,7 @@ fun DeviceShowcase(
     view3d: Showcase3DView,
     isDark: Boolean = true,
     onEditName: (() -> Unit)? = null,
+    onPhoneTap: ((Offset) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // Stage colours follow the app theme; the phone itself (and its screen) stays dark.
@@ -128,6 +140,12 @@ fun DeviceShowcase(
     }
 
     val tilt = rememberDeviceTilt()
+
+    // Tap on the phone: it flies into its screen while the app's ring transition takes over
+    // (SceneTransition.kt). Back on the home screen it is in its normal pose again.
+    val dive = remember { Animatable(0f) }
+    val diveScope = rememberCoroutineScope()
+    LaunchedEffect(view3d) { view3d.resetDive() }
 
     // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
     // until the scene's first frame is up, then fades out.
@@ -263,12 +281,14 @@ fun DeviceShowcase(
                     val kr = if (k < 0.5f) 4f * k * k * k else 1f - (-2f * k + 2f).let { it * it * it } / 2f
                     val ki = 1f - (1f - k).let { it * it * it * it }
                     cameraDistance = 14f * density
-                    rotationY = -34f + 20f * kr + tilt.y + p * 32f
-                    rotationX = tilt.x + 4f * (1f - ki)
-                    rotationZ = 2.5f - 2.5f * (1f - kr)
+                    val d = dive.value
+                    rotationY = (-34f + 20f * kr + tilt.y + p * 32f) * (1f - d)
+                    rotationX = (tilt.x + 4f * (1f - ki)) * (1f - d)
+                    rotationZ = (2.5f - 2.5f * (1f - kr)) * (1f - d)
                     val float = sin(phase.value * 2f * PI.toFloat() * 3f) * 4.dp.toPx()
                     translationY = float + p * 50.dp.toPx() + 18.dp.toPx() * (1f - ki)
-                    val s = (1f - p * 0.12f) * (0.94f + 0.06f * ki)
+                    translationX = -d * 90.dp.toPx()
+                    val s = (1f - p * 0.12f) * (0.94f + 0.06f * ki) * (1f + 1.6f * d)
                     scaleX = s
                     scaleY = s
                     alpha = drawnAlpha
@@ -279,6 +299,29 @@ fun DeviceShowcase(
                 screenOffMs = screenOffMs,
                 lightPhone = !isDark && LIGHT_FINISH_HAS_LIGHT_SCREEN,
                 modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        if (onPhoneTap != null) {
+            var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            val openLabel = stringResource(com.example.R.string.showcase_open_analytics)
+            val open = { local: Offset ->
+                view3d.dive()
+                diveScope.launch { dive.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+                onPhoneTap(coords?.localToRoot(local) ?: local)
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(width = 168.dp, height = 340.dp)
+                    .onGloballyPositioned { coords = it }
+                    .semantics {
+                        role = Role.Button
+                        onClick(label = openLabel) {
+                            open(Offset(coords?.size?.width?.div(2f) ?: 0f, coords?.size?.height?.div(2f) ?: 0f)); true
+                        }
+                    }
+                    .pointerInput(Unit) { detectTapGestures(onTap = { open(it) }) }
             )
         }
     }
@@ -292,7 +335,7 @@ private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) 
 
 /** 3D phone finish on the light stage (see FINISHES in showcase/src/scene.js): a dark
  *  graphite phone looked out of place there. */
-private const val LIGHT_FINISH = "titanium"
+private const val LIGHT_FINISH = "white"
 private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
@@ -371,7 +414,7 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
     val bodyShape = RoundedCornerShape(30.dp)
     // Same finish as the 3D phone (LIGHT_FINISH on the light stage), so the hand-over
     // from this stand-in to the 3D scene doesn't change the phone's colour.
-    val body = if (lightPhone) listOf(Color(0xFFC9C4BA), Color(0xFFA39E94), Color(0xFF8A857C)) else listOf(BodyLight, BodyMid, BodyDark)
+    val body = if (lightPhone) listOf(Color(0xFFF1F3F7), Color(0xFFD9DDE5), Color(0xFFC3C9D3)) else listOf(BodyLight, BodyMid, BodyDark)
     val screenBg = if (lightPhone) listOf(Color(0xFFF4F7FF), Color(0xFFE1E8F7)) else listOf(Color(0xFF16224A), Color(0xFF0A1024))
     val onScreen = if (lightPhone) Color(0xFF0E1220) else StageText
     val onScreenDim = if (lightPhone) Color(0xFF4E5668) else StageTextDim
@@ -379,7 +422,7 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
         modifier = modifier
             .clip(bodyShape)
             .background(Brush.linearGradient(body))
-            .border(1.5.dp, if (lightPhone) Color(0xFF7D786F) else BodyEdge, bodyShape)
+            .border(1.5.dp, if (lightPhone) Color(0xFFB7BECB) else BodyEdge, bodyShape)
             .padding(6.dp)
     ) {
         Box(
@@ -708,6 +751,15 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (js == lastMotion) return
         lastMotion = js
         if (ready) evaluateJavascript(js, null)
+    }
+
+    /** Tap → Analytics: the phone flies into its screen (SceneTransition covers the rest). */
+    fun dive() {
+        if (ready) evaluateJavascript("Showcase.dive()", null)
+    }
+
+    fun resetDive() {
+        if (ready) evaluateJavascript("Showcase.resetDive()", null)
     }
 
     fun setPaused(paused: Boolean) {

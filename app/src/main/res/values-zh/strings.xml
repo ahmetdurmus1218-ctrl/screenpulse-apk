@@ -39,6 +39,7 @@
     <string name="chart_no_data">暂无数据</string>
     <string name="showcase_caption">你的设备</string>
     <string name="showcase_health">电池健康 %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">打开分析</string>
     <string name="label_battery_level">电量</string>
     <string name="label_since_charge">自上次充电</string>
     <string name="label_on_x">亮屏 %1$s</string>

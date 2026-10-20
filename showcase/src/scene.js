@@ -16,7 +16,9 @@ const state = {
   introStart: null,   // performance.now() when the intro turn began
   playing: false,     // intro waits for play(): the page is loaded early, before it's on screen
   skipIntro: false,
+  diveStart: null,    // performance.now() when dive() began (tap → Analytics transition)
 };
+const DIVE_MS = 700;
 
 const canvas = document.getElementById('c');
 let renderer;
@@ -445,12 +447,25 @@ function frame() {
   phone.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
   phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
 
+  // Dive: the phone turns square to the camera and comes forward until its screen fills
+  // the stage, while the app's ring transition covers the page (see SceneTransition.kt).
+  let dv = 0;
+  if (state.diveStart !== null) {
+    dv = easeTurn(Math.min(1, (performance.now() - state.diveStart) / DIVE_MS));
+    phone.position.x = lerp(phone.position.x, 0.15, dv);
+    phone.position.y = lerp(phone.position.y, 0, dv);
+    phone.position.z = lerp(phone.position.z, 3.4, dv);
+    phone.rotation.x = lerp(phone.rotation.x, 0, dv);
+    phone.rotation.y = lerp(phone.rotation.y, 0, dv);
+    phone.rotation.z = lerp(phone.rotation.z, 0, dv);
+  }
+
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
   camera.position.x = Math.sin(t * 0.2) * 0.05 + p * 0.3;
   camera.position.y = Math.cos(t * 0.17) * 0.04 - p * 0.15;
   camera.lookAt(0.15 + p * 0.1, 0, 0);
 
-  updateWaves(t, 1 + p * 0.8);
+  updateWaves(t, 1 + p * 0.8 + dv * 1.5);
   waveGroup.position.y = -1.05 + p * 0.25;
   const pp = pGeo.attributes.position;
   for (let i = 0; i < P; i++) {
@@ -536,6 +551,10 @@ window.Showcase = {
     drawScreen();
     return url;
   },
+  // Tap on the phone: fly into its screen. resetDive() puts it back (instantly) when the
+  // home screen is shown again.
+  dive() { if (state.diveStart === null) state.diveStart = performance.now(); },
+  resetDive() { state.diveStart = null; },
   // Preview/testing hook: jump the intro to a given fraction (0..1).
   seekIntro(f) { state.introStart = performance.now() - f * INTRO_MS; },
 };

@@ -39,6 +39,7 @@
     <string name="chart_no_data">Hələ məlumat yoxdur</string>
     <string name="showcase_caption">CİHAZINIZ</string>
     <string name="showcase_health">Batareya sağlamlığı %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Analitikanı aç</string>
     <string name="label_battery_level">Batareya səviyyəsi</string>
     <string name="label_since_charge">Şarjdan bəri</string>
     <string name="label_on_x">Açıq %1$s</string>

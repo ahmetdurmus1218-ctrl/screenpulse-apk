@@ -12,6 +12,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,6 +57,7 @@ import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.luminance
 
 enum class ScreenRoute(
     val route: String,
@@ -182,123 +185,142 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val sceneTransition = com.example.ui.components.rememberSceneTransitionState()
+    val reducedMotion = com.example.ui.components.rememberReducedMotion()
+    val scope = rememberCoroutineScope()
+    val goTo = { route: String ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
-    Scaffold(
-        bottomBar = {
-            // Floating pill nav. navigationBarsPadding keeps it clear of the system
-            // gesture/3-button bar now that the activity draws edge-to-edge.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 28.dp, vertical = 14.dp)
-            ) {
-                Row(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            bottomBar = {
+                // Floating pill nav. navigationBarsPadding keeps it clear of the system
+                // gesture/3-button bar now that the activity draws edge-to-edge.
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(
-                            elevation = 16.dp,
-                            shape = RoundedCornerShape(32.dp),
-                            ambientColor = Color.Black.copy(alpha = 0.35f),
-                            spotColor = Color.Black.copy(alpha = 0.35f)
-                        )
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        .background(MaterialTheme.colorScheme.background)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 28.dp, vertical = 14.dp)
                 ) {
-                    val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS, ScreenRoute.CHARTS)
-                    screens.forEach { screen ->
-                        val selected = currentRoute == screen.route
-                        val bgColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            label = "navItemBg"
-                        )
-                        val fgColor by androidx.compose.animation.animateColorAsState(
-                            targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            label = "navItemFg"
-                        )
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val isPressed by interactionSource.collectIsPressedAsState()
-                        val scale by animateFloatAsState(
-                            targetValue = if (isPressed) 0.88f else 1f,
-                            animationSpec = spring(dampingRatio = 0.5f, stiffness = 800f),
-                            label = "navItemScale"
-                        )
-                        Row(
-                            modifier = Modifier
-                                .graphicsLayer { scaleX = scale; scaleY = scale }
-                                .clip(RoundedCornerShape(26.dp))
-                                .background(bgColor)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null
-                                ) {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                                .animateContentSize()
-                                .padding(horizontal = 18.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
-                                contentDescription = androidx.compose.ui.res.stringResource(screen.titleRes),
-                                tint = fgColor,
-                                modifier = Modifier.size(22.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(
+                                elevation = 16.dp,
+                                shape = RoundedCornerShape(32.dp),
+                                ambientColor = Color.Black.copy(alpha = 0.35f),
+                                spotColor = Color.Black.copy(alpha = 0.35f)
                             )
-                            if (selected) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(screen.titleRes),
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = fgColor
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS, ScreenRoute.CHARTS)
+                        screens.forEach { screen ->
+                            val selected = currentRoute == screen.route
+                            val bgColor by androidx.compose.animation.animateColorAsState(
+                                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                label = "navItemBg"
+                            )
+                            val fgColor by androidx.compose.animation.animateColorAsState(
+                                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                label = "navItemFg"
+                            )
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isPressed by interactionSource.collectIsPressedAsState()
+                            val scale by animateFloatAsState(
+                                targetValue = if (isPressed) 0.88f else 1f,
+                                animationSpec = spring(dampingRatio = 0.5f, stiffness = 800f),
+                                label = "navItemScale"
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                                    .clip(RoundedCornerShape(26.dp))
+                                    .background(bgColor)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        navController.navigate(screen.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    }
+                                    .animateContentSize()
+                                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
+                                    contentDescription = androidx.compose.ui.res.stringResource(screen.titleRes),
+                                    tint = fgColor,
+                                    modifier = Modifier.size(22.dp)
                                 )
+                                if (selected) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = androidx.compose.ui.res.stringResource(screen.titleRes),
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        color = fgColor
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.background,
-        modifier = Modifier.fillMaxSize()
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = ScreenRoute.DASHBOARD.route,
-            modifier = Modifier.padding(innerPadding),
-            enterTransition = { fadeIn() },
-            exitTransition = { fadeOut() }
-        ) {
-            composable(ScreenRoute.DASHBOARD.route) {
-                DashboardScreen(
-                    viewModel = viewModel,
-                    onNavigateToApps = {
-                        navController.navigate(ScreenRoute.APPS.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+            },
+            containerColor = MaterialTheme.colorScheme.background,
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = ScreenRoute.DASHBOARD.route,
+                modifier = Modifier.padding(innerPadding),
+                // Under the ring transition the screens swap at once (the ring hides the cut).
+                enterTransition = { if (sceneTransition.active) EnterTransition.None else fadeIn() },
+                exitTransition = { if (sceneTransition.active) ExitTransition.None else fadeOut() }
+            ) {
+                composable(ScreenRoute.DASHBOARD.route) {
+                    DashboardScreen(
+                        viewModel = viewModel,
+                        onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
+                        // Tap on the showcase phone: Kan Haritası-style ring transition to Analytics.
+                        onOpenAnalytics = { origin ->
+                            scope.launch {
+                                sceneTransition.run(origin, reducedMotion) { goTo(ScreenRoute.CHARTS.route) }
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
-                    }
-                )
-            }
-            composable(ScreenRoute.APPS.route) {
-                AppUsageScreen(viewModel = viewModel)
-            }
-            composable(ScreenRoute.CHARTS.route) {
-                AnalyticsChartsScreen(viewModel = viewModel)
+                    )
+                }
+                composable(ScreenRoute.APPS.route) {
+                    AppUsageScreen(viewModel = viewModel)
+                }
+                composable(ScreenRoute.CHARTS.route) {
+                    AnalyticsChartsScreen(viewModel = viewModel)
+                }
             }
         }
+        com.example.ui.components.SceneTransitionOverlay(
+            state = sceneTransition,
+            color = MaterialTheme.colorScheme.primary,
+            base = MaterialTheme.colorScheme.background,
+            light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        )
     }
 }

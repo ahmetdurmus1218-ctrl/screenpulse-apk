@@ -39,6 +39,7 @@
     <string name="chart_no_data">Pas encore de données</string>
     <string name="showcase_caption">VOTRE APPAREIL</string>
     <string name="showcase_health">Santé de la batterie %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Ouvrir l’analyse</string>
     <string name="label_battery_level">Niveau de batterie</string>
     <string name="label_since_charge">Depuis la charge</string>
     <string name="label_on_x">Allumé %1$s</string>

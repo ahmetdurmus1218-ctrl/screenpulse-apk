@@ -40,6 +40,7 @@
     <string name="chart_no_data">No data yet</string>
     <string name="showcase_caption">YOUR DEVICE</string>
     <string name="showcase_health">Battery health %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Open analytics</string>
     <string name="label_battery_level">Battery level</string>
     <string name="label_since_charge">Since charge</string>
     <string name="label_on_x">On %1$s</string>

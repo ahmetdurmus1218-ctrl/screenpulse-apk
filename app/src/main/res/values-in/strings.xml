@@ -39,6 +39,7 @@
     <string name="chart_no_data">Belum ada data</string>
     <string name="showcase_caption">PERANGKAT ANDA</string>
     <string name="showcase_health">Kesehatan baterai %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">Buka analitik</string>
     <string name="label_battery_level">Level baterai</string>
     <string name="label_since_charge">Sejak diisi</string>
     <string name="label_on_x">Nyala %1$s</string>

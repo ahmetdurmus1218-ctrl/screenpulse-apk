@@ -39,6 +39,7 @@
     <string name="chart_no_data">아직 데이터가 없습니다</string>
     <string name="showcase_caption">내 기기</string>
     <string name="showcase_health">배터리 상태 %1$s · %2$.1f°C</string>
+    <string name="showcase_open_analytics">분석 열기</string>
     <string name="label_battery_level">배터리 잔량</string>
     <string name="label_since_charge">충전 이후</string>
     <string name="label_on_x">켜짐 %1$s</string>
