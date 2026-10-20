@@ -294,6 +294,16 @@ fun ShowcaseDetailOverlay(
                 val d = density.density
                 val r = state.cardRect
                 view3d.openDetail(r.left / d, r.top / d, r.width / d, r.height / d, view3d.width / d, view3d.height / d, itemsJson)
+                // If the scene never draws in the full-screen layer (some WebViews don't
+                // draw after being moved), don't leave a frozen screen: go to Analytics.
+                delay(1600)
+                if (state.phase == ShowcaseDetailState.Phase.Opening && state.progress.value == 0f) {
+                    view3d.cancelDetail()
+                    state.cover = null
+                    state.hosted = false
+                    state.phase = ShowcaseDetailState.Phase.Closed
+                    onFullAnalytics()
+                }
             }
         }
         state.cover?.let { img ->
