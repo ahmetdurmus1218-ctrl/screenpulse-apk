@@ -52,6 +52,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -110,8 +112,7 @@ fun DeviceShowcase(
     view3d: Showcase3DView,
     isDark: Boolean = true,
     onEditName: (() -> Unit)? = null,
-    onPhoneTap: ((Offset) -> Unit)? = null,
-    returning: Boolean = false,
+    onPhoneTap: ((Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // Stage colours follow the app theme; the phone itself (and its screen) stays dark.
@@ -142,19 +143,10 @@ fun DeviceShowcase(
 
     val tilt = rememberDeviceTilt()
 
-    // Tap on the phone: it flies into its screen while the scene change to Analytics starts
-    // from the tapped point (RingTransition.kt). Coming back with Back it flies out again;
-    // any other way back to the home screen finds it in its normal pose.
-    val dive = remember { Animatable(if (returning) 1f else 0f) }
-    val diveScope = rememberCoroutineScope()
-    LaunchedEffect(view3d) {
-        if (returning) {
-            view3d.undive()
-            dive.animateTo(0f, tween(DIVE_MS, easing = FastOutSlowInEasing))
-        } else {
-            view3d.resetDive()
-        }
-    }
+    // While the phone's detail view is open (ShowcaseDetail.kt) the 3D view lives in its
+    // full-screen layer, not here.
+    val detailHosts = LocalShowcaseDetail.current?.hosted == true
+    var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
     // until the scene's first frame is up, then fades out.
@@ -184,8 +176,9 @@ fun DeviceShowcase(
             .fillMaxWidth()
             .height(400.dp)
             .border(1.dp, if (isDark) Color(0xFF16203A) else Color(0xFFD9E1F0), shape)
+            .onGloballyPositioned { cardCoords = it }
     ) {
-        if (use3d) {
+        if (use3d && !detailHosts) {
             // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
             // Android 17) a WebView under a rounded clip is never composited — the scene
             // ran (the widget still got its snapshot) but the card stayed empty. The page
@@ -290,14 +283,12 @@ fun DeviceShowcase(
                     val kr = if (k < 0.5f) 4f * k * k * k else 1f - (-2f * k + 2f).let { it * it * it } / 2f
                     val ki = 1f - (1f - k).let { it * it * it * it }
                     cameraDistance = 14f * density
-                    val d = dive.value
-                    rotationY = (-34f + 20f * kr + tilt.y + p * 32f) * (1f - d)
-                    rotationX = (tilt.x + 4f * (1f - ki)) * (1f - d)
-                    rotationZ = (2.5f - 2.5f * (1f - kr)) * (1f - d)
+                    rotationY = -34f + 20f * kr + tilt.y + p * 32f
+                    rotationX = tilt.x + 4f * (1f - ki)
+                    rotationZ = 2.5f - 2.5f * (1f - kr)
                     val float = sin(phase.value * 2f * PI.toFloat() * 3f) * 4.dp.toPx()
                     translationY = float + p * 50.dp.toPx() + 18.dp.toPx() * (1f - ki)
-                    translationX = -d * 90.dp.toPx()
-                    val s = (1f - p * 0.12f) * (0.94f + 0.06f * ki) * (1f + 1.6f * d)
+                    val s = (1f - p * 0.12f) * (0.94f + 0.06f * ki)
                     scaleX = s
                     scaleY = s
                     alpha = drawnAlpha
@@ -313,25 +304,20 @@ fun DeviceShowcase(
 
         if (onPhoneTap != null) {
             val openLabel = stringResource(com.example.R.string.showcase_open_analytics)
-            var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-            val open = { local: Offset? ->
-                val c = coords
-                if (c != null && c.isAttached) {
-                    view3d.dive()
-                    diveScope.launch { dive.animateTo(1f, tween(DIVE_MS, easing = FastOutSlowInEasing)) }
-                    onPhoneTap(c.localToRoot(local ?: Offset(c.size.width / 2f, c.size.height / 2f)))
-                }
+            // Tap on the phone: it opens its detail view, leaving the card where it is.
+            val open = {
+                val c = cardCoords
+                if (c != null && c.isAttached) onPhoneTap(c.boundsInWindow())
             }
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .size(width = 168.dp, height = 340.dp)
-                    .onGloballyPositioned { coords = it }
                     .semantics {
                         role = Role.Button
-                        onClick(label = openLabel) { open(null); true }
+                        onClick(label = openLabel) { open(); true }
                     }
-                    .pointerInput(Unit) { detectTapGestures(onTap = { open(it) }) }
+                    .pointerInput(Unit) { detectTapGestures(onTap = { open() }) }
             )
         }
     }
@@ -349,7 +335,6 @@ private const val LIGHT_FINISH = "white"
 private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
-private const val DIVE_MS = 480 // same as DIVE_MS in showcase/src/scene.js
 
 @Composable
 private fun formatShowcaseTime(ms: Long): String = Fmt.duration(LocalContext.current, ms)
@@ -607,7 +592,33 @@ class Showcase3DView(context: Context) : WebView(context) {
         fun onWebGlFailed() {
             post { webGlFailed = true }
         }
+
+        // Detail view (ShowcaseDetail.kt): first frame in it, back at the card's framing,
+        // first frame at card size again.
+        @JavascriptInterface
+        fun onDetailFrame() { post { detailEvents.tryEmit("frame") } }
+
+        @JavascriptInterface
+        fun onDetailClosed() { post { detailEvents.tryEmit("closed") } }
+
+        @JavascriptInterface
+        fun onCardFrame() { post { detailEvents.tryEmit("card") } }
     }
+
+    val detailEvents = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 8)
+
+    /** Card at (x, y, w, h) in the full-screen view (vw x vh), all in CSS px; items as JSON. */
+    fun openDetail(x: Float, y: Float, w: Float, h: Float, vw: Float, vh: Float, items: String) {
+        if (!ready) return
+        val js = "Showcase.openDetail({x:%.1f,y:%.1f,w:%.1f,h:%.1f},%.1f,%.1f,%s)".format(java.util.Locale.US, x, y, w, h, vw, vh, items)
+        evaluateJavascript(js, null)
+    }
+
+    fun selectItem(k: Int) { if (ready) evaluateJavascript("Showcase.selectItem($k)", null) }
+
+    fun closeDetail() { if (ready) evaluateJavascript("Showcase.closeDetail()", null) }
+
+    fun cancelDetail() { if (ready) evaluateJavascript("Showcase.cancelDetail()", null) }
 
     /**
      * Safety net: the scene can run fine yet never reach the screen (a WebView not being
@@ -765,19 +776,6 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (js == lastMotion) return
         lastMotion = js
         if (ready) evaluateJavascript(js, null)
-    }
-
-    /** Tap → Analytics: the phone flies into its screen (then RingTransition.kt changes the page). */
-    fun dive() {
-        if (ready) evaluateJavascript("Showcase.dive()", null)
-    }
-
-    fun undive() {
-        if (ready) evaluateJavascript("Showcase.undive()", null)
-    }
-
-    fun resetDive() {
-        if (ready) evaluateJavascript("Showcase.resetDive()", null)
     }
 
     fun setPaused(paused: Boolean) {

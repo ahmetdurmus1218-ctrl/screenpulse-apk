@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Вимк. %1$s · %2$.1f°C · %3$.2f В</string>
     <string name="w_unplugged_at">Відключено %1$s</string>
     <string name="w_since_x">Від зарядки %1$s</string>
+    <string name="detail_screen_title">Екран</string>
+    <string name="detail_battery_title">Батарея</string>
+    <string name="detail_cycles_title">Цикли</string>
+    <string name="detail_apps_title">Застосунки</string>
+    <string name="detail_screen_desc">Скільки екран був увімкнений від відключення зарядки. Вимкнений: %1$s.</string>
+    <string name="detail_cycles_desc">Оцінка за історією заряджань. Підключень до зарядки: %1$d.</string>
+    <string name="detail_apps_desc">Найбільше від останнього заряджання: %1$s, %2$s.</string>
+    <string name="detail_more">Уся аналітика</string>
+    <string name="detail_close">Закрити</string>
 </resources>

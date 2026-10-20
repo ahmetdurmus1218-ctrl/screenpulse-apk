@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Aus %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Abgesteckt %1$s</string>
     <string name="w_since_x">Seit Laden %1$s</string>
+    <string name="detail_screen_title">Bildschirm</string>
+    <string name="detail_battery_title">Akku</string>
+    <string name="detail_cycles_title">Zyklen</string>
+    <string name="detail_apps_title">Apps</string>
+    <string name="detail_screen_desc">Wie lange der Bildschirm seit dem Abstecken an war. Aus: %1$s.</string>
+    <string name="detail_cycles_desc">Aus deinem Ladeverlauf geschätzt. Bisher %1$d-mal angesteckt.</string>
+    <string name="detail_apps_desc">Seit dem Laden am meisten genutzt: %1$s, %2$s.</string>
+    <string name="detail_more">Alle Analysen</string>
+    <string name="detail_close">Schließen</string>
 </resources>

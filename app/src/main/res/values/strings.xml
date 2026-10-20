@@ -154,4 +154,13 @@
     <string name="w_off_temp_volt">Off %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Unplugged %1$s</string>
     <string name="w_since_x">Since charge %1$s</string>
+    <string name="detail_screen_title">Screen</string>
+    <string name="detail_battery_title">Battery</string>
+    <string name="detail_cycles_title">Cycles</string>
+    <string name="detail_apps_title">Apps</string>
+    <string name="detail_screen_desc">How long the screen has been on since you last unplugged. Off for %1$s.</string>
+    <string name="detail_cycles_desc">Estimated from your charge history. Plugged in %1$d times so far.</string>
+    <string name="detail_apps_desc">Most used since the last charge: %1$s, %2$s.</string>
+    <string name="detail_more">Full analytics</string>
+    <string name="detail_close">Close</string>
 </resources>

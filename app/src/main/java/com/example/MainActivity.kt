@@ -12,8 +12,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,7 +55,6 @@ import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import androidx.activity.compose.BackHandler
 
 enum class ScreenRoute(
     val route: String,
@@ -185,13 +182,12 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    // Kan Haritası-style scene change between the showcase phone and Analytics (RingTransition.kt).
-    val ring = com.example.ui.components.rememberRingTransitionState()
-    var enteredByRing by remember { mutableStateOf(false) } // Back plays it again, outwards
-    var returning by remember { mutableStateOf(false) } // home comes back with the phone dived in
-    var ringOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    val reducedMotion = com.example.ui.components.rememberReducedMotion()
-    val scope = rememberCoroutineScope()
+    // The showcase phone's product-detail view (ShowcaseDetail.kt).
+    val detail = com.example.ui.components.rememberShowcaseDetailState()
+    var detailRequest by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val showcase3d = com.example.ui.components.LocalShowcase3D.current
+    val uiState by viewModel.uiState.collectAsState()
+    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
     val goTo = { route: String ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -257,7 +253,6 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
-                                        enteredByRing = false
                                         navController.navigate(screen.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true
@@ -293,55 +288,51 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
-            Box(modifier = Modifier.padding(innerPadding)) {
-            com.example.ui.components.ProvideRingReveal(ring) {
+            // The home screen sinks back while the phone's detail view opens over it.
+            Box(modifier = Modifier.padding(innerPadding).graphicsLayer {
+                val p = detail.progress.value
+                val s = 1f - 0.06f * p
+                scaleX = s
+                scaleY = s
+                alpha = 1f - 0.85f * p
+            }) {
+            CompositionLocalProvider(com.example.ui.components.LocalShowcaseDetail provides detail) {
             NavHost(
                 navController = navController,
                 startDestination = ScreenRoute.DASHBOARD.route,
-                // Behind the ring's cover the pages swap at once.
-                enterTransition = { if (ring.active) EnterTransition.None else fadeIn() },
-                exitTransition = { if (ring.active) ExitTransition.None else fadeOut() }
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() }
             ) {
                 composable(ScreenRoute.DASHBOARD.route) {
                     DashboardScreen(
                         viewModel = viewModel,
                         onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
-                        // Tap on the showcase phone: it dives into its screen, then one ring
-                        // spreads from that point with Analytics already behind it.
-                        onOpenAnalytics = { origin ->
-                            if (!ring.busy) scope.launch {
-                                ringOrigin = origin
-                                ring.run(origin, approachMs = 420L, reducedMotion = reducedMotion) {
-                                    enteredByRing = true
-                                    returning = false
-                                    goTo(ScreenRoute.CHARTS.route)
-                                }
-                            }
-                        },
-                        returningFromAnalytics = returning
+                        // Tap on the showcase phone: its detail view opens from the card
+                        // (without WebGL there is no 3D phone to open: straight to Analytics).
+                        onOpenAnalytics = { card ->
+                            if (showcase3d == null || showcase3d.webGlFailed) goTo(ScreenRoute.CHARTS.route)
+                            else detailRequest = card
+                        }
                     )
                 }
                 composable(ScreenRoute.APPS.route) {
                     AppUsageScreen(viewModel = viewModel)
                 }
                 composable(ScreenRoute.CHARTS.route) {
-                    // Back after opening it from the phone: the same ring, back to the phone.
-                    BackHandler(enabled = enteredByRing && !ring.busy) {
-                        scope.launch {
-                            ring.run(ringOrigin, approachMs = 0L, reducedMotion = reducedMotion) {
-                                enteredByRing = false
-                                returning = true
-                                navController.popBackStack()
-                            }
-                            returning = false
-                        }
-                    }
                     AnalyticsChartsScreen(viewModel = viewModel)
                 }
             }
             }
-            com.example.ui.components.RingTransitionOverlay(ring, color = Color(0xFF5B8CFF))
             }
         }
+        com.example.ui.components.ShowcaseDetailOverlay(
+            state = detail,
+            view3d = showcase3d,
+            uiState = uiState,
+            openRequest = detailRequest,
+            onOpenHandled = { detailRequest = null },
+            isDark = isDarkTheme,
+            onFullAnalytics = { goTo(ScreenRoute.CHARTS.route) }
+        )
     }
 }

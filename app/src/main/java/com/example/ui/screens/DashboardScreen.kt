@@ -76,8 +76,7 @@ import java.util.*
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
-    returningFromAnalytics: Boolean = false,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -145,7 +144,6 @@ fun DashboardScreen(
                         onRefresh = { viewModel.refreshStats() },
                         onNavigateToApps = onNavigateToApps,
                         onOpenAnalytics = onOpenAnalytics,
-                        returningFromAnalytics = returningFromAnalytics,
                         isDarkTheme = isDark,
                         onToggleTheme = { viewModel.toggleDarkTheme(context) },
                         notificationMode = notificationMode,
@@ -241,15 +239,13 @@ fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
-    returningFromAnalytics: Boolean = false,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},
     notificationMode: String = "off",
     onSetNotificationMode: (String) -> Unit = {}
 ) {
-    // No fade-in when the ring transition brings the page back: it is already revealing it.
-    var visible by remember { mutableStateOf(returningFromAnalytics) }
+    var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
     val context = LocalContext.current
@@ -332,8 +328,7 @@ fun DashboardContent(
                     view3d = showcase3d,
                     isDark = isDarkTheme,
                     onEditName = { editingName = true },
-                    onPhoneTap = onOpenAnalytics,
-                    returning = returningFromAnalytics
+                    onPhoneTap = onOpenAnalytics
                 )
             }
             item { TwoStatCardsRow(state) }

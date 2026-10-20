@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Mati %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Dicabut %1$s</string>
     <string name="w_since_x">Sejak diisi %1$s</string>
+    <string name="detail_screen_title">Layar</string>
+    <string name="detail_battery_title">Baterai</string>
+    <string name="detail_cycles_title">Siklus</string>
+    <string name="detail_apps_title">Aplikasi</string>
+    <string name="detail_screen_desc">Berapa lama layar menyala sejak dicabut. Mati: %1$s.</string>
+    <string name="detail_cycles_desc">Diperkirakan dari riwayat pengisian. Sudah dicolokkan %1$d kali.</string>
+    <string name="detail_apps_desc">Paling sering sejak diisi: %1$s, %2$s.</string>
+    <string name="detail_more">Analitik lengkap</string>
+    <string name="detail_close">Tutup</string>
 </resources>

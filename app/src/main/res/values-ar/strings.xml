@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">إيقاف %1$s · %2$.1f°C · %3$.2f فولت</string>
     <string name="w_unplugged_at">فُصل %1$s</string>
     <string name="w_since_x">منذ الشحن %1$s</string>
+    <string name="detail_screen_title">الشاشة</string>
+    <string name="detail_battery_title">البطارية</string>
+    <string name="detail_cycles_title">الدورات</string>
+    <string name="detail_apps_title">التطبيقات</string>
+    <string name="detail_screen_desc">مدة تشغيل الشاشة منذ فصل الشاحن. مدة الإيقاف %1$s.</string>
+    <string name="detail_cycles_desc">تقدير من سجل الشحن. تم توصيل الشاحن %1$d مرة حتى الآن.</string>
+    <string name="detail_apps_desc">الأكثر استخدامًا منذ الشحن: %1$s، %2$s.</string>
+    <string name="detail_more">التحليلات الكاملة</string>
+    <string name="detail_close">إغلاق</string>
 </resources>

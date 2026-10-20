@@ -124,7 +124,7 @@ fun AnalyticsChartsContent(
                         contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)
                     ) {
                         // Title
-                        item { com.example.ui.components.HoloIn(0) {
+                        item {
                             Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
                                 Text(
                                     text = stringResource(R.string.analytics_title),
@@ -137,10 +137,10 @@ fun AnalyticsChartsContent(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                        } }
+                        }
 
                         // Usage Period Tabs & Bar Chart
-                        item { com.example.ui.components.HoloIn(1) {
+                        item {
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 SectionHeader(
                                     icon = Icons.Outlined.Timer,
@@ -175,10 +175,10 @@ fun AnalyticsChartsContent(
                                         .height(200.dp)
                                 )
                             }
-                        } }
+                        }
 
                         // Battery Drain Chart
-                        item { com.example.ui.components.HoloIn(2) {
+                        item {
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 SectionHeader(
                                     icon = Icons.Outlined.BatteryAlert,
@@ -358,15 +358,15 @@ fun AnalyticsChartsContent(
                                     }
                                 }
                             }
-                        } }
+                        }
 
                         // Charge-to-charge periods
-                        item { com.example.ui.components.HoloIn(3) {
+                        item {
                             ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
-                        } }
+                        }
 
                         // Screen balance donut
-                        item { com.example.ui.components.HoloIn(4) {
+                        item {
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -415,10 +415,10 @@ fun AnalyticsChartsContent(
                                     }
                                 }
                             }
-                        } }
+                        }
 
                         // Most Used Apps Leaderboard
-                        item { com.example.ui.components.HoloIn(5) {
+                        item {
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 SectionHeader(
                                     icon = Icons.Default.TrendingUp,
@@ -445,7 +445,7 @@ fun AnalyticsChartsContent(
                                     }
                                 }
                             }
-                        } }
+                        }
                     }
                 }
             }

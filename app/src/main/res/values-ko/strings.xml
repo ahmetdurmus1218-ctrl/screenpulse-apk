@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">꺼짐 %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">%1$s 분리</string>
     <string name="w_since_x">충전 후 %1$s</string>
+    <string name="detail_screen_title">화면</string>
+    <string name="detail_battery_title">배터리</string>
+    <string name="detail_cycles_title">사이클</string>
+    <string name="detail_apps_title">앱</string>
+    <string name="detail_screen_desc">충전기를 뺀 후 화면이 켜져 있던 시간입니다. 꺼짐 %1$s.</string>
+    <string name="detail_cycles_desc">충전 기록으로 추정했습니다. 지금까지 %1$d회 충전했습니다.</string>
+    <string name="detail_apps_desc">충전 이후 가장 많이 사용: %1$s, %2$s.</string>
+    <string name="detail_more">전체 분석</string>
+    <string name="detail_close">닫기</string>
 </resources>

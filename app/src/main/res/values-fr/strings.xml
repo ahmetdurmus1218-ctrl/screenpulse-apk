@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Éteint %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Débranché %1$s</string>
     <string name="w_since_x">Depuis la charge %1$s</string>
+    <string name="detail_screen_title">Écran</string>
+    <string name="detail_battery_title">Batterie</string>
+    <string name="detail_cycles_title">Cycles</string>
+    <string name="detail_apps_title">Applis</string>
+    <string name="detail_screen_desc">Durée d’écran allumé depuis le débranchement. Éteint : %1$s.</string>
+    <string name="detail_cycles_desc">Estimé d’après l’historique de charge. Branché %1$d fois jusqu’ici.</string>
+    <string name="detail_apps_desc">Le plus utilisé depuis la charge : %1$s, %2$s.</string>
+    <string name="detail_more">Analyse complète</string>
+    <string name="detail_close">Fermer</string>
 </resources>

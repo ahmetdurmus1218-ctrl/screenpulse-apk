@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Wył. %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Odłączono %1$s</string>
     <string name="w_since_x">Od ładowania %1$s</string>
+    <string name="detail_screen_title">Ekran</string>
+    <string name="detail_battery_title">Bateria</string>
+    <string name="detail_cycles_title">Cykle</string>
+    <string name="detail_apps_title">Aplikacje</string>
+    <string name="detail_screen_desc">Jak długo ekran był włączony od odłączenia ładowarki. Wyłączony: %1$s.</string>
+    <string name="detail_cycles_desc">Oszacowane na podstawie historii ładowania. Podłączono %1$d razy.</string>
+    <string name="detail_apps_desc">Najczęściej od ładowania: %1$s, %2$s.</string>
+    <string name="detail_more">Pełna analiza</string>
+    <string name="detail_close">Zamknij</string>
 </resources>

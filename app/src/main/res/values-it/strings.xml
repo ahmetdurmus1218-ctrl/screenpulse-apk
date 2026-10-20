@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Spento %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Scollegato %1$s</string>
     <string name="w_since_x">Dalla ricarica %1$s</string>
+    <string name="detail_screen_title">Schermo</string>
+    <string name="detail_battery_title">Batteria</string>
+    <string name="detail_cycles_title">Cicli</string>
+    <string name="detail_apps_title">App</string>
+    <string name="detail_screen_desc">Quanto è rimasto acceso lo schermo dall’ultimo scollegamento. Spento: %1$s.</string>
+    <string name="detail_cycles_desc">Stimati dalla cronologia di ricarica. Collegato %1$d volte finora.</string>
+    <string name="detail_apps_desc">Più usata dalla ricarica: %1$s, %2$s.</string>
+    <string name="detail_more">Analisi completa</string>
+    <string name="detail_close">Chiudi</string>
 </resources>

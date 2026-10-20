@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">बंद %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">चार्जर हटाया %1$s</string>
     <string name="w_since_x">चार्ज से %1$s</string>
+    <string name="detail_screen_title">स्क्रीन</string>
+    <string name="detail_battery_title">बैटरी</string>
+    <string name="detail_cycles_title">चक्र</string>
+    <string name="detail_apps_title">ऐप्स</string>
+    <string name="detail_screen_desc">चार्जर हटाने के बाद से स्क्रीन कितनी देर चालू रही। बंद: %1$s.</string>
+    <string name="detail_cycles_desc">आपके चार्जिंग इतिहास से अनुमानित। अब तक %1$d बार चार्ज पर लगाया।</string>
+    <string name="detail_apps_desc">चार्ज के बाद सबसे ज़्यादा: %1$s, %2$s.</string>
+    <string name="detail_more">पूरा विश्लेषण</string>
+    <string name="detail_close">बंद करें</string>
 </resources>

@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Uit %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Losgekoppeld %1$s</string>
     <string name="w_since_x">Sinds opladen %1$s</string>
+    <string name="detail_screen_title">Scherm</string>
+    <string name="detail_battery_title">Batterij</string>
+    <string name="detail_cycles_title">Cycli</string>
+    <string name="detail_apps_title">Apps</string>
+    <string name="detail_screen_desc">Hoe lang het scherm aan was sinds het loskoppelen. Uit: %1$s.</string>
+    <string name="detail_cycles_desc">Geschat uit je laadgeschiedenis. Tot nu toe %1$d keer aangesloten.</string>
+    <string name="detail_apps_desc">Meest gebruikt sinds het laden: %1$s, %2$s.</string>
+    <string name="detail_more">Volledige analyse</string>
+    <string name="detail_close">Sluiten</string>
 </resources>

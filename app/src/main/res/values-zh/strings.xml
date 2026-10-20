@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">息屏 %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">拔下于 %1$s</string>
     <string name="w_since_x">自充电 %1$s</string>
+    <string name="detail_screen_title">屏幕</string>
+    <string name="detail_battery_title">电池</string>
+    <string name="detail_cycles_title">循环</string>
+    <string name="detail_apps_title">应用</string>
+    <string name="detail_screen_desc">自上次拔下充电器以来的亮屏时长。息屏 %1$s。</string>
+    <string name="detail_cycles_desc">根据充电记录估算。迄今已充电 %1$d 次。</string>
+    <string name="detail_apps_desc">自充电以来用得最多：%1$s，%2$s。</string>
+    <string name="detail_more">完整分析</string>
+    <string name="detail_close">关闭</string>
 </resources>

@@ -16,20 +16,20 @@ const state = {
   introStart: null,   // performance.now() when the intro turn began
   playing: false,     // intro waits for play(): the page is loaded early, before it's on screen
   skipIntro: false,
-  diveStart: null,    // performance.now() when the last dive()/undive() began
-  diveFrom: 0, diveTo: 0,
 };
-const DIVE_MS = 480;
-// 0 = resting pose, 1 = the screen fills the stage (tap → Analytics, see RingTransition.kt).
-function diveValue() {
-  if (state.diveStart === null) return 0;
-  const k = Math.min(1, (performance.now() - state.diveStart) / DIVE_MS);
-  return state.diveFrom + (state.diveTo - state.diveFrom) * easeTurn(k);
-}
-function startDive(to) {
-  state.diveFrom = diveValue(); state.diveTo = to; state.diveStart = performance.now();
-}
 
+// Product-detail view (like the Ciao Energy / Blazing Energy product page): the WebView is
+// moved full screen by the app, the phone leaves the card's frame where it was, grows and
+// turns into a big detail pose while the stage expands to the whole screen. See
+// ShowcaseDetail.kt for the app side.
+const DETAIL_OPEN_MS = 950, DETAIL_CLOSE_MS = 800, ITEM_TURN_MS = 760;
+const detail = {
+  on: false, waiting: false, closing: false, start: 0, k: 0,
+  rect: { x: 0, y: 0, w: 1, h: 1 }, vw: 1, vh: 1,
+  items: [], item: 0, yaw: 0, yawFrom: 0, yawTo: 0, turnStart: 0, swapped: true,
+  cardPose: null, frameSent: false,
+};
+const ITEM_YAW = [-0.2, 0.26, -0.34, 0.14];
 const canvas = document.getElementById('c');
 let renderer;
 try {
@@ -343,6 +343,63 @@ function drawWallpaper() {
   screenTex.needsUpdate = true;
 }
 
+// Detail-view screens (the ring one is drawScreen). it.kind: 'big' (one value with a
+// gauge) or 'list' (top apps). Texts come localised from the app.
+function screenBase(g, w, h, colour) {
+  const L = lightScreen;
+  const bg = g.createLinearGradient(0, 0, w, h);
+  if (L) { bg.addColorStop(0, '#f4f7ff'); bg.addColorStop(1, '#e1e8f7'); }
+  else { bg.addColorStop(0, '#16224a'); bg.addColorStop(1, '#0a1024'); }
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, w * 0.85);
+  glow.addColorStop(0, colour + (L ? '33' : '44')); glow.addColorStop(1, colour + '00');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+}
+function drawItem(it) {
+  if (!it || it.kind === 'ring') { drawScreen(); return; }
+  const c = screenCanvas, g = c.getContext('2d');
+  const w = c.width, h = c.height, L = lightScreen;
+  const main = L ? '#0e1220' : '#f1f4fa', dim = L ? '#5d6577' : '#aab3c8';
+  screenBase(g, w, h, it.color);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (it.kind === 'big') {
+    const cx = w / 2, cy = h * 0.42, r = w * 0.3, sw = w * 0.05;
+    g.lineWidth = sw; g.lineCap = 'round';
+    g.strokeStyle = L ? 'rgba(14,18,32,0.08)' : 'rgba(255,255,255,0.09)';
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    const f = Math.max(0.01, Math.min(1, it.frac || 0));
+    g.strokeStyle = it.color; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.stroke();
+    const ex = cx + r * Math.cos(-Math.PI / 2 + f * Math.PI * 2), ey = cy + r * Math.sin(-Math.PI / 2 + f * Math.PI * 2);
+    g.save(); g.shadowColor = it.color; g.shadowBlur = 28; g.fillStyle = it.color;
+    g.beginPath(); g.arc(ex, ey, sw * 0.42, 0, Math.PI * 2); g.fill(); g.restore();
+    const hole = (r - sw / 2) * 2 * 0.84;
+    g.fillStyle = main; fitFont(g, it.value, 800, w * 0.15, hole); g.fillText(it.value, cx, cy + w * 0.04);
+    g.fillStyle = dim; fitFont(g, it.caption || '', 500, w * 0.05, hole); g.fillText(it.caption || '', cx, cy + w * 0.11);
+    (it.lines || []).forEach((line, i) => {
+      g.fillStyle = i === 0 ? main : dim;
+      fitFont(g, line, i === 0 ? 600 : 500, w * 0.048, w * 0.82);
+      g.fillText(line, cx, cy + r + w * (0.16 + i * 0.075));
+    });
+  } else if (it.kind === 'list') {
+    g.fillStyle = dim; fitFont(g, it.title || '', 700, w * 0.045, w * 0.8);
+    g.fillText((it.title || '').toLocaleUpperCase(), w / 2, h * 0.16);
+    const rows = it.rows || [], x0 = w * 0.12, bw = w * 0.76;
+    rows.slice(0, 4).forEach((row, i) => {
+      const y = h * 0.27 + i * h * 0.15;
+      g.textAlign = 'left'; g.fillStyle = main; fitFont(g, row.name, 700, w * 0.058, bw * 0.6); g.fillText(row.name, x0, y);
+      g.textAlign = 'right'; g.fillStyle = it.color; fitFont(g, row.time, 700, w * 0.052, bw * 0.38); g.fillText(row.time, x0 + bw, y);
+      g.fillStyle = L ? 'rgba(14,18,32,0.08)' : 'rgba(255,255,255,0.08)';
+      g.beginPath(); g.roundRect ? g.roundRect(x0, y + w * 0.03, bw, w * 0.022, w * 0.011) : g.rect(x0, y + w * 0.03, bw, w * 0.022); g.fill();
+      g.fillStyle = it.color;
+      const fw = Math.max(w * 0.022, bw * Math.max(0, Math.min(1, row.frac || 0)));
+      g.beginPath(); g.roundRect ? g.roundRect(x0, y + w * 0.03, fw, w * 0.022, w * 0.011) : g.rect(x0, y + w * 0.03, fw, w * 0.022); g.fill();
+    });
+    g.textAlign = 'center';
+  }
+  screenTex.needsUpdate = true;
+}
+
 // ---------------------------------------------------------------- stage
 // Acoustic field: thin flowing lines low in the frame, brightest in the middle.
 const WAVE_LINES = 7, WAVE_PTS = 120;
@@ -466,24 +523,18 @@ function frame() {
   phone.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
   phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
 
-  // Dive: the phone turns square to the camera and comes forward until its screen fills
-  // the stage; the app then changes the page behind its ring transition (RingTransition.kt).
-  const dv = diveValue();
-  if (dv > 0) {
-    phone.position.x = lerp(phone.position.x, 0.15, dv);
-    phone.position.y = lerp(phone.position.y, 0, dv);
-    phone.position.z = lerp(phone.position.z, 3.4, dv);
-    phone.rotation.x = lerp(phone.rotation.x, 0, dv);
-    phone.rotation.y = lerp(phone.rotation.y, 0, dv);
-    phone.rotation.z = lerp(phone.rotation.z, 0, dv);
-  }
-
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
-  camera.position.x = Math.sin(t * 0.2) * 0.05 + p * 0.3;
-  camera.position.y = Math.cos(t * 0.17) * 0.04 - p * 0.15;
-  camera.lookAt(0.15 + p * 0.1, 0, 0);
+  camera.position.set(Math.sin(t * 0.2) * 0.05 + p * 0.3, Math.cos(t * 0.17) * 0.04 - p * 0.15, 5.3);
+  const look = new THREE.Vector3(0.15 + p * 0.1, 0, 0);
 
-  updateWaves(t, 1 + p * 0.8 + dv * 1.5);
+  const dk = detailFrame(t);
+  if (dk > 0) {
+    camera.position.lerp(new THREE.Vector3(0, 0, 5.3), dk);
+    look.lerp(new THREE.Vector3(0, 0, 0), dk);
+  }
+  camera.lookAt(look);
+
+  updateWaves(t, 1 + p * 0.8 + dk * 0.6);
   waveGroup.position.y = -1.05 + p * 0.25;
   const pp = pGeo.attributes.position;
   for (let i = 0; i < P; i++) {
@@ -500,11 +551,90 @@ function frame() {
     firstFrameSent = true;
     window.AndroidShowcase?.onFirstFrame?.();
   }
+  if (detail.on && !detail.frameSent) {
+    detail.frameSent = true;
+    window.AndroidShowcase?.onDetailFrame?.();
+  }
+  if (cardFramePending) {
+    cardFramePending = false;
+    window.AndroidShowcase?.onCardFrame?.();
+  }
+}
+let cardFramePending = false;
+
+const NEAR = 0.1, FAR = 50;
+const stageEl = document.getElementById('stage');
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+// The card's framing, extended to the whole (now full-screen) view: at k = 0 the phone is
+// drawn exactly where it was inside the card.
+function frustumOfCard() {
+  const r = detail.rect, aspect = r.w / r.h, fov = (aspect < 0.85 ? 34 : 30) * DEG;
+  const top = NEAR * Math.tan(fov / 2), right = top * aspect;
+  const fx = (px) => -right + ((px - r.x) / r.w) * 2 * right;
+  const fy = (py) => top - ((py - r.y) / r.h) * 2 * top;
+  return [fx(0), fx(detail.vw), fy(0), fy(detail.vh)];
+}
+function frustumOfDetail() {
+  const a = detail.vw / detail.vh, top = NEAR * Math.tan((34 * DEG) / 2);
+  return [-top * a, top * a, top, -top];
+}
+// Moves the phone, camera framing and stage between the card and the detail view; returns
+// the eased amount (0 = card, 1 = detail).
+function detailFrame(t) {
+  if (detail.waiting && Math.abs(window.innerWidth - detail.vw) < 3 && Math.abs(window.innerHeight - detail.vh) < 3) {
+    detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+  }
+  if (!detail.on) return 0;
+  const now = performance.now();
+  let k;
+  if (detail.closing) {
+    k = 1 - Math.min(1, (now - detail.start) / DETAIL_CLOSE_MS);
+    if (k <= 0) {
+      detail.on = false; detail.closing = false; detail.k = 0;
+      stageEl.removeAttribute('style');
+      camera.updateProjectionMatrix();
+      window.AndroidShowcase?.onDetailClosed?.();
+      return 0;
+    }
+  } else {
+    k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
+  }
+  detail.k = k;
+  const e = detail.closing ? easeTurn(k) : easeTurn(k);
+  // Item turn: the same phone swings to another angle; its screen changes while it is
+  // turned furthest, so the swap is hidden in the motion.
+  const tk = Math.min(1, (now - detail.turnStart) / ITEM_TURN_MS);
+  detail.yaw = lerp(detail.yawFrom, detail.yawTo, easeTurn(tk)) + Math.sin(Math.PI * tk) * 0.45 * Math.sign(detail.yawTo - detail.yawFrom || 1);
+  if (!detail.swapped && tk > 0.45) { detail.swapped = true; drawItem(detail.items[detail.item]); }
+  const narrow = detail.vw / detail.vh < 0.8;
+  const target = narrow ? { x: 0, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
+  phone.position.x = lerp(phone.position.x, target.x, e);
+  phone.position.y = lerp(phone.position.y, target.y + Math.sin(t * 1.1) * 0.02, e);
+  phone.position.z = lerp(phone.position.z, target.z, e);
+  phone.rotation.x = lerp(phone.rotation.x, 0.04, e);
+  phone.rotation.y = lerp(phone.rotation.y, detail.yaw + Math.sin(t * 0.5) * 0.025, e);
+  phone.rotation.z = lerp(phone.rotation.z, 0, e);
+  // A little lift on the way, so it travels through space instead of sliding.
+  phone.position.z += Math.sin(Math.PI * e) * 0.35;
+  const a = frustumOfCard(), b = frustumOfDetail();
+  camera.projectionMatrix.makePerspective(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e), lerp(a[3], b[3], e), NEAR, FAR);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  // The stage grows from the card to the whole screen.
+  const r = detail.rect, se = easeOut(Math.min(1, e * 1.15));
+  stageEl.style.left = lerp(r.x, 0, se) + 'px';
+  stageEl.style.top = lerp(r.y, 0, se) + 'px';
+  stageEl.style.width = lerp(r.w, detail.vw, se) + 'px';
+  stageEl.style.height = lerp(r.h, detail.vh, se) + 'px';
+  stageEl.style.borderRadius = lerp(28, 0, se) + 'px';
+  const col = detail.items[detail.item]?.color;
+  if (col) rim.color.lerp(new THREE.Color(col), 0.06);
+  return e;
 }
 let firstFrameSent = false;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
+  if (detail.returning && !detail.on) { detail.returning = false; cardFramePending = true; }
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // Keep the whole phone readable on narrow/tall stages too.
@@ -569,11 +699,37 @@ window.Showcase = {
     drawScreen();
     return url;
   },
-  // Tap on the phone: fly into its screen; undive() flies back out (Back from Analytics),
-  // resetDive() puts it back at once (home screen reached some other way).
-  dive() { startDive(1); },
-  undive() { startDive(0); },
-  resetDive() { state.diveStart = null; state.diveFrom = state.diveTo = 0; },
+  // Detail view. The app first makes the WebView full screen (vw x vh CSS px), then calls
+  // this with where the card was; the animation starts once the page has that size.
+  // items: the four screens ([{kind, color, ...}], see drawItem).
+  openDetail(rect, vw, vh, items) {
+    detail.rect = rect; detail.vw = vw; detail.vh = vh;
+    detail.items = items || [];
+    detail.item = 0; detail.yawFrom = detail.yawTo = ITEM_YAW[0]; detail.turnStart = 0; detail.swapped = true;
+    detail.closing = false; detail.waiting = true;
+  },
+  selectItem(k) {
+    if (!detail.on || k === detail.item) return;
+    detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[k] ?? 0;
+    detail.turnStart = performance.now(); detail.item = k; detail.swapped = false;
+  },
+  // Leave at once (the app is going to another page).
+  cancelDetail() {
+    detail.on = false; detail.waiting = false; detail.closing = false; detail.k = 0; detail.item = 0;
+    stageEl.removeAttribute('style');
+    rim.color.set(0x5b8cff);
+    camera.updateProjectionMatrix();
+    drawScreen();
+  },
+  // Back to the card: when done, onDetailClosed() lets the app shrink the WebView again;
+  // onCardFrame() then reports the first frame at card size.
+  closeDetail() {
+    if (!detail.on || detail.closing) return;
+    detail.closing = true; detail.start = performance.now() - (1 - detail.k) * DETAIL_CLOSE_MS;
+    detail.returning = true;
+    if (detail.item !== 0) { detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[0]; detail.turnStart = performance.now(); detail.item = 0; detail.swapped = false; }
+    rim.color.set(0x5b8cff);
+  },
   // Preview/testing hook: jump the intro to a given fraction (0..1).
   seekIntro(f) { state.introStart = performance.now() - f * INTRO_MS; },
 };

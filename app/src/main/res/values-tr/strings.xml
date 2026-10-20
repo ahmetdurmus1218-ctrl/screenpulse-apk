@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Kapalı %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Fişten çekilme %1$s</string>
     <string name="w_since_x">Şarjdan beri %1$s</string>
+    <string name="detail_screen_title">Ekran</string>
+    <string name="detail_battery_title">Pil</string>
+    <string name="detail_cycles_title">Döngü</string>
+    <string name="detail_apps_title">Uygulamalar</string>
+    <string name="detail_screen_desc">Son şarjdan beri ekranın açık kaldığı süre. Kapalı geçen süre %1$s.</string>
+    <string name="detail_cycles_desc">Şarj geçmişinden tahmin edildi. Şimdiye kadar %1$d kez şarja takıldı.</string>
+    <string name="detail_apps_desc">Son şarjdan beri en çok kullanılan: %1$s, %2$s.</string>
+    <string name="detail_more">Ayrıntılı analiz</string>
+    <string name="detail_close">Kapat</string>
 </resources>

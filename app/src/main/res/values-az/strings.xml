@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Bağlı %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Çıxarılıb %1$s</string>
     <string name="w_since_x">Şarjdan bəri %1$s</string>
+    <string name="detail_screen_title">Ekran</string>
+    <string name="detail_battery_title">Batareya</string>
+    <string name="detail_cycles_title">Dövrlər</string>
+    <string name="detail_apps_title">Tətbiqlər</string>
+    <string name="detail_screen_desc">Şarjdan çıxarıldıqdan bəri ekranın açıq qaldığı vaxt. Bağlı: %1$s.</string>
+    <string name="detail_cycles_desc">Şarj tarixçəsindən təxmin edilib. İndiyə qədər %1$d dəfə şarja taxılıb.</string>
+    <string name="detail_apps_desc">Şarjdan bəri ən çox: %1$s, %2$s.</string>
+    <string name="detail_more">Tam analitika</string>
+    <string name="detail_close">Bağla</string>
 </resources>

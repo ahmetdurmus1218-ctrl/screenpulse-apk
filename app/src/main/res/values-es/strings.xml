@@ -153,4 +153,13 @@
     <string name="w_off_temp_volt">Apagada %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Desconectado %1$s</string>
     <string name="w_since_x">Desde la carga %1$s</string>
+    <string name="detail_screen_title">Pantalla</string>
+    <string name="detail_battery_title">Batería</string>
+    <string name="detail_cycles_title">Ciclos</string>
+    <string name="detail_apps_title">Apps</string>
+    <string name="detail_screen_desc">Tiempo de pantalla encendida desde que desconectaste. Apagada: %1$s.</string>
+    <string name="detail_cycles_desc">Estimado a partir de tu historial de carga. Conectado %1$d veces hasta ahora.</string>
+    <string name="detail_apps_desc">Lo más usado desde la carga: %1$s, %2$s.</string>
+    <string name="detail_more">Análisis completo</string>
+    <string name="detail_close">Cerrar</string>
 </resources>
