@@ -35,38 +35,28 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="VIVO Y36"
-            android:textAllCaps="true"
             android:letterSpacing="0.14"
             android:textColor="#7F8AA6"
             android:textSize="9.5sp"
             android:textStyle="bold"
             android:maxLines="1" />
 
+        <!-- Screen-on ring with the sun, where the battery % used to be big. -->
+        <ImageView
+            android:id="@+id/widget_ring"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginTop="4dp"
+            android:scaleType="fitCenter" />
+
         <TextView
             android:id="@+id/widget_battery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="%100"
-            android:textColor="#F1F4FA"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_sot"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ekran açık 40dk"
-            android:textColor="#7EA2FF"
-            android:textSize="11sp"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/widget_since"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Şarjdan beri 1sa 30dk"
+            android:layout_marginTop="4dp"
+            android:text="%96 · Şarjdan beri 2sa 21dk"
             android:textColor="#AAB3C8"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:maxLines="1" />
     </LinearLayout>
 </FrameLayout>

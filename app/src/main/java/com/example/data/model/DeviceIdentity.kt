@@ -42,6 +42,10 @@ data class DeviceIdentity(
             val family = familyOf("${Build.MANUFACTURER} ${Build.BRAND}".lowercase())
 
             val fromProps = MARKET_NAME_PROPS.firstNotNullOfOrNull { key -> readProp(key).takeIf { it.isNotBlank() } }
+            // Newer OEM builds (e.g. vivo on Android 16+) no longer let apps read those
+            // properties, so Build.MODEL is looked up in a bundled copy of Google Play's
+            // public device list ("V2515" -> vivo "X300"); see tools/update_devices.py.
+            val fromList = if (fromProps == null) lookupModel(context, Build.MODEL.orEmpty().trim()) else null
             // Samsung keeps the marketing name only as the default device name; elsewhere
             // that setting is often renamed by the user ("Ahmet'in telefonu"), so it's
             // only trusted when it at least mentions the brand.
@@ -53,6 +57,17 @@ data class DeviceIdentity(
                 name.isNotBlank() && (family == Family.SAMSUNG ||
                     name.contains(manufacturer, ignoreCase = true) ||
                     name.contains(Build.BRAND.orEmpty(), ignoreCase = true))
+            }
+            if (fromList != null) {
+                val (listBrand, listName) = fromList
+                // The list's names usually leave the brand out ("X300"), sometimes not ("Redmi Note 13").
+                val model = if (listName.startsWith("$listBrand ", ignoreCase = true)) listName.substring(listBrand.length + 1) else listName
+                return DeviceIdentity(
+                    brand = listBrand.ifBlank { manufacturer.replaceFirstChar { it.uppercase() } },
+                    model = model,
+                    family = family,
+                    androidVersion = "Android ${Build.VERSION.RELEASE}"
+                )
             }
             val fullName = fromProps ?: fromSettings ?: Build.MODEL.orEmpty().trim()
 
@@ -89,6 +104,23 @@ data class DeviceIdentity(
                 }
             }
             return mfr to fullName
+        }
+
+        /** (brand, marketing name) for a model code from assets/devices.tsv.gz, or null. */
+        private fun lookupModel(context: Context, modelCode: String): Pair<String, String>? {
+            if (modelCode.isBlank()) return null
+            val key = modelCode.lowercase() + "\t"
+            return try {
+                context.assets.open("devices.tsv.gz").use { raw ->
+                    java.util.zip.GZIPInputStream(raw).bufferedReader().useLines { lines ->
+                        lines.firstOrNull { it.startsWith(key) }?.split('\t')
+                            ?.takeIf { it.size >= 3 && it[2].isNotBlank() }
+                            ?.let { it[1] to it[2] }
+                    }
+                }
+            } catch (_: Throwable) {
+                null
+            }
         }
 
         /** Reads an Android system property; "" when absent or not readable. */

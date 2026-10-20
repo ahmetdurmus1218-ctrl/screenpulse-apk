@@ -134,16 +134,19 @@ fun DeviceShowcase(
         modifier = modifier
             .fillMaxWidth()
             .height(400.dp)
-            .clip(shape)
             .border(1.dp, Color(0xFF16203A), shape)
     ) {
         if (use3d) {
+            // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
+            // Android 17) a WebView under a rounded clip is never composited — the scene
+            // ran (the widget still got its snapshot) but the card stayed empty. The page
+            // rounds its own corners instead (assets/showcase, border-radius).
             AndroidView(
                 factory = { view3d.also { (it.parent as? ViewGroup)?.removeView(it) } },
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            StageBackground(phase = phase, modifier = Modifier.fillMaxSize())
+            StageBackground(phase = phase, modifier = Modifier.fillMaxSize().clip(shape))
         }
 
         // Left: the name and battery facts, Apple-like type, fading out on scroll.
@@ -543,7 +546,7 @@ class Showcase3DView(context: Context) : WebView(context) {
     private var lastMotion = ""
 
     init {
-        setBackgroundColor(0xFF070B16.toInt())
+        setBackgroundColor(android.graphics.Color.TRANSPARENT) // the page draws the rounded stage
         isVerticalScrollBarEnabled = false
         isHorizontalScrollBarEnabled = false
         overScrollMode = OVER_SCROLL_NEVER
@@ -559,6 +562,7 @@ class Showcase3DView(context: Context) : WebView(context) {
             post {
                 ready = true
                 saveSnapshot()
+                postDelayed({ checkActuallyVisible(attempt = 0) }, 3_000L)
                 pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
                 if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
             }
@@ -568,6 +572,62 @@ class Showcase3DView(context: Context) : WebView(context) {
         fun onWebGlFailed() {
             post { webGlFailed = true }
         }
+    }
+
+    /**
+     * Safety net: the scene can run fine yet never reach the screen (a WebView not being
+     * composited on some devices). Copy the pixels where the phone should be, from the
+     * window itself; if that area is one flat colour, show the drawn (non-WebGL) phone.
+     */
+    private fun checkActuallyVisible(attempt: Int) {
+        if (webGlFailed || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        val activity = findActivity(context) ?: return
+        val loc = IntArray(2)
+        getLocationInWindow(loc)
+        val decor = activity.window.decorView
+        // Right part only: the Compose text sits over the left half and would hide a blank scene.
+        val left = loc[0] + width * 55 / 100
+        val top = loc[1] + height * 15 / 100
+        val rect = android.graphics.Rect(left, top, loc[0] + width, loc[1] + height * 85 / 100)
+        val onScreen = isAttachedToWindow && width > 0 && height > 0 && rect.width() > 8 && rect.height() > 8 &&
+            rect.left >= 0 && rect.top >= 0 && rect.right <= decor.width && rect.bottom <= decor.height
+        if (!onScreen) {
+            // Scrolled away or not laid out yet: try again a little later (a few times).
+            if (attempt < 5) postDelayed({ checkActuallyVisible(attempt + 1) }, 2_000L)
+            return
+        }
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            (rect.width() / 8).coerceAtLeast(1), (rect.height() / 8).coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888
+        )
+        try {
+            android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
+                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) webGlFailed = true
+                bitmap.recycle()
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        } catch (_: Throwable) {
+            bitmap.recycle()
+        }
+    }
+
+    private fun looksFlat(bitmap: android.graphics.Bitmap): Boolean {
+        var min = 255
+        var max = 0
+        for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
+            val c = bitmap.getPixel(x, y)
+            val luma = (android.graphics.Color.red(c) * 3 + android.graphics.Color.green(c) * 6 + android.graphics.Color.blue(c)) / 10
+            if (luma < min) min = luma
+            if (luma > max) max = luma
+        }
+        return max - min < 14 // the real scene has a lit metal frame and screen; a blank card doesn't
+    }
+
+    private fun findActivity(ctx: Context): android.app.Activity? {
+        var c: Context? = ctx
+        while (c is android.content.ContextWrapper) {
+            if (c is android.app.Activity) return c
+            c = c.baseContext
+        }
+        return null
     }
 
     /** Saves a still of the 3D phone for the home-screen widgets (which can't run WebGL)

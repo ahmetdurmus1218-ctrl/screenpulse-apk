@@ -856,7 +856,6 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     val since = formatTime(state.timeSinceLastChargeMs)
     val stageText = Color(0xFFF1F4FA)
     val stageDim = Color(0xFFAAB3C8)
-    val stageBlue = Color(0xFF7EA2FF)
 
     Column {
         SectionHeader(
@@ -874,9 +873,10 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                 WidgetPreviewFrame(label = "4x2 Widget", width = 240.dp, height = 120.dp) {
                     Column(modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp)) {
                         Text("CİHAZINIZ", color = Color(0xFF7F8AA6), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 24.sp)
-                        Text("Ekran açık $sot", color = stageBlue, fontSize = 9.5.sp)
-                        Text("Şarjdan beri $since", color = stageDim, fontSize = 9.5.sp)
+                        Spacer(Modifier.height(2.dp))
+                        StageRing(state, 64.dp)
+                        Spacer(Modifier.height(2.dp))
+                        Text("$battery · Şarjdan beri $since", color = stageDim, fontSize = 9.5.sp, maxLines = 1)
                     }
                     Box(modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight()) {
                         if (phone != null) {

@@ -150,6 +150,8 @@ open class ScreenPulseWidgetProvider(
         val sot = formatWidgetTime(screenOnMs)
         val since = formatWidgetTime(timeSinceChargeMs)
         val deviceName = "${identity.brand} ${identity.model}".trim()
+        // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
+        val deviceCaption = deviceName.uppercase(Locale.ROOT)
 
         fun waves(heightDp: Int) = views.setImageViewBitmap(R.id.widget_waves, waveBitmap(context, heightDp))
         fun ring(sizeDp: Int, withText: Boolean) = views.setImageViewBitmap(
@@ -170,10 +172,9 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_4x2 -> {
                 waves(44)
                 phoneOrRing(130)
-                views.setTextViewText(R.id.widget_device, deviceName)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_sot, "Ekran açık $sot")
-                views.setTextViewText(R.id.widget_since, "Şarjdan beri $since")
+                ring(72, withText = true)
+                views.setTextViewText(R.id.widget_device, deviceCaption)
+                views.setTextViewText(R.id.widget_battery, "$battery · Şarjdan beri $since")
             }
             R.layout.widget_4x4 -> {
                 waves(64)
@@ -196,11 +197,10 @@ open class ScreenPulseWidgetProvider(
             }
             R.layout.widget_2x4 -> {
                 waves(56)
-                phoneOrRing(170)
-                views.setTextViewText(R.id.widget_device, deviceName)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_sot, "Ekran açık $sot")
-                views.setTextViewText(R.id.widget_since, "Şarjdan beri $since")
+                phoneOrRing(150)
+                ring(72, withText = true)
+                views.setTextViewText(R.id.widget_device, deviceCaption)
+                views.setTextViewText(R.id.widget_battery, "$battery · $since")
             }
             R.layout.widget_1x4 -> {
                 ring(56, withText = false)
