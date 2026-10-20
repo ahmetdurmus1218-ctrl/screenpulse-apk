@@ -282,6 +282,19 @@ function drawScreen() {
   screenTex.needsUpdate = true;
 }
 
+function drawWallpaper() {
+  const c = screenCanvas, g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const bg = g.createLinearGradient(0, 0, w * 0.4, h);
+  bg.addColorStop(0, '#1d2f6b'); bg.addColorStop(0.55, '#0e1838'); bg.addColorStop(1, '#070b18');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * 0.7, h * 0.3, 0, w * 0.7, h * 0.3, w * 0.9);
+  glow.addColorStop(0, 'rgba(91,140,255,0.35)'); glow.addColorStop(1, 'rgba(91,140,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+  screenTex.needsUpdate = true;
+}
+
 // ---------------------------------------------------------------- stage
 // Acoustic field: thin flowing lines low in the frame, brightest in the middle.
 const WAVE_LINES = 7, WAVE_PTS = 120;
@@ -418,6 +431,34 @@ window.Showcase = {
   setScroll(p) { state.scroll = Math.max(0, Math.min(1, p)); },
   setTilt(x, y) { state.tiltX = x; state.tiltY = y; },
   pause(v) { state.paused = !!v; if (!v) clock.getDelta(); },
+  // A still of the phone alone on a transparent background (for home-screen widgets,
+  // which can't run WebGL). The screen shows a neutral wallpaper instead of the ring,
+  // since the widget's own live text carries the numbers. Returns a PNG data URL.
+  snapshot(w = 360, h = 560) {
+    const prev = { w: canvas.width, h: canvas.height, aspect: camera.aspect, fov: camera.fov };
+    const pose = {
+      p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(),
+    };
+    waveGroup.visible = false; particles.visible = false;
+    drawWallpaper();
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, h, false);
+    renderer.setClearColor(0x000000, 0);
+    camera.aspect = w / h; camera.fov = 26; camera.updateProjectionMatrix();
+    camera.position.set(0, 0, 5.3); camera.lookAt(0, 0, 0);
+    phone.position.set(0, 0, 0);
+    phone.rotation.set(0.06, -0.38, 0.05);
+    renderer.render(scene, camera);
+    const url = renderer.domElement.toDataURL('image/png');
+    // restore
+    waveGroup.visible = true; particles.visible = true;
+    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    camera.fov = prev.fov;
+    resize();
+    drawScreen();
+    return url;
+  },
   // Preview/testing hook: jump the intro to a given fraction (0..1).
   seekIntro(f) { state.introStart = performance.now() - f * 2800; },
 };
