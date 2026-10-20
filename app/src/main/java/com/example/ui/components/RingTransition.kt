@@ -157,13 +157,13 @@ private fun Context.findActivity(): Activity? {
  */
 @Composable
 fun RingTransitionOverlay(state: RingTransitionState, color: Color) {
-    var size by remember { mutableStateOf(IntSize.Zero) }
+    var areaSize by remember { mutableStateOf(IntSize.Zero) }
     var topLeft by remember { mutableStateOf(Offset.Zero) }
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val field by produceState<RingField?>(null, size) {
-        if (size.width > 0 && size.height > 0) {
+    val field by produceState<RingField?>(null, areaSize) {
+        if (areaSize.width > 0 && areaSize.height > 0) {
             delay(1500) // not while the app is starting up; until then a tap gets the plain fade
-            value = withContext(Dispatchers.Default) { RingField.build(size) }
+            value = withContext(Dispatchers.Default) { RingField.build(areaSize) }
         }
     }
     val activity = LocalView.current.context.findActivity()
@@ -179,7 +179,7 @@ fun RingTransitionOverlay(state: RingTransitionState, color: Color) {
         modifier = Modifier
             .fillMaxSize()
             .onGloballyPositioned {
-                size = it.size
+                areaSize = it.size
                 topLeft = it.positionInRoot()
                 bounds = it.boundsInWindow()
             }
