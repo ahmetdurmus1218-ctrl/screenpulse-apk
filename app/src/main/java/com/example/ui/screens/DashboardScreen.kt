@@ -76,7 +76,7 @@ import java.util.*
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
     returningFromAnalytics: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -241,7 +241,7 @@ fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
     returningFromAnalytics: Boolean = false,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},

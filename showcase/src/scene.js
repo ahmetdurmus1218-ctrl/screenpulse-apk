@@ -20,7 +20,7 @@ const state = {
   diveFrom: 0, diveTo: 0,
 };
 const DIVE_MS = 480;
-// 0 = resting pose, 1 = the screen fills the stage (tap → Analytics, see ZoomTransition.kt).
+// 0 = resting pose, 1 = the screen fills the stage (tap → Analytics, see RingTransition.kt).
 function diveValue() {
   if (state.diveStart === null) return 0;
   const k = Math.min(1, (performance.now() - state.diveStart) / DIVE_MS);
@@ -467,7 +467,7 @@ function frame() {
   phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
 
   // Dive: the phone turns square to the camera and comes forward until its screen fills
-  // the stage; the app then grows that screen into the Analytics page (ZoomTransition.kt).
+  // the stage; the app then changes the page behind its ring transition (RingTransition.kt).
   const dv = diveValue();
   if (dv > 0) {
     phone.position.x = lerp(phone.position.x, 0.15, dv);

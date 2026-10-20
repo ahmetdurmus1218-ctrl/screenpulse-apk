@@ -52,8 +52,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -112,7 +110,7 @@ fun DeviceShowcase(
     view3d: Showcase3DView,
     isDark: Boolean = true,
     onEditName: (() -> Unit)? = null,
-    onPhoneTap: ((Rect) -> Unit)? = null,
+    onPhoneTap: ((Offset) -> Unit)? = null,
     returning: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -144,12 +142,11 @@ fun DeviceShowcase(
 
     val tilt = rememberDeviceTilt()
 
-    // Tap on the phone: it flies into its screen, which then grows into Analytics
-    // (ZoomTransition.kt). Coming back with Back it flies out again; any other way back to
-    // the home screen finds it in its normal pose.
+    // Tap on the phone: it flies into its screen while the scene change to Analytics starts
+    // from the tapped point (RingTransition.kt). Coming back with Back it flies out again;
+    // any other way back to the home screen finds it in its normal pose.
     val dive = remember { Animatable(if (returning) 1f else 0f) }
     val diveScope = rememberCoroutineScope()
-    var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     LaunchedEffect(view3d) {
         if (returning) {
             view3d.undive()
@@ -187,7 +184,6 @@ fun DeviceShowcase(
             .fillMaxWidth()
             .height(400.dp)
             .border(1.dp, if (isDark) Color(0xFF16203A) else Color(0xFFD9E1F0), shape)
-            .onGloballyPositioned { cardCoords = it }
     ) {
         if (use3d) {
             // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
@@ -317,23 +313,25 @@ fun DeviceShowcase(
 
         if (onPhoneTap != null) {
             val openLabel = stringResource(com.example.R.string.showcase_open_analytics)
-            val open = {
-                val card = cardCoords
-                if (card != null && card.isAttached) {
+            var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            val open = { local: Offset? ->
+                val c = coords
+                if (c != null && c.isAttached) {
                     view3d.dive()
                     diveScope.launch { dive.animateTo(1f, tween(DIVE_MS, easing = FastOutSlowInEasing)) }
-                    onPhoneTap(card.boundsInRoot())
+                    onPhoneTap(c.localToRoot(local ?: Offset(c.size.width / 2f, c.size.height / 2f)))
                 }
             }
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .size(width = 168.dp, height = 340.dp)
+                    .onGloballyPositioned { coords = it }
                     .semantics {
                         role = Role.Button
-                        onClick(label = openLabel) { open(); true }
+                        onClick(label = openLabel) { open(null); true }
                     }
-                    .pointerInput(Unit) { detectTapGestures(onTap = { open() }) }
+                    .pointerInput(Unit) { detectTapGestures(onTap = { open(it) }) }
             )
         }
     }
@@ -769,7 +767,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (ready) evaluateJavascript(js, null)
     }
 
-    /** Tap → Analytics: the phone flies into its screen (ZoomTransition.kt grows it into the page). */
+    /** Tap → Analytics: the phone flies into its screen (then RingTransition.kt changes the page). */
     fun dive() {
         if (ready) evaluateJavascript("Showcase.dive()", null)
     }

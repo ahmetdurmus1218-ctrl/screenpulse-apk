@@ -57,12 +57,7 @@ import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
-import com.example.ui.components.ZoomSource
-import com.example.ui.components.ZoomTarget
-import com.example.ui.components.ZoomTransitionState
-import androidx.compose.ui.graphics.luminance
 
 enum class ScreenRoute(
     val route: String,
@@ -190,7 +185,11 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val zoom = com.example.ui.components.rememberZoomTransitionState()
+    // Kan Haritası-style scene change between the showcase phone and Analytics (RingTransition.kt).
+    val ring = com.example.ui.components.rememberRingTransitionState()
+    var enteredByRing by remember { mutableStateOf(false) } // Back plays it again, outwards
+    var returning by remember { mutableStateOf(false) } // home comes back with the phone dived in
+    var ringOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val reducedMotion = com.example.ui.components.rememberReducedMotion()
     val scope = rememberCoroutineScope()
     val goTo = { route: String ->
@@ -258,7 +257,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
-                                        zoom.enteredByZoom = false
+                                        enteredByRing = false
                                         navController.navigate(screen.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true
@@ -294,57 +293,54 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+            com.example.ui.components.ProvideRingReveal(ring) {
             NavHost(
                 navController = navController,
                 startDestination = ScreenRoute.DASHBOARD.route,
-                modifier = Modifier.padding(innerPadding),
-                // During the zoom both screens stay fully drawn; ZoomSource/ZoomTarget move them.
-                enterTransition = { if (zoom.active) EnterTransition.None else fadeIn() },
-                exitTransition = { if (zoom.active) ExitTransition.None else fadeOut() }
+                // Behind the ring's cover the pages swap at once.
+                enterTransition = { if (ring.active) EnterTransition.None else fadeIn() },
+                exitTransition = { if (ring.active) ExitTransition.None else fadeOut() }
             ) {
                 composable(ScreenRoute.DASHBOARD.route) {
-                    ZoomSource(zoom) {
-                        DashboardScreen(
-                            viewModel = viewModel,
-                            onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
-                            // Tap on the showcase phone: its screen grows into Analytics.
-                            onOpenAnalytics = { card ->
-                                if (reducedMotion) {
+                    DashboardScreen(
+                        viewModel = viewModel,
+                        onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
+                        // Tap on the showcase phone: it dives into its screen, then the ring
+                        // covers the page from that point and opens onto Analytics.
+                        onOpenAnalytics = { origin ->
+                            if (!ring.active) scope.launch {
+                                ringOrigin = origin
+                                ring.run(origin, approachMs = 420L, reducedMotion = reducedMotion) {
+                                    enteredByRing = true
+                                    returning = false
                                     goTo(ScreenRoute.CHARTS.route)
-                                } else if (!zoom.active) scope.launch {
-                                    zoom.cardRect = card
-                                    zoom.active = true
-                                    delay(ZoomTransitionState.DIVE_LEAD_MS) // the 3D phone flies in first
-                                    zoom.enteredByZoom = true
-                                    goTo(ScreenRoute.CHARTS.route)
-                                    delay(ZoomTransitionState.ZOOM_MS + 120L)
-                                    zoom.active = false
                                 }
-                            },
-                            returningFromAnalytics = zoom.returning
-                        )
-                    }
+                            }
+                        },
+                        returningFromAnalytics = returning
+                    )
                 }
                 composable(ScreenRoute.APPS.route) {
                     AppUsageScreen(viewModel = viewModel)
                 }
                 composable(ScreenRoute.CHARTS.route) {
-                    // Back after opening it from the phone: shrink back into the phone's screen.
-                    BackHandler(enabled = zoom.enteredByZoom && !zoom.active) {
+                    // Back after opening it from the phone: the same ring, back to the phone.
+                    BackHandler(enabled = enteredByRing && !ring.active) {
                         scope.launch {
-                            zoom.active = true
-                            zoom.returning = true
-                            zoom.enteredByZoom = false
-                            navController.popBackStack()
-                            delay(ZoomTransitionState.ZOOM_MS + 120L)
-                            zoom.active = false
-                            zoom.returning = false
+                            ring.run(ringOrigin, approachMs = 0L, reducedMotion = reducedMotion) {
+                                enteredByRing = false
+                                returning = true
+                                navController.popBackStack()
+                            }
+                            returning = false
                         }
                     }
-                    ZoomTarget(zoom, light = MaterialTheme.colorScheme.background.luminance() > 0.5f) {
-                        AnalyticsChartsScreen(viewModel = viewModel)
-                    }
+                    AnalyticsChartsScreen(viewModel = viewModel)
                 }
+            }
+            }
+            com.example.ui.components.RingTransitionOverlay(ring, color = Color(0xFF5B8CFF))
             }
         }
     }
