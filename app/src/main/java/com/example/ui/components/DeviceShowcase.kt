@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -31,13 +31,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -73,9 +71,12 @@ private val BodyEdge = Color(0xFF3B4763)
 /**
  * Home-screen hero: the person's own phone (name read from the device), drawn on a dark
  * stage with a slow blue wave and drifting particles. The "since last charge" ring lives
- * on the drawn phone's screen. Motion: on first show the phone turns from its back
- * (camera layout by brand) to the front; it then floats, follows the real phone's tilt,
- * and turns away / shrinks as the page is scrolled ([scrollProgress] 0 → 1).
+ * on the phone's screen. Motion: on first show the phone rises from lower and deeper,
+ * turning into its resting angle (front always towards the viewer); it then floats,
+ * follows the real phone's tilt, and turns away / shrinks as the page is scrolled
+ * ([scrollProgress] 0 → 1). The 3D scene ([view3d]) draws the phone; until its first
+ * frame is on screen — and on devices where WebGL doesn't work — a drawn phone doing the
+ * same motion stands in, so the card is never empty.
  *
  * Everything animated is read in draw/layer lambdas, so frames redraw without
  * recomposing; the frame clock and sensor stop while the app isn't on screen.
@@ -102,20 +103,29 @@ fun DeviceShowcase(
         label = "phase"
     )
 
-    // Intro turn: 1 = showing the back, 0 = front. Once per app session.
+    // Intro progress 0 → 1 over the same 2.8s as the 3D scene, once per app session; the
+    // scene is told when it started so both are at the same pose when the 3D fades in.
     var introPlayed by rememberSaveable { mutableStateOf(false) }
-    val intro = remember { Animatable(if (introPlayed) 0f else 1f) }
+    val intro = remember { Animatable(if (introPlayed) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (!introPlayed && view3d.webGlFailed) {
-            delay(250)
-            intro.animateTo(0f, tween(2400, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
+        if (!introPlayed) {
+            view3d.markIntroStarted()
+            intro.animateTo(1f, tween(INTRO_MS, easing = LinearEasing))
+        } else {
+            view3d.markIntroSkipped()
         }
     }
 
     val tilt = rememberDeviceTilt()
 
-    // Real 3D (three.js / WebGL) unless the device can't run it; then the drawn phone below.
+    // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
+    // until the scene's first frame is up, then fades out.
     val use3d = !view3d.webGlFailed
+    val drawnAlpha by animateFloatAsState(
+        targetValue = if (!use3d || !view3d.sceneVisible) 1f else 0f,
+        animationSpec = tween(350),
+        label = "drawnPhone"
+    )
     LaunchedEffect(identity, screenOnMs, screenOffMs) {
         view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed)
     }
@@ -146,8 +156,9 @@ fun DeviceShowcase(
                 factory = { view3d.also { (it.parent as? ViewGroup)?.removeView(it) } },
                 modifier = Modifier.fillMaxSize()
             )
-        } else {
-            StageBackground(phase = phase, modifier = Modifier.fillMaxSize().clip(shape))
+        }
+        if (drawnAlpha > 0f) {
+            StageBackground(phase = phase, modifier = Modifier.fillMaxSize().clip(shape).graphicsLayer { alpha = drawnAlpha })
         }
 
         // Left: the name and battery facts, Apple-like type, fading out on scroll.
@@ -211,34 +222,31 @@ fun DeviceShowcase(
             ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = "Şarjdan beri")
         }
 
-        // Right: the phone (fallback drawing; in 3D the scene draws it).
-        if (!use3d) Box(
+        // Right: the drawn phone (stand-in until the 3D scene is up, or fallback).
+        if (drawnAlpha > 0f) Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 16.dp)
                 .size(width = 150.dp, height = 300.dp)
                 .graphicsLayer {
                     val p = scrollProgress()
+                    // Same curves as the 3D intro (scene.js): turn eases in-out, rise eases out.
+                    val k = intro.value
+                    val kr = if (k < 0.5f) 4f * k * k * k else 1f - (-2f * k + 2f).let { it * it * it } / 2f
+                    val ki = 1f - (1f - k).let { it * it * it * it }
                     cameraDistance = 14f * density
-                    rotationY = -14f + intro.value * 180f + tilt.y + p * 32f
-                    rotationX = tilt.x
-                    rotationZ = 2.5f
+                    rotationY = -54f + 40f * kr + tilt.y + p * 32f
+                    rotationX = tilt.x + 12f * (1f - ki)
+                    rotationZ = 2.5f - 7f * (1f - kr)
                     val float = sin(phase.value * 2f * PI.toFloat() * 3f) * 4.dp.toPx()
-                    translationY = float + p * 50.dp.toPx()
-                    val s = 1f - p * 0.12f
+                    translationY = float + p * 50.dp.toPx() + 60.dp.toPx() * (1f - ki)
+                    val s = (1f - p * 0.12f) * (0.82f + 0.18f * ki)
                     scaleX = s
                     scaleY = s
+                    alpha = drawnAlpha
                 }
         ) {
-            // Past 90° we're looking at the back; mirrored so it reads the right way round.
-            if (intro.value > 0.5f) {
-                PhoneBack(
-                    identity = identity,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = -1f }
-                )
-            } else {
-                PhoneFront(screenOnMs = screenOnMs, screenOffMs = screenOffMs, modifier = Modifier.fillMaxSize())
-            }
+            PhoneFront(screenOnMs = screenOnMs, screenOffMs = screenOffMs, modifier = Modifier.fillMaxSize())
         }
     }
 }
@@ -248,6 +256,8 @@ private fun ShowcaseFact(value: String, label: String) {
     Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = StageText, maxLines = 1)
     Text(text = label, fontSize = 11.5.sp, color = StageTextDim)
 }
+
+private const val INTRO_MS = 2800
 
 private fun formatShowcaseTime(ms: Long): String {
     val totalMin = ms / 60_000
@@ -395,94 +405,6 @@ private fun ScreenLegend(color: Color, text: String) {
     }
 }
 
-/** The phone's back, with a camera layout in the style of its brand family. */
-@Composable
-private fun PhoneBack(identity: DeviceIdentity, modifier: Modifier = Modifier) {
-    val bodyShape = RoundedCornerShape(30.dp)
-    Box(
-        modifier = modifier
-            .clip(bodyShape)
-            .background(Brush.linearGradient(listOf(Color(0xFF323C55), Color(0xFF1A2133), BodyDark)))
-            .border(1.5.dp, BodyEdge, bodyShape)
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            when (identity.family) {
-                DeviceIdentity.Family.VIVO -> {
-                    // Large round camera island, two big lenses.
-                    val c = Offset(42.dp.toPx(), 56.dp.toPx())
-                    drawCircle(Color(0xFF151B2A), radius = 32.dp.toPx(), center = c)
-                    drawCircle(BodyEdge, radius = 32.dp.toPx(), center = c, style = Stroke(1.5.dp.toPx()))
-                    lens(Offset(c.x, c.y - 13.dp.toPx()), 10.dp.toPx())
-                    lens(Offset(c.x, c.y + 13.dp.toPx()), 10.dp.toPx())
-                    flash(Offset(c.x + 21.dp.toPx(), c.y))
-                }
-                DeviceIdentity.Family.SAMSUNG -> {
-                    // Separate lenses in a vertical column, no island.
-                    for (i in 0 until 3) lens(Offset(28.dp.toPx(), (30 + i * 27).dp.toPx()), 10.dp.toPx())
-                    flash(Offset(50.dp.toPx(), 34.dp.toPx()))
-                }
-                DeviceIdentity.Family.XIAOMI -> {
-                    island(Offset(14.dp.toPx(), 14.dp.toPx()), Size(62.dp.toPx(), 62.dp.toPx()), 16.dp.toPx())
-                    lens(Offset(31.dp.toPx(), 31.dp.toPx()), 9.dp.toPx())
-                    lens(Offset(59.dp.toPx(), 31.dp.toPx()), 9.dp.toPx())
-                    lens(Offset(31.dp.toPx(), 59.dp.toPx()), 7.dp.toPx())
-                    flash(Offset(59.dp.toPx(), 59.dp.toPx()))
-                }
-                DeviceIdentity.Family.OPPO -> {
-                    island(Offset(14.dp.toPx(), 14.dp.toPx()), Size(44.dp.toPx(), 92.dp.toPx()), 16.dp.toPx())
-                    lens(Offset(36.dp.toPx(), 36.dp.toPx()), 11.dp.toPx())
-                    lens(Offset(36.dp.toPx(), 66.dp.toPx()), 9.dp.toPx())
-                    flash(Offset(36.dp.toPx(), 91.dp.toPx()))
-                }
-                DeviceIdentity.Family.PIXEL -> {
-                    // Full-width camera bar.
-                    island(Offset(0f, 46.dp.toPx()), Size(size.width, 34.dp.toPx()), 17.dp.toPx())
-                    lens(Offset(32.dp.toPx(), 63.dp.toPx()), 10.dp.toPx())
-                    lens(Offset(58.dp.toPx(), 63.dp.toPx()), 10.dp.toPx())
-                    flash(Offset(size.width - 34.dp.toPx(), 63.dp.toPx()))
-                }
-                DeviceIdentity.Family.HONOR -> {
-                    val c = Offset(size.width / 2, 62.dp.toPx())
-                    drawCircle(Color(0xFF151B2A), radius = 38.dp.toPx(), center = c)
-                    drawCircle(BodyEdge, radius = 38.dp.toPx(), center = c, style = Stroke(1.5.dp.toPx()))
-                    lens(Offset(c.x - 15.dp.toPx(), c.y - 10.dp.toPx()), 10.dp.toPx())
-                    lens(Offset(c.x + 15.dp.toPx(), c.y - 10.dp.toPx()), 10.dp.toPx())
-                    lens(Offset(c.x, c.y + 16.dp.toPx()), 9.dp.toPx())
-                }
-                DeviceIdentity.Family.GENERIC -> {
-                    island(Offset(14.dp.toPx(), 14.dp.toPx()), Size(48.dp.toPx(), 80.dp.toPx()), 16.dp.toPx())
-                    lens(Offset(38.dp.toPx(), 38.dp.toPx()), 11.dp.toPx())
-                    lens(Offset(38.dp.toPx(), 70.dp.toPx()), 9.dp.toPx())
-                }
-            }
-        }
-        Text(
-            text = identity.brand.lowercase(),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.1.em,
-            color = StageTextDim.copy(alpha = 0.6f),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp)
-        )
-    }
-}
-
-private fun DrawScope.island(topLeft: Offset, size: Size, corner: Float) {
-    drawRoundRect(Color(0xFF151B2A), topLeft = topLeft, size = size, cornerRadius = CornerRadius(corner, corner))
-    drawRoundRect(BodyEdge, topLeft = topLeft, size = size, cornerRadius = CornerRadius(corner, corner), style = Stroke(1.5.dp.toPx()))
-}
-
-private fun DrawScope.lens(center: Offset, radius: Float) {
-    drawCircle(Color(0xFF05070C), radius = radius, center = center)
-    drawCircle(Color(0xFF2B3550), radius = radius, center = center, style = Stroke(2.dp.toPx()))
-    drawCircle(Color(0xFF1D2A4A), radius = radius * 0.45f, center = center)
-    drawCircle(Color.White.copy(alpha = 0.25f), radius = radius * 0.16f, center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f))
-}
-
-private fun DrawScope.flash(center: Offset) {
-    drawCircle(Color(0xFFE9E4D0).copy(alpha = 0.8f), radius = 3.5.dp.toPx(), center = center)
-}
-
 private class TiltState {
     var x by mutableFloatStateOf(0f)
     var y by mutableFloatStateOf(0f)
@@ -542,6 +464,11 @@ private fun rememberDeviceTilt(): TiltState {
 class Showcase3DView(context: Context) : WebView(context) {
     var webGlFailed by mutableStateOf(false)
         private set
+    /** True once the scene's first frame has been drawn while on screen. */
+    var sceneVisible by mutableStateOf(false)
+        private set
+    // uptime when the Compose intro started (0 = not yet, -1 = no intro this time).
+    private var introStartedAt = 0L
     private var ready = false
     private var pendingData: String? = null
     private var lastMotion = ""
@@ -566,6 +493,11 @@ class Showcase3DView(context: Context) : WebView(context) {
                 pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
                 if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
             }
+        }
+
+        @JavascriptInterface
+        fun onFirstFrame() {
+            post { sceneVisible = true }
         }
 
         @JavascriptInterface
@@ -639,8 +571,22 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (ready) onShown()
     }
 
+    fun markIntroStarted() {
+        if (introStartedAt == 0L) introStartedAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    fun markIntroSkipped() {
+        introStartedAt = -1L
+    }
+
     private fun onShown() {
-        evaluateJavascript("Showcase.play()", null)
+        // Join the intro where the drawn phone already is, so the switch to 3D is seamless.
+        val elapsed = when {
+            introStartedAt < 0L -> 60_000L
+            introStartedAt == 0L -> 0L
+            else -> android.os.SystemClock.uptimeMillis() - introStartedAt
+        }
+        evaluateJavascript("Showcase.play($elapsed)", null)
         if (!shownOnce) {
             shownOnce = true
             postDelayed({ checkActuallyVisible(attempt = 0) }, 3_000L)

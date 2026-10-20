@@ -369,10 +369,11 @@ function frame() {
   const p = smoothScroll;
   if (p > 0.995) return; // scrolled off screen: nothing to draw
 
-  // Intro: from the back, lower and deeper, rising and turning to the front pose.
+  // Intro: front always facing the viewer — rises from lower and deeper while turning
+  // from a steeper angle into the resting pose.
   let k = 1;
   if (!state.skipIntro) {
-    if (state.playing && state.introStart === null) state.introStart = performance.now();
+    if (state.playing && state.introStart === null) state.introStart = performance.now(); // seekIntro() preview
     k = state.introStart === null ? 0 : Math.min(1, (performance.now() - state.introStart) / 2800);
   }
   const ki = ease(k);
@@ -382,9 +383,9 @@ function frame() {
   phone.position.x = lerp(0.85, baseX, ki) - p * 0.25;
   phone.position.y = lerp(-0.35, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
   phone.position.z = lerp(-0.9, 0, ki) - p * 1.1;
-  phone.rotation.y = lerp(Math.PI + 0.45, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
+  phone.rotation.y = lerp(-0.95, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
   phone.rotation.x = lerp(0.25, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
-  phone.rotation.z = lerp(-0.2, 0.05, kr) + p * 0.12;
+  phone.rotation.z = lerp(-0.08, 0.05, kr) + p * 0.12;
 
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
   camera.position.x = Math.sin(t * 0.2) * 0.05 + p * 0.3;
@@ -404,7 +405,12 @@ function frame() {
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
+  if (state.playing && !firstFrameSent) {
+    firstFrameSent = true;
+    window.AndroidShowcase?.onFirstFrame?.();
+  }
 }
+let firstFrameSent = false;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -418,6 +424,9 @@ window.addEventListener('resize', resize);
 resize();
 buildBack(state.data.family);
 drawScreen();
+// Compile every shader and draw once right away, while the page is still loading in the
+// background: the first visible frame was otherwise delayed by ~1-2s of shader compiling.
+try { renderer.compile(scene, camera); renderer.render(scene, camera); } catch (e) {}
 frame();
 
 window.Showcase = {
@@ -430,7 +439,11 @@ window.Showcase = {
     drawScreen();
   },
   // Called when the showcase is actually on screen; starts the intro turn (once).
-  play() { state.playing = true; },
+  // elapsedMs: how far into the intro the app's stand-in phone already is.
+  play(elapsedMs = 0) {
+    if (!state.playing && state.introStart === null) state.introStart = performance.now() - elapsedMs;
+    state.playing = true;
+  },
   setScroll(p) { state.scroll = Math.max(0, Math.min(1, p)); },
   setTilt(x, y) { state.tiltX = x; state.tiltY = y; },
   pause(v) { state.paused = !!v; if (!v) clock.getDelta(); },
