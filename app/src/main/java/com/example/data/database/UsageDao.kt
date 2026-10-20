@@ -28,10 +28,16 @@ interface UsageDao {
     suspend fun closeBackgroundMediaLog(id: Long, endTime: Long)
 
     // Closes any session left dangling (endTime still null) from a previous process —
-    // e.g. the app/service was killed mid-playback. Called once on service start so a
-    // stale "still open" row from days ago never inflates totals going forward.
-    @Query("UPDATE background_media_logs SET endTime = :now WHERE endTime IS NULL AND id NOT IN (:exceptIds)")
-    suspend fun closeDanglingBackgroundMediaLogs(now: Long, exceptIds: List<Long> = emptyList())
+    // e.g. the app/service was killed mid-playback. closeAt is the last moment the session
+    // could really have been playing (the dead process's last heartbeat), never before the
+    // row's own start — so a stale row from hours ago can't stretch across the gap.
+    @Query("UPDATE background_media_logs SET endTime = MAX(startTime, :closeAt) WHERE endTime IS NULL AND id NOT IN (:exceptIds)")
+    suspend fun closeDanglingBackgroundMediaLogs(closeAt: Long, exceptIds: List<Long> = emptyList())
+
+    // Raw sessions overlapping [start, end], so callers can subtract the time the same app
+    // was already counted as foreground (playing on-screen isn't "background" playback).
+    @Query("SELECT * FROM background_media_logs WHERE startTime < :end AND COALESCE(endTime, :end) > :start")
+    suspend fun getBackgroundMediaLogsInRange(start: Long, end: Long): List<BackgroundMediaLogEntity>
 
     // Retention cleanup — mirrors deleteOldBatteryLogs. Without this, background_media_logs
     // grows forever since every play/pause transition adds a row.

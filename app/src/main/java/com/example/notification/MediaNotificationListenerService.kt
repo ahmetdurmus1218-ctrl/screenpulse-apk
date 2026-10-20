@@ -10,7 +10,10 @@ import com.example.ScreenPulseApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * We don't actually need to read notification content — this service exists only
@@ -26,11 +29,23 @@ import kotlinx.coroutines.launch
 class MediaNotificationListenerService : NotificationListenerService() {
 
     private val job = Job()
-    private val scope = CoroutineScope(Dispatchers.IO + job)
+    // BUG FIX: DB writes used to run on plain Dispatchers.IO, i.e. in parallel and in no
+    // particular order. A quick play→pause could run the "close" before the "open" had even
+    // inserted its row, so the close was skipped and the row then stayed open indefinitely.
+    // A single-lane dispatcher starts the writes in the order the transitions happened, and
+    // the (fair, FIFO) mutex keeps that order even while a Room call is suspended.
+    private val serialIo = Dispatchers.IO.limitedParallelism(1)
+    private val scope = CoroutineScope(serialIo + job)
+    private val dbLock = Mutex()
 
-    // packageName -> (open DB row id, the MediaController.Callback we registered for it)
+    // packageName -> open DB row id. Only ever touched while holding dbLock.
     private val openSessions = mutableMapOf<String, Long>()
+    // packageName -> currently believed to be playing. Only touched on the main thread, so
+    // play/pause decisions are made synchronously and never race the async DB writes.
+    private val playingPackages = mutableSetOf<String>()
     private val registeredCallbacks = mutableMapOf<MediaController, MediaController.Callback>()
+
+    private val heartbeatPrefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
     private val sessionsChangedListener =
         MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
@@ -39,10 +54,19 @@ class MediaNotificationListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        // BUG FIX: a previous process may have been killed mid-playback (very common on
+        // Vivo/Funtouch overnight), leaving a row with no endTime. These used to be closed
+        // with endTime = NOW, so a song that actually stopped at 01:00 when the process died
+        // got counted as "playing" right up until the listener came back at 08:00 — which is
+        // exactly how several apps could each show the entire selected night-time range.
+        // The last heartbeat of the dead process is the latest moment we really know the
+        // session could still have been playing, so close it there instead.
+        val lastAlive = heartbeatPrefs.getLong(KEY_LAST_ALIVE, 0L)
         scope.launch {
-            // A previous process may have been killed mid-playback, leaving a row with
-            // no endTime. Close those out now so they don't inflate future totals.
-            (applicationContext as ScreenPulseApplication).repository.closeDanglingBackgroundMediaSessions()
+            dbLock.withLock {
+                (applicationContext as ScreenPulseApplication).repository
+                    .closeDanglingBackgroundMediaSessions(closeAt = lastAlive)
+            }
         }
         try {
             val manager = getSystemService(MediaSessionManager::class.java)
@@ -53,27 +77,32 @@ class MediaNotificationListenerService : NotificationListenerService() {
             // If this ever throws (permission timing edge case on some OEMs), we simply
             // won't get background media data this session — never crash the listener.
         }
-        startDanglingSessionSweeper()
+        startHeartbeatAndSweeper()
     }
 
-    /** BUG FIX: previously, a session only got marked "closed" via a real onPlaybackStateChanged
-     *  callback or the one-time cleanup in onListenerConnected(). If this service's process was
-     *  killed and restarted WITHOUT onListenerDisconnected() ever firing (common — OS process
-     *  death isn't a graceful unbind), the in-memory openSessions map was lost but the DB row
-     *  stayed open (endTime = NULL) indefinitely. Since our totals query treats a NULL endTime
-     *  as "still ongoing right now", that stale row got counted as active in ANY later query —
-     *  e.g. a session that actually ended at 9am appearing to overlap a completely unrelated
-     *  11:52–14:03 selection. This periodic sweep closes anything not in our current in-memory
-     *  tracking (i.e. genuinely abandoned rows) every 5 minutes, bounding the damage window. */
-    private fun startDanglingSessionSweeper() {
+    /** Every minute: records that this process is alive (see onListenerConnected for why),
+     *  re-checks each tracked controller's real playback state in case a callback was
+     *  missed, and closes any DB row that isn't tracked in memory (genuinely abandoned). */
+    private fun startHeartbeatAndSweeper() {
         scope.launch {
             while (job.isActive) {
-                kotlinx.coroutines.delay(5 * 60_000L)
+                heartbeatPrefs.edit().putLong(KEY_LAST_ALIVE, System.currentTimeMillis()).apply()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    registeredCallbacks.keys.toList().forEach { controller ->
+                        onStateChanged(controller.packageName, controller.playbackState)
+                    }
+                }
                 try {
-                    (applicationContext as ScreenPulseApplication).repository
-                        .closeDanglingBackgroundMediaSessions(openSessions.values.toList())
+                    dbLock.withLock {
+                        (applicationContext as ScreenPulseApplication).repository
+                            .closeDanglingBackgroundMediaSessions(
+                                closeAt = System.currentTimeMillis(),
+                                exceptIds = openSessions.values.toList()
+                            )
+                    }
                 } catch (_: Throwable) {
                 }
+                kotlinx.coroutines.delay(60_000L)
             }
         }
     }
@@ -82,13 +111,18 @@ class MediaNotificationListenerService : NotificationListenerService() {
         super.onListenerDisconnected()
         // Close every still-open session — better to slightly undercount than to leave
         // a session "open" indefinitely if the listener gets unbound.
+        // BUG FIX: these closes used to be launched on `scope` right before job.cancel(),
+        // so they were cancelled before they ever ran and the rows stayed open. Run them
+        // detached from the job (NonCancellable) on the same serial lane instead.
         val now = System.currentTimeMillis()
-        openSessions.values.forEach { id ->
-            scope.launch {
-                (applicationContext as ScreenPulseApplication).repository.closeBackgroundMediaSession(id, now)
+        playingPackages.clear()
+        kotlinx.coroutines.GlobalScope.launch(serialIo + NonCancellable) {
+            dbLock.withLock {
+                val repo = (applicationContext as ScreenPulseApplication).repository
+                openSessions.values.forEach { id -> repo.closeBackgroundMediaSession(id, now) }
+                openSessions.clear()
             }
         }
-        openSessions.clear()
         registeredCallbacks.keys.forEach { it.unregisterCallback(registeredCallbacks[it]!!) }
         registeredCallbacks.clear()
         job.cancel()
@@ -102,6 +136,12 @@ class MediaNotificationListenerService : NotificationListenerService() {
         stale.forEach { controller ->
             registeredCallbacks[controller]?.let { controller.unregisterCallback(it) }
             registeredCallbacks.remove(controller)
+            // BUG FIX: an app that releases its media session while "playing" (e.g. the
+            // gallery's video player or the Google app closing) never sends a final paused
+            // state. We used to drop the callback but leave its row open, and since the
+            // package was still tracked in memory the sweeper skipped it too, so the row
+            // kept counting for hours. A session that no longer exists isn't playing.
+            onStateChanged(controller.packageName, null)
         }
 
         controllers.forEach { controller ->
@@ -109,6 +149,10 @@ class MediaNotificationListenerService : NotificationListenerService() {
                 val callback = object : MediaController.Callback() {
                     override fun onPlaybackStateChanged(state: PlaybackState?) {
                         onStateChanged(controller.packageName, state)
+                    }
+
+                    override fun onSessionDestroyed() {
+                        onStateChanged(controller.packageName, null)
                     }
                 }
                 controller.registerCallback(callback)
@@ -125,15 +169,18 @@ class MediaNotificationListenerService : NotificationListenerService() {
         val now = System.currentTimeMillis()
         val app = applicationContext as ScreenPulseApplication
 
-        if (isPlaying && !openSessions.containsKey(packageName)) {
+        if (isPlaying && playingPackages.add(packageName)) {
             scope.launch {
-                val id = app.repository.openBackgroundMediaSession(packageName, now)
-                openSessions[packageName] = id
+                dbLock.withLock {
+                    openSessions[packageName] = app.repository.openBackgroundMediaSession(packageName, now)
+                }
             }
-        } else if (!isPlaying && openSessions.containsKey(packageName)) {
-            val id = openSessions.remove(packageName)
-            if (id != null) {
-                scope.launch { app.repository.closeBackgroundMediaSession(id, now) }
+        } else if (!isPlaying && playingPackages.remove(packageName)) {
+            scope.launch {
+                dbLock.withLock {
+                    val id = openSessions.remove(packageName)
+                    if (id != null) app.repository.closeBackgroundMediaSession(id, now)
+                }
             }
         }
     }
@@ -142,4 +189,9 @@ class MediaNotificationListenerService : NotificationListenerService() {
     // deliberately left empty.
     override fun onNotificationPosted(sbn: StatusBarNotification?) {}
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {}
+
+    private companion object {
+        const val PREFS_NAME = "media_listener"
+        const val KEY_LAST_ALIVE = "last_alive_ms"
+    }
 }

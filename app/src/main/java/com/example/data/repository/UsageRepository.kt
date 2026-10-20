@@ -208,7 +208,7 @@ class UsageRepository(
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             val rawTs = event.timeStamp
-            // Same fix as getAppForegroundTimeFromEvents below: discard events genuinely
+            // Same fix as getAppForegroundIntervalsFromEvents below: discard events genuinely
             // outside the queried window instead of clamping them into it, since a stale/
             // out-of-bounds event (OEM UsageStatsManager quirk) would otherwise get
             // misread as happening right at the window boundary.
@@ -279,15 +279,18 @@ class UsageRepository(
      *  the requested window (this was the actual bug behind multiple apps each showing
      *  ~60-80 minutes within a 73-minute drag-selected range). Same accurate approach
      *  already used successfully for screen on/off time. */
-    private fun getAppForegroundTimeFromEvents(startTime: Long, endTime: Long): Map<String, Long> {
+    private fun getAppForegroundIntervalsFromEvents(startTime: Long, endTime: Long): Map<String, List<Pair<Long, Long>>> {
         if (!hasUsageStatsPermission() || endTime <= startTime) return emptyMap()
         val cappedStartTime = maxOf(startTime, endTime - 7L * 24 * 3600 * 1000L)
         val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val events = usageStatsManager.queryEvents(cappedStartTime, endTime)
         val event = android.app.usage.UsageEvents.Event()
 
-        val totals = mutableMapOf<String, Long>()
+        val intervals = mutableMapOf<String, MutableList<Pair<Long, Long>>>()
         val openStart = mutableMapOf<String, Long>() // packageName -> when it moved to foreground
+        fun addInterval(pkg: String, from: Long, to: Long) {
+            if (to > from) intervals.getOrPut(pkg) { mutableListOf() }.add(from to to)
+        }
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
@@ -315,9 +318,7 @@ class UsageRepository(
                     // it as foreground all the way to endTime, it's correctly cut off at the
                     // next real screen-off, which is almost always very soon after.
                     if (openStart.isNotEmpty()) {
-                        openStart.forEach { (pkg, start) ->
-                            if (ts > start) totals[pkg] = (totals[pkg] ?: 0L) + (ts - start)
-                        }
+                        openStart.forEach { (pkg, start) -> addInterval(pkg, start, ts) }
                         openStart.clear()
                     }
                 }
@@ -330,9 +331,7 @@ class UsageRepository(
                             }
                             2 -> { // MOVE_TO_BACKGROUND
                                 val start = openStart.remove(pkg)
-                                if (start != null && ts > start) {
-                                    totals[pkg] = (totals[pkg] ?: 0L) + (ts - start)
-                                }
+                                if (start != null) addInterval(pkg, start, ts)
                             }
                         }
                     }
@@ -342,19 +341,32 @@ class UsageRepository(
         // Anything still "open" at the very end (foreground, no matching background AND
         // no screen-off event before endTime) really was in the foreground continuously
         // until now — e.g. someone reading for hours with the screen staying on.
-        openStart.forEach { (pkg, start) ->
-            if (endTime > start) {
-                totals[pkg] = (totals[pkg] ?: 0L) + (endTime - start)
-            }
+        openStart.forEach { (pkg, start) -> addInterval(pkg, start, endTime) }
+        return intervals
+    }
+
+    /** Total length of [from, to) not covered by any of the (possibly overlapping) intervals. */
+    private fun uncoveredMs(from: Long, to: Long, covered: List<Pair<Long, Long>>): Long {
+        var remaining = 0L
+        var cursor = from
+        for ((s, e) in covered.sortedBy { it.first }) {
+            if (e <= cursor) continue
+            if (s >= to) break
+            if (s > cursor) remaining += s - cursor
+            cursor = maxOf(cursor, e)
+            if (cursor >= to) break
         }
-        return totals
+        if (to > cursor) remaining += to - cursor
+        return remaining
     }
 
     suspend fun getAppUsageList(startTime: Long, endTime: Long = System.currentTimeMillis()): List<AppUsageItem> {
         if (!hasUsageStatsPermission()) return emptyList()
 
         val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val eventBasedForegroundMs = getAppForegroundTimeFromEvents(startTime, endTime)
+        val foregroundIntervals = getAppForegroundIntervalsFromEvents(startTime, endTime)
+        val eventBasedForegroundMs = foregroundIntervals.mapValues { (_, list) -> list.sumOf { it.second - it.first } }
+        val windowMs = (endTime - startTime).coerceAtLeast(0L)
 
         // Today's Usage
         val calendar = Calendar.getInstance().apply {
@@ -393,8 +405,24 @@ class UsageRepository(
 
         // Real background playback time (e.g. YouTube/Spotify with the screen off),
         // detected via MediaSession — requires Notification Access; empty map if not granted.
-        val mediaTotals = try {
-            usageDao.getBackgroundMediaTotals(startTime, endTime).associate { it.packageName to it.totalMs }
+        // BUG FIX: this used to be the raw session total, so a video watched on-screen
+        // counted twice (once as foreground, once again as "background" playback) and the
+        // two could add up to more than the selected window. Only the part of each session
+        // where the same app was NOT already in the foreground is background playback.
+        val mediaTotals: Map<String, Long> = try {
+            val totals = mutableMapOf<String, Long>()
+            for (log in usageDao.getBackgroundMediaLogsInRange(startTime, endTime)) {
+                val from = maxOf(log.startTime, startTime)
+                val to = minOf(log.endTime ?: endTime, endTime)
+                if (to <= from) continue
+                val ms = uncoveredMs(from, to, foregroundIntervals[log.packageName] ?: emptyList())
+                if (ms > 0) totals[log.packageName] = (totals[log.packageName] ?: 0L) + ms
+            }
+            // Sessions of the same app can't overlap in reality, but even if stale rows ever
+            // do, an app can't have played for longer than the window itself.
+            totals.mapValues { (pkg, ms) ->
+                ms.coerceAtMost((windowMs - (eventBasedForegroundMs[pkg] ?: 0L)).coerceAtLeast(0L))
+            }
         } catch (e: Exception) {
             emptyMap()
         }
@@ -523,8 +551,8 @@ class UsageRepository(
         usageDao.closeBackgroundMediaLog(id, endTime)
     }
 
-    suspend fun closeDanglingBackgroundMediaSessions(exceptIds: List<Long> = emptyList()) {
-        usageDao.closeDanglingBackgroundMediaLogs(System.currentTimeMillis(), exceptIds)
+    suspend fun closeDanglingBackgroundMediaSessions(closeAt: Long, exceptIds: List<Long> = emptyList()) {
+        usageDao.closeDanglingBackgroundMediaLogs(closeAt, exceptIds)
     }
 
     suspend fun deleteOldBackgroundMediaLogs() {
