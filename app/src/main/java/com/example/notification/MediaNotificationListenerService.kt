@@ -1,9 +1,12 @@
 package com.example.notification
 
 import android.content.ComponentName
+import android.media.AudioManager
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.example.ScreenPulseApplication
@@ -44,6 +47,13 @@ class MediaNotificationListenerService : NotificationListenerService() {
     // play/pause decisions are made synchronously and never race the async DB writes.
     private val playingPackages = mutableSetOf<String>()
     private val registeredCallbacks = mutableMapOf<MediaController, MediaController.Callback>()
+    // Latest active-session list exactly as the system ordered it (highest priority first,
+    // i.e. the session that most recently played audio is at the top).
+    private var activeControllers: List<MediaController> = emptyList()
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val recomputeRunnable = Runnable { recomputePlaying() }
+    private val audioManager by lazy { getSystemService(AudioManager::class.java) }
 
     private val heartbeatPrefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
@@ -87,11 +97,7 @@ class MediaNotificationListenerService : NotificationListenerService() {
         scope.launch {
             while (job.isActive) {
                 heartbeatPrefs.edit().putLong(KEY_LAST_ALIVE, System.currentTimeMillis()).apply()
-                kotlinx.coroutines.withContext(Dispatchers.Main) {
-                    registeredCallbacks.keys.toList().forEach { controller ->
-                        onStateChanged(controller.packageName, controller.playbackState)
-                    }
-                }
+                kotlinx.coroutines.withContext(Dispatchers.Main) { recomputePlaying() }
                 try {
                     dbLock.withLock {
                         (applicationContext as ScreenPulseApplication).repository
@@ -102,7 +108,9 @@ class MediaNotificationListenerService : NotificationListenerService() {
                     }
                 } catch (_: Throwable) {
                 }
-                kotlinx.coroutines.delay(60_000L)
+                // 30s: audio actually starting/stopping (isMusicActive) has no callback of
+                // its own, so this is how often a silent "PLAYING" session gets caught.
+                kotlinx.coroutines.delay(30_000L)
             }
         }
     }
@@ -115,7 +123,9 @@ class MediaNotificationListenerService : NotificationListenerService() {
         // so they were cancelled before they ever ran and the rows stayed open. Run them
         // detached from the job (NonCancellable) on the same serial lane instead.
         val now = System.currentTimeMillis()
+        mainHandler.removeCallbacks(recomputeRunnable)
         playingPackages.clear()
+        activeControllers = emptyList()
         kotlinx.coroutines.GlobalScope.launch(serialIo + NonCancellable) {
             dbLock.withLock {
                 val repo = (applicationContext as ScreenPulseApplication).repository
@@ -129,6 +139,7 @@ class MediaNotificationListenerService : NotificationListenerService() {
     }
 
     private fun handleActiveSessions(controllers: List<MediaController>) {
+        activeControllers = controllers
         val currentPackages = controllers.map { it.packageName }.toSet()
 
         // Stop watching controllers that are no longer active.
@@ -136,50 +147,74 @@ class MediaNotificationListenerService : NotificationListenerService() {
         stale.forEach { controller ->
             registeredCallbacks[controller]?.let { controller.unregisterCallback(it) }
             registeredCallbacks.remove(controller)
-            // BUG FIX: an app that releases its media session while "playing" (e.g. the
-            // gallery's video player or the Google app closing) never sends a final paused
-            // state. We used to drop the callback but leave its row open, and since the
-            // package was still tracked in memory the sweeper skipped it too, so the row
-            // kept counting for hours. A session that no longer exists isn't playing.
-            onStateChanged(controller.packageName, null)
         }
 
         controllers.forEach { controller ->
             if (registeredCallbacks.keys.none { it.packageName == controller.packageName }) {
                 val callback = object : MediaController.Callback() {
                     override fun onPlaybackStateChanged(state: PlaybackState?) {
-                        onStateChanged(controller.packageName, state)
+                        recomputeSoon()
                     }
 
                     override fun onSessionDestroyed() {
-                        onStateChanged(controller.packageName, null)
+                        recomputeSoon()
                     }
                 }
                 controller.registerCallback(callback)
                 registeredCallbacks[controller] = callback
-                // Also handle the case where it's already playing at the moment we
-                // start watching it (e.g. app was already playing before we connected).
-                onStateChanged(controller.packageName, controller.playbackState)
             }
         }
+        // Covers both a session that was already playing before we connected and one that
+        // just disappeared: an app that releases its media session while "playing" (e.g.
+        // the gallery's video player or the Google app closing) never sends a final paused
+        // state, and a session that no longer exists isn't playing.
+        recomputeSoon()
     }
 
-    private fun onStateChanged(packageName: String, state: PlaybackState?) {
-        val isPlaying = state?.state == PlaybackState.STATE_PLAYING
+    /** Re-check now, and once more shortly after: the PLAYING callback usually arrives a
+     *  moment before the audio output actually starts, so isMusicActive can still be false. */
+    private fun recomputeSoon() {
+        recomputePlaying()
+        mainHandler.removeCallbacks(recomputeRunnable)
+        mainHandler.postDelayed(recomputeRunnable, 3_000L)
+    }
+
+    /**
+     * Decides which app — at most one — is really playing right now, and opens/closes the
+     * DB rows to match.
+     *
+     * BUG FIX: we used to trust each app's own "PLAYING" state. Some apps (the gallery's
+     * video player, the Google app…) leave their media session in PLAYING long after they
+     * went silent, so overnight they were all credited with the whole night next to the
+     * YouTube video that was really playing. Now a session only counts when audio is
+     * actually coming out of the phone (AudioManager.isMusicActive), and only the
+     * highest-priority PLAYING session gets it — Android puts the session that most
+     * recently took over audio at the top of the active list, and audio focus means only
+     * one media app plays at a time.
+     */
+    private fun recomputePlaying() {
+        val audioActive = try { audioManager?.isMusicActive == true } catch (_: Throwable) { false }
+        val actuallyPlaying = if (!audioActive) null else activeControllers.firstOrNull {
+            try { it.playbackState?.state == PlaybackState.STATE_PLAYING } catch (_: Throwable) { false }
+        }?.packageName
+        val target = setOfNotNull(actuallyPlaying)
+
         val now = System.currentTimeMillis()
         val app = applicationContext as ScreenPulseApplication
-
-        if (isPlaying && playingPackages.add(packageName)) {
-            scope.launch {
-                dbLock.withLock {
-                    openSessions[packageName] = app.repository.openBackgroundMediaSession(packageName, now)
-                }
-            }
-        } else if (!isPlaying && playingPackages.remove(packageName)) {
+        (playingPackages - target).forEach { packageName ->
+            playingPackages.remove(packageName)
             scope.launch {
                 dbLock.withLock {
                     val id = openSessions.remove(packageName)
                     if (id != null) app.repository.closeBackgroundMediaSession(id, now)
+                }
+            }
+        }
+        (target - playingPackages).forEach { packageName ->
+            playingPackages.add(packageName)
+            scope.launch {
+                dbLock.withLock {
+                    openSessions[packageName] = app.repository.openBackgroundMediaSession(packageName, now)
                 }
             }
         }
