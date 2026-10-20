@@ -52,6 +52,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -110,7 +112,8 @@ fun DeviceShowcase(
     view3d: Showcase3DView,
     isDark: Boolean = true,
     onEditName: (() -> Unit)? = null,
-    onPhoneTap: ((Offset) -> Unit)? = null,
+    onPhoneTap: ((Rect) -> Unit)? = null,
+    returning: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // Stage colours follow the app theme; the phone itself (and its screen) stays dark.
@@ -141,11 +144,20 @@ fun DeviceShowcase(
 
     val tilt = rememberDeviceTilt()
 
-    // Tap on the phone: it flies into its screen while the app's ring transition takes over
-    // (SceneTransition.kt). Back on the home screen it is in its normal pose again.
-    val dive = remember { Animatable(0f) }
+    // Tap on the phone: it flies into its screen, which then grows into Analytics
+    // (ZoomTransition.kt). Coming back with Back it flies out again; any other way back to
+    // the home screen finds it in its normal pose.
+    val dive = remember { Animatable(if (returning) 1f else 0f) }
     val diveScope = rememberCoroutineScope()
-    LaunchedEffect(view3d) { view3d.resetDive() }
+    var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    LaunchedEffect(view3d) {
+        if (returning) {
+            view3d.undive()
+            dive.animateTo(0f, tween(DIVE_MS, easing = FastOutSlowInEasing))
+        } else {
+            view3d.resetDive()
+        }
+    }
 
     // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
     // until the scene's first frame is up, then fades out.
@@ -175,6 +187,7 @@ fun DeviceShowcase(
             .fillMaxWidth()
             .height(400.dp)
             .border(1.dp, if (isDark) Color(0xFF16203A) else Color(0xFFD9E1F0), shape)
+            .onGloballyPositioned { cardCoords = it }
     ) {
         if (use3d) {
             // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
@@ -303,25 +316,24 @@ fun DeviceShowcase(
         }
 
         if (onPhoneTap != null) {
-            var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
             val openLabel = stringResource(com.example.R.string.showcase_open_analytics)
-            val open = { local: Offset ->
-                view3d.dive()
-                diveScope.launch { dive.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
-                onPhoneTap(coords?.localToRoot(local) ?: local)
+            val open = {
+                val card = cardCoords
+                if (card != null && card.isAttached) {
+                    view3d.dive()
+                    diveScope.launch { dive.animateTo(1f, tween(DIVE_MS, easing = FastOutSlowInEasing)) }
+                    onPhoneTap(card.boundsInRoot())
+                }
             }
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .size(width = 168.dp, height = 340.dp)
-                    .onGloballyPositioned { coords = it }
                     .semantics {
                         role = Role.Button
-                        onClick(label = openLabel) {
-                            open(Offset(coords?.size?.width?.div(2f) ?: 0f, coords?.size?.height?.div(2f) ?: 0f)); true
-                        }
+                        onClick(label = openLabel) { open(); true }
                     }
-                    .pointerInput(Unit) { detectTapGestures(onTap = { open(it) }) }
+                    .pointerInput(Unit) { detectTapGestures(onTap = { open() }) }
             )
         }
     }
@@ -339,6 +351,7 @@ private const val LIGHT_FINISH = "white"
 private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
+private const val DIVE_MS = 480 // same as DIVE_MS in showcase/src/scene.js
 
 @Composable
 private fun formatShowcaseTime(ms: Long): String = Fmt.duration(LocalContext.current, ms)
@@ -753,9 +766,13 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (ready) evaluateJavascript(js, null)
     }
 
-    /** Tap → Analytics: the phone flies into its screen (SceneTransition covers the rest). */
+    /** Tap → Analytics: the phone flies into its screen (ZoomTransition.kt grows it into the page). */
     fun dive() {
         if (ready) evaluateJavascript("Showcase.dive()", null)
+    }
+
+    fun undive() {
+        if (ready) evaluateJavascript("Showcase.undive()", null)
     }
 
     fun resetDive() {

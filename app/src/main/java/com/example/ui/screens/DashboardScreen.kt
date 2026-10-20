@@ -75,7 +75,8 @@ import java.util.*
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    returningFromAnalytics: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -143,6 +144,7 @@ fun DashboardScreen(
                         onRefresh = { viewModel.refreshStats() },
                         onNavigateToApps = onNavigateToApps,
                         onOpenAnalytics = onOpenAnalytics,
+                        returningFromAnalytics = returningFromAnalytics,
                         isDarkTheme = isDark,
                         onToggleTheme = { viewModel.toggleDarkTheme(context) },
                         notificationMode = notificationMode,
@@ -238,7 +240,8 @@ fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
     onNavigateToApps: () -> Unit,
-    onOpenAnalytics: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    returningFromAnalytics: Boolean = false,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},
     notificationMode: String = "off",
@@ -327,7 +330,8 @@ fun DashboardContent(
                     view3d = showcase3d,
                     isDark = isDarkTheme,
                     onEditName = { editingName = true },
-                    onPhoneTap = onOpenAnalytics
+                    onPhoneTap = onOpenAnalytics,
+                    returning = returningFromAnalytics
                 )
             }
             item { TwoStatCardsRow(state) }

@@ -57,6 +57,11 @@ import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.activity.compose.BackHandler
+import com.example.ui.components.ZoomSource
+import com.example.ui.components.ZoomTarget
+import com.example.ui.components.ZoomTransitionState
 import androidx.compose.ui.graphics.luminance
 
 enum class ScreenRoute(
@@ -185,7 +190,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val sceneTransition = com.example.ui.components.rememberSceneTransitionState()
+    val zoom = com.example.ui.components.rememberZoomTransitionState()
     val reducedMotion = com.example.ui.components.rememberReducedMotion()
     val scope = rememberCoroutineScope()
     val goTo = { route: String ->
@@ -253,6 +258,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
+                                        zoom.enteredByZoom = false
                                         navController.navigate(screen.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true
@@ -292,35 +298,54 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 navController = navController,
                 startDestination = ScreenRoute.DASHBOARD.route,
                 modifier = Modifier.padding(innerPadding),
-                // Under the ring transition the screens swap at once (the ring hides the cut).
-                enterTransition = { if (sceneTransition.active) EnterTransition.None else fadeIn() },
-                exitTransition = { if (sceneTransition.active) ExitTransition.None else fadeOut() }
+                // During the zoom both screens stay fully drawn; ZoomSource/ZoomTarget move them.
+                enterTransition = { if (zoom.active) EnterTransition.None else fadeIn() },
+                exitTransition = { if (zoom.active) ExitTransition.None else fadeOut() }
             ) {
                 composable(ScreenRoute.DASHBOARD.route) {
-                    DashboardScreen(
-                        viewModel = viewModel,
-                        onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
-                        // Tap on the showcase phone: Kan Haritası-style ring transition to Analytics.
-                        onOpenAnalytics = { origin ->
-                            scope.launch {
-                                sceneTransition.run(origin, reducedMotion) { goTo(ScreenRoute.CHARTS.route) }
-                            }
-                        }
-                    )
+                    ZoomSource(zoom) {
+                        DashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
+                            // Tap on the showcase phone: its screen grows into Analytics.
+                            onOpenAnalytics = { card ->
+                                if (reducedMotion) {
+                                    goTo(ScreenRoute.CHARTS.route)
+                                } else if (!zoom.active) scope.launch {
+                                    zoom.cardRect = card
+                                    zoom.active = true
+                                    delay(ZoomTransitionState.DIVE_LEAD_MS) // the 3D phone flies in first
+                                    zoom.enteredByZoom = true
+                                    goTo(ScreenRoute.CHARTS.route)
+                                    delay(ZoomTransitionState.ZOOM_MS + 120L)
+                                    zoom.active = false
+                                }
+                            },
+                            returningFromAnalytics = zoom.returning
+                        )
+                    }
                 }
                 composable(ScreenRoute.APPS.route) {
                     AppUsageScreen(viewModel = viewModel)
                 }
                 composable(ScreenRoute.CHARTS.route) {
-                    AnalyticsChartsScreen(viewModel = viewModel)
+                    // Back after opening it from the phone: shrink back into the phone's screen.
+                    BackHandler(enabled = zoom.enteredByZoom && !zoom.active) {
+                        scope.launch {
+                            zoom.active = true
+                            zoom.returning = true
+                            zoom.enteredByZoom = false
+                            navController.popBackStack()
+                            delay(ZoomTransitionState.ZOOM_MS + 120L)
+                            zoom.active = false
+                            zoom.returning = false
+                        }
+                    }
+                    ZoomTarget(zoom, light = MaterialTheme.colorScheme.background.luminance() > 0.5f) {
+                        AnalyticsChartsScreen(viewModel = viewModel)
+                    }
                 }
             }
         }
-        com.example.ui.components.SceneTransitionOverlay(
-            state = sceneTransition,
-            color = MaterialTheme.colorScheme.primary,
-            base = MaterialTheme.colorScheme.background,
-            light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-        )
     }
 }

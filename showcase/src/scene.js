@@ -16,9 +16,19 @@ const state = {
   introStart: null,   // performance.now() when the intro turn began
   playing: false,     // intro waits for play(): the page is loaded early, before it's on screen
   skipIntro: false,
-  diveStart: null,    // performance.now() when dive() began (tap → Analytics transition)
+  diveStart: null,    // performance.now() when the last dive()/undive() began
+  diveFrom: 0, diveTo: 0,
 };
-const DIVE_MS = 700;
+const DIVE_MS = 480;
+// 0 = resting pose, 1 = the screen fills the stage (tap → Analytics, see ZoomTransition.kt).
+function diveValue() {
+  if (state.diveStart === null) return 0;
+  const k = Math.min(1, (performance.now() - state.diveStart) / DIVE_MS);
+  return state.diveFrom + (state.diveTo - state.diveFrom) * easeTurn(k);
+}
+function startDive(to) {
+  state.diveFrom = diveValue(); state.diveTo = to; state.diveStart = performance.now();
+}
 
 const canvas = document.getElementById('c');
 let renderer;
@@ -448,10 +458,9 @@ function frame() {
   phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
 
   // Dive: the phone turns square to the camera and comes forward until its screen fills
-  // the stage, while the app's ring transition covers the page (see SceneTransition.kt).
-  let dv = 0;
-  if (state.diveStart !== null) {
-    dv = easeTurn(Math.min(1, (performance.now() - state.diveStart) / DIVE_MS));
+  // the stage; the app then grows that screen into the Analytics page (ZoomTransition.kt).
+  const dv = diveValue();
+  if (dv > 0) {
     phone.position.x = lerp(phone.position.x, 0.15, dv);
     phone.position.y = lerp(phone.position.y, 0, dv);
     phone.position.z = lerp(phone.position.z, 3.4, dv);
@@ -551,10 +560,11 @@ window.Showcase = {
     drawScreen();
     return url;
   },
-  // Tap on the phone: fly into its screen. resetDive() puts it back (instantly) when the
-  // home screen is shown again.
-  dive() { if (state.diveStart === null) state.diveStart = performance.now(); },
-  resetDive() { state.diveStart = null; },
+  // Tap on the phone: fly into its screen; undive() flies back out (Back from Analytics),
+  // resetDive() puts it back at once (home screen reached some other way).
+  dive() { startDive(1); },
+  undive() { startDive(0); },
+  resetDive() { state.diveStart = null; state.diveFrom = state.diveTo = 0; },
   // Preview/testing hook: jump the intro to a given fraction (0..1).
   seekIntro(f) { state.introStart = performance.now() - f * INTRO_MS; },
 };
