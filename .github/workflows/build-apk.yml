@@ -63,7 +63,7 @@ jobs:
         if: env.BUILD_FAILED != '1'
         run: |
           gradle testDebugUnitTest --tests '*ShowcaseDetailTest*' > test_log.txt 2>&1 || echo "TESTS_FAILED=1" >> $GITHUB_ENV
-          mkdir -p dist && grep -E "Test|FAILED|PASSED|Exception|expected|at com.example|BUILD" test_log.txt | head -80 > dist/test_log.txt
+          mkdir -p dist && grep -E "Test|FAILED|PASSED|Exception|Error|expected|not reached|at com.example|BUILD" test_log.txt | head -80 > dist/test_log.txt
           git add dist/test_log.txt
 
       # Every screen and widget in every app language, to spot text that doesn't fit.

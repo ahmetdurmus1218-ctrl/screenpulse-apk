@@ -42,6 +42,8 @@ class ShowcaseDetailTest {
     fun opensAndCloses() {
         com.example.i18n.L10n.init(context)
         val state = ShowcaseDetailState()
+        phaseNow = { state.phase }
+        hostedNow = { state.hosted }
         val view = Showcase3DView(context)
         var request by mutableStateOf<Rect?>(null)
         compose.setContent {
@@ -56,30 +58,32 @@ class ShowcaseDetailTest {
         // its no-frame fallback after 1.6 s) went by before the first check.
         compose.mainClock.autoAdvance = false
         compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
-        step { state.phase == ShowcaseDetailState.Phase.Opening }
+        step("opening") { state.phase == ShowcaseDetailState.Phase.Opening }
         assertTrue("WebView should be in the full-screen layer", state.hosted)
         assertEquals(null, request)
 
         view.detailEvents.tryEmit("frame")
-        step { state.phase == ShowcaseDetailState.Phase.Open }
+        step("open (phase=${state.phase}, progress=${state.progress.value})") { state.phase == ShowcaseDetailState.Phase.Open }
         assertEquals(1f, state.progress.value)
 
         compose.onNodeWithText("← " + context.getString(R.string.detail_close)).performClick()
-        step { state.phase == ShowcaseDetailState.Phase.Closing }
+        step("closing") { state.phase == ShowcaseDetailState.Phase.Closing }
         view.detailEvents.tryEmit("closed")
-        step { !state.hosted }
+        step("unhosted") { !state.hosted }
         view.detailEvents.tryEmit("card")
-        step { state.phase == ShowcaseDetailState.Phase.Closed }
+        step("closed") { state.phase == ShowcaseDetailState.Phase.Closed }
     }
 
     /** Advances virtual time in 16 ms frames until [done], for at most 2 s. */
-    private fun step(done: () -> Boolean) {
+    private fun step(label: String, done: () -> Boolean) {
         repeat(125) {
             if (done()) return
             compose.mainClock.advanceTimeBy(16)
         }
-        assertTrue("condition not reached in 2 s of frames", done())
+        assertTrue("not reached in 2 s of frames: $label; phase=${phaseNow()} hosted=${hostedNow()}", done())
     }
+    private var phaseNow: () -> Any = { "?" }
+    private var hostedNow: () -> Any = { "?" }
 
     private fun sample(): MainUiState.Success {
         val now = System.currentTimeMillis()
