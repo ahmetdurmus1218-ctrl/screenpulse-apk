@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [UsageHistoryEntity::class, BatteryLogEntity::class, BackgroundMediaLogEntity::class],
-    version = 2,
+    entities = [UsageHistoryEntity::class, BatteryLogEntity::class, BackgroundMediaLogEntity::class, DischargeSessionEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class ScreenPulseDatabase : RoomDatabase() {
@@ -36,6 +36,25 @@ abstract class ScreenPulseDatabase : RoomDatabase() {
             }
         }
 
+        // Adds discharge_sessions (one row per unplug → plug-in period); nothing existing is touched.
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `discharge_sessions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `startTime` INTEGER NOT NULL,
+                        `startLevel` INTEGER NOT NULL,
+                        `endTime` INTEGER,
+                        `endLevel` INTEGER,
+                        `screenOnMs` INTEGER NOT NULL,
+                        `screenOffMs` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): ScreenPulseDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -43,7 +62,7 @@ abstract class ScreenPulseDatabase : RoomDatabase() {
                     ScreenPulseDatabase::class.java,
                     "screenpulse_database"
                 )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .fallbackToDestructiveMigration() // safety net only if the migration above ever fails
                 .build()
                 INSTANCE = instance

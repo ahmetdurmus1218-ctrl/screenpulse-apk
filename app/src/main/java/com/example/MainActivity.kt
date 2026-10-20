@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.BatteryManager
 import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.ComponentActivity
@@ -79,22 +78,8 @@ class MainActivity : ComponentActivity() {
             val repo = app.repository
 
             CoroutineScope(Dispatchers.IO).launch {
-                if (intent.action == Intent.ACTION_POWER_DISCONNECTED) {
-                    // Unplugged event - get current battery level
-                    val batteryStatusIntent = context.registerReceiver(
-                        null,
-                        IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-                    )
-                    val level = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-                    val scale = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-                    val percentage = if (level >= 0 && scale > 0) (level * 100f / scale.toFloat()).toInt() else 100
-                    
-                    repo.triggerUnplugEvent(percentage)
-                } else if (intent.action == Intent.ACTION_POWER_CONNECTED) {
-                    // Plugged event
-                    repo.triggerPlugEvent()
-                }
-                
+                repo.checkAndUpdateChargeTransition()
+
                 // Refresh statistics immediately
                 launch(Dispatchers.Main) {
                     viewModel.refreshStats()

@@ -22,6 +22,7 @@ class SettingsManager(private val context: Context) {
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
         private val KEY_LOCK_SCREEN_NOTIFICATION_MODE = stringPreferencesKey("lock_screen_notification_mode")
+        private val KEY_DISCHARGE_SESSIONS_INITIALIZED = booleanPreferencesKey("discharge_sessions_initialized")
     }
 
     /** Whether/how the compact battery+screen-time notification (shown on lock screen /
@@ -78,6 +79,17 @@ class SettingsManager(private val context: Context) {
         return current
     }
 
+    /** Whether discharge_sessions has had its one-time fill from existing battery logs. */
+    val dischargeSessionsInitialized: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_DISCHARGE_SESSIONS_INITIALIZED] ?: false
+    }
+
+    suspend fun setDischargeSessionsInitialized() {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_DISCHARGE_SESSIONS_INITIALIZED] = true
+        }
+    }
+
     suspend fun onChargingSessionStart(batteryLevel: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_CHARGE_SESSION_START_LEVEL] = batteryLevel
@@ -118,7 +130,7 @@ class SettingsManager(private val context: Context) {
     }
 
     val lastUnpluggedTime: Flow<Long> = context.dataStore.data.map { preferences ->
-        // 0L until a real value has been persisted (see initializeIfNeeded / triggerUnplugEvent).
+        // 0L until a real value has been persisted (see initializeIfNeeded / checkAndUpdateChargeTransition).
         // Previously this recomputed "now - 4h" on every read, which always evaluated to
         // exactly 4 hours elapsed no matter when you checked it.
         preferences[KEY_LAST_UNPLUGGED_TIME] ?: 0L

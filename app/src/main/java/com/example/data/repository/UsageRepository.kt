@@ -10,6 +10,7 @@ import android.os.BatteryManager
 import android.os.Build
 import com.example.data.database.BackgroundMediaLogEntity
 import com.example.data.database.BatteryLogEntity
+import com.example.data.database.DischargeSessionEntity
 import com.example.data.database.UsageDao
 import com.example.data.database.UsageHistoryEntity
 import com.example.data.datastore.SettingsManager
@@ -17,6 +18,8 @@ import com.example.data.model.AppUsageItem
 import com.example.data.model.BatteryInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.*
 
 class UsageRepository(
@@ -24,6 +27,16 @@ class UsageRepository(
     private val usageDao: UsageDao,
     private val settingsManager: SettingsManager
 ) {
+
+    private val chargeLock = Mutex()
+
+    private companion object {
+        /** How far before a window to read usage events to learn the screen/app state the
+         *  window starts in. */
+        const val STATE_LOOKBACK_MS = 12L * 3600 * 1000
+        /** Shorter unplugged stretches (a quick unplug/replug) aren't a real "charge". */
+        const val MIN_SESSION_MS = 5L * 60 * 1000
+    }
 
     fun hasUsageStatsPermission(): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
@@ -54,7 +67,12 @@ class UsageRepository(
         val percentage = if (level >= 0 && scale > 0) (level * 100f / scale.toFloat()).toInt() else 100
 
         val status = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        // Plugged in counts as "on the charger" even when the phone has paused charging
+        // (battery-protection modes stop at 80/90% and report NOT_CHARGING) — otherwise
+        // that pause looked like an unplug and split one charge into several periods.
+        val plugged = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL || plugged != 0
 
         val statusStr = when (status) {
             BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj Oluyor"
@@ -196,14 +214,20 @@ class UsageRepository(
         // through and forcing UsageStatsManager to enumerate the device's entire event
         // history, which can hang for a very long time on an older, heavily-used phone.
         val cappedStartTime = maxOf(startTime, endTime - 7L * 24 * 3600 * 1000L)
+        // BUG FIX: the screen's state at the start of the window used to be unknown, and a
+        // window with no screen events at all (e.g. 00:00–04:00 while asleep) was counted
+        // as entirely ON — which is how a night with the phone untouched could show hours
+        // of screen time. Reading a while before the window tells us the real state the
+        // window started in (the last on/off event before it).
+        val lookbackStart = cappedStartTime - STATE_LOOKBACK_MS
         val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val events = usageStatsManager.queryEvents(cappedStartTime, endTime)
+        val events = usageStatsManager.queryEvents(lookbackStart, endTime)
         val event = android.app.usage.UsageEvents.Event()
 
         var onMs = 0L
         var offMs = 0L
         var cursor = cappedStartTime
-        var screenOnNow: Boolean? = null // unknown until the first event tells us
+        var screenOnNow: Boolean? = null // unknown until an event tells us
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
@@ -212,42 +236,37 @@ class UsageRepository(
             // outside the queried window instead of clamping them into it, since a stale/
             // out-of-bounds event (OEM UsageStatsManager quirk) would otherwise get
             // misread as happening right at the window boundary.
-            if (rawTs < cappedStartTime || rawTs > endTime) continue
-            val ts = rawTs.coerceIn(startTime, endTime)
-            when (event.eventType) {
-                15 -> { // UsageEvents.Event.SCREEN_INTERACTIVE
-                    if (screenOnNow == null) {
-                        // Screen was OFF from range-start until this ON event.
-                        offMs += (ts - cursor).coerceAtLeast(0L)
-                    } else if (screenOnNow == false) {
-                        offMs += (ts - cursor).coerceAtLeast(0L)
-                    }
-                    cursor = ts
-                    screenOnNow = true
-                }
-                16 -> { // UsageEvents.Event.SCREEN_NON_INTERACTIVE
-                    if (screenOnNow == null) {
-                        // Screen was ON from range-start until this OFF event.
-                        onMs += (ts - cursor).coerceAtLeast(0L)
-                    } else if (screenOnNow == true) {
-                        onMs += (ts - cursor).coerceAtLeast(0L)
-                    }
-                    cursor = ts
-                    screenOnNow = false
-                }
+            if (rawTs < lookbackStart || rawTs > endTime) continue
+            val turnedOn = when (event.eventType) {
+                15 -> true  // UsageEvents.Event.SCREEN_INTERACTIVE
+                16 -> false // UsageEvents.Event.SCREEN_NON_INTERACTIVE
+                else -> continue
             }
+            if (rawTs < cappedStartTime) {
+                // Before the window: only establishes the state the window starts in.
+                screenOnNow = turnedOn
+                continue
+            }
+            val span = (rawTs - cursor).coerceAtLeast(0L)
+            // With no earlier event, the first one tells us the opposite state came before it.
+            val wasOn = screenOnNow ?: !turnedOn
+            if (wasOn) onMs += span else offMs += span
+            cursor = rawTs
+            screenOnNow = turnedOn
         }
 
         // Tail: whatever the last known state was, it continued until endTime.
-        when (screenOnNow) {
-            true -> onMs += (endTime - cursor).coerceAtLeast(0L)
-            false -> offMs += (endTime - cursor).coerceAtLeast(0L)
-            null -> {
-                // No screen events at all in range (e.g. very short range) —
-                // fall back to treating it as ON, since that's the far more common case.
-                onMs += (endTime - cursor).coerceAtLeast(0L)
+        val tailOn = screenOnNow ?: run {
+            // No screen events at all for many hours: if the window reaches "now", the
+            // current state is the answer; for a past window, a screen that never once
+            // turned on or off for that long was off.
+            if (endTime >= System.currentTimeMillis() - 60_000L) {
+                (context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+            } else {
+                false
             }
         }
+        if (tailOn) onMs += (endTime - cursor).coerceAtLeast(0L) else offMs += (endTime - cursor).coerceAtLeast(0L)
 
         return onMs to offMs
     }
@@ -258,20 +277,96 @@ class UsageRepository(
      * within seconds instead of waiting for the next 15-minute background work run.
      * The worker remains the safety net for when the app isn't open at all.
      */
-    suspend fun checkAndUpdateChargeTransition() {
+    suspend fun checkAndUpdateChargeTransition(): Unit = chargeLock.withLock {
+        // Locked: the worker, the services, the widget and the app can all call this at
+        // the same moment, and two of them seeing the same unplug would open two periods.
         val info = getBatteryInfo()
+        val now = System.currentTimeMillis()
         val wasCharging = settingsManager.wasCharging.first()
         val isChargingNow = info.isCharging
 
+        ensureDischargeSessionsInitialized(info)
+
         if (wasCharging && !isChargingNow) {
-            settingsManager.saveUnpluggedState(System.currentTimeMillis(), info.percentage)
+            settingsManager.saveUnpluggedState(now, info.percentage)
             settingsManager.onChargingSessionEnd(info.percentage)
+            val id = usageDao.insertDischargeSession(
+                DischargeSessionEntity(
+                    startTime = now, startLevel = info.percentage,
+                    endTime = null, endLevel = null, screenOnMs = 0L, screenOffMs = 0L
+                )
+            )
+            // An older period still open here means its plug-in was never seen (e.g. it
+            // charged while switched off) — its real end is unknown, so it's dropped.
+            usageDao.deleteOtherOpenDischargeSessions(id)
         } else if (!wasCharging && isChargingNow) {
-            settingsManager.saveLastChargeTime(System.currentTimeMillis())
+            settingsManager.saveLastChargeTime(now)
             settingsManager.onChargingSessionStart(info.percentage)
+            usageDao.getOpenDischargeSession()?.let { open ->
+                val (on, off) = getScreenOnOffFromEvents(open.startTime, now)
+                usageDao.closeDischargeSession(open.id, now, info.percentage, on, off)
+            }
         }
         settingsManager.setWasCharging(isChargingNow)
+        // A sample exactly at the plug/unplug moment, so the battery curve shows the real
+        // peak/low instead of whatever the next periodic sample happens to catch.
+        if (wasCharging != isChargingNow) logCurrentBatteryState(force = true)
     }
+
+    /**
+     * One-time fill of discharge_sessions from data that already exists, so "Şarj
+     * Geçmişi" isn't empty right after this update: every complete unplug → plug-in
+     * stretch in the last 7 days of battery_logs, plus the current one if unplugged now.
+     */
+    private suspend fun ensureDischargeSessionsInitialized(info: BatteryInfo) {
+        if (settingsManager.dischargeSessionsInitialized.first()) return
+        if (usageDao.countDischargeSessions() == 0) {
+            val logs = usageDao.getBatteryLogsOnce(System.currentTimeMillis() - 7L * 24 * 3600 * 1000L)
+            var segmentStart: BatteryLogEntity? = null
+            var previous: BatteryLogEntity? = null
+            for (log in logs) {
+                if (!log.isCharging) {
+                    // Only stretches whose unplug we actually saw (charging right before).
+                    if (segmentStart == null && previous?.isCharging == true) segmentStart = log
+                } else {
+                    val start = segmentStart
+                    val last = previous
+                    if (start != null && last != null && log.timestamp - start.timestamp >= MIN_SESSION_MS) {
+                        val (on, off) = getScreenOnOffFromEvents(start.timestamp, log.timestamp)
+                        usageDao.insertDischargeSession(
+                            DischargeSessionEntity(
+                                startTime = start.timestamp, startLevel = start.batteryLevel,
+                                endTime = log.timestamp, endLevel = last.batteryLevel,
+                                screenOnMs = on, screenOffMs = off
+                            )
+                        )
+                    }
+                    segmentStart = null
+                }
+                previous = log
+            }
+            if (!info.isCharging) {
+                val lastUnplugged = settingsManager.lastUnpluggedTime.first()
+                val startTime = when {
+                    lastUnplugged > 0L -> lastUnplugged
+                    segmentStart != null -> segmentStart.timestamp
+                    else -> System.currentTimeMillis()
+                }
+                val startLevel = if (lastUnplugged > 0L) settingsManager.lastUnpluggedBattery.first()
+                    else segmentStart?.batteryLevel ?: info.percentage
+                usageDao.insertDischargeSession(
+                    DischargeSessionEntity(
+                        startTime = startTime, startLevel = startLevel,
+                        endTime = null, endLevel = null, screenOnMs = 0L, screenOffMs = 0L
+                    )
+                )
+            }
+        }
+        settingsManager.setDischargeSessionsInitialized()
+    }
+
+    fun getDischargeSessions(limit: Int = 60): Flow<List<DischargeSessionEntity>> =
+        usageDao.getDischargeSessions(limit)
 
     /** Per-app foreground time computed from raw usage events (MOVE_TO_FOREGROUND /
      *  MOVE_TO_BACKGROUND), not queryAndAggregateUsageStats — which is unreliable for
@@ -282,14 +377,22 @@ class UsageRepository(
     private fun getAppForegroundIntervalsFromEvents(startTime: Long, endTime: Long): Map<String, List<Pair<Long, Long>>> {
         if (!hasUsageStatsPermission() || endTime <= startTime) return emptyMap()
         val cappedStartTime = maxOf(startTime, endTime - 7L * 24 * 3600 * 1000L)
+        // BUG FIX: an app that was already open when the window started (e.g. YouTube
+        // opened at 21:30, window 22:00–23:00) has its "moved to foreground" event before
+        // the window, so it used to be missed entirely — 0 minutes for an hour of watching.
+        // Reading a while before the window and then clipping every interval to the window
+        // counts exactly the part that falls inside it.
+        val lookbackStart = cappedStartTime - STATE_LOOKBACK_MS
         val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val events = usageStatsManager.queryEvents(cappedStartTime, endTime)
+        val events = usageStatsManager.queryEvents(lookbackStart, endTime)
         val event = android.app.usage.UsageEvents.Event()
 
         val intervals = mutableMapOf<String, MutableList<Pair<Long, Long>>>()
         val openStart = mutableMapOf<String, Long>() // packageName -> when it moved to foreground
         fun addInterval(pkg: String, from: Long, to: Long) {
-            if (to > from) intervals.getOrPut(pkg) { mutableListOf() }.add(from to to)
+            val clippedFrom = maxOf(from, cappedStartTime)
+            val clippedTo = minOf(to, endTime)
+            if (clippedTo > clippedFrom) intervals.getOrPut(pkg) { mutableListOf() }.add(clippedFrom to clippedTo)
         }
 
         while (events.hasNextEvent()) {
@@ -304,10 +407,10 @@ class UsageRepository(
             // like it started exactly at the window's start, then — since no matching close/
             // screen-off ever follows within the window — it got stretched across nearly the
             // entire selection. A real, in-bounds event's timestamp is always inside
-            // [cappedStartTime, endTime] already, so anything outside that range is bogus
+            // [lookbackStart, endTime] already, so anything outside that range is bogus
             // and must be dropped, not relocated.
-            if (rawTs < cappedStartTime || rawTs > endTime) continue
-            val ts = rawTs.coerceIn(startTime, endTime)
+            if (rawTs < lookbackStart || rawTs > endTime) continue
+            val ts = rawTs
             when (event.eventType) {
                 16 -> { // SCREEN_NON_INTERACTIVE (screen off). Nothing can genuinely be in
                     // the foreground with the screen off, so this closes out ANY app still
@@ -517,10 +620,20 @@ class UsageRepository(
 
     fun getBatteryLogs(since: Long): Flow<List<BatteryLogEntity>> = usageDao.getBatteryLogs(since)
 
-    suspend fun logCurrentBatteryState() {
+    /** force = write even if nothing changed (used at plug/unplug moments). Otherwise at
+     *  most one unchanged sample per minute: the app refreshes every 30s while open and
+     *  used to write a row each time, ~120 identical rows an hour. */
+    suspend fun logCurrentBatteryState(force: Boolean = false) {
         val batteryInfo = getBatteryInfo()
+        val now = System.currentTimeMillis()
+        if (!force) {
+            val latest = usageDao.getLatestBatteryLog()
+            if (latest != null && now - latest.timestamp < 60_000L &&
+                latest.batteryLevel == batteryInfo.percentage && latest.isCharging == batteryInfo.isCharging
+            ) return
+        }
         val log = BatteryLogEntity(
-            timestamp = System.currentTimeMillis(),
+            timestamp = now,
             batteryLevel = batteryInfo.percentage,
             isCharging = batteryInfo.isCharging
         )
@@ -528,15 +641,6 @@ class UsageRepository(
         // Clean up logs older than 7 days to keep db lightweight
         val oneWeekAgo = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L
         usageDao.deleteOldBatteryLogs(oneWeekAgo)
-    }
-
-    suspend fun triggerUnplugEvent(batteryLevel: Int) {
-        val now = System.currentTimeMillis()
-        settingsManager.saveUnpluggedState(now, batteryLevel)
-    }
-
-    suspend fun triggerPlugEvent() {
-        settingsManager.saveLastChargeTime(System.currentTimeMillis())
     }
 
     // --- Background media playback tracking (requires Notification Access) ---

@@ -140,12 +140,17 @@ fun AnalyticsChartsScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 // Get filtered chart items based on tab
-                                val filteredHistory = remember(selectedTab, state.usageHistory) {
+                                val filteredHistory = remember(selectedTab, state.usageHistory, state.hourlyBuckets) {
                                     getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets)
                                 }
+                                // Which bar is "now": for "Saat" the 4-hour block we're in (the
+                                // later blocks of today haven't happened yet), otherwise the last.
+                                val currentHourBlock = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) / 4
 
                                 UsageBarChart(
                                     history = filteredHistory,
+                                    currentIndex = if (selectedTab == 0) currentHourBlock else filteredHistory.lastIndex,
+                                    hideAfterCurrent = selectedTab == 0,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(200.dp)
@@ -339,6 +344,11 @@ fun AnalyticsChartsScreen(
                                     }
                                 }
                             }
+                        }
+
+                        // Charge-to-charge periods
+                        item {
+                            ChargeHistoryCard(periods = state.chargePeriods, viewModel = viewModel)
                         }
 
                         // Screen balance donut

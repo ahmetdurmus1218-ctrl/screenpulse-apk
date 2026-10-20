@@ -527,7 +527,11 @@ fun BatteryDrainChart(
 @Composable
 fun UsageBarChart(
     history: List<UsageHistoryEntity>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentIndex: Int = history.lastIndex,
+    // Bars after currentIndex are periods that haven't happened yet (later hours of
+    // today): drawn as empty tracks with no "0dk" label.
+    hideAfterCurrent: Boolean = false
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -549,25 +553,30 @@ fun UsageBarChart(
     }
 
     val displayHistory = remember(history) { history.takeLast(7) }
+    val indexOffset = history.size - displayHistory.size
 
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
 
         val maxSotMs = (displayHistory.maxOfOrNull { it.screenOnTimeMs } ?: 1L).coerceAtLeast(3600 * 1000L)
+        // Room above the tallest bar for its value label — it used to be drawn partly
+        // above the canvas and got cut off.
+        val maxBarHeight = height - 20.dp.toPx() - 18.dp.toPx()
         val itemCount = displayHistory.size
         val barWidth = (width / (itemCount * 1.6f)).coerceAtLeast(16.dp.toPx())
         val spacing = (width - (barWidth * itemCount)) / (itemCount + 1)
 
         displayHistory.forEachIndexed { index, item ->
             val sotHours = item.screenOnTimeMs / (1000f * 60 * 60)
-            val barHeight = (item.screenOnTimeMs.toFloat() / maxSotMs) * (height - 32.dp.toPx())
+            val isFuture = hideAfterCurrent && index + indexOffset > currentIndex
+            val barHeight = if (isFuture) 0f else (item.screenOnTimeMs.toFloat() / maxSotMs) * maxBarHeight
             val x = spacing + index * (barWidth + spacing)
             val y = height - 20.dp.toPx() - barHeight
 
-            // The most recent period (the last bar) is drawn at full strength so
-            // "now" stands out; earlier periods sit back slightly.
-            val isCurrent = index == displayHistory.lastIndex
+            // The current period is drawn at full strength so "now" stands out; others sit
+            // back slightly. (Used to always be the last bar — e.g. 20-24 highlighted at 08:50.)
+            val isCurrent = index + indexOffset == currentIndex
             val barAlpha = if (isCurrent) 1f else 0.62f
 
             // Draw background track of bar
@@ -619,7 +628,13 @@ fun UsageBarChart(
             )
 
             // Draw value on top of bar
-            val valueStr = String.format(Locale.getDefault(), "%.1fsa", sotHours)
+            if (isFuture) return@forEachIndexed
+            // Minutes below an hour: "0,1sa" was hard to read, "6dk" isn't.
+            val valueStr = if (item.screenOnTimeMs < 3600 * 1000L) {
+                "${item.screenOnTimeMs / 60_000}dk"
+            } else {
+                String.format(Locale.getDefault(), "%.1fsa", sotHours)
+            }
             val valueLayoutResult = textMeasurer.measure(
                 text = valueStr,
                 style = TextStyle(

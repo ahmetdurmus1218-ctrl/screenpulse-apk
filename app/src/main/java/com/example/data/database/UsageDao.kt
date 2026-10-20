@@ -18,6 +18,12 @@ interface UsageDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBatteryLog(log: BatteryLogEntity)
 
+    @Query("SELECT * FROM battery_logs ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLatestBatteryLog(): BatteryLogEntity?
+
+    @Query("SELECT * FROM battery_logs WHERE timestamp >= :since ORDER BY timestamp ASC")
+    suspend fun getBatteryLogsOnce(since: Long): List<BatteryLogEntity>
+
     @Query("DELETE FROM battery_logs WHERE timestamp < :before")
     suspend fun deleteOldBatteryLogs(before: Long)
 
@@ -58,6 +64,32 @@ interface UsageDao {
         """
     )
     suspend fun getBackgroundMediaTotals(start: Long, end: Long): List<BackgroundMediaTotal>
+
+    @Insert
+    suspend fun insertDischargeSession(session: DischargeSessionEntity): Long
+
+    @Query("SELECT * FROM discharge_sessions WHERE endTime IS NULL ORDER BY startTime DESC LIMIT 1")
+    suspend fun getOpenDischargeSession(): DischargeSessionEntity?
+
+    @Query(
+        """
+        UPDATE discharge_sessions
+        SET endTime = :endTime, endLevel = :endLevel, screenOnMs = :screenOnMs, screenOffMs = :screenOffMs
+        WHERE id = :id
+        """
+    )
+    suspend fun closeDischargeSession(id: Long, endTime: Long, endLevel: Int, screenOnMs: Long, screenOffMs: Long)
+
+    // Only one period can ever be open; any other open row is a leftover with no real
+    // end (e.g. a plug-in that happened while the phone was switched off) and is dropped.
+    @Query("DELETE FROM discharge_sessions WHERE endTime IS NULL AND id != :keepId")
+    suspend fun deleteOtherOpenDischargeSessions(keepId: Long)
+
+    @Query("SELECT COUNT(*) FROM discharge_sessions")
+    suspend fun countDischargeSessions(): Int
+
+    @Query("SELECT * FROM discharge_sessions ORDER BY startTime DESC LIMIT :limit")
+    fun getDischargeSessions(limit: Int): Flow<List<DischargeSessionEntity>>
 }
 
 data class BackgroundMediaTotal(

@@ -1,6 +1,10 @@
 package com.example.notification
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -57,6 +61,29 @@ class MediaNotificationListenerService : NotificationListenerService() {
 
     private val heartbeatPrefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
+    // Plug/unplug moments. Android 8+ no longer delivers these to manifest-registered
+    // receivers (PowerConnectionReceiver only works on older versions), so without a live
+    // registration the moment was only noticed by the next 15-minute worker run — or hours
+    // later in Doze — which made "Şarj Geçmişi" periods start/end at the wrong time. This
+    // service is kept bound by the system whenever Notification Access is on, so it's the
+    // one place in the app that can hear them reliably. The check is repeated a few seconds
+    // later in case the sticky battery status hadn't caught up yet when the broadcast came.
+    private var powerReceiverRegistered = false
+    private val powerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val app = applicationContext as ScreenPulseApplication
+            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+                try {
+                    app.repository.checkAndUpdateChargeTransition()
+                    kotlinx.coroutines.delay(3_000L)
+                    app.repository.checkAndUpdateChargeTransition()
+                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(applicationContext)
+                } catch (_: Throwable) {
+                }
+            }
+        }
+    }
+
     private val sessionsChangedListener =
         MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
             handleActiveSessions(controllers ?: emptyList())
@@ -88,6 +115,24 @@ class MediaNotificationListenerService : NotificationListenerService() {
             // won't get background media data this session — never crash the listener.
         }
         startHeartbeatAndSweeper()
+        registerPowerReceiver()
+    }
+
+    private fun registerPowerReceiver() {
+        if (powerReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(powerReceiver, filter, RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(powerReceiver, filter)
+            }
+            powerReceiverRegistered = true
+        } catch (_: Throwable) {
+        }
     }
 
     /** Every minute: records that this process is alive (see onListenerConnected for why),
@@ -124,6 +169,10 @@ class MediaNotificationListenerService : NotificationListenerService() {
         // detached from the job (NonCancellable) on the same serial lane instead.
         val now = System.currentTimeMillis()
         mainHandler.removeCallbacks(recomputeRunnable)
+        if (powerReceiverRegistered) {
+            try { unregisterReceiver(powerReceiver) } catch (_: Throwable) {}
+            powerReceiverRegistered = false
+        }
         playingPackages.clear()
         activeControllers = emptyList()
         kotlinx.coroutines.GlobalScope.launch(serialIo + NonCancellable) {
