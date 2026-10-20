@@ -310,8 +310,15 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                         // Tap on the showcase phone: its detail view opens from the card
                         // (without WebGL there is no 3D phone to open: straight to Analytics).
                         onOpenAnalytics = { card ->
-                            if (showcase3d == null || showcase3d.webGlFailed) goTo(ScreenRoute.CHARTS.route)
-                            else detailRequest = card
+                            if (showcase3d == null || showcase3d.webGlFailed) {
+                                // Temporary diagnostics: why the detail view could not open.
+                                android.widget.Toast.makeText(
+                                    navController.context,
+                                    "3D: " + (showcase3d?.failReason?.ifEmpty { "off" } ?: "none"),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                                goTo(ScreenRoute.CHARTS.route)
+                            } else detailRequest = card
                         }
                     )
                 }

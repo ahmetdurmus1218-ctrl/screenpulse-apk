@@ -298,6 +298,8 @@ fun ShowcaseDetailOverlay(
                 // draw after being moved), don't leave a frozen screen: go to Analytics.
                 delay(1600)
                 if (state.phase == ShowcaseDetailState.Phase.Opening && state.progress.value == 0f) {
+                    // Temporary diagnostics: the scene never drew in the full-screen layer.
+                    android.widget.Toast.makeText(view3d.context, "3D: no frame (${view3d.width}x${view3d.height})", android.widget.Toast.LENGTH_LONG).show()
                     view3d.cancelDetail()
                     state.cover = null
                     state.hosted = false

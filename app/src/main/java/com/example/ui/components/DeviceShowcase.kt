@@ -551,6 +551,9 @@ private fun rememberDeviceTilt(): TiltState {
 class Showcase3DView(context: Context) : WebView(context) {
     var webGlFailed by mutableStateOf(false)
         private set
+    /** Why [webGlFailed] was set (diagnostics). */
+    var failReason = ""
+        private set
     /** True once the scene's first frame has been drawn while on screen. */
     var sceneVisible by mutableStateOf(false)
         private set
@@ -590,7 +593,7 @@ class Showcase3DView(context: Context) : WebView(context) {
 
         @JavascriptInterface
         fun onWebGlFailed() {
-            post { webGlFailed = true }
+            post { failReason = "webgl"; webGlFailed = true }
         }
 
         // Detail view (ShowcaseDetail.kt): first frame in it, back at the card's framing,
@@ -647,7 +650,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         )
         try {
             android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
-                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) webGlFailed = true
+                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) { failReason = "blank"; webGlFailed = true }
                 bitmap.recycle()
             }, android.os.Handler(android.os.Looper.getMainLooper()))
         } catch (_: Throwable) {
