@@ -59,7 +59,7 @@ class ShowcaseDetailTest {
         compose.mainClock.autoAdvance = false
         compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
         step("opening") { state.phase == ShowcaseDetailState.Phase.Opening }
-        assertTrue("WebView should be in the full-screen layer", state.hosted)
+        step("hosted") { state.hosted }
         assertEquals(null, request)
 
         view.detailEvents.tryEmit("frame")
@@ -79,6 +79,7 @@ class ShowcaseDetailTest {
         repeat(125) {
             if (done()) return
             compose.mainClock.advanceTimeBy(16)
+            Thread.sleep(16) // some waits (the window copy's timeout) run on real time
         }
         assertTrue("not reached in 2 s of frames: $label; phase=${phaseNow()} hosted=${hostedNow()}", done())
     }

@@ -225,10 +225,10 @@ fun ShowcaseDetailOverlay(
     LaunchedEffect(openRequest) {
         val rect = openRequest ?: return@LaunchedEffect
         if (view3d != null && success != null && state.phase == ShowcaseDetailState.Phase.Closed) {
-            state.cover = activity?.let { copyWindow(it, rect) }
             state.cardRect = rect
             state.item = 0
-            state.phase = ShowcaseDetailState.Phase.Opening
+            state.phase = ShowcaseDetailState.Phase.Opening // blocks further taps right away
+            state.cover = activity?.let { copyWindow(it, rect) }
             state.hosted = true
         }
         onOpenHandled()
