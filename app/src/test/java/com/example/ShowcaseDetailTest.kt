@@ -52,21 +52,33 @@ class ShowcaseDetailTest {
                 )
             }
         }
+        // Virtual time, stepped by hand: with the clock running free the whole open (and
+        // its no-frame fallback after 1.6 s) went by before the first check.
+        compose.mainClock.autoAdvance = false
         compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
-        compose.waitUntil(5_000) { state.phase == ShowcaseDetailState.Phase.Opening }
+        step { state.phase == ShowcaseDetailState.Phase.Opening }
         assertTrue("WebView should be in the full-screen layer", state.hosted)
-        compose.runOnIdle { assertEquals(null, request) }
+        assertEquals(null, request)
 
-        compose.runOnIdle { view.detailEvents.tryEmit("frame") }
-        compose.waitUntil(5_000) { state.phase == ShowcaseDetailState.Phase.Open }
-        compose.waitUntil(5_000) { state.progress.value == 1f }
+        view.detailEvents.tryEmit("frame")
+        step { state.phase == ShowcaseDetailState.Phase.Open }
+        assertEquals(1f, state.progress.value)
 
         compose.onNodeWithText("← " + context.getString(R.string.detail_close)).performClick()
-        compose.waitUntil(5_000) { state.phase == ShowcaseDetailState.Phase.Closing }
-        compose.runOnIdle { view.detailEvents.tryEmit("closed") }
-        compose.waitUntil(5_000) { !state.hosted }
-        compose.runOnIdle { view.detailEvents.tryEmit("card") }
-        compose.waitUntil(5_000) { state.phase == ShowcaseDetailState.Phase.Closed }
+        step { state.phase == ShowcaseDetailState.Phase.Closing }
+        view.detailEvents.tryEmit("closed")
+        step { !state.hosted }
+        view.detailEvents.tryEmit("card")
+        step { state.phase == ShowcaseDetailState.Phase.Closed }
+    }
+
+    /** Advances virtual time in 16 ms frames until [done], for at most 2 s. */
+    private fun step(done: () -> Boolean) {
+        repeat(125) {
+            if (done()) return
+            compose.mainClock.advanceTimeBy(16)
+        }
+        assertTrue("condition not reached in 2 s of frames", done())
     }
 
     private fun sample(): MainUiState.Success {
