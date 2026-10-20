@@ -84,7 +84,9 @@ class ShowcaseDetailTest {
                 )
             }
             // Stand-in for the scene: report the first detail frame as soon as it is hosted.
-            androidx.compose.runtime.LaunchedEffect(state.hosted) { if (state.hosted) { kotlinx.coroutines.delay(50); view.detailEvents.emit("frame") } }
+            androidx.compose.runtime.LaunchedEffect(state.hosted) {
+                while (state.hosted && state.progress.value == 0f) { kotlinx.coroutines.delay(16); view.detailEvents.tryEmit("frame") }
+            }
         }
         compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
         compose.waitUntil(10_000) { state.phase == ShowcaseDetailState.Phase.Open }
