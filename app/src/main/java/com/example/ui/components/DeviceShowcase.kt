@@ -140,8 +140,8 @@ fun DeviceShowcase(
         }
     }
     LaunchedEffect(Unit) {
-        // The 3D intro runs ~2.8s; after that, coming back to the page shouldn't replay it.
-        delay(3200)
+        // After the intro, coming back to the page shouldn't replay it.
+        delay(INTRO_MS + 400L)
         introPlayed = true
         view3d.saveSnapshotIfNeeded(identity)
     }
@@ -240,18 +240,23 @@ fun DeviceShowcase(
                     val kr = if (k < 0.5f) 4f * k * k * k else 1f - (-2f * k + 2f).let { it * it * it } / 2f
                     val ki = 1f - (1f - k).let { it * it * it * it }
                     cameraDistance = 14f * density
-                    rotationY = -54f + 40f * kr + tilt.y + p * 32f
-                    rotationX = tilt.x + 12f * (1f - ki)
-                    rotationZ = 2.5f - 7f * (1f - kr)
+                    rotationY = -34f + 20f * kr + tilt.y + p * 32f
+                    rotationX = tilt.x + 4f * (1f - ki)
+                    rotationZ = 2.5f - 2.5f * (1f - kr)
                     val float = sin(phase.value * 2f * PI.toFloat() * 3f) * 4.dp.toPx()
-                    translationY = float + p * 50.dp.toPx() + 60.dp.toPx() * (1f - ki)
-                    val s = (1f - p * 0.12f) * (0.82f + 0.18f * ki)
+                    translationY = float + p * 50.dp.toPx() + 18.dp.toPx() * (1f - ki)
+                    val s = (1f - p * 0.12f) * (0.94f + 0.06f * ki)
                     scaleX = s
                     scaleY = s
                     alpha = drawnAlpha
                 }
         ) {
-            PhoneFront(screenOnMs = screenOnMs, screenOffMs = screenOffMs, modifier = Modifier.fillMaxSize())
+            PhoneFront(
+                screenOnMs = screenOnMs,
+                screenOffMs = screenOffMs,
+                lightPhone = !isDark && LIGHT_FINISH_HAS_LIGHT_SCREEN,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }
@@ -262,7 +267,12 @@ private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) 
     Text(text = label, fontSize = 11.5.sp, color = dim)
 }
 
-private const val INTRO_MS = 2800
+/** 3D phone finish on the light stage (see FINISHES in showcase/src/scene.js): a dark
+ *  graphite phone looked out of place there. */
+private const val LIGHT_FINISH = "white"
+private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
+
+private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
 
 private fun formatShowcaseTime(ms: Long): String {
     val totalMin = ms / 60_000
@@ -336,20 +346,26 @@ private fun StageBackground(phase: State<Float>, isDark: Boolean, modifier: Modi
 }
 
 @Composable
-private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, modifier: Modifier = Modifier) {
+private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean, modifier: Modifier = Modifier) {
     val bodyShape = RoundedCornerShape(30.dp)
+    // Same finish as the 3D phone (LIGHT_FINISH on the light stage), so the hand-over
+    // from this stand-in to the 3D scene doesn't change the phone's colour.
+    val body = if (lightPhone) listOf(Color(0xFFF1F3F7), Color(0xFFD9DDE5), Color(0xFFC3C9D3)) else listOf(BodyLight, BodyMid, BodyDark)
+    val screenBg = if (lightPhone) listOf(Color(0xFFF4F7FF), Color(0xFFE1E8F7)) else listOf(Color(0xFF16224A), Color(0xFF0A1024))
+    val onScreen = if (lightPhone) Color(0xFF0E1220) else StageText
+    val onScreenDim = if (lightPhone) Color(0xFF4E5668) else StageTextDim
     Box(
         modifier = modifier
             .clip(bodyShape)
-            .background(Brush.linearGradient(listOf(BodyLight, BodyMid, BodyDark)))
-            .border(1.5.dp, BodyEdge, bodyShape)
+            .background(Brush.linearGradient(body))
+            .border(1.5.dp, if (lightPhone) Color(0xFFB7BECB) else BodyEdge, bodyShape)
             .padding(6.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF16224A), Color(0xFF0A1024))))
+                .background(Brush.linearGradient(screenBg))
         ) {
             // Front camera punch-hole.
             Box(
@@ -368,9 +384,9 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, modifier: Modifier =
                 // whatever the app theme is.
                 MaterialTheme(
                     colorScheme = MaterialTheme.colorScheme.copy(
-                        onSurface = StageText,
-                        onSurfaceVariant = StageTextDim,
-                        surfaceContainerHigh = Color(0xFF1C2742)
+                        onSurface = onScreen,
+                        onSurfaceVariant = onScreenDim,
+                        surfaceContainerHigh = if (lightPhone) Color(0xFFDDE4F3) else Color(0xFF1C2742)
                     ),
                     typography = MaterialTheme.typography,
                     shapes = MaterialTheme.shapes
@@ -383,9 +399,9 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, modifier: Modifier =
                 }
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ScreenLegend(color = PulseBlue, text = "Açık ${formatShowcaseTime(screenOnMs)}")
+                    ScreenLegend(color = PulseBlue, text = "Açık ${formatShowcaseTime(screenOnMs)}", textColor = onScreenDim)
                     Spacer(modifier = Modifier.width(8.dp))
-                    ScreenLegend(color = PulsePeriwinkle, text = "Kapalı ${formatShowcaseTime(screenOffMs)}")
+                    ScreenLegend(color = PulsePeriwinkle, text = "Kapalı ${formatShowcaseTime(screenOffMs)}", textColor = onScreenDim)
                 }
             }
             // Soft diagonal glare across the glass.
@@ -405,11 +421,11 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, modifier: Modifier =
 }
 
 @Composable
-private fun ScreenLegend(color: Color, text: String) {
+private fun ScreenLegend(color: Color, text: String, textColor: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(5.dp).clip(CircleShape).background(color))
         Spacer(modifier = Modifier.width(3.dp))
-        Text(text = text, fontSize = 8.5.sp, color = StageTextDim, maxLines = 1)
+        Text(text = text, fontSize = 8.5.sp, color = textColor, maxLines = 1)
     }
 }
 
@@ -480,6 +496,7 @@ class Showcase3DView(context: Context) : WebView(context) {
     private var ready = false
     private var pendingData: String? = null
     private var lastMotion = ""
+    private var lightStage = false
 
     init {
         setBackgroundColor(android.graphics.Color.TRANSPARENT) // the page draws the rounded stage
@@ -608,7 +625,8 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (!ready || webGlFailed) return
         val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
         val prefs = context.getSharedPreferences("showcase", Context.MODE_PRIVATE)
-        val id = "${identity.brand}|${identity.model}"
+        // The still shows the current finish, so a theme change makes a new one.
+        val id = "${identity.brand}|${identity.model}|$lightStage"
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7L * 24 * 3600 * 1000
         if (fresh && prefs.getString("snapshot_id", null) == id) return
         prefs.edit().putString("snapshot_id", id).apply()
@@ -644,8 +662,10 @@ class Showcase3DView(context: Context) : WebView(context) {
             .put("screenOffMs", screenOffMs)
             .put("skipIntro", skipIntro)
             .put("light", light)
+            .put("finish", if (light) LIGHT_FINISH else "graphite")
             .toString()
         pendingData = json
+        lightStage = light
         if (ready) evaluateJavascript("Showcase.setData($json)", null)
     }
 

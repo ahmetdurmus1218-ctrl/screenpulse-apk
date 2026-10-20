@@ -260,7 +260,7 @@ fun DashboardContent(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { it / 10 }
+        enter = fadeIn(tween(180)) // short: a long fade/slide-in made the home screen feel late
     ) {
         LazyColumn(
             state = listState,

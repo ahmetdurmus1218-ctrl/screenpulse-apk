@@ -97,9 +97,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        var keepSplashOn = true
-        splashScreen.setKeepOnScreenCondition { keepSplashOn }
-        android.os.Handler(mainLooper).postDelayed({ keepSplashOn = false }, 650)
+        // The splash stays only until the first home-screen data is ready (capped at 1.2s);
+        // it used to be held a fixed 650ms on top of that, delaying everything.
+        var splashTimedOut = false
+        splashScreen.setKeepOnScreenCondition {
+            !splashTimedOut && (!::viewModel.isInitialized || viewModel.uiState.value is com.example.ui.viewmodel.MainUiState.Loading)
+        }
+        android.os.Handler(mainLooper).postDelayed({ splashTimedOut = true }, 1200)
         splashScreen.setOnExitAnimationListener { splashScreenView ->
             splashScreenView.view.animate()
                 .alpha(0f)

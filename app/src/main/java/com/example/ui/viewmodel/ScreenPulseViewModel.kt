@@ -87,8 +87,37 @@ class ScreenPulseViewModel(
         USAGE_TIME, APP_NAME, PERCENTAGE
     }
 
+    // Last "since unplug" screen figures, so a cold start can show the home screen at once
+    // (with values from moments ago) instead of waiting for the usage-event scan.
+    private val quickCache by lazy {
+        repository.context.getSharedPreferences("quick_state", android.content.Context.MODE_PRIVATE)
+    }
+
+    private suspend fun emitCachedQuickState() {
+        if (_uiState.value !is MainUiState.Loading || !repository.hasUsageStatsPermission()) return
+        val unplugged = settingsManager.lastUnpluggedTime.first()
+        // Only valid for the same charge period it was measured in.
+        if (unplugged <= 0L || quickCache.getLong("unplugged", -1L) != unplugged) return
+        val since = (System.currentTimeMillis() - unplugged).coerceAtLeast(0L)
+        val on = quickCache.getLong("screenOn", 0L).coerceIn(0L, since)
+        _uiState.value = MainUiState.Success(
+            batteryInfo = repository.getBatteryInfo(),
+            screenOnTimeMs = on,
+            screenOffTimeMs = since - on,
+            timeSinceLastChargeMs = since,
+            appUsageList = emptyList(),
+            usageHistory = emptyList(),
+            batteryLogs = emptyList(),
+            hasPermission = true
+        )
+    }
+
     init {
         viewModelScope.launch {
+            try {
+                withContext(kotlinx.coroutines.Dispatchers.IO) { emitCachedQuickState() }
+            } catch (_: Exception) {
+            }
             val currentBattery = repository.getBatteryInfo().percentage
             settingsManager.initializeIfNeeded(currentBattery)
             refreshStats()
@@ -185,6 +214,7 @@ class ScreenPulseViewModel(
                 // (app list with icons, hourly buckets, charge history…) was done, ~1-2s,
                 // which is also why the showcase phone appeared late. Lists keep their
                 // previous values until the full refresh replaces them.
+                quickCache.edit().putLong("unplugged", lastUnpluggedTime).putLong("screenOn", cleanScreenOn).apply()
                 val previous = _uiState.value as? MainUiState.Success
                 _uiState.value = previous?.copy(
                     batteryInfo = batteryInfo,

@@ -79,6 +79,25 @@ const frameMat = new THREE.MeshPhysicalMaterial({
 });
 phone.add(new THREE.Mesh(bodyGeo, frameMat));
 
+// Body finishes. The dark graphite one suits the dark stage; on the light stage a dark
+// slab looked out of place, so lighter metals (optionally with a light screen) exist too.
+const FINISHES = {
+  graphite: { frame: 0x2a3348, metalness: 0.85, roughness: 0.28, lightScreen: false },
+  silver:   { frame: 0xc9cfd9, metalness: 1.0,  roughness: 0.22, lightScreen: false },
+  white:    { frame: 0xe7eaf0, metalness: 0.55, roughness: 0.3,  lightScreen: true },
+  titanium: { frame: 0xa39e94, metalness: 1.0,  roughness: 0.3,  lightScreen: true },
+};
+let lightScreen = false;
+function applyFinish(name) {
+  const f = FINISHES[name] || FINISHES.graphite;
+  frameMat.color.set(f.frame);
+  frameMat.metalness = f.metalness;
+  frameMat.roughness = f.roughness;
+  lightScreen = f.lightScreen;
+  // The dark glass layer reads as a grey veil over a light screen; keep only reflections.
+  glass.material.opacity = lightScreen ? 0.05 : 0.22;
+}
+
 const FRONT_Z = D / 2 + BEVEL + 0.0015;
 const BACK_Z = -(D / 2 + BEVEL + 0.0015);
 
@@ -227,8 +246,10 @@ function fmt(ms) {
 function drawScreen() {
   const c = screenCanvas, g = c.getContext('2d');
   const w = c.width, h = c.height;
+  const L = lightScreen;
   const bg = g.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#16224a'); bg.addColorStop(1, '#0a1024');
+  if (L) { bg.addColorStop(0, '#f4f7ff'); bg.addColorStop(1, '#e1e8f7'); }
+  else { bg.addColorStop(0, '#16224a'); bg.addColorStop(1, '#0a1024'); }
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   // front camera
   g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
@@ -238,8 +259,8 @@ function drawScreen() {
   const cx = w / 2, cy = h * 0.43, r = w * 0.3, sw = w * 0.055;
   const start = -Math.PI / 2, end = start + frac * Math.PI * 2;
   g.lineWidth = sw; g.lineCap = 'butt';
-  g.strokeStyle = '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  g.strokeStyle = 'rgba(169,188,255,0.55)'; g.beginPath(); g.arc(cx, cy, r, end, start + Math.PI * 2); g.stroke();
+  g.strokeStyle = L ? '#dde4f3' : '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = L ? 'rgba(91,140,255,0.28)' : 'rgba(169,188,255,0.55)'; g.beginPath(); g.arc(cx, cy, r, end, start + Math.PI * 2); g.stroke();
   if (frac > 0) {
     let stroke = '#5b8cff';
     if (g.createConicGradient) {
@@ -263,9 +284,9 @@ function drawScreen() {
   }
   // centre text
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillStyle = '#f1f4fa'; g.font = `800 ${Math.round(w * 0.13)}px sans-serif`;
+  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; g.font = `800 ${Math.round(w * 0.13)}px sans-serif`;
   g.fillText(fmt(on), cx, cy + w * 0.03);
-  g.fillStyle = '#aab3c8'; g.font = `500 ${Math.round(w * 0.05)}px sans-serif`;
+  g.fillStyle = L ? '#5d6577' : '#aab3c8'; g.font = `500 ${Math.round(w * 0.05)}px sans-serif`;
   g.fillText('Ekran açık', cx, cy + w * 0.1);
   // legend
   const ly = cy + r + w * 0.17;
@@ -276,10 +297,10 @@ function drawScreen() {
   let x = cx - total / 2;
   g.textAlign = 'left';
   g.fillStyle = '#5b8cff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-  x += dot * 2 + 10; g.fillStyle = '#c9cfdc'; g.fillText(a, x, ly);
+  x += dot * 2 + 10; g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(a, x, ly);
   x += aw + gap;
   g.fillStyle = '#a9bcff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-  x += dot * 2 + 10; g.fillStyle = '#c9cfdc'; g.fillText(b, x, ly);
+  x += dot * 2 + 10; g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(b, x, ly);
   screenTex.needsUpdate = true;
 }
 
@@ -287,7 +308,8 @@ function drawWallpaper() {
   const c = screenCanvas, g = c.getContext('2d');
   const w = c.width, h = c.height;
   const bg = g.createLinearGradient(0, 0, w * 0.4, h);
-  bg.addColorStop(0, '#1d2f6b'); bg.addColorStop(0.55, '#0e1838'); bg.addColorStop(1, '#070b18');
+  if (lightScreen) { bg.addColorStop(0, '#e9efff'); bg.addColorStop(0.55, '#f4f7ff'); bg.addColorStop(1, '#dfe6f6'); }
+  else { bg.addColorStop(0, '#1d2f6b'); bg.addColorStop(0.55, '#0e1838'); bg.addColorStop(1, '#070b18'); }
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   const glow = g.createRadialGradient(w * 0.7, h * 0.3, 0, w * 0.7, h * 0.3, w * 0.9);
   glow.addColorStop(0, 'rgba(91,140,255,0.35)'); glow.addColorStop(1, 'rgba(91,140,255,0)');
@@ -382,6 +404,10 @@ function applyTheme(light) {
 }
 
 // ---------------------------------------------------------------- motion
+// Short and small: the phone is (almost) in place from the first frame and just settles
+// in; a long rise from far below read as the phone "arriving late". Keep in sync with
+// INTRO_MS in DeviceShowcase.kt.
+const INTRO_MS = 1400;
 const ease = (x) => 1 - Math.pow(1 - x, 4);           // easeOutQuart (position)
 const easeTurn = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // back stays in view, then turns
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -402,18 +428,18 @@ function frame() {
   let k = 1;
   if (!state.skipIntro) {
     if (state.playing && state.introStart === null) state.introStart = performance.now(); // seekIntro() preview
-    k = state.introStart === null ? 0 : Math.min(1, (performance.now() - state.introStart) / 2800);
+    k = state.introStart === null ? 0 : Math.min(1, (performance.now() - state.introStart) / INTRO_MS);
   }
   const ki = ease(k);
   const kr = easeTurn(k);
 
   const baseX = 0.52, baseY = 0.0;
-  phone.position.x = lerp(0.85, baseX, ki) - p * 0.25;
-  phone.position.y = lerp(-0.35, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
-  phone.position.z = lerp(-0.9, 0, ki) - p * 1.1;
-  phone.rotation.y = lerp(-0.95, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
-  phone.rotation.x = lerp(0.25, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
-  phone.rotation.z = lerp(-0.08, 0.05, kr) + p * 0.12;
+  phone.position.x = lerp(0.6, baseX, ki) - p * 0.25;
+  phone.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
+  phone.position.z = lerp(-0.3, 0, ki) - p * 1.1;
+  phone.rotation.y = lerp(-0.6, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
+  phone.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
+  phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
 
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
   camera.position.x = Math.sin(t * 0.2) * 0.05 + p * 0.3;
@@ -464,6 +490,7 @@ window.Showcase = {
     Object.assign(state.data, d);
     if (d.skipIntro) state.skipIntro = true;
     if (typeof d.light === 'boolean') applyTheme(d.light);
+    if (d.finish) applyFinish(d.finish);
     if (familyChanged || brandChanged) buildBack(state.data.family);
     drawScreen();
   },
@@ -505,6 +532,6 @@ window.Showcase = {
     return url;
   },
   // Preview/testing hook: jump the intro to a given fraction (0..1).
-  seekIntro(f) { state.introStart = performance.now() - f * 2800; },
+  seekIntro(f) { state.introStart = performance.now() - f * INTRO_MS; },
 };
 window.AndroidShowcase?.onReady?.();
