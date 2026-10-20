@@ -1,0 +1,225 @@
+package com.example.ui.components
+
+import android.graphics.Rect
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.i18n.Fmt
+import com.example.ui.viewmodel.MainUiState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.roundToInt
+
+/**
+ * Hosts the 3D showcase WebView as a plain view in the window, above the Compose UI, instead
+ * of inside Compose. On some phones (seen on vivo / Android 17) a WebView placed through
+ * Compose is never drawn, wherever it sits, so the 3D phone never showed there.
+ *
+ * In the card the view covers only the phone's part of the showcase card (the card's stage
+ * background and texts are drawn by Compose underneath) and follows the card as the page
+ * scrolls ([placeCard]). Tapping the phone opens its product-detail view, like the product
+ * pages of Ciao Energy / Blazing Energy: the view becomes full screen and the scene flies
+ * the same phone out of the card into a big detail pose, with the texts and controls drawn
+ * in the page (showcase/src/scene.js: openDetail/selectItem/closeDetail). Closing flies it
+ * back and the view shrinks to the card again.
+ */
+@Stable
+class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, private val scope: CoroutineScope) {
+    enum class Phase { Closed, Opening, Open, Closing }
+
+    var phase by mutableStateOf(Phase.Closed)
+        private set
+    val detailOpen: Boolean get() = phase != Phase.Closed
+    /** 0 = card, 1 = detail; the home screen sinks back with it. */
+    val progress = Animatable(0f)
+    /** Opens the Analytics page (set by the navigation). */
+    var onMore: () -> Unit = {}
+
+    private var card: Rect? = null       // window px, the whole showcase card
+    private var visible: Rect? = null    // window px, the part of the card on screen
+    private var lastPart = ""
+    private val easing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f) // the scene's easeTurn
+
+    fun attach() {
+        (view.parent as? ViewGroup)?.removeView(view)
+        container.addView(view, FrameLayout.LayoutParams(1, 1))
+        view.visibility = View.INVISIBLE
+        scope.launch { view.detailEvents.collect { onEvent(it) } }
+    }
+
+    /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
+    fun placeCard(card: Rect, visible: Rect) {
+        this.card = Rect(card)
+        this.visible = Rect(visible)
+        if (phase == Phase.Closed) layoutInCard()
+    }
+
+    /** The home screen is gone (another page): nothing to show. */
+    fun hideCard() {
+        card = null
+        if (phase == Phase.Closed) view.visibility = View.INVISIBLE
+    }
+
+    private fun containerOrigin(): IntArray = IntArray(2).also { container.getLocationInWindow(it) }
+
+    private fun layoutInCard() {
+        val c = card
+        if (c == null || view.cardBlank || view.webGlFailed) {
+            view.visibility = View.INVISIBLE
+            return
+        }
+        val ox = (c.width() * PART).roundToInt()
+        val left = c.left + ox
+        val w = c.right - left
+        val h = c.height()
+        val lp = view.layoutParams
+        if (lp.width != w || lp.height != h) {
+            lp.width = w
+            lp.height = h
+            view.layoutParams = lp
+        }
+        val o = containerOrigin()
+        view.translationX = (left - o[0]).toFloat()
+        view.translationY = (c.top - o[1]).toFloat()
+        // Only the part of the card that's on screen (not under the bar, not scrolled off).
+        val v = visible ?: c
+        val clip = Rect(v.left - left, v.top - c.top, v.right - left, v.bottom - c.top)
+        if (!clip.intersect(0, 0, w, h)) {
+            view.visibility = View.INVISIBLE
+            return
+        }
+        view.clipBounds = clip
+        view.visibility = View.VISIBLE
+        val d = view.resources.displayMetrics.density
+        val part = "%.1f,%.1f,%.1f".format(java.util.Locale.US, c.width() / d, h / d, ox / d)
+        if (part != lastPart) {
+            lastPart = part
+            view.setCardPart(c.width() / d, h / d, ox / d)
+        }
+    }
+
+    /** Tap on the phone: open its detail view. [items]/[ui] from [detailJson]. */
+    fun open(items: String, ui: String) {
+        val c = card ?: return
+        if (phase != Phase.Closed || view.webGlFailed) return
+        phase = Phase.Opening
+        val d = view.resources.displayMetrics.density
+        val o = containerOrigin()
+        view.openDetail(
+            (c.left - o[0]) / d, (c.top - o[1]) / d, c.width() / d, c.height() / d,
+            container.width / d, container.height / d, items, ui
+        )
+        view.interactive = true
+        view.clipBounds = null
+        view.translationX = 0f
+        view.translationY = 0f
+        view.visibility = View.VISIBLE
+        view.layoutParams = view.layoutParams.apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = ViewGroup.LayoutParams.MATCH_PARENT }
+    }
+
+    /** Back / the page's Close: fly back into the card. */
+    fun close() {
+        if (phase != Phase.Open && phase != Phase.Opening) return
+        phase = Phase.Closing
+        view.closeDetail()
+        scope.launch { progress.animateTo(0f, tween(800, easing = easing)) }
+    }
+
+    private fun onEvent(e: String) {
+        when (e) {
+            "frame" -> if (phase == Phase.Opening) scope.launch {
+                progress.animateTo(1f, tween(950, easing = easing))
+                if (phase == Phase.Opening) phase = Phase.Open
+            }
+            // The page's Close button already started flying back.
+            "close" -> if (phase == Phase.Open || phase == Phase.Opening) {
+                phase = Phase.Closing
+                scope.launch { progress.animateTo(0f, tween(800, easing = easing)) }
+            }
+            // Back at the card's framing: shrink the view to the card again.
+            "closed" -> {
+                view.interactive = false
+                phase = Phase.Closed
+                scope.launch { progress.snapTo(0f) }
+                layoutInCard()
+            }
+            "more" -> {
+                onMore()
+                view.cancelDetail()
+                view.interactive = false
+                phase = Phase.Closed
+                scope.launch { progress.snapTo(0f) }
+                layoutInCard()
+            }
+        }
+    }
+
+    companion object {
+        /** The view covers the card from here (fraction of its width) to its right edge. */
+        const val PART = 0.4f
+    }
+}
+
+val LocalShowcaseHost = staticCompositionLocalOf<ShowcaseHost?> { null }
+
+/** Colours of the four detail "worlds", also used for the phone's screen and rim light. */
+private val ITEM_COLORS = listOf(Color(0xFF5B8CFF), Color(0xFF37D98B), Color(0xFFFFB547), Color(0xFFA57CFF))
+private fun hex(c: Color) = String.format(java.util.Locale.US, "#%06X", 0xFFFFFF and android.graphics.Color.rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()))
+
+/** The detail view's four items and its button labels / insets, as JSON for the scene. */
+@Composable
+fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int): Pair<String, String> {
+    val context = LocalContext.current
+    val b = state.batteryInfo
+    val on = Fmt.duration(context, state.screenOnTimeMs)
+    val since = Fmt.duration(context, state.timeSinceLastChargeMs)
+    val pct = Fmt.percent(context, b.percentage)
+    val health = stringResource(R.string.showcase_health, b.health, b.temperature)
+    val sinceLine = stringResource(R.string.w_since_x, since)
+    val cycles = if (b.cycleCount >= 0) "~${b.cycleCount}" else "—"
+    val top = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
+    val maxApp = (top.firstOrNull()?.screenTimeSinceChargeMs ?: 1L).coerceAtLeast(1L)
+    val topName = top.firstOrNull()?.appName ?: "—"
+    val topTime = top.firstOrNull()?.let { Fmt.duration(context, it.screenTimeSinceChargeMs) } ?: "—"
+    val hw = if (b.hardwareCycleCount >= 0) "${stringResource(R.string.metric_hw_cycles)} ${b.hardwareCycleCount}" else null
+    fun item(title: String, value: String, text: String, k: Int, screen: JSONObject) =
+        JSONObject().put("title", title).put("value", value).put("text", text).put("color", hex(ITEM_COLORS[k]))
+            .put("screen", screen.put("color", hex(ITEM_COLORS[k])))
+    val items = JSONArray()
+        .put(item(stringResource(R.string.detail_screen_title), on, stringResource(R.string.detail_screen_desc, Fmt.duration(context, state.screenOffTimeMs)), 0,
+            JSONObject().put("kind", "ring")))
+        .put(item(stringResource(R.string.detail_battery_title), pct, "$health\n$sinceLine", 1,
+            JSONObject().put("kind", "big").put("value", pct).put("caption", stringResource(R.string.label_battery_level))
+                .put("frac", b.percentage / 100.0).put("lines", JSONArray().put(health).put(sinceLine))))
+        .put(item(stringResource(R.string.detail_cycles_title), cycles, stringResource(R.string.detail_cycles_desc, b.plugInCount), 2,
+            JSONObject().put("kind", "big").put("value", cycles).put("caption", stringResource(R.string.metric_est_cycles))
+                .put("frac", (b.cycleProgressPct.coerceIn(0, 99) / 100.0).coerceAtLeast(0.02))
+                .put("lines", JSONArray().apply { hw?.let { put(it) }; put("${stringResource(R.string.wm_plugs)} ${b.plugInCount}") })))
+        .put(item(stringResource(R.string.detail_apps_title), topTime, stringResource(R.string.detail_apps_desc, topName, topTime), 3,
+            JSONObject().put("kind", "list").put("title", stringResource(R.string.most_used_apps)).put("rows", JSONArray().apply {
+                top.forEach { a ->
+                    put(JSONObject().put("name", a.appName).put("time", Fmt.duration(context, a.screenTimeSinceChargeMs))
+                        .put("frac", a.screenTimeSinceChargeMs.toDouble() / maxApp))
+                }
+            })))
+    val d = context.resources.displayMetrics.density
+    val ui = JSONObject().put("close", stringResource(R.string.detail_close)).put("more", stringResource(R.string.detail_more))
+        .put("top", topInsetPx / d).put("bottom", bottomInsetPx / d)
+    return items.toString() to ui.toString()
+}

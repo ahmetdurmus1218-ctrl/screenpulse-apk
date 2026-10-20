@@ -16,6 +16,9 @@ const state = {
   introStart: null,   // performance.now() when the intro turn began
   playing: false,     // intro waits for play(): the page is loaded early, before it's on screen
   skipIntro: false,
+  // In the card the view covers only the phone's part of the card (the app draws the
+  // stage and the texts around it): {cw, ch, ox} = card size and the part's x offset.
+  cardPart: null,
 };
 
 // Product-detail view (like the Ciao Energy / Blazing Energy product page): the WebView is
@@ -534,6 +537,9 @@ function frame() {
   }
   camera.lookAt(look);
 
+  // In the card the app draws the stage (waves included) around the phone's part.
+  const showStage = !state.cardPart || detail.on;
+  waveGroup.visible = showStage; particles.visible = showStage;
   updateWaves(t, 1 + p * 0.8 + dk * 0.6);
   waveGroup.position.y = -1.05 + p * 0.25;
   const pp = pGeo.attributes.position;
@@ -581,26 +587,22 @@ function frustumOfDetail() {
 // Moves the phone, camera framing and stage between the card and the detail view; returns
 // the eased amount (0 = card, 1 = detail).
 function detailFrame(t) {
-  if (detail.waiting) {
-    const sized = Math.abs(window.innerWidth - detail.vw) < 3 && Math.abs(window.innerHeight - detail.vh) < 3;
-    // Normally the page has its new size within a frame or two; never wait for ever.
-    if (sized || performance.now() - detail.askedAt > 450) {
-      detail.vw = window.innerWidth; detail.vh = window.innerHeight;
-      detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
-    }
-  }
+  if (detail.waiting && performance.now() - detail.askedAt > 450) beginDetail(); // never wait for ever
   if (!detail.on) return 0;
   const now = performance.now();
   let k;
   if (detail.closing) {
     k = 1 - Math.min(1, (now - detail.start) / DETAIL_CLOSE_MS);
     if (k <= 0) {
-      detail.on = false; detail.closing = false; detail.k = 0;
-      stageEl.removeAttribute('style');
-      camera.updateProjectionMatrix();
-      window.AndroidShowcase?.onDetailClosed?.();
-      return 0;
+      // Back at the card's framing; stay parked there until the app shrinks the view.
+      k = 0;
+      if (!detail.parked) {
+        detail.parked = true; detail.closing = false;
+        window.AndroidShowcase?.onDetailClosed?.();
+      }
     }
+  } else if (detail.parked) {
+    k = 0;
   } else {
     k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
   }
@@ -610,9 +612,9 @@ function detailFrame(t) {
   // turned furthest, so the swap is hidden in the motion.
   const tk = Math.min(1, (now - detail.turnStart) / ITEM_TURN_MS);
   detail.yaw = lerp(detail.yawFrom, detail.yawTo, easeTurn(tk)) + Math.sin(Math.PI * tk) * 0.45 * Math.sign(detail.yawTo - detail.yawFrom || 1);
-  if (!detail.swapped && tk > 0.45) { detail.swapped = true; drawItem(detail.items[detail.item]); }
+  if (!detail.swapped && tk > 0.45) { detail.swapped = true; drawItem(detail.items[detail.item]?.screen); }
   const narrow = detail.vw / detail.vh < 0.8;
-  const target = narrow ? { x: 0, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
+  const target = narrow ? { x: -0.1, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
   phone.position.x = lerp(phone.position.x, target.x, e);
   phone.position.y = lerp(phone.position.y, target.y + Math.sin(t * 1.1) * 0.02, e);
   phone.position.z = lerp(phone.position.z, target.z, e);
@@ -633,18 +635,91 @@ function detailFrame(t) {
   stageEl.style.borderRadius = lerp(28, 0, se) + 'px';
   const col = detail.items[detail.item]?.color;
   if (col) rim.color.lerp(new THREE.Color(col), 0.06);
+  // Texts and controls arrive once the phone is nearly in place, and leave first.
+  const ui = Math.max(0, Math.min(1, (e - 0.55) / 0.45));
+  uiEl.style.opacity = ui;
+  uiEl.style.transform = `translateY(${(1 - ui) * 14}px)`;
+  uiEl.style.pointerEvents = ui > 0.9 && !detail.closing ? 'auto' : 'none';
   return e;
 }
+
+function beginDetail() {
+  if (!detail.waiting) return;
+  detail.vw = window.innerWidth; detail.vh = window.innerHeight;
+  detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+  document.body.classList.add('detail');
+}
+function endDetail() {
+  detail.on = false; detail.parked = false; detail.closing = false; detail.k = 0;
+  stageEl.removeAttribute('style');
+  uiEl.style.opacity = 0; uiEl.style.pointerEvents = 'none';
+  document.body.classList.remove('detail');
+  rim.color.set(0x5b8cff);
+  applyCardCamera();
+  cardFramePending = true;
+}
+
+// ---------------------------------------------------------------- detail texts & controls
+// Drawn in the page, over the scene, so they share the phone's layer and timing.
+const uiEl = document.getElementById('ui');
+function renderUi() {
+  const it = detail.items[detail.item];
+  if (!it) return;
+  const copy = document.getElementById('copy');
+  copy.classList.remove('in'); void copy.offsetWidth; copy.classList.add('in');
+  document.getElementById('eyebrow').textContent = it.title;
+  document.getElementById('eyebrow').style.color = it.color;
+  document.getElementById('value').textContent = it.value;
+  document.getElementById('text').textContent = it.text;
+  document.querySelectorAll('#ctrls button').forEach((b, k) => {
+    b.setAttribute('aria-pressed', k === detail.item ? 'true' : 'false');
+    b.style.setProperty('--c', detail.items[k].color);
+  });
+  document.getElementById('more').style.setProperty('--c', it.color);
+}
+function buildUi(ui) {
+  const ctrls = document.getElementById('ctrls');
+  ctrls.innerHTML = '';
+  detail.items.forEach((it, k) => {
+    const b = document.createElement('button');
+    b.innerHTML = '<span></span><i></i>';
+    b.firstChild.textContent = it.title;
+    b.onclick = () => { window.Showcase.selectItem(k); };
+    ctrls.appendChild(b);
+  });
+  document.getElementById('close').textContent = '← ' + (ui.close || 'Close');
+  document.getElementById('more').textContent = (ui.more || 'Analytics') + ' →';
+  document.documentElement.style.setProperty('--top', (ui.top || 0) + 'px');
+  document.documentElement.style.setProperty('--bottom', (ui.bottom || 0) + 'px');
+  renderUi();
+}
+document.getElementById('close').onclick = () => { window.Showcase.closeDetail(); window.AndroidShowcase?.onDetailAction?.('close'); };
+document.getElementById('more').onclick = () => { window.AndroidShowcase?.onDetailAction?.('more'); };
 let firstFrameSent = false;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  if (detail.returning && !detail.on) { detail.returning = false; cardFramePending = true; }
-  if (detail.on) { detail.vw = w; detail.vh = h; } // a late resize while the view is open
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  // Keep the whole phone readable on narrow/tall stages too.
-  camera.fov = w / h < 0.85 ? 34 : 30;
+  // Open: the app has made the view full screen; start from the card's framing.
+  if (detail.waiting && Math.abs(w - detail.vw) < 3 && Math.abs(h - detail.vh) < 3) beginDetail();
+  // Closed: the view is back at the card's size; leave the parked detail framing.
+  if (detail.parked && !(Math.abs(w - detail.vw) < 3 && Math.abs(h - detail.vh) < 3)) endDetail();
+  if (detail.on) { detail.vw = w; detail.vh = h; return; }
+  applyCardCamera();
+}
+// The card's camera; with a card part, only that part of the card's frame is drawn.
+function applyCardCamera() {
+  const w = window.innerWidth, h = window.innerHeight, cp = state.cardPart;
+  if (cp) {
+    camera.aspect = cp.cw / cp.ch;
+    camera.fov = camera.aspect < 0.85 ? 34 : 30;
+    camera.setViewOffset(cp.cw, cp.ch, cp.ox, 0, w, h);
+  } else {
+    camera.clearViewOffset();
+    camera.aspect = w / h;
+    // Keep the whole phone readable on narrow/tall stages too.
+    camera.fov = w / h < 0.85 ? 34 : 30;
+  }
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
@@ -690,6 +765,7 @@ window.Showcase = {
     renderer.setPixelRatio(1);
     renderer.setSize(w, h, false);
     renderer.setClearColor(0x000000, 0);
+    camera.clearViewOffset();
     camera.aspect = w / h; camera.fov = 26; camera.updateProjectionMatrix();
     camera.position.set(0, 0, 5.3); camera.lookAt(0, 0, 0);
     phone.position.set(0, 0, 0);
@@ -708,31 +784,41 @@ window.Showcase = {
   // Detail view. The app first makes the WebView full screen (vw x vh CSS px), then calls
   // this with where the card was; the animation starts once the page has that size.
   // items: the four screens ([{kind, color, ...}], see drawItem).
-  openDetail(rect, vw, vh, items) {
+  // rect: the whole card in the full-screen view; items: [{title, value, text, color,
+  // screen}] (see drawItem for screen); ui: {close, more, top, bottom} (labels, insets).
+  openDetail(rect, vw, vh, items, ui) {
     detail.rect = rect; detail.vw = vw; detail.vh = vh;
     detail.items = items || [];
     detail.item = 0; detail.yawFrom = detail.yawTo = ITEM_YAW[0]; detail.turnStart = 0; detail.swapped = true;
-    detail.closing = false; detail.waiting = true; detail.askedAt = performance.now();
+    detail.closing = false; detail.parked = false; detail.waiting = true; detail.askedAt = performance.now();
+    buildUi(ui || {});
+    if (Math.abs(window.innerWidth - vw) < 3 && Math.abs(window.innerHeight - vh) < 3) beginDetail();
   },
   selectItem(k) {
-    if (!detail.on || k === detail.item) return;
+    if (!detail.on || detail.closing || k === detail.item) return;
     detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[k] ?? 0;
     detail.turnStart = performance.now(); detail.item = k; detail.swapped = false;
+    renderUi();
+  },
+  setCardPart(cw, ch, ox) {
+    const cp = state.cardPart;
+    if (cp && cp.cw === cw && cp.ch === ch && cp.ox === ox) return;
+    state.cardPart = { cw, ch, ox };
+    document.body.classList.add('card');
+    if (!detail.on) applyCardCamera();
   },
   // Leave at once (the app is going to another page).
   cancelDetail() {
-    detail.on = false; detail.waiting = false; detail.closing = false; detail.k = 0; detail.item = 0;
-    stageEl.removeAttribute('style');
-    rim.color.set(0x5b8cff);
-    camera.updateProjectionMatrix();
+    detail.waiting = false; detail.item = 0;
+    endDetail();
+    cardFramePending = false;
     drawScreen();
   },
   // Back to the card: when done, onDetailClosed() lets the app shrink the WebView again;
   // onCardFrame() then reports the first frame at card size.
   closeDetail() {
-    if (!detail.on || detail.closing) return;
+    if (!detail.on || detail.closing || detail.parked) return;
     detail.closing = true; detail.start = performance.now() - (1 - detail.k) * DETAIL_CLOSE_MS;
-    detail.returning = true;
     if (detail.item !== 0) { detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[0]; detail.turnStart = performance.now(); detail.item = 0; detail.swapped = false; }
     rim.color.set(0x5b8cff);
   },

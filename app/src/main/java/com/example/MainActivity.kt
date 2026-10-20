@@ -55,6 +55,7 @@ import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 
 enum class ScreenRoute(
     val route: String,
@@ -142,15 +143,23 @@ class MainActivity : ComponentActivity() {
             null // no WebView on this device: the home screen falls back to the drawn phone
         }
         showcase3d = showcase
+        // The 3D view goes into the window itself, above the Compose UI (ShowcaseHost).
+        val host = showcase?.let {
+            com.example.ui.components.ShowcaseHost(it, findViewById(android.R.id.content), lifecycleScope)
+        }
 
         setContent {
             val isDark by viewModel.isDarkTheme.collectAsState()
             MyApplicationTheme(darkTheme = isDark) {
-                CompositionLocalProvider(com.example.ui.components.LocalShowcase3D provides showcase) {
+                CompositionLocalProvider(
+                    com.example.ui.components.LocalShowcase3D provides showcase,
+                    com.example.ui.components.LocalShowcaseHost provides host
+                ) {
                     MainContainer(viewModel = viewModel)
                 }
             }
         }
+        host?.attach() // after setContent, so it sits above the Compose view
     }
 
     override fun onPause() {
@@ -182,12 +191,21 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    // The showcase phone's product-detail view (ShowcaseDetail.kt).
-    val detail = com.example.ui.components.rememberShowcaseDetailState()
-    var detailRequest by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    // The showcase phone's product-detail view (ShowcaseHost).
+    val host = com.example.ui.components.LocalShowcaseHost.current
     val showcase3d = com.example.ui.components.LocalShowcase3D.current
     val uiState by viewModel.uiState.collectAsState()
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
+    val bottomInset = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density)
+    val detail = (uiState as? com.example.ui.viewmodel.MainUiState.Success)?.let {
+        com.example.ui.components.detailJson(it, topInset, bottomInset)
+    }
+    // Analytics opens from the detail view (and keeps Back to the home screen).
+    if (host != null) LaunchedEffect(host) {
+        host.onMore = { navController.navigate(ScreenRoute.CHARTS.route) { launchSingleTop = true } }
+    }
+    androidx.activity.compose.BackHandler(enabled = host?.detailOpen == true) { host?.close() }
     val goTo = { route: String ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -226,7 +244,8 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS, ScreenRoute.CHARTS)
+                        // Analytics is reached from the showcase phone, not from here.
+                    val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS)
                         screens.forEach { screen ->
                             val selected = currentRoute == screen.route
                             val bgColor by androidx.compose.animation.animateColorAsState(
@@ -293,15 +312,14 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             // under a clip) the WebView is never drawn on some phones (seen on vivo), and
             // the app then falls back to the flat phone.
             Box(modifier = Modifier.padding(innerPadding).then(
-                if (detail.hosted) Modifier.graphicsLayer {
-                    val p = detail.progress.value
+                if (host?.detailOpen == true) Modifier.graphicsLayer {
+                    val p = host.progress.value
                     val s = 1f - 0.06f * p
                     scaleX = s
                     scaleY = s
                     alpha = 1f - 0.85f * p
                 } else Modifier
             )) {
-            CompositionLocalProvider(com.example.ui.components.LocalShowcaseDetail provides detail) {
             NavHost(
                 navController = navController,
                 startDestination = ScreenRoute.DASHBOARD.route,
@@ -314,8 +332,8 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                         onNavigateToApps = { goTo(ScreenRoute.APPS.route) },
                         // Tap on the showcase phone: its detail view opens from the card
                         // (without WebGL there is no 3D phone to open: straight to Analytics).
-                        onOpenAnalytics = { card ->
-                            if (showcase3d == null || showcase3d.webGlFailed) {
+                        onOpenAnalytics = { _ ->
+                            if (host == null || showcase3d == null || showcase3d.webGlFailed) {
                                 // Temporary diagnostics: why the detail view could not open.
                                 android.widget.Toast.makeText(
                                     navController.context,
@@ -323,7 +341,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                     android.widget.Toast.LENGTH_LONG
                                 ).show()
                                 goTo(ScreenRoute.CHARTS.route)
-                            } else detailRequest = card
+                            } else detail?.let { (items, ui) -> host.open(items, ui) }
                         }
                     )
                 }
@@ -335,16 +353,6 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 }
             }
             }
-            }
         }
-        com.example.ui.components.ShowcaseDetailOverlay(
-            state = detail,
-            view3d = showcase3d,
-            uiState = uiState,
-            openRequest = detailRequest,
-            onOpenHandled = { detailRequest = null },
-            isDark = isDarkTheme,
-            onFullAnalytics = { goTo(ScreenRoute.CHARTS.route) }
-        )
     }
 }

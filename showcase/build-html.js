@@ -10,7 +10,29 @@ body{margin:0;height:100%;overflow:hidden;background:transparent}
 #stage{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:28px;background:radial-gradient(120% 90% at 70% 40%,#0e1b3a 0%,#070b16 55%,#05070d 100%)}
 body.light #stage{background:radial-gradient(120% 90% at 70% 40%,#d9e4ff 0%,#eef2fb 55%,#f6f8fc 100%)}
 canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%}
-</style></head><body><div id="stage"></div><canvas id="c"></canvas><script>${js}</script></body></html>`;
+/* In the card the app draws the stage; it appears here only for the detail view. */
+body.card #stage{display:none}
+body.card.detail #stage{display:block}
+/* Detail view texts and controls (over the scene, same layer as the phone). */
+#ui{position:absolute;inset:0;opacity:0;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f4fa;--dim:#aab3c8}
+body.light #ui{color:#0e1220;--dim:#4e5668}
+#copy{position:absolute;left:24px;right:104px;top:calc(var(--top,0px) + 26px)}
+#copy.in{animation:copyIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes copyIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#eyebrow{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+#value{font-size:44px;font-weight:800;letter-spacing:-.01em;margin:.12em 0 .1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#text{font-size:14px;line-height:1.45;color:var(--dim);white-space:pre-line;max-height:5.8em;overflow:hidden}
+#ctrls{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#ctrls button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:10px 6px;color:var(--dim);font:700 10px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#ctrls button i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:all .3s}
+#ctrls button[aria-pressed="true"]{color:inherit}
+#ctrls button[aria-pressed="true"] i{width:10px;height:10px;background:var(--c);border-color:var(--c);box-shadow:0 0 12px var(--c)}
+#bar{position:absolute;left:18px;right:18px;bottom:calc(var(--bottom,0px) + 18px);display:flex;justify-content:space-between;gap:10px}
+#bar button{font:700 12px system-ui,sans-serif;letter-spacing:.06em;color:inherit;border-radius:999px;padding:13px 18px;border:1px solid rgba(127,138,166,.35);background:rgba(127,138,166,.10)}
+#more{border-color:var(--c,#5b8cff)!important;background:color-mix(in srgb,var(--c,#5b8cff) 18%,transparent)!important}
+</style></head><body><div id="stage"></div><canvas id="c"></canvas>
+<div id="ui"><div id="copy"><div id="eyebrow"></div><div id="value"></div><div id="text"></div></div>
+<div id="ctrls"></div><div id="bar"><button id="close"></button><button id="more"></button></div></div><script>${js}</script></body></html>`;
 const out = path.join(__dirname, '../app/src/main/assets/showcase/index.html');
 fs.writeFileSync(out, html);
 console.log('wrote', out, html.length, 'bytes');

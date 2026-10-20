@@ -52,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
@@ -143,10 +144,11 @@ fun DeviceShowcase(
 
     val tilt = rememberDeviceTilt()
 
-    // While the phone's detail view is open (ShowcaseDetail.kt) the 3D view lives in its
-    // full-screen layer, not here.
-    val detailHosts = LocalShowcaseDetail.current?.hosted == true
+    // The 3D view is a plain view above the app (ShowcaseHost), placed over this card's
+    // phone part; tell it where the card is as the page lays out and scrolls.
+    val host = LocalShowcaseHost.current
     var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    DisposableEffect(host) { onDispose { host?.hideCard() } }
 
     // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
     // until the scene's first frame is up, then fades out.
@@ -178,21 +180,19 @@ fun DeviceShowcase(
             .fillMaxWidth()
             .height(400.dp)
             .border(1.dp, if (isDark) Color(0xFF16203A) else Color(0xFFD9E1F0), shape)
-            .onGloballyPositioned { cardCoords = it }
+            .onGloballyPositioned { c ->
+                cardCoords = c
+                if (host != null) {
+                    val p = c.positionInWindow()
+                    val card = android.graphics.Rect(p.x.toInt(), p.y.toInt(), (p.x + c.size.width).toInt(), (p.y + c.size.height).toInt())
+                    val v = c.boundsInWindow()
+                    host.placeCard(card, android.graphics.Rect(v.left.toInt(), v.top.toInt(), v.right.toInt(), v.bottom.toInt()))
+                }
+            }
     ) {
-        if (use3d && !detailHosts) {
-            // Deliberately NOT inside a Compose clip: on some devices (seen on vivo,
-            // Android 17) a WebView under a rounded clip is never composited — the scene
-            // ran (the widget still got its snapshot) but the card stayed empty. The page
-            // rounds its own corners instead (assets/showcase, border-radius).
-            AndroidView(
-                factory = { view3d.also { (it.parent as? ViewGroup)?.removeView(it) } },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-        if (drawnAlpha > 0f) {
-            StageBackground(phase = phase, isDark = isDark, modifier = Modifier.fillMaxSize().clip(shape).graphicsLayer { alpha = drawnAlpha })
-        }
+        // The stage (also the 3D view's background now: the view is transparent and covers
+        // only the phone's part of the card).
+        StageBackground(phase = phase, isDark = isDark, modifier = Modifier.fillMaxSize().clip(shape))
 
         // Left: the name and battery facts, Apple-like type, fading out on scroll.
         Column(
@@ -587,6 +587,7 @@ class Showcase3DView(context: Context) : WebView(context) {
                 ready = true
                 if (isAttachedToWindow) onShown()
                 pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
+                pendingCardPart?.let { evaluateJavascript(it, null) }
                 if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
             }
         }
@@ -611,14 +612,29 @@ class Showcase3DView(context: Context) : WebView(context) {
 
         @JavascriptInterface
         fun onCardFrame() { post { detailEvents.tryEmit("card") } }
+
+        // The detail page's own buttons: "close" (already flying back) or "more".
+        @JavascriptInterface
+        fun onDetailAction(action: String) { post { detailEvents.tryEmit(action) } }
     }
+
+    /** Takes touches only while the detail view (with its buttons) is open. */
+    var interactive = false
+
+    /** Card size and the x offset of the part this view covers, in CSS px (ShowcaseHost). */
+    fun setCardPart(cw: Float, ch: Float, ox: Float) {
+        val js = "Showcase.setCardPart(%.1f,%.1f,%.1f)".format(java.util.Locale.US, cw, ch, ox)
+        if (ready) evaluateJavascript(js, null) else pendingCardPart = js
+    }
+    private var pendingCardPart: String? = null
 
     val detailEvents = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 8)
 
-    /** Card at (x, y, w, h) in the full-screen view (vw x vh), all in CSS px; items as JSON. */
-    fun openDetail(x: Float, y: Float, w: Float, h: Float, vw: Float, vh: Float, items: String) {
+    /** Card at (x, y, w, h) in the full-screen view (vw x vh), all in CSS px; items and
+     *  labels as JSON (detailJson). */
+    fun openDetail(x: Float, y: Float, w: Float, h: Float, vw: Float, vh: Float, items: String, ui: String) {
         if (!ready) return
-        val js = "Showcase.openDetail({x:%.1f,y:%.1f,w:%.1f,h:%.1f},%.1f,%.1f,%s)".format(java.util.Locale.US, x, y, w, h, vw, vh, items)
+        val js = "Showcase.openDetail({x:%.1f,y:%.1f,w:%.1f,h:%.1f},%.1f,%.1f,%s,%s)".format(java.util.Locale.US, x, y, w, h, vw, vh, items, ui)
         evaluateJavascript(js, null)
     }
 
@@ -637,7 +653,7 @@ class Showcase3DView(context: Context) : WebView(context) {
         if (webGlFailed || cardBlank || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         // Judge only once the scene has drawn its first frame: a slow first load (or the
         // view being in the detail layer) must not switch the 3D off for good.
-        if (!sceneVisible || width > resources.displayMetrics.widthPixels * 0.98f && height > resources.displayMetrics.heightPixels * 0.8f) {
+        if (!sceneVisible || visibility != VISIBLE || interactive || width < 16 || height < 16) {
             if (attempt < 5) postDelayed({ checkActuallyVisible(attempt + 1) }, 2_000L)
             return
         }
@@ -645,10 +661,10 @@ class Showcase3DView(context: Context) : WebView(context) {
         val loc = IntArray(2)
         getLocationInWindow(loc)
         val decor = activity.window.decorView
-        // Right part only: the Compose text sits over the left half and would hide a blank scene.
-        val left = loc[0] + width * 55 / 100
+        // The view covers just the phone's part of the card now.
+        val left = loc[0] + width * 15 / 100
         val top = loc[1] + height * 15 / 100
-        val rect = android.graphics.Rect(left, top, loc[0] + width, loc[1] + height * 85 / 100)
+        val rect = android.graphics.Rect(left, top, loc[0] + width * 85 / 100, loc[1] + height * 85 / 100)
         val onScreen = isAttachedToWindow && width > 0 && height > 0 && rect.width() > 8 && rect.height() > 8 &&
             rect.left >= 0 && rect.top >= 0 && rect.right <= decor.width && rect.bottom <= decor.height
         if (!onScreen) {
@@ -820,9 +836,10 @@ class Showcase3DView(context: Context) : WebView(context) {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent?): Boolean = false
+    override fun onTouchEvent(event: MotionEvent?): Boolean = if (interactive) super.onTouchEvent(event) else false
 
-    override fun dispatchTouchEvent(event: MotionEvent?): Boolean = false
+    // In the card, touches go through to the app underneath (the tap on the phone, scrolling).
+    override fun dispatchTouchEvent(event: MotionEvent?): Boolean = if (interactive) super.dispatchTouchEvent(event) else false
 }
 
 /** One showcase WebView for the home screen's lifetime: paused with the app, destroyed
