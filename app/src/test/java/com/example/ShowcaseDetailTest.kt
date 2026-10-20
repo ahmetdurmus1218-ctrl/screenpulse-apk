@@ -39,11 +39,41 @@ class ShowcaseDetailTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun opensAndCloses() {
+    fun tapOpensTheDetailView() {
         com.example.i18n.L10n.init(context)
         val state = ShowcaseDetailState()
-        phaseNow = { state.phase }
-        hostedNow = { state.hosted }
+        val view = Showcase3DView(context)
+        var request by mutableStateOf<Rect?>(null)
+        val seen = mutableListOf<String>()
+        var wentToAnalytics = false
+        compose.setContent {
+            MyApplicationTheme(darkTheme = true) {
+                ShowcaseDetailOverlay(
+                    state = state, view3d = view, uiState = sample(), openRequest = request,
+                    onOpenHandled = { request = null }, isDark = true, onFullAnalytics = { wentToAnalytics = true }
+                )
+            }
+            // Every state the view passes through (the virtual clock may run through several
+            // of them between two checks).
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                androidx.compose.runtime.snapshotFlow { "${state.phase}/${state.hosted}" }.collect { seen += it }
+            }
+        }
+        compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
+        compose.waitForIdle()
+        // Robolectric has no WebGL, so the scene never reports a frame: the view must open
+        // (WebView moved to the full-screen layer) and then fall back to Analytics instead
+        // of leaving a frozen screen.
+        assertTrue("opened: $seen", seen.contains("Opening/true"))
+        compose.waitUntil(10_000) { state.phase == ShowcaseDetailState.Phase.Closed && !state.hosted }
+        assertTrue("fell back to Analytics: $seen", wentToAnalytics)
+        compose.runOnIdle { assertEquals(null, request) }
+    }
+
+    @Test
+    fun opensAndClosesWhenTheSceneDraws() {
+        com.example.i18n.L10n.init(context)
+        val state = ShowcaseDetailState()
         val view = Showcase3DView(context)
         var request by mutableStateOf<Rect?>(null)
         compose.setContent {
@@ -53,38 +83,20 @@ class ShowcaseDetailTest {
                     onOpenHandled = { request = null }, isDark = true, onFullAnalytics = {}
                 )
             }
+            // Stand-in for the scene: report the first detail frame as soon as it is hosted.
+            androidx.compose.runtime.LaunchedEffect(state.hosted) { if (state.hosted) { kotlinx.coroutines.delay(50); view.detailEvents.emit("frame") } }
         }
-        // Virtual time, stepped by hand: with the clock running free the whole open (and
-        // its no-frame fallback after 1.6 s) went by before the first check.
-        compose.mainClock.autoAdvance = false
         compose.runOnIdle { request = Rect(20f, 120f, 400f, 520f) }
-        step("opening") { state.phase == ShowcaseDetailState.Phase.Opening }
-        step("hosted") { state.hosted }
-        assertEquals(null, request)
-
-        view.detailEvents.tryEmit("frame")
-        step("open (phase=${state.phase}, progress=${state.progress.value})") { state.phase == ShowcaseDetailState.Phase.Open }
+        compose.waitUntil(10_000) { state.phase == ShowcaseDetailState.Phase.Open }
         assertEquals(1f, state.progress.value)
 
         compose.onNodeWithText("← " + context.getString(R.string.detail_close)).performClick()
-        step("closing") { state.phase == ShowcaseDetailState.Phase.Closing }
-        view.detailEvents.tryEmit("closed")
-        step("unhosted") { !state.hosted }
-        view.detailEvents.tryEmit("card")
-        step("closed") { state.phase == ShowcaseDetailState.Phase.Closed }
+        compose.waitUntil(10_000) { state.phase == ShowcaseDetailState.Phase.Closing }
+        compose.runOnIdle { view.detailEvents.tryEmit("closed") }
+        compose.waitUntil(10_000) { !state.hosted }
+        compose.runOnIdle { view.detailEvents.tryEmit("card") }
+        compose.waitUntil(10_000) { state.phase == ShowcaseDetailState.Phase.Closed }
     }
-
-    /** Advances virtual time in 16 ms frames until [done], for at most 2 s. */
-    private fun step(label: String, done: () -> Boolean) {
-        repeat(125) {
-            if (done()) return
-            compose.mainClock.advanceTimeBy(16)
-            Thread.sleep(16) // some waits (the window copy's timeout) run on real time
-        }
-        assertTrue("not reached in 2 s of frames: $label; phase=${phaseNow()} hosted=${hostedNow()}", done())
-    }
-    private var phaseNow: () -> Any = { "?" }
-    private var hostedNow: () -> Any = { "?" }
 
     private fun sample(): MainUiState.Success {
         val now = System.currentTimeMillis()
