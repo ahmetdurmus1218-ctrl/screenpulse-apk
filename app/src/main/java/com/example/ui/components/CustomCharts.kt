@@ -196,7 +196,9 @@ fun ScreenOnOffRing(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1
+                // A small ring has room for "3sa" over "48dk" rather than "3sa …".
+                maxLines = if (isCompact) 2 else 1,
+                minScale = 0.5f
             )
             Spacer(modifier = Modifier.height(if (isCompact) 1.dp else 2.dp))
             FitText(

@@ -986,24 +986,28 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.height(2.dp))
                         StageRing(isDark, state, 58.dp)
                         Spacer(Modifier.height(2.dp))
-                        Text(stringResource(R.string.w_battery_since, battery, since), color = stageDim, fontSize = 9.5.sp, maxLines = 1)
-                        Text(stringResource(R.string.w_est_cycles_x, "~${state.batteryInfo.cycleCount}"), color = stageCaption, fontSize = 8.5.sp, maxLines = 1)
+                        FitText(stringResource(R.string.w_battery_since, battery, since), color = stageDim, fontSize = 9.5.sp)
+                        FitText(stringResource(R.string.w_est_cycles_x, "~${state.batteryInfo.cycleCount}"), color = stageCaption, fontSize = 8.5.sp)
                     }
                     PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight())
                 }
             }
             item {
                 WidgetPreviewFrame(label = "4x4", width = 240.dp, height = 240.dp, isDark = isDark) {
-                    Column(modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 14.dp)) {
+                    // Top block, then the ring in whatever height is left, then the two lines
+                    // pinned to the bottom: with a large system font nothing runs off the card.
+                    Column(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.58f).padding(start = 14.dp, top = 14.dp, bottom = 12.dp)) {
                         PreviewCaption(stringResource(R.string.showcase_caption), stageCaption)
-                        Text(identity.brand, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
-                        Text(identity.model, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp)
-                        Spacer(Modifier.height(6.dp))
-                        Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        StageRing(isDark, state, 66.dp)
+                        FitText(identity.brand, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        FitText(identity.model, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.w_off_temp, formatTime(state.screenOffTimeMs), state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
-                        Text(stringResource(R.string.w_cycles_short, "~${state.batteryInfo.cycleCount}", "${state.batteryInfo.plugInCount}"), color = stageCaption, fontSize = 8.5.sp)
+                        FitText(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                            StageRing(isDark, state, minOf(70.dp, maxHeight, maxWidth))
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        FitText(stringResource(R.string.w_off_temp, formatTime(state.screenOffTimeMs), state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
+                        FitText(stringResource(R.string.w_cycles_short, "~${state.batteryInfo.cycleCount}", "${state.batteryInfo.plugInCount}"), color = stageCaption, fontSize = 8.5.sp)
                     }
                     PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = 20.dp, bottom = 20.dp).fillMaxHeight())
                 }
@@ -1014,7 +1018,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         PreviewPhone(isDark, phone, state, Modifier.fillMaxWidth().weight(1f))
                         PreviewCaption(deviceCaption, stageCaption)
                         StageRing(isDark, state, 56.dp)
-                        Text("$battery · $since", color = stageDim, fontSize = 9.sp, maxLines = 1)
+                        FitText("$battery · $since", color = stageDim, fontSize = 9.sp)
                     }
                 }
             }
@@ -1045,10 +1049,10 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(R.string.w_screen), color = stageDim, fontSize = 8.5.sp)
-                        Text(sot, color = stageBlue, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                        FitText(sot, color = stageBlue, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 3.dp))
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(R.string.w_since), color = stageDim, fontSize = 8.5.sp)
-                        Text(since, color = stageText, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                        FitText(since, color = stageText, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 3.dp))
                     }
                 }
             }
@@ -1062,7 +1066,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(stringResource(R.string.w_screen_on_since, sot, since), color = stageDim, fontSize = 9.sp, maxLines = 1)
+                            FitText(stringResource(R.string.w_screen_on_since, sot, since), color = stageDim, fontSize = 9.sp)
                         }
                     }
                 }
@@ -1077,7 +1081,7 @@ private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
                         Spacer(Modifier.width(6.dp))
                         Column {
                             Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(stringResource(R.string.w_x_on, sot), color = stageBlue, fontSize = 9.sp, maxLines = 1)
+                            FitText(stringResource(R.string.w_x_on, sot), color = stageBlue, fontSize = 9.sp)
                         }
                     }
                 }
