@@ -630,6 +630,12 @@ class Showcase3DView(context: Context) : WebView(context) {
      */
     private fun checkActuallyVisible(attempt: Int) {
         if (webGlFailed || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        // Judge only once the scene has drawn its first frame: a slow first load (or the
+        // view being in the detail layer) must not switch the 3D off for good.
+        if (!sceneVisible || width > resources.displayMetrics.widthPixels * 0.98f && height > resources.displayMetrics.heightPixels * 0.8f) {
+            if (attempt < 5) postDelayed({ checkActuallyVisible(attempt + 1) }, 2_000L)
+            return
+        }
         val activity = findActivity(context) ?: return
         val loc = IntArray(2)
         getLocationInWindow(loc)

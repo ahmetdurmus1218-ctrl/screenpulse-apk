@@ -288,14 +288,19 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
-            // The home screen sinks back while the phone's detail view opens over it.
-            Box(modifier = Modifier.padding(innerPadding).graphicsLayer {
-                val p = detail.progress.value
-                val s = 1f - 0.06f * p
-                scaleX = s
-                scaleY = s
-                alpha = 1f - 0.85f * p
-            }) {
+            // The home screen sinks back while the phone's detail view opens over it. Only
+            // while the 3D view is out in the detail layer: inside a graphics layer (like
+            // under a clip) the WebView is never drawn on some phones (seen on vivo), and
+            // the app then falls back to the flat phone.
+            Box(modifier = Modifier.padding(innerPadding).then(
+                if (detail.hosted) Modifier.graphicsLayer {
+                    val p = detail.progress.value
+                    val s = 1f - 0.06f * p
+                    scaleX = s
+                    scaleY = s
+                    alpha = 1f - 0.85f * p
+                } else Modifier
+            )) {
             CompositionLocalProvider(com.example.ui.components.LocalShowcaseDetail provides detail) {
             NavHost(
                 navController = navController,
