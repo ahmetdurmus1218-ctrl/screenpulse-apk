@@ -179,14 +179,15 @@ fun ScreenOnOffRing(
             }
         }
 
+        // Kept inside the ring's hole, whatever the language's length.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(if (isCompact) 6.dp else 12.dp)
+            modifier = Modifier.width(maxWidth - strokeWidthDp * 2 - (if (isCompact) 8.dp else 14.dp))
         ) {
             val displaySot = Fmt.duration(LocalContext.current, screenOnMs)
 
-            Text(
+            FitText(
                 text = displaySot,
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = if (isCompact) 18.sp else 30.sp,
@@ -198,7 +199,7 @@ fun ScreenOnOffRing(
                 maxLines = 1
             )
             Spacer(modifier = Modifier.height(if (isCompact) 1.dp else 2.dp))
-            Text(
+            FitText(
                 text = stringResource(if (isCompact) R.string.ring_screen_on_short else R.string.ring_screen_on_long),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = if (isCompact) 10.sp else 13.sp

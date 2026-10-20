@@ -378,8 +378,13 @@ open class ScreenPulseWidgetProvider(
                 textSize = size * 0.075f
                 textAlign = Paint.Align.CENTER
             }
+            // Shrink to stay inside the ring in longer languages ("3 godz. 25 min").
+            val hole = size * 0.56f
+            val label = t(context, R.string.label_screen_on)
+            while (big.measureText(centerText) > hole && big.textSize > size * 0.08f) big.textSize *= 0.92f
+            while (small.measureText(label) > hole && small.textSize > size * 0.05f) small.textSize *= 0.92f
             canvas.drawText(centerText, cx, cy + size * 0.04f, big)
-            canvas.drawText(t(context, R.string.label_screen_on), cx, cy + size * 0.15f, small)
+            canvas.drawText(label, cx, cy + size * 0.15f, small)
         }
         return bitmap
     }

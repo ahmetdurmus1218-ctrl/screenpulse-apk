@@ -1,6 +1,8 @@
 package com.example
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -138,8 +140,13 @@ class LocaleScreenshotTest(private val lang: String) {
             host.addView(view, ViewGroup.LayoutParams(w, h))
             host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             host.layout(0, 0, w, h)
+            // Drawn by hand: a view that was never attached to a window can't be captured.
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
+            host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
-            host.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}.png")
+            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}.png")
         }
     }
 

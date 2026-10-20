@@ -259,6 +259,16 @@ function fmt(ms) {
     ? labels.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60)
     : labels.m.replace('{m}', m);
 }
+// Largest font (from sizePx down) at which text fits in maxW.
+function fitFont(g, text, weight, sizePx, maxW) {
+  let px = Math.round(sizePx);
+  g.font = `${weight} ${px}px sans-serif`;
+  while (px > 8 && g.measureText(text).width > maxW) {
+    px = Math.floor(px * 0.92);
+    g.font = `${weight} ${px}px sans-serif`;
+  }
+}
+
 function drawScreen() {
   const c = screenCanvas, g = c.getContext('2d');
   const w = c.width, h = c.height;
@@ -298,25 +308,24 @@ function drawScreen() {
     g.lineTo(sx + Math.cos(a) * sw * 0.72, sy + Math.sin(a) * sw * 0.72);
     g.stroke();
   }
-  // centre text
+  // centre text, shrunk to stay inside the ring in longer languages
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; g.font = `800 ${Math.round(w * 0.13)}px sans-serif`;
+  const hole = (r - sw / 2) * 2 * 0.86;
+  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; fitFont(g, fmt(on), 800, w * 0.13, hole);
   g.fillText(fmt(on), cx, cy + w * 0.03);
-  g.fillStyle = L ? '#5d6577' : '#aab3c8'; g.font = `500 ${Math.round(w * 0.05)}px sans-serif`;
+  g.fillStyle = L ? '#5d6577' : '#aab3c8'; fitFont(g, labels.screenOn, 500, w * 0.05, hole);
   g.fillText(labels.screenOn, cx, cy + w * 0.1);
-  // legend
-  const ly = cy + r + w * 0.17;
-  g.font = `500 ${Math.round(w * 0.045)}px sans-serif`;
+  // legend: one line each (side by side they ran off the screen)
   const a = labels.on.replace('{t}', fmt(on)), b = labels.off.replace('{t}', fmt(off));
-  const aw = g.measureText(a).width, bw = g.measureText(b).width, dot = w * 0.022, gap = w * 0.06;
-  const total = dot * 2 + 10 + aw + gap + dot * 2 + 10 + bw;
-  let x = cx - total / 2;
-  g.textAlign = 'left';
-  g.fillStyle = '#5b8cff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-  x += dot * 2 + 10; g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(a, x, ly);
-  x += aw + gap;
-  g.fillStyle = '#a9bcff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-  x += dot * 2 + 10; g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(b, x, ly);
+  const dot = w * 0.022, maxW = w * 0.8 - dot * 2 - 10;
+  [[a, '#5b8cff', cy + r + w * 0.15], [b, '#a9bcff', cy + r + w * 0.215]].forEach(([text, colour, ly]) => {
+    fitFont(g, text, 500, w * 0.045, maxW);
+    const total = dot * 2 + 10 + g.measureText(text).width;
+    const x = cx - total / 2;
+    g.textAlign = 'left';
+    g.fillStyle = colour; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
+    g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(text, x + dot * 2 + 10, ly);
+  });
   screenTex.needsUpdate = true;
 }
 

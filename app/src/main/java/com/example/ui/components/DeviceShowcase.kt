@@ -341,8 +341,8 @@ fun DeviceShowcase(
 
 @Composable
 private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) {
-    Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = main, maxLines = 1)
-    Text(text = label, fontSize = 11.5.sp, color = dim)
+    FitText(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = main)
+    Text(text = label, fontSize = 11.5.sp, color = dim, maxLines = 2)
 }
 
 /** 3D phone finish on the light stage (see FINISHES in showcase/src/scene.js): a dark
@@ -474,10 +474,13 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
                         modifier = Modifier.size(112.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.height(12.dp))
+                // One line each: side by side they ran off the screen in longer languages.
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
                     ScreenLegend(color = PulseBlue, text = stringResource(com.example.R.string.label_on_x, formatShowcaseTime(screenOnMs)), textColor = onScreenDim)
-                    Spacer(modifier = Modifier.width(8.dp))
                     ScreenLegend(color = PulsePeriwinkle, text = stringResource(com.example.R.string.label_off_x, formatShowcaseTime(screenOffMs)), textColor = onScreenDim)
                 }
             }
@@ -502,7 +505,7 @@ private fun ScreenLegend(color: Color, text: String, textColor: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(5.dp).clip(CircleShape).background(color))
         Spacer(modifier = Modifier.width(3.dp))
-        Text(text = text, fontSize = 8.5.sp, color = textColor, maxLines = 1)
+        FitText(text = text, fontSize = 9.sp, color = textColor)
     }
 }
 
