@@ -650,47 +650,107 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Secondary metrics not shown in the compact summary above
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Pil Tüketimi",
-                "${state.batteryInfo.batteryUsedSinceCharge}%",
-                Icons.Outlined.TrendingDown,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Sağlık Döngüsü (Tahmini)",
-                "~${state.batteryInfo.cycleCount} (sonraki: %${state.batteryInfo.cycleProgressPct})",
-                Icons.Outlined.Cached,
-                Modifier.weight(1f)
-            )
+        // Equal tiles: short label on top, big value below — nothing wraps onto a second
+        // line (the old icon + long-label rows wrapped and left the grid uneven).
+        val info = state.batteryInfo
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val unplugged = info.lastUnpluggedTimeMs
+                MetricTile(
+                    label = "Fişten çekilme",
+                    value = if (unplugged > 0) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(unplugged)) else "—",
+                    caption = if (unplugged > 0) "${formatTime((System.currentTimeMillis() - unplugged).coerceAtLeast(0L))} önce" else "bilinmiyor",
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+                MetricTile(
+                    label = "Harcanan",
+                    value = "%${info.batteryUsedSinceCharge}",
+                    caption = "bu şarjda",
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                MetricTile(
+                    label = "Tahmini döngü",
+                    value = "~${info.cycleCount}",
+                    progress = info.cycleProgressPct / 100f,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+                MetricTile(
+                    label = "Donanım döngüsü",
+                    value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
+                    caption = if (info.hardwareCycleCount >= 0) "telefonun verdiği" else "desteklenmiyor",
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Fişe takma sayısı",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${info.plugInCount}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Donanım Döngüsü",
-                if (state.batteryInfo.hardwareCycleCount >= 0) "${state.batteryInfo.hardwareCycleCount}" else "Desteklenmiyor",
-                Icons.Outlined.Memory,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Fişe Takma Sayısı",
-                "${state.batteryInfo.plugInCount}",
-                Icons.Outlined.Power,
-                Modifier.weight(1f)
-            )
+@Composable
+private fun MetricTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    progress: Float? = null
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        if (progress != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            val dateStr = if (state.batteryInfo.lastUnpluggedTimeMs > 0) {
-                SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(state.batteryInfo.lastUnpluggedTimeMs))
-            } else "Bilinmiyor"
-            BatteryMetricItem("Fişten Çekilme", dateStr, Icons.Outlined.Power, Modifier.weight(1f))
-            Spacer(modifier = Modifier.weight(1f))
+        if (caption != null) {
+            Text(text = caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }

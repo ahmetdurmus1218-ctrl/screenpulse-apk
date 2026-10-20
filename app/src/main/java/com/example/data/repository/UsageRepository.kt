@@ -36,6 +36,11 @@ class UsageRepository(
         const val STATE_LOOKBACK_MS = 12L * 3600 * 1000
         /** Shorter unplugged stretches (a quick unplug/replug) aren't a real "charge". */
         const val MIN_SESSION_MS = 5L * 60 * 1000
+        /** A rise this big between two "not charging" samples means a charge happened in
+         *  between that was never sampled (normal readings wobble by ~1%). */
+        const val MISSED_CHARGE_MIN_RISE = 3
+        /** Bump to rebuild discharge_sessions from battery_logs once after an update. */
+        const val BACKFILL_VERSION = 2
     }
 
     fun hasUsageStatsPermission(): Boolean {
@@ -287,6 +292,31 @@ class UsageRepository(
 
         ensureDischargeSessionsInitialized(info)
 
+        // A charge we never saw: still "not charging" on both sides, but the battery is
+        // clearly higher than the last sample (it can't rise by itself). Happens when Vivo
+        // kills the app overnight and it's only back after the phone was unplugged again.
+        val latestLog = usageDao.getLatestBatteryLog()
+        val missedCharge = !wasCharging && !isChargingNow && latestLog != null &&
+            !latestLog.isCharging && info.percentage >= latestLog.batteryLevel + MISSED_CHARGE_MIN_RISE
+        if (missedCharge && latestLog != null) {
+            settingsManager.saveLastChargeTime(latestLog.timestamp)
+            settingsManager.onChargingSessionStart(latestLog.batteryLevel)
+            settingsManager.onChargingSessionEnd(info.percentage)
+            settingsManager.saveUnpluggedState(now, info.percentage)
+            usageDao.getOpenDischargeSession()?.let { open ->
+                val end = maxOf(latestLog.timestamp, open.startTime)
+                val (on, off) = getScreenOnOffFromEvents(open.startTime, end)
+                usageDao.closeDischargeSession(open.id, end, latestLog.batteryLevel, on, off)
+            }
+            usageDao.insertDischargeSession(
+                DischargeSessionEntity(
+                    startTime = now, startLevel = info.percentage,
+                    endTime = null, endLevel = null, screenOnMs = 0L, screenOffMs = 0L
+                )
+            )
+            logCurrentBatteryState(force = true)
+        }
+
         if (wasCharging && !isChargingNow) {
             settingsManager.saveUnpluggedState(now, info.percentage)
             settingsManager.onChargingSessionEnd(info.percentage)
@@ -314,55 +344,88 @@ class UsageRepository(
     }
 
     /**
-     * One-time fill of discharge_sessions from data that already exists, so "Şarj
-     * Geçmişi" isn't empty right after this update: every complete unplug → plug-in
-     * stretch in the last 7 days of battery_logs, plus the current one if unplugged now.
+     * Fills discharge_sessions from data that already exists, so "Şarj Geçmişi" isn't
+     * empty right after an update: every unplug → plug-in stretch in the last 7 days of
+     * battery_logs, plus the current one if unplugged now. Re-run (once) whenever
+     * BACKFILL_VERSION goes up; periods recorded live are rebuilt from the same logs.
+     *
+     * v2 BUG FIX: v1 only ended a period at a sample taken *while charging*. On Vivo the
+     * background sampler is often killed, so a whole charge could happen between two
+     * samples without one being taken on the charger — several days merged into one
+     * period, which was then dropped entirely if the phone happened to be charging when
+     * the fill ran. Now a battery rise between two samples also counts as a charge, and
+     * an unfinished last period is ended at its last sample.
      */
     private suspend fun ensureDischargeSessionsInitialized(info: BatteryInfo) {
-        if (settingsManager.dischargeSessionsInitialized.first()) return
-        if (usageDao.countDischargeSessions() == 0) {
-            val logs = usageDao.getBatteryLogsOnce(System.currentTimeMillis() - 7L * 24 * 3600 * 1000L)
-            var segmentStart: BatteryLogEntity? = null
-            var previous: BatteryLogEntity? = null
-            for (log in logs) {
-                if (!log.isCharging) {
-                    // Only stretches whose unplug we actually saw (charging right before).
-                    if (segmentStart == null && previous?.isCharging == true) segmentStart = log
-                } else {
-                    val start = segmentStart
-                    val last = previous
-                    if (start != null && last != null && log.timestamp - start.timestamp >= MIN_SESSION_MS) {
-                        val (on, off) = getScreenOnOffFromEvents(start.timestamp, log.timestamp)
-                        usageDao.insertDischargeSession(
-                            DischargeSessionEntity(
-                                startTime = start.timestamp, startLevel = start.batteryLevel,
-                                endTime = log.timestamp, endLevel = last.batteryLevel,
-                                screenOnMs = on, screenOffMs = off
-                            )
-                        )
+        if (settingsManager.dischargeBackfillVersion.first() >= BACKFILL_VERSION) return
+        val windowStart = System.currentTimeMillis() - 7L * 24 * 3600 * 1000L
+        usageDao.deleteClosedDischargeSessionsSince(windowStart)
+        val logs = usageDao.getBatteryLogsOnce(windowStart)
+
+        suspend fun insertClosed(start: BatteryLogEntity, end: BatteryLogEntity) {
+            if (end.timestamp - start.timestamp < MIN_SESSION_MS) return
+            val (on, off) = getScreenOnOffFromEvents(start.timestamp, end.timestamp)
+            usageDao.insertDischargeSession(
+                DischargeSessionEntity(
+                    startTime = start.timestamp, startLevel = start.batteryLevel,
+                    endTime = end.timestamp, endLevel = end.batteryLevel,
+                    screenOnMs = on, screenOffMs = off
+                )
+            )
+        }
+
+        var segmentStart: BatteryLogEntity? = null
+        var previous: BatteryLogEntity? = null
+        for (log in logs) {
+            val prev = previous
+            if (!log.isCharging) {
+                val start = segmentStart
+                if (start != null && prev != null && !prev.isCharging &&
+                    log.batteryLevel >= prev.batteryLevel + MISSED_CHARGE_MIN_RISE
+                ) {
+                    // Charged between these two samples without one being taken on the charger.
+                    insertClosed(start, prev)
+                    segmentStart = log
+                } else if (start == null && prev != null) {
+                    // Unplug seen: previous sample was charging, or the level jumped up.
+                    if (prev.isCharging || log.batteryLevel >= prev.batteryLevel + MISSED_CHARGE_MIN_RISE) {
+                        segmentStart = log
                     }
-                    segmentStart = null
                 }
-                previous = log
+            } else {
+                val start = segmentStart
+                if (start != null && prev != null && !prev.isCharging) insertClosed(start, prev)
+                segmentStart = null
             }
-            if (!info.isCharging) {
-                val lastUnplugged = settingsManager.lastUnpluggedTime.first()
-                val startTime = when {
-                    lastUnplugged > 0L -> lastUnplugged
-                    segmentStart != null -> segmentStart.timestamp
-                    else -> System.currentTimeMillis()
-                }
-                val startLevel = if (lastUnplugged > 0L) settingsManager.lastUnpluggedBattery.first()
-                    else segmentStart?.batteryLevel ?: info.percentage
+            previous = log
+        }
+
+        val open = usageDao.getOpenDischargeSession()
+        val start = segmentStart
+        val last = previous
+        if (start != null && last != null) {
+            if (info.isCharging) {
+                // Plugged in since the last sample: the period ended around then.
+                insertClosed(start, last)
+            } else if (open == null) {
                 usageDao.insertDischargeSession(
                     DischargeSessionEntity(
-                        startTime = startTime, startLevel = startLevel,
+                        startTime = start.timestamp, startLevel = start.batteryLevel,
                         endTime = null, endLevel = null, screenOnMs = 0L, screenOffMs = 0L
                     )
                 )
             }
+        } else if (!info.isCharging && open == null) {
+            val lastUnplugged = settingsManager.lastUnpluggedTime.first()
+            usageDao.insertDischargeSession(
+                DischargeSessionEntity(
+                    startTime = if (lastUnplugged > 0L) lastUnplugged else System.currentTimeMillis(),
+                    startLevel = if (lastUnplugged > 0L) settingsManager.lastUnpluggedBattery.first() else info.percentage,
+                    endTime = null, endLevel = null, screenOnMs = 0L, screenOffMs = 0L
+                )
+            )
         }
-        settingsManager.setDischargeSessionsInitialized()
+        settingsManager.setDischargeBackfillVersion(BACKFILL_VERSION)
     }
 
     fun getDischargeSessions(limit: Int = 60): Flow<List<DischargeSessionEntity>> =

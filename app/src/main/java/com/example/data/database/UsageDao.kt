@@ -85,8 +85,8 @@ interface UsageDao {
     @Query("DELETE FROM discharge_sessions WHERE endTime IS NULL AND id != :keepId")
     suspend fun deleteOtherOpenDischargeSessions(keepId: Long)
 
-    @Query("SELECT COUNT(*) FROM discharge_sessions")
-    suspend fun countDischargeSessions(): Int
+    @Query("DELETE FROM discharge_sessions WHERE endTime IS NOT NULL AND startTime >= :since")
+    suspend fun deleteClosedDischargeSessionsSince(since: Long)
 
     @Query("SELECT * FROM discharge_sessions ORDER BY startTime DESC LIMIT :limit")
     fun getDischargeSessions(limit: Int): Flow<List<DischargeSessionEntity>>

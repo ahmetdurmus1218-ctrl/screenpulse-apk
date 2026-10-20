@@ -22,7 +22,7 @@ class SettingsManager(private val context: Context) {
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
         private val KEY_LOCK_SCREEN_NOTIFICATION_MODE = stringPreferencesKey("lock_screen_notification_mode")
-        private val KEY_DISCHARGE_SESSIONS_INITIALIZED = booleanPreferencesKey("discharge_sessions_initialized")
+        private val KEY_DISCHARGE_BACKFILL_VERSION = intPreferencesKey("discharge_backfill_version")
     }
 
     /** Whether/how the compact battery+screen-time notification (shown on lock screen /
@@ -79,14 +79,14 @@ class SettingsManager(private val context: Context) {
         return current
     }
 
-    /** Whether discharge_sessions has had its one-time fill from existing battery logs. */
-    val dischargeSessionsInitialized: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[KEY_DISCHARGE_SESSIONS_INITIALIZED] ?: false
+    /** Which version of the discharge_sessions fill from battery logs has run (0 = none). */
+    val dischargeBackfillVersion: Flow<Int> = context.dataStore.data.map { preferences ->
+        preferences[KEY_DISCHARGE_BACKFILL_VERSION] ?: 0
     }
 
-    suspend fun setDischargeSessionsInitialized() {
+    suspend fun setDischargeBackfillVersion(version: Int) {
         context.dataStore.edit { preferences ->
-            preferences[KEY_DISCHARGE_SESSIONS_INITIALIZED] = true
+            preferences[KEY_DISCHARGE_BACKFILL_VERSION] = version
         }
     }
 

@@ -66,7 +66,10 @@ class ScreenPulseViewModel(
      *  on the battery drain chart, to see what was running while the battery dropped. */
     suspend fun getAppUsageForRange(startTime: Long, endTime: Long): List<com.example.data.model.AppUsageItem> {
         return withContext(kotlinx.coroutines.Dispatchers.IO) {
+            // Under a minute rounds to "0dk" (e.g. a few seconds on the home screen while
+            // switching apps) — noise in a "most used" list, so it's left out.
             repository.getAppUsageList(startTime, endTime)
+                .filter { it.foregroundTimeMs + it.backgroundTimeMs >= 60_000L }
         }
     }
 
