@@ -1,9 +1,15 @@
 package com.example.ui.components
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -39,12 +45,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.data.model.DeviceIdentity
 import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulsePeriwinkle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -81,6 +90,7 @@ fun DeviceShowcase(
     screenOnMs: Long,
     screenOffMs: Long,
     scrollProgress: () -> Float,
+    view3d: Showcase3DView,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(28.dp)
@@ -96,14 +106,29 @@ fun DeviceShowcase(
     var introPlayed by rememberSaveable { mutableStateOf(false) }
     val intro = remember { Animatable(if (introPlayed) 0f else 1f) }
     LaunchedEffect(Unit) {
-        if (!introPlayed) {
+        if (!introPlayed && view3d.webGlFailed) {
             delay(250)
             intro.animateTo(0f, tween(2400, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
-            introPlayed = true
         }
     }
 
     val tilt = rememberDeviceTilt()
+
+    // Real 3D (three.js / WebGL) unless the device can't run it; then the drawn phone below.
+    val use3d = !view3d.webGlFailed
+    LaunchedEffect(identity, screenOnMs, screenOffMs) {
+        view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed)
+    }
+    LaunchedEffect(view3d) {
+        snapshotFlow { Triple(scrollProgress(), tilt.x, tilt.y) }.collectLatest { (p, x, y) ->
+            view3d.setMotion(p, x, y)
+        }
+    }
+    LaunchedEffect(Unit) {
+        // The 3D intro runs ~2.8s; after that, coming back to the page shouldn't replay it.
+        delay(3200)
+        introPlayed = true
+    }
 
     Box(
         modifier = modifier
@@ -112,7 +137,14 @@ fun DeviceShowcase(
             .clip(shape)
             .border(1.dp, Color(0xFF16203A), shape)
     ) {
-        StageBackground(phase = phase, modifier = Modifier.fillMaxSize())
+        if (use3d) {
+            AndroidView(
+                factory = { view3d.also { (it.parent as? ViewGroup)?.removeView(it) } },
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            StageBackground(phase = phase, modifier = Modifier.fillMaxSize())
+        }
 
         // Left: the name and battery facts, Apple-like type, fading out on scroll.
         Column(
@@ -175,8 +207,8 @@ fun DeviceShowcase(
             ShowcaseFact(value = formatShowcaseTime(sinceChargeMs), label = "Şarjdan beri")
         }
 
-        // Right: the phone.
-        Box(
+        // Right: the phone (fallback drawing; in 3D the scene draws it).
+        if (!use3d) Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 16.dp)
@@ -494,4 +526,101 @@ private fun rememberDeviceTilt(): TiltState {
         }
     }
     return tilt
+}
+
+/**
+ * WebView hosting the three.js showcase (app/src/main/assets/showcase, built from
+ * /showcase). Touch is ignored so the home page scrolls normally over it. Kept alive by
+ * [rememberShowcase3D] across the list item leaving/re-entering the screen, so scrolling
+ * back doesn't reload the scene.
+ */
+@SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
+class Showcase3DView(context: Context) : WebView(context) {
+    var webGlFailed by mutableStateOf(false)
+        private set
+    private var ready = false
+    private var pendingData: String? = null
+    private var lastMotion = ""
+
+    init {
+        setBackgroundColor(0xFF070B16.toInt())
+        isVerticalScrollBarEnabled = false
+        isHorizontalScrollBarEnabled = false
+        overScrollMode = OVER_SCROLL_NEVER
+        settings.javaScriptEnabled = true
+        settings.allowContentAccess = false
+        addJavascriptInterface(Bridge(), "AndroidShowcase")
+        loadUrl("file:///android_asset/showcase/index.html")
+    }
+
+    private inner class Bridge {
+        @JavascriptInterface
+        fun onReady() {
+            post {
+                ready = true
+                pendingData?.let { evaluateJavascript("Showcase.setData($it)", null) }
+                if (lastMotion.isNotEmpty()) evaluateJavascript(lastMotion, null)
+            }
+        }
+
+        @JavascriptInterface
+        fun onWebGlFailed() {
+            post { webGlFailed = true }
+        }
+    }
+
+    fun setData(identity: DeviceIdentity, screenOnMs: Long, screenOffMs: Long, skipIntro: Boolean) {
+        val json = JSONObject()
+            .put("brand", identity.brand)
+            .put("model", identity.model)
+            .put("family", identity.family.name)
+            .put("screenOnMs", screenOnMs)
+            .put("screenOffMs", screenOffMs)
+            .put("skipIntro", skipIntro)
+            .toString()
+        pendingData = json
+        if (ready) evaluateJavascript("Showcase.setData($json)", null)
+    }
+
+    fun setMotion(scroll: Float, tiltX: Float, tiltY: Float) {
+        val js = "Showcase.setScroll(%.3f);Showcase.setTilt(%.2f,%.2f)".format(java.util.Locale.US, scroll, tiltX, tiltY)
+        if (js == lastMotion) return
+        lastMotion = js
+        if (ready) evaluateJavascript(js, null)
+    }
+
+    fun setPaused(paused: Boolean) {
+        if (paused) onPause() else onResume()
+        if (ready) evaluateJavascript("Showcase.pause($paused)", null)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent?): Boolean = false
+
+    override fun dispatchTouchEvent(event: MotionEvent?): Boolean = false
+}
+
+/** One showcase WebView for the home screen's lifetime: paused with the app, destroyed
+ *  when the home screen leaves composition. */
+@Composable
+fun rememberShowcase3D(): Showcase3DView {
+    val context = LocalContext.current
+    val view = remember { Showcase3DView(context) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, view) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> view.setPaused(true)
+                Lifecycle.Event.ON_RESUME -> view.setPaused(false)
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+        }
+    }
+    return view
 }

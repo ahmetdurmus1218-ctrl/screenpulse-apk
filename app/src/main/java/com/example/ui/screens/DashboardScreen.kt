@@ -246,6 +246,7 @@ fun DashboardContent(
     val identity by produceState(initialValue = remember { DeviceIdentity.quick() }) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
     }
+    val showcase3d = com.example.ui.components.rememberShowcase3D()
     // How far the showcase has scrolled off the top (0 → 1), read by its animation layers.
     val listState = rememberLazyListState()
     val showcaseProgress: () -> Float = {
@@ -280,7 +281,8 @@ fun DashboardContent(
                     temperatureC = state.batteryInfo.temperature,
                     screenOnMs = state.screenOnTimeMs,
                     screenOffMs = state.screenOffTimeMs,
-                    scrollProgress = showcaseProgress
+                    scrollProgress = showcaseProgress,
+                    view3d = showcase3d
                 )
             }
             item { TwoStatCardsRow(state) }

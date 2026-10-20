@@ -1,0 +1,424 @@
+// ScreenPulse home-screen showcase: a procedurally built 3D phone on a dark stage with a
+// subtle blue acoustic wave field and drifting particles. Driven from Android through
+// window.Showcase (data, scroll progress 0..1, device tilt, pause). Bundled into one
+// offline HTML file — no network access.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+const state = {
+  data: {
+    brand: 'vivo', model: 'Y36', family: 'VIVO',
+    screenOnMs: 40 * 60000, screenOffMs: 50 * 60000,
+  },
+  scroll: 0,          // 0 = showcase fully on screen, 1 = scrolled away
+  tiltX: 0, tiltY: 0, // degrees, from the real phone's gravity sensor
+  paused: false,
+  introStart: null,   // performance.now() when the intro turn began
+  skipIntro: false,
+};
+
+const canvas = document.getElementById('c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+} catch (e) {
+  window.AndroidShowcase?.onWebGlFailed?.();
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+camera.position.set(0, 0, 5.3);
+
+// Lights: neutral key from the front-right, cool blue rim from behind (the "environment
+// blue" the product catches), very low fill.
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(2.5, 2.5, 4);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x5b8cff, 2.4);
+rim.position.set(-3, 1.5, -3);
+scene.add(rim);
+scene.add(new THREE.AmbientLight(0x1a2650, 0.6));
+
+// ---------------------------------------------------------------- phone
+const W = 0.76, H = 1.6, R = 0.11, D = 0.07, BEVEL = 0.018;
+
+function roundedRectShape(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+const phone = new THREE.Group();
+scene.add(phone);
+
+const bodyGeo = new THREE.ExtrudeGeometry(roundedRectShape(W - BEVEL * 2, H - BEVEL * 2, R - BEVEL), {
+  depth: D, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 5, curveSegments: 24,
+});
+bodyGeo.translate(0, 0, -D / 2);
+const frameMat = new THREE.MeshPhysicalMaterial({
+  color: 0x2a3348, metalness: 0.85, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.2,
+});
+phone.add(new THREE.Mesh(bodyGeo, frameMat));
+
+const FRONT_Z = D / 2 + BEVEL + 0.0015;
+const BACK_Z = -(D / 2 + BEVEL + 0.0015);
+
+// Screen: a canvas texture with the app's own "since last charge" ring.
+const SCR_W = W - 0.06, SCR_H = H - 0.06;
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 640;
+screenCanvas.height = Math.round(640 * SCR_H / SCR_W);
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+screenTex.anisotropy = 4;
+const screenGeo = new THREE.ShapeGeometry(roundedRectShape(SCR_W, SCR_H, R - 0.03), 24);
+remapUV(screenGeo, SCR_W, SCR_H);
+const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+screen.position.z = FRONT_Z;
+phone.add(screen);
+// Glass over the screen: catches environment reflections and the moving highlight.
+const glass = new THREE.Mesh(
+  new THREE.ShapeGeometry(roundedRectShape(W - 0.02, H - 0.02, R - 0.01), 24),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x000000, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22,
+    clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4,
+  })
+);
+glass.position.z = FRONT_Z + 0.002;
+phone.add(glass);
+
+function remapUV(geo, w, h) {
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
+  }
+  uv.needsUpdate = true;
+}
+
+// Back: frosted glass panel + brand-family camera layout.
+const backPanel = new THREE.Mesh(
+  new THREE.ShapeGeometry(roundedRectShape(W - 0.02, H - 0.02, R - 0.01), 24),
+  new THREE.MeshPhysicalMaterial({ color: 0x323c55, metalness: 0.2, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12 })
+);
+backPanel.position.z = BACK_Z;
+backPanel.rotation.y = Math.PI;
+phone.add(backPanel);
+
+const backGroup = new THREE.Group();
+backGroup.position.z = BACK_Z;
+backGroup.rotation.y = Math.PI; // local +x now points to the viewer's right when seen from behind
+phone.add(backGroup);
+
+const islandMat = new THREE.MeshPhysicalMaterial({ color: 0x151b2a, metalness: 0.5, roughness: 0.25, clearcoat: 1 });
+const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a96b5, metalness: 1, roughness: 0.22 });
+const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05070c, metalness: 0.2, roughness: 0.05, clearcoat: 1, iridescence: 0.6 });
+const flashMat = new THREE.MeshStandardMaterial({ color: 0xe9e4d0, emissive: 0x443f30, roughness: 0.6 });
+
+function cylinder(r, h, mat, x, y, z = 0) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48), mat);
+  m.rotation.x = Math.PI / 2;
+  m.position.set(x, y, z + h / 2);
+  return m;
+}
+function lens(x, y, r) {
+  const g = new THREE.Group();
+  g.add(cylinder(r, 0.022, ringMat, x, y));
+  g.add(cylinder(r * 0.8, 0.026, lensMat, x, y));
+  return g;
+}
+function roundedIsland(cx, cy, w, h, r) {
+  const geo = new THREE.ExtrudeGeometry(roundedRectShape(w, h, r), {
+    depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 16,
+  });
+  const m = new THREE.Mesh(geo, islandMat);
+  m.position.set(cx, cy, 0);
+  return m;
+}
+
+// Coordinates: seen from the back, camera usually sits top-left → x < 0 here.
+const TOP = H / 2;
+function buildBack(family) {
+  backGroup.clear();
+  const L = -W / 2;
+  switch (family) {
+    case 'VIVO': {
+      const c = [L + 0.2, TOP - 0.25];
+      backGroup.add(cylinder(0.16, 0.016, islandMat, c[0], c[1]));
+      backGroup.add(lens(c[0], c[1] + 0.065, 0.052));
+      backGroup.add(lens(c[0], c[1] - 0.065, 0.052));
+      backGroup.add(cylinder(0.016, 0.02, flashMat, c[0] + 0.11, c[1]));
+      break;
+    }
+    case 'SAMSUNG':
+      for (let i = 0; i < 3; i++) backGroup.add(lens(L + 0.13, TOP - 0.15 - i * 0.13, 0.05));
+      backGroup.add(cylinder(0.016, 0.02, flashMat, L + 0.24, TOP - 0.17));
+      break;
+    case 'XIAOMI':
+      backGroup.add(roundedIsland(L + 0.2, TOP - 0.2, 0.3, 0.3, 0.08));
+      backGroup.add(lens(L + 0.13, TOP - 0.13, 0.045));
+      backGroup.add(lens(L + 0.27, TOP - 0.13, 0.045));
+      backGroup.add(lens(L + 0.13, TOP - 0.27, 0.035));
+      backGroup.add(cylinder(0.016, 0.02, flashMat, L + 0.27, TOP - 0.27));
+      break;
+    case 'OPPO':
+      backGroup.add(roundedIsland(L + 0.17, TOP - 0.29, 0.22, 0.44, 0.08));
+      backGroup.add(lens(L + 0.17, TOP - 0.16, 0.055));
+      backGroup.add(lens(L + 0.17, TOP - 0.31, 0.045));
+      backGroup.add(cylinder(0.016, 0.02, flashMat, L + 0.17, TOP - 0.43));
+      break;
+    case 'PIXEL':
+      backGroup.add(roundedIsland(0, TOP - 0.31, W - 0.02, 0.17, 0.08));
+      backGroup.add(lens(L + 0.16, TOP - 0.31, 0.05));
+      backGroup.add(lens(L + 0.29, TOP - 0.31, 0.05));
+      backGroup.add(cylinder(0.016, 0.02, flashMat, W / 2 - 0.16, TOP - 0.31, 0.015));
+      break;
+    case 'HONOR': {
+      const c = [0, TOP - 0.3];
+      backGroup.add(cylinder(0.19, 0.016, islandMat, c[0], c[1]));
+      backGroup.add(lens(c[0] - 0.075, c[1] + 0.05, 0.05));
+      backGroup.add(lens(c[0] + 0.075, c[1] + 0.05, 0.05));
+      backGroup.add(lens(c[0], c[1] - 0.08, 0.045));
+      break;
+    }
+    default:
+      backGroup.add(roundedIsland(L + 0.17, TOP - 0.25, 0.24, 0.38, 0.08));
+      backGroup.add(lens(L + 0.17, TOP - 0.15, 0.055));
+      backGroup.add(lens(L + 0.17, TOP - 0.31, 0.045));
+  }
+  // Brand wordmark in plain type near the bottom of the back.
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(170,179,200,0.55)';
+  g.font = '600 64px sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText((state.data.brand || '').toLowerCase(), 256, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  label.position.set(0, -H / 2 + 0.22, 0.002);
+  backGroup.add(label);
+}
+
+// Screen content: the ring (screen on vs off, with the sun at the end of "on").
+function fmt(ms) {
+  const m = Math.floor(ms / 60000);
+  return m >= 60 ? `${Math.floor(m / 60)}sa ${m % 60}dk` : `${m}dk`;
+}
+function drawScreen() {
+  const c = screenCanvas, g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const bg = g.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#16224a'); bg.addColorStop(1, '#0a1024');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  // front camera
+  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+
+  const on = state.data.screenOnMs, off = state.data.screenOffMs;
+  const frac = on + off > 0 ? on / (on + off) : 0;
+  const cx = w / 2, cy = h * 0.43, r = w * 0.3, sw = w * 0.055;
+  const start = -Math.PI / 2, end = start + frac * Math.PI * 2;
+  g.lineWidth = sw; g.lineCap = 'butt';
+  g.strokeStyle = '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(169,188,255,0.55)'; g.beginPath(); g.arc(cx, cy, r, end, start + Math.PI * 2); g.stroke();
+  if (frac > 0) {
+    let stroke = '#5b8cff';
+    if (g.createConicGradient) {
+      const cg = g.createConicGradient(start, cx, cy);
+      cg.addColorStop(0, '#5b8cff'); cg.addColorStop(Math.max(frac, 0.001), '#3ce3d3');
+      stroke = cg;
+    }
+    g.strokeStyle = stroke; g.beginPath(); g.arc(cx, cy, r, start, end); g.stroke();
+  }
+  // sun
+  const sx = cx + r * Math.cos(end), sy = cy + r * Math.sin(end);
+  g.fillStyle = 'rgba(255,213,79,0.22)'; g.beginPath(); g.arc(sx, sy, sw * 0.95, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(sx, sy, sw * 0.36, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#ffd54f'; g.lineWidth = 4; g.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    g.beginPath();
+    g.moveTo(sx + Math.cos(a) * sw * 0.5, sy + Math.sin(a) * sw * 0.5);
+    g.lineTo(sx + Math.cos(a) * sw * 0.72, sy + Math.sin(a) * sw * 0.72);
+    g.stroke();
+  }
+  // centre text
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f1f4fa'; g.font = `800 ${Math.round(w * 0.13)}px sans-serif`;
+  g.fillText(fmt(on), cx, cy + w * 0.03);
+  g.fillStyle = '#aab3c8'; g.font = `500 ${Math.round(w * 0.05)}px sans-serif`;
+  g.fillText('Ekran açık', cx, cy + w * 0.1);
+  // legend
+  const ly = cy + r + w * 0.17;
+  g.font = `500 ${Math.round(w * 0.045)}px sans-serif`;
+  const a = `Açık ${fmt(on)}`, b = `Kapalı ${fmt(off)}`;
+  const aw = g.measureText(a).width, bw = g.measureText(b).width, dot = w * 0.022, gap = w * 0.06;
+  const total = dot * 2 + 10 + aw + gap + dot * 2 + 10 + bw;
+  let x = cx - total / 2;
+  g.textAlign = 'left';
+  g.fillStyle = '#5b8cff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
+  x += dot * 2 + 10; g.fillStyle = '#c9cfdc'; g.fillText(a, x, ly);
+  x += aw + gap;
+  g.fillStyle = '#a9bcff'; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
+  x += dot * 2 + 10; g.fillStyle = '#c9cfdc'; g.fillText(b, x, ly);
+  screenTex.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- stage
+// Acoustic field: thin flowing lines low in the frame, brightest in the middle.
+const WAVE_LINES = 7, WAVE_PTS = 120;
+const waveGroup = new THREE.Group();
+waveGroup.position.set(0, -1.05, -1.8);
+waveGroup.rotation.x = -0.35;
+scene.add(waveGroup);
+const waves = [];
+for (let i = 0; i < WAVE_LINES; i++) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(WAVE_PTS * 3);
+  const col = new Float32Array(WAVE_PTS * 3);
+  for (let j = 0; j < WAVE_PTS; j++) {
+    const u = j / (WAVE_PTS - 1);
+    const fade = Math.pow(Math.sin(Math.PI * u), 1.6) * (1 - i / WAVE_LINES) * 0.9;
+    col[j * 3] = 0.16 * fade; col[j * 3 + 1] = 0.3 * fade; col[j * 3 + 2] = 0.75 * fade;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  waveGroup.add(line);
+  waves.push(line);
+}
+function updateWaves(t, energy) {
+  waves.forEach((line, i) => {
+    const pos = line.geometry.attributes.position;
+    for (let j = 0; j < WAVE_PTS; j++) {
+      const u = j / (WAVE_PTS - 1);
+      const x = (u - 0.5) * 7;
+      const y = Math.sin(u * 7.5 + t * 0.35 + i * 0.35) * 0.18 * energy +
+        Math.sin(u * 3.1 - t * 0.6) * 0.1 + i * 0.07;
+      const z = Math.cos(u * 4 + t * 0.25 + i * 0.2) * 0.25 - i * 0.12;
+      pos.setXYZ(j, x, y, z);
+    }
+    pos.needsUpdate = true;
+  });
+}
+
+// Floating particles, very subtle.
+const P = 90;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(P * 3), pSeed = new Float32Array(P);
+for (let i = 0; i < P; i++) {
+  pPos[i * 3] = (Math.random() - 0.5) * 6;
+  pPos[i * 3 + 1] = (Math.random() - 0.5) * 4;
+  pPos[i * 3 + 2] = -Math.random() * 3 + 0.5;
+  pSeed[i] = Math.random();
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({
+  color: 0x9db8ff, size: 0.018, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+// ---------------------------------------------------------------- motion
+const ease = (x) => 1 - Math.pow(1 - x, 4);           // easeOutQuart (position)
+const easeTurn = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // back stays in view, then turns
+const lerp = (a, b, t) => a + (b - a) * t;
+const DEG = Math.PI / 180;
+let smoothScroll = 0;
+const clock = new THREE.Clock();
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (state.paused) return;
+  const t = clock.getElapsedTime();
+  smoothScroll = lerp(smoothScroll, state.scroll, 0.12);
+  const p = smoothScroll;
+  if (p > 0.995) return; // scrolled off screen: nothing to draw
+
+  // Intro: from the back, lower and deeper, rising and turning to the front pose.
+  let k = 1;
+  if (!state.skipIntro) {
+    if (state.introStart === null) state.introStart = performance.now();
+    k = Math.min(1, (performance.now() - state.introStart) / 2800);
+  }
+  const ki = ease(k);
+  const kr = easeTurn(k);
+
+  const baseX = 0.52, baseY = 0.0;
+  phone.position.x = lerp(0.85, baseX, ki) - p * 0.25;
+  phone.position.y = lerp(-0.35, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
+  phone.position.z = lerp(-0.9, 0, ki) - p * 1.1;
+  phone.rotation.y = lerp(Math.PI + 0.45, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
+  phone.rotation.x = lerp(0.25, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
+  phone.rotation.z = lerp(-0.2, 0.05, kr) + p * 0.12;
+
+  // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
+  camera.position.x = Math.sin(t * 0.2) * 0.05 + p * 0.3;
+  camera.position.y = Math.cos(t * 0.17) * 0.04 - p * 0.15;
+  camera.lookAt(0.15 + p * 0.1, 0, 0);
+
+  updateWaves(t, 1 + p * 0.8);
+  waveGroup.position.y = -1.05 + p * 0.25;
+  const pp = pGeo.attributes.position;
+  for (let i = 0; i < P; i++) {
+    let y = pp.getY(i) + 0.0012 * (0.4 + pSeed[i]);
+    if (y > 2) y = -2;
+    pp.setY(i, y);
+  }
+  pp.needsUpdate = true;
+  pMat.opacity = 0.4 + Math.sin(t * 0.8) * 0.1;
+  rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
+
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // Keep the whole phone readable on narrow/tall stages too.
+  camera.fov = w / h < 0.85 ? 34 : 30;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+buildBack(state.data.family);
+drawScreen();
+frame();
+
+window.Showcase = {
+  setData(d) {
+    const familyChanged = d.family && d.family !== state.data.family;
+    const brandChanged = d.brand && d.brand !== state.data.brand;
+    Object.assign(state.data, d);
+    if (d.skipIntro) state.skipIntro = true;
+    if (familyChanged || brandChanged) buildBack(state.data.family);
+    drawScreen();
+  },
+  setScroll(p) { state.scroll = Math.max(0, Math.min(1, p)); },
+  setTilt(x, y) { state.tiltX = x; state.tiltY = y; },
+  pause(v) { state.paused = !!v; if (!v) clock.getDelta(); },
+  // Preview/testing hook: jump the intro to a given fraction (0..1).
+  seekIntro(f) { state.introStart = performance.now() - f * 2800; },
+};
+window.AndroidShowcase?.onReady?.();
