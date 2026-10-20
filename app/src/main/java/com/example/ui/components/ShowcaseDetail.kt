@@ -256,9 +256,33 @@ fun ShowcaseDetailOverlay(
                     if (state.phase == ShowcaseDetailState.Phase.Opening) scope.launch {
                         state.progress.animateTo(1f, tween(950, easing = Enter))
                         if (state.phase == ShowcaseDetailState.Phase.Opening) state.phase = ShowcaseDetailState.Phase.Open
+                        // The scene reports frames even where the WebView is never put on
+                        // screen; check the phone's area really shows something.
+                        val w = view3d.width
+                        val h = view3d.height
+                        val loc = IntArray(2).also { view3d.getLocationInWindow(it) }
+                        val rect = android.graphics.Rect(loc[0] + w * 30 / 100, loc[1] + h * 40 / 100, loc[0] + w * 70 / 100, loc[1] + h * 80 / 100)
+                        view3d.checkBlank(rect) { blank ->
+                            if (blank && state.phase == ShowcaseDetailState.Phase.Open) {
+                                android.widget.Toast.makeText(view3d.context, "3D: detail blank", android.widget.Toast.LENGTH_LONG).show()
+                                onFullAnalytics()
+                                view3d.cancelDetail()
+                                state.progress.let { scope.launch { it.snapTo(0f) } }
+                                state.cover = null
+                                state.hosted = false
+                                state.phase = ShowcaseDetailState.Phase.Closed
+                            }
+                        }
                     }
                 }
                 "closed" -> {
+                    if (view3d.cardBlank) {
+                        // The card shows the flat phone; nothing to hand the WebView back to.
+                        state.cover = null
+                        state.hosted = false
+                        state.phase = ShowcaseDetailState.Phase.Closed
+                        return@collect
+                    }
                     state.cover = activity?.let { copyWindow(it, state.cardRect) }
                     state.hosted = false
                     // If the card never reports its first frame, don't leave the copy up.

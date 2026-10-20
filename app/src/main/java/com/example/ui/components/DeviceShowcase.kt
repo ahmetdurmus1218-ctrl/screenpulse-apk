@@ -150,7 +150,9 @@ fun DeviceShowcase(
 
     // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
     // until the scene's first frame is up, then fades out.
-    val use3d = !view3d.webGlFailed
+    // The flat phone also stands in where the scene runs but is never drawn in the card
+    // (seen on vivo / Android 17: a WebView inside the scrolling list stays blank).
+    val use3d = !view3d.webGlFailed && !view3d.cardBlank
     val drawnAlpha by animateFloatAsState(
         targetValue = if (!use3d || !view3d.sceneVisible) 1f else 0f,
         animationSpec = tween(350),
@@ -551,6 +553,9 @@ private fun rememberDeviceTilt(): TiltState {
 class Showcase3DView(context: Context) : WebView(context) {
     var webGlFailed by mutableStateOf(false)
         private set
+    /** The scene runs but is not drawn inside the card (the detail view may still work). */
+    var cardBlank by mutableStateOf(false)
+        private set
     /** Why [webGlFailed] was set (diagnostics). */
     var failReason = ""
         private set
@@ -629,7 +634,7 @@ class Showcase3DView(context: Context) : WebView(context) {
      * window itself; if that area is one flat colour, show the drawn (non-WebGL) phone.
      */
     private fun checkActuallyVisible(attempt: Int) {
-        if (webGlFailed || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        if (webGlFailed || cardBlank || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         // Judge only once the scene has drawn its first frame: a slow first load (or the
         // view being in the detail layer) must not switch the 3D off for good.
         if (!sceneVisible || width > resources.displayMetrics.widthPixels * 0.98f && height > resources.displayMetrics.heightPixels * 0.8f) {
@@ -658,7 +663,7 @@ class Showcase3DView(context: Context) : WebView(context) {
             android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
                 if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) {
                     failReason = "blank (luma ${lastRange}, ${rect.width()}x${rect.height()} @${rect.left},${rect.top}, try $attempt)"
-                    webGlFailed = true
+                    cardBlank = true
                 }
                 bitmap.recycle()
             }, android.os.Handler(android.os.Looper.getMainLooper()))
@@ -668,6 +673,22 @@ class Showcase3DView(context: Context) : WebView(context) {
     }
 
     private var lastRange = -1
+
+    /** Copies [rect] of the window and calls [onResult] with true if it is one flat colour. */
+    fun checkBlank(rect: android.graphics.Rect, onResult: (Boolean) -> Unit) {
+        val activity = findActivity(context)
+        if (activity == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || rect.width() < 8 || rect.height() < 8) { onResult(false); return }
+        val bitmap = android.graphics.Bitmap.createBitmap((rect.width() / 8).coerceAtLeast(1), (rect.height() / 8).coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
+                onResult(result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap))
+                bitmap.recycle()
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        } catch (_: Throwable) {
+            bitmap.recycle()
+            onResult(false)
+        }
+    }
 
     private fun looksFlat(bitmap: android.graphics.Bitmap): Boolean {
         var min = 255
