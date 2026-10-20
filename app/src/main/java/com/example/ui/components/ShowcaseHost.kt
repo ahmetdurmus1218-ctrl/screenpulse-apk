@@ -4,9 +4,6 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -46,15 +43,17 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     var phase by mutableStateOf(Phase.Closed)
         private set
     val detailOpen: Boolean get() = phase != Phase.Closed
-    /** 0 = card, 1 = detail; the home screen sinks back with it. */
-    val progress = Animatable(0f)
+    /** 1 while the detail view is (being) shown; the home screen animates its sinking
+     *  back from this in composition (an animation needs Compose's frame clock: running
+     *  one from this class's scope crashed the app). */
+    var sunk by mutableStateOf(false)
+        private set
     /** Opens the Analytics page (set by the navigation). */
     var onMore: () -> Unit = {}
 
     private var card: Rect? = null       // window px, the whole showcase card
     private var visible: Rect? = null    // window px, the part of the card on screen
     private var lastPart = ""
-    private val easing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f) // the scene's easeTurn
 
     fun attach() {
         (view.parent as? ViewGroup)?.removeView(view)
@@ -138,25 +137,25 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         if (phase != Phase.Open && phase != Phase.Opening) return
         phase = Phase.Closing
         view.closeDetail()
-        scope.launch { progress.animateTo(0f, tween(800, easing = easing)) }
+        sunk = false
     }
 
     private fun onEvent(e: String) {
         when (e) {
-            "frame" -> if (phase == Phase.Opening) scope.launch {
-                progress.animateTo(1f, tween(950, easing = easing))
-                if (phase == Phase.Opening) phase = Phase.Open
+            "frame" -> if (phase == Phase.Opening) {
+                phase = Phase.Open
+                sunk = true
             }
             // The page's Close button already started flying back.
             "close" -> if (phase == Phase.Open || phase == Phase.Opening) {
                 phase = Phase.Closing
-                scope.launch { progress.animateTo(0f, tween(800, easing = easing)) }
+                sunk = false
             }
             // Back at the card's framing: shrink the view to the card again.
             "closed" -> {
                 view.interactive = false
                 phase = Phase.Closed
-                scope.launch { progress.snapTo(0f) }
+                sunk = false
                 layoutInCard()
             }
             "more" -> {
@@ -164,7 +163,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 view.cancelDetail()
                 view.interactive = false
                 phase = Phase.Closed
-                scope.launch { progress.snapTo(0f) }
+                sunk = false
                 layoutInCard()
             }
         }

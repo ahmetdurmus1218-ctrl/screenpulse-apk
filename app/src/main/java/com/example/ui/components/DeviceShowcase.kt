@@ -577,6 +577,17 @@ class Showcase3DView(context: Context) : WebView(context) {
         settings.javaScriptEnabled = true
         settings.allowContentAccess = false
         addJavascriptInterface(Bridge(), "AndroidShowcase")
+        // If the page's renderer dies (GPU driver trouble), the app must not die with it:
+        // drop the 3D view and let the flat phone stand in.
+        webViewClient = object : android.webkit.WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                failReason = "renderer gone"
+                webGlFailed = true
+                interactive = false
+                (parent as? android.view.ViewGroup)?.removeView(this@Showcase3DView)
+                return true
+            }
+        }
         loadUrl("file:///android_asset/showcase/index.html")
     }
 

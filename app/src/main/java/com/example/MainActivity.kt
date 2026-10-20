@@ -311,9 +311,14 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             // while the 3D view is out in the detail layer: inside a graphics layer (like
             // under a clip) the WebView is never drawn on some phones (seen on vivo), and
             // the app then falls back to the flat phone.
+            val sink by animateFloatAsState(
+                targetValue = if (host?.sunk == true) 1f else 0f,
+                animationSpec = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.CubicBezierEasing(0.65f, 0f, 0.35f, 1f)),
+                label = "sink"
+            )
             Box(modifier = Modifier.padding(innerPadding).then(
-                if (host?.detailOpen == true) Modifier.graphicsLayer {
-                    val p = host.progress.value
+                if (host?.detailOpen == true || sink > 0f) Modifier.graphicsLayer {
+                    val p = sink
                     val s = 1f - 0.06f * p
                     scaleX = s
                     scaleY = s
