@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +60,8 @@ import com.example.ui.theme.PulsePeriwinkle
 import com.example.ui.theme.PulseViolet
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
+import com.example.data.model.DeviceIdentity
+import com.example.ui.components.DeviceShowcase
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -239,18 +242,47 @@ fun DashboardContent(
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
+    val context = LocalContext.current
+    val identity by produceState(initialValue = remember { DeviceIdentity.quick() }) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
+    }
+    // How far the showcase has scrolled off the top (0 → 1), read by its animation layers.
+    val listState = rememberLazyListState()
+    val showcaseProgress: () -> Float = {
+        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "showcase" }
+        when {
+            item != null && item.size > 0 -> (-item.offset.toFloat() / item.size).coerceIn(0f, 1f)
+            listState.firstVisibleItemIndex > 2 -> 1f
+            else -> 0f
+        }
+    }
+
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { it / 10 }
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
         ) {
             item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh) }
             item { WidgetDiagnosticBanner() }
-            item { HeroRingCard(state) }
+            // The person's own phone with the "since last charge" ring on its screen
+            // (replaces the old ring card; battery % and time since charge moved in too).
+            item(key = "showcase") {
+                DeviceShowcase(
+                    identity = identity,
+                    batteryPct = state.batteryInfo.percentage,
+                    sinceChargeMs = state.timeSinceLastChargeMs,
+                    health = state.batteryInfo.health,
+                    temperatureC = state.batteryInfo.temperature,
+                    screenOnMs = state.screenOnTimeMs,
+                    screenOffMs = state.screenOffTimeMs,
+                    scrollProgress = showcaseProgress
+                )
+            }
             item { TwoStatCardsRow(state) }
             if (state.appUsageList.isNotEmpty()) {
                 item { MostUsedAppsCard(state, onNavigateToApps) }
@@ -348,122 +380,6 @@ private fun DashboardHeader(
 @Composable
 private fun RoundIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
     PulseIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick)
-}
-
-@Composable
-private fun HeroRingCard(state: MainUiState.Success) {
-    val heroShape = RoundedCornerShape(32.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(heroShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            )
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), heroShape)
-    ) {
-        // Ambient glow behind the ring
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 24.dp)
-                .size(240.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(PulseBlue.copy(alpha = 0.22f), Color.Transparent)
-                    )
-                )
-        )
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(22.dp))
-
-            StatusChip(
-                text = "Son Şarjdan Beri",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                icon = Icons.Outlined.Bolt
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Box(contentAlignment = Alignment.TopCenter) {
-                ScreenOnOffRing(
-                    screenOnMs = state.screenOnTimeMs,
-                    screenOffMs = state.screenOffTimeMs,
-                    modifier = Modifier.size(184.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                LegendDot(color = PulseBlue, label = "Ekran açık")
-                LegendDot(color = PulsePeriwinkle.copy(alpha = 0.7f), label = "Ekran kapalı")
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                HeroStat(
-                    value = "${state.batteryInfo.percentage}%",
-                    label = "Pil Seviyesi",
-                    icon = Icons.Outlined.BatteryStd,
-                    accent = PulseGreen,
-                    modifier = Modifier.weight(1f)
-                )
-                HeroStat(
-                    value = formatTime(state.timeSinceLastChargeMs),
-                    label = "Şarjdan Beri",
-                    icon = Icons.Outlined.Schedule,
-                    accent = PulseAmber,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroStat(
-    value: String,
-    label: String,
-    icon: ImageVector,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconTile(icon = icon, tint = accent, size = 34.dp, iconSize = 17.dp, corner = 11.dp)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-        }
-    }
 }
 
 @Composable
