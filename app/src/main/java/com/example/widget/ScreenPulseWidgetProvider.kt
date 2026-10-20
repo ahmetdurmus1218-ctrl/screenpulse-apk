@@ -198,7 +198,7 @@ open class ScreenPulseWidgetProvider(
             val phone = loadPhoneImage(context, heightDp)
             views.setImageViewBitmap(
                 R.id.widget_visual,
-                phone ?: drawSunRing(context, (heightDp * 0.75f).toInt(), screenOnMs, screenOffMs, sot, isDark)
+                phone ?: phoneShapedRing(drawSunRing(context, (heightDp * 0.5f).toInt(), screenOnMs, screenOffMs, sot, isDark))
             )
         }
 
@@ -244,6 +244,9 @@ open class ScreenPulseWidgetProvider(
                 views.setTextViewText(R.id.widget_sot, sot)
                 views.setTextViewText(R.id.widget_since, since)
                 views.setTextViewText(R.id.widget_metric, "${metric.shortLabel}\n${metric.value}")
+                // One column wide: "3 godz. 25 min" has to shrink to fit.
+                fitTextSize(context, views, R.id.widget_sot, sot, maxSp = 14f, widthDp = 60f)
+                fitTextSize(context, views, R.id.widget_since, since, maxSp = 14f, widthDp = 60f)
             }
             R.layout.widget_4x1 -> {
                 waves(24)
@@ -311,6 +314,28 @@ open class ScreenPulseWidgetProvider(
 
     /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
      *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. */
+    /** Puts a square ring on a phone-proportioned transparent canvas, so the stand-in takes
+     *  the phone image's place without growing over the widget's text. */
+    private fun phoneShapedRing(ring: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(ring.width, (ring.width / 0.5f).toInt(), Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(ring, 0f, (out.height - ring.height) / 2f, null)
+        return out
+    }
+
+    /** Largest text size (up to [maxSp]) at which [text] fits in [widthDp], bold. */
+    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f) {
+        val metrics = context.resources.displayMetrics
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
+        val width = widthDp * metrics.density
+        var sp = maxSp
+        while (sp > minSp) {
+            paint.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            if (paint.measureText(text) <= width) break
+            sp -= 0.5f
+        }
+        views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+    }
+
     private fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true): Bitmap {
         val density = context.resources.displayMetrics.density.coerceAtMost(3f)
         val size = (sizeDp * density).toInt().coerceAtLeast(16)
