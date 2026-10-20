@@ -14,59 +14,37 @@ Calculating task graph as no cached configuration is available for tasks: assemb
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
 
 > Task :app:processDebugGoogleServices
 File google-services.json is missing.
 The Google Services Plugin cannot function without it.
 Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/Debug/google-services.json, /home/runner/work/screenpulse-apk/screenpulse-apk/app/google-services.json
 
-> Task :app:generateDebugBuildConfig
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugAssets
 > Task :app:processDebugNavigationResources
-> Task :app:checkDebugDuplicateClasses
+> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
 > Task :app:parseDebugLocalResources
-> Task :app:mergeDebugAssets
 > Task :app:generateDebugRFile
-> Task :app:compressDebugAssets
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugDuplicateClasses
+> Task :app:compileDebugNavigationResources
 > Task :app:kspDebugKotlin
-
-Exception in thread "AWT-EventQueue-0" java.lang.NullPointerException: Cannot invoke "ksp.com.intellij.openapi.application.Application.getService(java.lang.Class)" because the return value of "ksp.com.intellij.openapi.application.ApplicationManager.getApplication()" is null
-	at ksp.com.intellij.openapi.fileEditor.FileDocumentManager.getInstance(FileDocumentManager.java:35)
-	at ksp.com.intellij.openapi.fileTypes.BinaryFileTypeDecompilers.lambda$notifyDecompilerSetChange$1(BinaryFileTypeDecompilers.java:29)
-	at java.desktop/java.awt.event.InvocationEvent.dispatch(InvocationEvent.java:318)
-	at java.desktop/java.awt.EventQueue.dispatchEventImpl(EventQueue.java:773)
-	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:720)
-	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:714)
-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
-	at java.base/java.security.ProtectionDomain$JavaSecurityAccessImpl.doIntersectionPrivilege(ProtectionDomain.java:87)
-	at java.desktop/java.awt.EventQueue.dispatchEvent(EventQueue.java:742)
-	at java.desktop/java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:203)
-	at java.desktop/java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:124)
-	at java.desktop/java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:113)
-	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:109)
-	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
-	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:90)
-
+> Task :app:checkDebugAarMetadata
 > Task :app:mergeExtDexDebug
 > Task :app:mergeLibDexDebug
-> Task :app:checkDebugAarMetadata
-> Task :app:mapDebugSourceSetPaths
-> Task :app:compileDebugKotlin
-> Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
-> Task :app:mergeExtDexDebug
-> Task :app:compileDebugKotlin
-> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugResources
 > Task :app:mergeDebugJniLibFolders
-> Task :app:mergeDebugNativeLibs
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugNativeLibs
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
@@ -74,11 +52,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeDebugResources
 > Task :app:processDebugResources
-
 > Task :app:compileDebugKotlin
-w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/MainActivity.kt:64:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/MainActivity.kt:61:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
 - To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
 - To keep applying to the value parameter only, use the '@param:' annotation target.
 
@@ -91,7 +67,7 @@ w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/co
 w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/notification/MediaNotificationListenerService.kt:75:32 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
 w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/notification/MediaNotificationListenerService.kt:178:28 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
 w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ui/screens/AnalyticsChartsScreen.kt:424:58 'val Icons.Filled.TrendingUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.TrendingUp.
-w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ui/screens/DashboardScreen.kt:227:45 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ui/screens/DashboardScreen.kt:225:45 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
 w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/widget/ScreenPulseWidgetProvider.kt:26:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
 - To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
 - To keep applying to the value parameter only, use the '@param:' annotation target.
@@ -106,8 +82,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792519203239.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792520234163.json
 
-BUILD SUCCESSFUL in 4m 15s
+BUILD SUCCESSFUL in 4m 3s
 39 actionable tasks: 39 executed
 Configuration cache entry stored.
