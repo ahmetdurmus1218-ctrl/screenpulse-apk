@@ -9,12 +9,13 @@ Calculating task graph as no cached configuration is available for tasks: testDe
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
-ShowcaseDetailTest > opensAndCloses FAILED
-    java.lang.AssertionError: not reached in 2 s of frames: opening; phase=Closed hosted=false
-        at com.example.ShowcaseDetailTest.step(ShowcaseDetailTest.kt:84)
-        at com.example.ShowcaseDetailTest.opensAndCloses(ShowcaseDetailTest.kt:61)
+ShowcaseDetailTest > opensAndClosesWhenTheSceneDraws FAILED
+    androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+        at com.example.ShowcaseDetailTest.opensAndClosesWhenTheSceneDraws(ShowcaseDetailTest.kt:90)
 > Task :app:testDebugUnitTest FAILED
 > Task :app:finalizeTestRoborazziDebug SKIPPED
 Execution failed for task ':app:testDebugUnitTest'.
 > There were failing tests. See the report at: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/build/reports/tests/testDebugUnitTest/index.html
-BUILD FAILED in 38s
+BUILD FAILED in 52s
