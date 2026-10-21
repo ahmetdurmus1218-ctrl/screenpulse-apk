@@ -96,7 +96,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private fun showCardFrame() {
         awaitingCardFrame = false
         view.animate().cancel()
-        view.animate().alpha(1f).setDuration(if (routeShown) 160 else 0).start()
+        view.animate().alpha(1f).setDuration(if (routeShown) 280 else 0).start()
     }
 
     /** The home screen is gone (another page): nothing to show. */

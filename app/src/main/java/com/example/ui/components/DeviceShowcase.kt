@@ -150,13 +150,24 @@ fun DeviceShowcase(
     var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     DisposableEffect(host) { onDispose { host?.hideCard() } }
 
-    // Real 3D (three.js / WebGL) unless the device can't run it; the drawn phone is shown
-    // until the scene's first frame is up, then fades out.
-    // The flat phone also stands in where the scene runs but is never drawn in the card
-    // (seen on vivo / Android 17: a WebView inside the scrolling list stays blank).
+    // Real 3D (three.js / WebGL) unless the device can't run it. The drawn phone stands in
+    // only where the 3D one can't show: it isn't the same size or angle, so showing it
+    // while the scene starts made the phone jump when the 3D one took over. Meanwhile the
+    // card shows no phone and the 3D one fades in. It also stands in where the scene runs
+    // but is never drawn in the card (seen on vivo / Android 17 inside Compose).
     val use3d = !view3d.webGlFailed && !view3d.cardBlank
+    var waitedFor3d by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(STANDIN_AFTER_MS)
+        waitedFor3d = true
+    }
     val drawnAlpha by animateFloatAsState(
-        targetValue = if (!use3d || !view3d.sceneVisible) 1f else 0f,
+        targetValue = when {
+            !use3d -> 1f
+            view3d.sceneVisible -> 0f
+            waitedFor3d -> 1f
+            else -> 0f
+        },
         animationSpec = tween(350),
         label = "drawnPhone"
     )
@@ -339,6 +350,8 @@ private const val LIGHT_FINISH = "white"
 private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
+/** How long the card waits for the 3D phone before showing the drawn one instead. */
+private const val STANDIN_AFTER_MS = 2500L
 
 @Composable
 private fun formatShowcaseTime(ms: Long): String = Fmt.duration(LocalContext.current, ms)
