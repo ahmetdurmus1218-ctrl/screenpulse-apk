@@ -25,7 +25,23 @@ const state = {
 // moved full screen by the app, the phone leaves the card's frame where it was, grows and
 // turns into a big detail pose while the stage expands to the whole screen. See
 // ShowcaseDetail.kt for the app side.
-const DETAIL_OPEN_MS = 950, DETAIL_CLOSE_MS = 800, ITEM_TURN_MS = 760;
+const DETAIL_OPEN_MS = 720, DETAIL_CLOSE_MS = 600, ITEM_TURN_MS = 620;
+// CSS-style cubic-bezier easing (x1, y1, x2, y2), solved for y at time x.
+function cubicBezier(x1, y1, x2, y2) {
+  const bx = (t) => 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t;
+  const by = (t) => 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (bx(t) < x) lo = t; else hi = t; }
+    return by(t);
+  };
+}
+// Material's "emphasized": a quick start that settles long and softly (no slow wind-up,
+// no slam at the end), for flying in and back; "standard" for the turns.
+const easeFly = cubicBezier(0.2, 0, 0, 1);
+const easeSwing = cubicBezier(0.4, 0, 0.2, 1);
 const detail = {
   on: false, waiting: false, closing: false, start: 0, k: 0,
   rect: { x: 0, y: 0, w: 1, h: 1 }, vw: 1, vh: 1,
@@ -480,9 +496,8 @@ function screenBase(g, w, h, colour) {
   g.fillStyle = glow; g.fillRect(0, 0, w, h);
   g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
 }
-function drawItem(it) {
-  if (!it || it.kind === 'ring') { drawScreen(); return; }
-  const c = screenCanvas, g = c.getContext('2d');
+function drawItem(it, c) {
+  const g = c.getContext('2d');
   const w = c.width, h = c.height, L = lightScreen;
   const main = L ? '#0e1220' : '#f1f4fa', dim = L ? '#5d6577' : '#aab3c8';
   screenBase(g, w, h, it.color);
@@ -521,8 +536,30 @@ function drawItem(it) {
     });
     g.textAlign = 'center';
   }
-  screenTex.needsUpdate = true;
 }
+// The detail items' screens, drawn and uploaded when the view opens: drawing one and
+// uploading it in the middle of a turn cost a dropped frame right there. The ring item
+// uses the live screen texture.
+const itemTex = [];
+function prepareItems() {
+  detail.items.forEach((it, k) => {
+    const sc = it && it.screen;
+    if (!sc || sc.kind === 'ring') { itemTex[k] = screenTex; return; }
+    let t = itemTex[k];
+    if (!t || t === screenTex) {
+      const c = document.createElement('canvas');
+      c.width = screenCanvas.width; c.height = screenCanvas.height;
+      t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      itemTex[k] = t;
+    }
+    drawItem(sc, t.image);
+    t.needsUpdate = true;
+    try { renderer.initTexture(t); } catch (e) {}
+  });
+}
+function showItem(k) { screen.material.map = itemTex[k] || screenTex; }
 
 // ---------------------------------------------------------------- stage
 // Acoustic field: thin flowing lines low in the frame, brightest in the middle.
@@ -735,18 +772,19 @@ function detailFrame(t) {
     k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
   }
   detail.k = k;
-  const e = detail.closing ? easeTurn(k) : easeTurn(k);
+  // Closing runs the same curve from the other end, so it also starts quickly and lands softly.
+  const e = detail.closing || detail.parked ? 1 - easeFly(1 - k) : easeFly(k);
   // Item turn: the same phone swings to another angle; its screen changes while it is
   // turned furthest, so the swap is hidden in the motion.
   const tk = Math.min(1, (now - detail.turnStart) / ITEM_TURN_MS);
-  const pf = detail.poseFrom || ITEM_POSE[0], pt = detail.poseTo || ITEM_POSE[0], te = easeTurn(tk);
+  const pf = detail.poseFrom || ITEM_POSE[0], pt = detail.poseTo || ITEM_POSE[0], te = easeSwing(tk);
   const frontToFront = Math.abs(pf.ry) < 1.5 && Math.abs(pt.ry) < 1.5 && pf.rx > -0.5 && pt.rx > -0.5;
   detail.pose = {
     rx: lerp(pf.rx, pt.rx, te), dy: lerp(pf.dy, pt.dy, te), dz: lerp(pf.dz, pt.dz, te),
     // front to front: an extra swing hides the screen change
     ry: lerp(pf.ry, pt.ry, te) + (frontToFront ? Math.sin(Math.PI * tk) * 0.45 * Math.sign(pt.ry - pf.ry || 1) : 0),
   };
-  if (!detail.swapped && tk > 0.45) { detail.swapped = true; drawItem(detail.items[detail.item]?.screen); }
+  if (!detail.swapped && tk > 0.45) { detail.swapped = true; showItem(detail.item); }
   // The back's battery and the charging port's glow show with their items.
   backBattery.material.opacity = lerp(backBattery.material.opacity, detail.item === 1 && !detail.closing ? 1 : 0, 0.08);
   const glowTo = detail.item === 2 && !detail.closing ? 1 : 0;
@@ -795,6 +833,7 @@ function endDetail() {
   stageEl.removeAttribute('style');
   uiEl.style.opacity = 0; uiEl.style.pointerEvents = 'none';
   backBattery.material.opacity = 0; portGlow.material.opacity = 0; portLight.intensity = 0;
+  showItem(-1);
   document.body.classList.remove('detail');
   rim.color.set(0x5b8cff);
   applyCardCamera();
@@ -959,6 +998,7 @@ window.Showcase = {
     detail.items = items || [];
     detail.item = 0; detail.pose = poseCopy(ITEM_POSE[0]); detail.poseFrom = detail.poseTo = poseCopy(ITEM_POSE[0]); detail.turnStart = 0; detail.swapped = true;
     drawBackBattery(detail.items[1]?.screen);
+    prepareItems(); showItem(0);
     detail.closing = false; detail.parked = false; detail.waiting = true; detail.askedAt = performance.now();
     buildUi(ui || {});
     if (Math.abs(window.innerWidth - vw) < 3 && Math.abs(window.innerHeight - vh) < 3) beginDetail();

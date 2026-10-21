@@ -87,16 +87,25 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             layoutInCard()
             // Resized meanwhile (back from Analytics, left from the detail view): it fades
             // in on its first frame at the card's size instead.
-            if (!awaitingCardFrame) view.animate().alpha(1f).setDuration(320).start()
+            if (!awaitingCardFrame) view.animate().alpha(1f).setStartDelay(70).setDuration(220).start() // with the page (MainActivity)
         }
     }
 
     private var awaitingCardFrame = false
+    /** Back from the detail view: the phone is already in place, show it at once (a fade
+     *  there blinked it out of the card). */
+    private var instantCardFrame = false
 
     private fun showCardFrame() {
         awaitingCardFrame = false
         view.animate().cancel()
-        view.animate().alpha(1f).setDuration(if (routeShown) 280 else 0).start()
+        view.animate().setStartDelay(0)
+        if (instantCardFrame || !routeShown) {
+            instantCardFrame = false
+            view.alpha = 1f
+        } else {
+            view.animate().alpha(1f).setDuration(280).start()
+        }
     }
 
     /** The home screen is gone (another page): nothing to show. */
@@ -202,6 +211,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 view.alpha = 0f
                 phase = Phase.Closed
                 sunk = false
+                instantCardFrame = true
                 layoutInCard() // shown again on its first frame at the card's size
             }
             "more" -> {

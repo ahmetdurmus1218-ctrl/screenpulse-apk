@@ -337,7 +337,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             // the app then falls back to the flat phone.
             val sink by animateFloatAsState(
                 targetValue = if (host?.sunk == true) 1f else 0f,
-                animationSpec = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.CubicBezierEasing(0.65f, 0f, 0.35f, 1f)),
+                animationSpec = androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)), // same curve and length as the phone's flight (scene.js)
                 label = "sink"
             )
             Box(modifier = Modifier.padding(innerPadding).then(
@@ -352,8 +352,11 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             NavHost(
                 navController = navController,
                 startDestination = ScreenRoute.DASHBOARD.route,
-                enterTransition = { fadeIn() },
-                exitTransition = { fadeOut() }
+                // Fade through: the old page leaves quickly and the new one fades in just after,
+                // instead of the two cross-fading over each other. No zoom: the 3D phone is a
+                // separate view over the home page and wouldn't follow it.
+                enterTransition = { fadeIn(androidx.compose.animation.core.tween(220, delayMillis = 70)) },
+                exitTransition = { fadeOut(androidx.compose.animation.core.tween(90)) }
             ) {
                 composable(ScreenRoute.DASHBOARD.route) {
                     DashboardScreen(
