@@ -29,10 +29,22 @@ const DETAIL_OPEN_MS = 950, DETAIL_CLOSE_MS = 800, ITEM_TURN_MS = 760;
 const detail = {
   on: false, waiting: false, closing: false, start: 0, k: 0,
   rect: { x: 0, y: 0, w: 1, h: 1 }, vw: 1, vh: 1,
-  items: [], item: 0, yaw: 0, yawFrom: 0, yawTo: 0, turnStart: 0, swapped: true,
+  items: [], item: 0, turnStart: 0, swapped: true, pose: null, poseFrom: null, poseTo: null,
   cardPose: null, frameSent: false,
 };
-const ITEM_YAW = [-0.2, 0.26, -0.34, 0.14];
+// Where the phone turns for each detail item: rx/ry its rotation, dy/dz a shift.
+const ITEM_POSE = [
+  { rx: 0.04, ry: -0.2, dy: 0, dz: 0 },              // screen: the front, its ring
+  { rx: 0.06, ry: Math.PI - 0.32, dy: 0, dz: 0 },     // battery: the back, a battery on the glass
+  { rx: -1.22, ry: 0.34, dy: 0.5, dz: 0.3 },          // cycles: the bottom edge, its charging port
+  { rx: 0.04, ry: 0.16, dy: 0, dz: 0 },               // apps: the front again, the app list
+];
+const poseCopy = (q) => ({ rx: q.rx, ry: q.ry, dy: q.dy, dz: q.dz });
+function startTurn(k) {
+  detail.poseFrom = poseCopy(detail.pose || ITEM_POSE[0]);
+  detail.poseTo = poseCopy(ITEM_POSE[k] || ITEM_POSE[0]);
+  detail.turnStart = performance.now();
+}
 const canvas = document.getElementById('c');
 let renderer;
 try {
@@ -146,6 +158,77 @@ function remapUV(geo, w, h) {
     uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
   }
   uv.needsUpdate = true;
+}
+
+// Bottom edge: USB-C port and speaker holes (shown in the detail view's "cycles" item),
+// with an amber glow that lights up there.
+const portMat = new THREE.MeshStandardMaterial({ color: 0x07090e, metalness: 0.3, roughness: 0.6 });
+{
+  const port = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 4, 16), portMat);
+  port.rotation.z = Math.PI / 2;
+  port.position.set(0, -H / 2 + 0.0105, 0);
+  phone.add(port);
+  for (let i = 0; i < 5; i++) {
+    for (const side of [-1, 1]) {
+      const hole = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 12, 8), portMat);
+      hole.position.set(side * (0.17 + i * 0.03), -H / 2 + 0.006, 0);
+      phone.add(hole);
+    }
+  }
+}
+function glowTexture(rgb) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.35, `rgba(${rgb},0.45)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const portGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('255,181,71'), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+portGlow.position.set(0, -H / 2 - 0.03, 0);
+portGlow.scale.set(0.42, 0.42, 1);
+phone.add(portGlow);
+const portLight = new THREE.PointLight(0xffb547, 0, 1.2, 2);
+portLight.position.set(0, -H / 2 - 0.12, 0.08);
+phone.add(portLight);
+
+// A battery drawn on the back glass (the detail view's "battery" item).
+const backCanvas = document.createElement('canvas');
+backCanvas.width = 420; backCanvas.height = 700;
+const backTex = new THREE.CanvasTexture(backCanvas);
+backTex.colorSpace = THREE.SRGBColorSpace;
+const backBattery = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.46, 0.766),
+  new THREE.MeshBasicMaterial({ map: backTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
+);
+backBattery.rotation.y = Math.PI;
+backBattery.position.set(0, -0.08, -(D / 2 + BEVEL + 0.006)); // between the camera and the wordmark
+phone.add(backBattery);
+function drawBackBattery(it) {
+  const g = backCanvas.getContext('2d'), w = backCanvas.width, h = backCanvas.height;
+  g.clearRect(0, 0, w, h);
+  if (!it) { backTex.needsUpdate = true; return; }
+  const col = it.color || '#37d98b', f = Math.max(0.03, Math.min(1, it.frac || 0));
+  const bx = w * 0.27, by = h * 0.1, bw = w * 0.46, bh = h * 0.6, r = 34;
+  const rr = (x, y, ww, hh, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, ww, hh, rad) : g.rect(x, y, ww, hh); };
+  // cap and body outline
+  g.fillStyle = 'rgba(220,228,245,0.55)'; rr(w / 2 - bw * 0.18, by - 26, bw * 0.36, 30, 10); g.fill();
+  g.lineWidth = 10; g.strokeStyle = 'rgba(220,228,245,0.7)'; rr(bx, by, bw, bh, r); g.stroke();
+  // fill, glowing
+  const inner = 20, fh = (bh - inner * 2) * f;
+  g.save(); g.shadowColor = col; g.shadowBlur = 40;
+  const gr = g.createLinearGradient(0, by + bh, 0, by + bh - fh);
+  gr.addColorStop(0, col); gr.addColorStop(1, col + 'cc');
+  g.fillStyle = gr; rr(bx + inner, by + bh - inner - fh, bw - inner * 2, fh, 16); g.fill(); g.restore();
+  // value and lines
+  g.textAlign = 'center'; g.fillStyle = '#f1f4fa';
+  fitFont(g, it.value || '', 800, 96, w * 0.9); g.fillText(it.value || '', w / 2, by + bh + 110);
+  (it.lines || []).slice(0, 2).forEach((line, i) => {
+    g.fillStyle = i === 0 ? 'rgba(241,244,250,0.85)' : 'rgba(170,179,200,0.85)';
+    fitFont(g, line, 600, 34, w * 0.92); g.fillText(line, w / 2, by + bh + 170 + i * 46);
+  });
+  backTex.needsUpdate = true;
 }
 
 // Back: frosted glass panel + brand-family camera layout.
@@ -611,15 +694,27 @@ function detailFrame(t) {
   // Item turn: the same phone swings to another angle; its screen changes while it is
   // turned furthest, so the swap is hidden in the motion.
   const tk = Math.min(1, (now - detail.turnStart) / ITEM_TURN_MS);
-  detail.yaw = lerp(detail.yawFrom, detail.yawTo, easeTurn(tk)) + Math.sin(Math.PI * tk) * 0.45 * Math.sign(detail.yawTo - detail.yawFrom || 1);
+  const pf = detail.poseFrom || ITEM_POSE[0], pt = detail.poseTo || ITEM_POSE[0], te = easeTurn(tk);
+  const frontToFront = Math.abs(pf.ry) < 1.5 && Math.abs(pt.ry) < 1.5 && pf.rx > -0.5 && pt.rx > -0.5;
+  detail.pose = {
+    rx: lerp(pf.rx, pt.rx, te), dy: lerp(pf.dy, pt.dy, te), dz: lerp(pf.dz, pt.dz, te),
+    // front to front: an extra swing hides the screen change
+    ry: lerp(pf.ry, pt.ry, te) + (frontToFront ? Math.sin(Math.PI * tk) * 0.45 * Math.sign(pt.ry - pf.ry || 1) : 0),
+  };
   if (!detail.swapped && tk > 0.45) { detail.swapped = true; drawItem(detail.items[detail.item]?.screen); }
+  // The back's battery and the charging port's glow show with their items.
+  backBattery.material.opacity = lerp(backBattery.material.opacity, detail.item === 1 && !detail.closing ? 1 : 0, 0.08);
+  const glowTo = detail.item === 2 && !detail.closing ? 1 : 0;
+  portGlow.material.opacity = lerp(portGlow.material.opacity, glowTo * (0.75 + Math.sin(t * 3) * 0.2), 0.08);
+  portLight.intensity = lerp(portLight.intensity, glowTo * 1.6, 0.08);
   const narrow = detail.vw / detail.vh < 0.8;
   const target = narrow ? { x: -0.1, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
   phone.position.x = lerp(phone.position.x, target.x, e);
-  phone.position.y = lerp(phone.position.y, target.y + Math.sin(t * 1.1) * 0.02, e);
-  phone.position.z = lerp(phone.position.z, target.z, e);
-  phone.rotation.x = lerp(phone.rotation.x, 0.04, e);
-  phone.rotation.y = lerp(phone.rotation.y, detail.yaw + Math.sin(t * 0.5) * 0.025, e);
+  const pose = detail.pose || ITEM_POSE[0];
+  phone.position.y = lerp(phone.position.y, target.y + pose.dy + Math.sin(t * 1.1) * 0.02, e);
+  phone.position.z = lerp(phone.position.z, target.z + pose.dz, e);
+  phone.rotation.x = lerp(phone.rotation.x, pose.rx, e);
+  phone.rotation.y = lerp(phone.rotation.y, pose.ry + Math.sin(t * 0.5) * 0.025, e);
   phone.rotation.z = lerp(phone.rotation.z, 0, e);
   // A little lift on the way, so it travels through space instead of sliding.
   phone.position.z += Math.sin(Math.PI * e) * 0.35;
@@ -653,6 +748,7 @@ function endDetail() {
   detail.on = false; detail.parked = false; detail.closing = false; detail.k = 0;
   stageEl.removeAttribute('style');
   uiEl.style.opacity = 0; uiEl.style.pointerEvents = 'none';
+  backBattery.material.opacity = 0; portGlow.material.opacity = 0; portLight.intensity = 0;
   document.body.classList.remove('detail');
   rim.color.set(0x5b8cff);
   applyCardCamera();
@@ -789,15 +885,15 @@ window.Showcase = {
   openDetail(rect, vw, vh, items, ui) {
     detail.rect = rect; detail.vw = vw; detail.vh = vh;
     detail.items = items || [];
-    detail.item = 0; detail.yawFrom = detail.yawTo = ITEM_YAW[0]; detail.turnStart = 0; detail.swapped = true;
+    detail.item = 0; detail.pose = poseCopy(ITEM_POSE[0]); detail.poseFrom = detail.poseTo = poseCopy(ITEM_POSE[0]); detail.turnStart = 0; detail.swapped = true;
+    drawBackBattery(detail.items[1]?.screen);
     detail.closing = false; detail.parked = false; detail.waiting = true; detail.askedAt = performance.now();
     buildUi(ui || {});
     if (Math.abs(window.innerWidth - vw) < 3 && Math.abs(window.innerHeight - vh) < 3) beginDetail();
   },
   selectItem(k) {
     if (!detail.on || detail.closing || k === detail.item) return;
-    detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[k] ?? 0;
-    detail.turnStart = performance.now(); detail.item = k; detail.swapped = false;
+    startTurn(k); detail.item = k; detail.swapped = false;
     renderUi();
   },
   setCardPart(cw, ch, ox) {
@@ -819,7 +915,7 @@ window.Showcase = {
   closeDetail() {
     if (!detail.on || detail.closing || detail.parked) return;
     detail.closing = true; detail.start = performance.now() - (1 - detail.k) * DETAIL_CLOSE_MS;
-    if (detail.item !== 0) { detail.yawFrom = detail.yaw; detail.yawTo = ITEM_YAW[0]; detail.turnStart = performance.now(); detail.item = 0; detail.swapped = false; }
+    if (detail.item !== 0) { startTurn(0); detail.item = 0; detail.swapped = false; }
     rim.color.set(0x5b8cff);
   },
   // Preview/testing hook: jump the intro to a given fraction (0..1).

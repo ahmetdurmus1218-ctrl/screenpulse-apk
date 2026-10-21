@@ -272,6 +272,9 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                                         interactionSource = interactionSource,
                                         indication = null
                                     ) {
+                                        // From Analytics (opened from the phone, above the home screen in the
+                                        // back stack) Summary goes back down to the home screen.
+                                        if (screen == ScreenRoute.DASHBOARD && navController.popBackStack(ScreenRoute.DASHBOARD.route, false)) return@clickable
                                         navController.navigate(screen.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true

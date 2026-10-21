@@ -126,11 +126,16 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             container.width / d, container.height / d, items, ui
         )
         view.interactive = true
+        // Hidden while the view grows to full screen: until the page has drawn at the new
+        // size, it shows its old (card-part) frame stretched. The scene's first detail
+        // frame shows it again.
+        view.alpha = 0f
         view.clipBounds = null
         view.translationX = 0f
         view.translationY = 0f
         view.visibility = View.VISIBLE
         view.layoutParams = view.layoutParams.apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = ViewGroup.LayoutParams.MATCH_PARENT }
+        view.postDelayed({ if (phase != Phase.Closed) view.alpha = 1f }, 900) // if the first frame is late
     }
 
     /** Back / the page's Close: fly back into the card. */
@@ -144,23 +149,30 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private fun onEvent(e: String) {
         when (e) {
             "frame" -> if (phase == Phase.Opening) {
+                view.alpha = 1f
                 phase = Phase.Open
                 sunk = true
             }
+            // First frame back at the card's size.
+            "card" -> view.alpha = 1f
             // The page's Close button already started flying back.
             "close" -> if (phase == Phase.Open || phase == Phase.Opening) {
                 phase = Phase.Closing
                 sunk = false
             }
-            // Back at the card's framing: shrink the view to the card again.
+            // Back at the card's framing: shrink the view to the card again, hidden until the
+            // page has drawn at that size (it briefly showed the full-screen frame squeezed).
             "closed" -> {
                 view.interactive = false
+                view.alpha = 0f
                 phase = Phase.Closed
                 sunk = false
                 layoutInCard()
+                view.postDelayed({ view.alpha = 1f }, 600) // if the card frame never comes
             }
             "more" -> {
                 onMore()
+                view.alpha = 1f
                 view.cancelDetail()
                 view.interactive = false
                 phase = Phase.Closed
