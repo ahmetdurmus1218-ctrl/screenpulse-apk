@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -67,6 +67,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -189,6 +191,7 @@ fun ChartDetailHost(
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
     ) {
         val density = LocalDensity.current
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val full = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         val top = WindowInsets.statusBars.getTop(density).toFloat()
         val bottom = WindowInsets.navigationBars.getBottom(density).toFloat()
@@ -203,7 +206,8 @@ fun ChartDetailHost(
             // On a tall screen the chart keeps its shape (the curve would stand on end), centred in the room.
             val h = minOf(objBottom - objTop, (right - left) * (if (kind == ChartKind.BATTERY) 0.8f else 1.15f))
             val t = objTop + (objBottom - objTop - h) / 2
-            Rect(left, t, right, t + h)
+            // Right to left: the tabs are on the left, so the chart moves right.
+            if (rtl) Rect(full.width - right, t, full.width - left, t + h) else Rect(left, t, right, t + h)
         }
         val stageK = (p * 1.15f).coerceAtMost(1f)
         val g = DetailGeometry(
@@ -251,7 +255,8 @@ private class AppRow(val app: AppUsageItem, val value: String, val frac: Float)
 private class AppRows(val rows: List<AppRow>?, val empty: String)
 
 private fun Modifier.placeAt(r: Rect) = this
-    .offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
+    // Absolute: the rects are screen positions (the card's, from boundsInRoot), not mirrored.
+    .absoluteOffset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
     .layout { measurable, _ ->
         val w = r.width.roundToInt().coerceAtLeast(0)
         val h = r.height.roundToInt().coerceAtLeast(0)
