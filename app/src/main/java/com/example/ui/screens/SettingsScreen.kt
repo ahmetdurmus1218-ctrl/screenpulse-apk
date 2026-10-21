@@ -1,0 +1,336 @@
+package com.example.ui.screens
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.ui.components.PulseCard
+import com.example.ui.components.PulseIconButton
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.SegmentedControl
+import com.example.ui.theme.PulseAmber
+import com.example.ui.theme.PulseGreen
+import com.example.ui.viewmodel.ScreenPulseViewModel
+
+/** Settings, opened from the gear at the top of the home screen. */
+@Composable
+fun SettingsScreen(
+    viewModel: ScreenPulseViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val notificationMode by viewModel.lockScreenNotificationMode.collectAsState()
+
+    val pendingNotificationMode = remember { mutableStateOf("off") }
+
+    // Android 13+ requires this runtime permission before any notification —
+    // including our lock-screen summary — can actually be shown.
+    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.setLockScreenNotificationMode(context, pendingNotificationMode.value)
+        }
+    }
+
+    val onSetNotificationMode: (String) -> Unit = { mode ->
+        if (mode == "off" || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            viewModel.setLockScreenNotificationMode(context, mode)
+        } else {
+            val alreadyGranted = androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (alreadyGranted) {
+                viewModel.setLockScreenNotificationMode(context, mode)
+            } else {
+                pendingNotificationMode.value = mode
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    SettingsContent(
+        notificationMode = notificationMode,
+        onSetNotificationMode = onSetNotificationMode,
+        onBack = onBack,
+        modifier = modifier
+    )
+}
+
+/** The Settings screen itself, without the ViewModel (also rendered by the screenshot tests). */
+@Composable
+fun SettingsContent(
+    notificationMode: String,
+    onSetNotificationMode: (String) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var choosingLanguage by remember { mutableStateOf(false) }
+    if (choosingLanguage) {
+        LanguageDialog(
+            current = remember { com.example.i18n.AppLanguage.get(context) },
+            onSelect = { tag ->
+                choosingLanguage = false
+                if (tag != com.example.i18n.AppLanguage.get(context)) {
+                    com.example.i18n.AppLanguage.set(context, tag)
+                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+                    // Re-created activity picks the language up in attachBaseContext.
+                    context.findActivity()?.recreate()
+                }
+            },
+            onDismiss = { choosingLanguage = false }
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
+    ) {
+        item { PageHeader(title = stringResource(R.string.settings_title), onBack = onBack) }
+        item {
+            LockScreenNotificationCard(
+                currentMode = notificationMode,
+                onSelectMode = onSetNotificationMode
+            )
+        }
+        item { BackgroundMediaAccessCard() }
+        item { LanguageCard(onClick = { choosingLanguage = true }) }
+    }
+}
+
+/** Back button and title at the top of a page opened from the home screen. */
+@Composable
+fun PageHeader(title: String, onBack: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PulseIconButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(R.string.action_back),
+            onClick = onBack
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun LanguageCard(onClick: () -> Unit) {
+    val context = LocalContext.current
+    val tag = remember { com.example.i18n.AppLanguage.get(context) }
+    val current = com.example.i18n.AppLanguage.options.firstOrNull { it.first == tag }?.second
+        ?.takeIf { tag.isNotEmpty() } ?: stringResource(R.string.language_system)
+    PulseCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+        SectionHeader(
+            icon = Icons.Outlined.Language,
+            title = stringResource(R.string.language_title),
+            caption = current,
+            accent = MaterialTheme.colorScheme.primary,
+            trailing = {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        )
+    }
+}
+
+private fun android.content.Context.findActivity(): android.app.Activity? {
+    var c: android.content.Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
+/** The app's language, independent of the phone's (AppLanguage); each in its own name. */
+@Composable
+private fun LanguageDialog(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.language_title)) },
+        text = {
+            androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                items(com.example.i18n.AppLanguage.options.size) { index ->
+                    val (tag, name) = com.example.i18n.AppLanguage.options[index]
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelect(tag) }
+                            .padding(vertical = 10.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = tag == current, onClick = { onSelect(tag) })
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (tag.isEmpty()) stringResource(R.string.language_system) else name,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
+}
+
+@Composable
+private fun BackgroundMediaAccessCard() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var hasAccess by remember { mutableStateOf(false) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+
+    // Re-check whenever the screen resumes (e.g. coming back from the settings page
+    // after granting/revoking access), not just once on first composition.
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                hasAccess = android.provider.Settings.Secure.getString(
+                    context.contentResolver, "enabled_notification_listeners"
+                )?.contains(context.packageName) ?: false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            icon = Icons.Outlined.MusicNote,
+            title = stringResource(R.string.media_title),
+            accent = Color(0xFFF472B6)
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.media_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+
+        if (hasAccess) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    tint = PulseGreen,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.media_granted),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = PulseGreen,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        } else {
+            Button(
+                onClick = {
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                    )
+                },
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Text(stringResource(R.string.action_allow), fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/**
+ * Lets the person choose how (or whether) the compact battery + screen-time summary
+ * shows up as a notification — which, depending on their OEM's own notification
+ * display settings (the "Hatırlatma modu" screen in system settings), can then also
+ * surface on the lock screen / AOD. Deliberately a picker, not a single switch: the
+ * person explicitly asked for both an always-on and a battery-friendlier periodic
+ * option to choose between here in the app.
+ */
+@Composable
+private fun LockScreenNotificationCard(
+    currentMode: String,
+    onSelectMode: (String) -> Unit
+) {
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            icon = Icons.Outlined.Notifications,
+            title = stringResource(R.string.lock_title),
+            accent = PulseAmber
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.lock_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        val options = listOf(
+            Triple("off", stringResource(R.string.lock_off), Icons.Outlined.NotificationsOff),
+            Triple("continuous", stringResource(R.string.lock_continuous), Icons.Outlined.Bolt),
+            Triple("periodic", stringResource(R.string.lock_periodic), Icons.Outlined.Schedule)
+        )
+
+        SegmentedControl(
+            options = options.map { it.second },
+            icons = options.map { it.third },
+            selectedIndex = options.indexOfFirst { it.first == currentMode },
+            onSelect = { index -> onSelectMode(options[index].first) }
+        )
+
+        if (currentMode == "continuous") {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.lock_continuous_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (currentMode == "periodic") {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.lock_periodic_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}

@@ -119,7 +119,7 @@ fun SectionHeader(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2, // longer languages wrap instead of cutting the title off
                 overflow = TextOverflow.Ellipsis
             )
             if (caption != null) {

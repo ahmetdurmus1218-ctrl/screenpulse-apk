@@ -35,6 +35,10 @@ import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulseGreen
 import com.example.ui.theme.PulsePeriwinkle
 import java.text.SimpleDateFormat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.i18n.Fmt
 import java.util.*
 
 @Composable
@@ -175,18 +179,15 @@ fun ScreenOnOffRing(
             }
         }
 
+        // Kept inside the ring's hole, whatever the language's length.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(if (isCompact) 6.dp else 12.dp)
+            modifier = Modifier.width(maxWidth - strokeWidthDp * 2 - (if (isCompact) 8.dp else 14.dp))
         ) {
-            val totalSeconds = screenOnMs / 1000
-            val totalMinutes = totalSeconds / 60
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            val displaySot = if (hours > 0) "${hours}s ${minutes}dk" else "${minutes}dk"
+            val displaySot = Fmt.duration(LocalContext.current, screenOnMs)
 
-            Text(
+            FitText(
                 text = displaySot,
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = if (isCompact) 18.sp else 30.sp,
@@ -195,11 +196,13 @@ fun ScreenOnOffRing(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1
+                // A small ring has room for "3sa" over "48dk" rather than "3sa …".
+                maxLines = if (isCompact) 2 else 1,
+                minScale = 0.5f
             )
             Spacer(modifier = Modifier.height(if (isCompact) 1.dp else 2.dp))
-            Text(
-                text = if (isCompact) "Ekran Açık" else "Ekran Açık Süresi",
+            FitText(
+                text = stringResource(if (isCompact) R.string.ring_screen_on_short else R.string.ring_screen_on_long),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = if (isCompact) 10.sp else 13.sp
                 ),
@@ -218,6 +221,7 @@ fun BatteryDrainChart(
     onRangeSelected: ((startTime: Long, endTime: Long) -> Unit)? = null,
     onSelectionCleared: (() -> Unit)? = null
 ) {
+    val ctx = LocalContext.current
     val chartColor = PulseGreen // battery charts use green, distinct from the blue brand accent
     val selectionColor = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -226,7 +230,7 @@ fun BatteryDrainChart(
     if (logs.size < 2) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Text(
-                text = "Eğriyi çizmek için henüz yeterli pil verisi yok",
+                text = stringResource(R.string.chart_battery_no_data),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onSurface.copy(alpha = 0.5f),
                 textAlign = TextAlign.Center,
@@ -381,7 +385,7 @@ fun BatteryDrainChart(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
                 )
             }
-            val pctLabel = "${100 - i * 25}%"
+            val pctLabel = Fmt.percent(ctx, 100 - i * 25)
             drawText(
                 textMeasurer = textMeasurer,
                 text = pctLabel,
@@ -484,7 +488,7 @@ fun BatteryDrainChart(
 
         // Floating rounded badge on the last point showing the current battery %
         val lastPoint = points.last()
-        val badgeText = "%${activeLogs.last().batteryLevel}"
+        val badgeText = Fmt.percent(ctx, activeLogs.last().batteryLevel)
         val badgeTextStyle = TextStyle(color = Color(0xFF04261A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         val measuredBadge = textMeasurer.measure(badgeText, badgeTextStyle)
         val badgePaddingH = 10.dp.toPx()
@@ -527,8 +531,14 @@ fun BatteryDrainChart(
 @Composable
 fun UsageBarChart(
     history: List<UsageHistoryEntity>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentIndex: Int = history.lastIndex,
+    // Bars after currentIndex are periods that haven't happened yet (later hours of
+    // today): drawn as empty tracks with no "0dk" label.
+    hideAfterCurrent: Boolean = false
 ) {
+    val ctx = LocalContext.current
+    val hoursFormat = stringResource(R.string.fmt_hours_decimal)
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -540,7 +550,7 @@ fun UsageBarChart(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Henüz veri yok",
+                text = stringResource(R.string.chart_no_data),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onSurface.copy(alpha = 0.5f)
             )
@@ -549,25 +559,30 @@ fun UsageBarChart(
     }
 
     val displayHistory = remember(history) { history.takeLast(7) }
+    val indexOffset = history.size - displayHistory.size
 
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
 
         val maxSotMs = (displayHistory.maxOfOrNull { it.screenOnTimeMs } ?: 1L).coerceAtLeast(3600 * 1000L)
+        // Room above the tallest bar for its value label — it used to be drawn partly
+        // above the canvas and got cut off.
+        val maxBarHeight = height - 20.dp.toPx() - 18.dp.toPx()
         val itemCount = displayHistory.size
         val barWidth = (width / (itemCount * 1.6f)).coerceAtLeast(16.dp.toPx())
         val spacing = (width - (barWidth * itemCount)) / (itemCount + 1)
 
         displayHistory.forEachIndexed { index, item ->
             val sotHours = item.screenOnTimeMs / (1000f * 60 * 60)
-            val barHeight = (item.screenOnTimeMs.toFloat() / maxSotMs) * (height - 32.dp.toPx())
+            val isFuture = hideAfterCurrent && index + indexOffset > currentIndex
+            val barHeight = if (isFuture) 0f else (item.screenOnTimeMs.toFloat() / maxSotMs) * maxBarHeight
             val x = spacing + index * (barWidth + spacing)
             val y = height - 20.dp.toPx() - barHeight
 
-            // The most recent period (the last bar) is drawn at full strength so
-            // "now" stands out; earlier periods sit back slightly.
-            val isCurrent = index == displayHistory.lastIndex
+            // The current period is drawn at full strength so "now" stands out; others sit
+            // back slightly. (Used to always be the last bar — e.g. 20-24 highlighted at 08:50.)
+            val isCurrent = index + indexOffset == currentIndex
             val barAlpha = if (isCurrent) 1f else 0.62f
 
             // Draw background track of bar
@@ -619,7 +634,13 @@ fun UsageBarChart(
             )
 
             // Draw value on top of bar
-            val valueStr = String.format(Locale.getDefault(), "%.1fsa", sotHours)
+            if (isFuture) return@forEachIndexed
+            // Minutes below an hour: "0,1sa" was hard to read, "6dk" isn't.
+            val valueStr = if (item.screenOnTimeMs < 3600 * 1000L) {
+                Fmt.duration(ctx, item.screenOnTimeMs)
+            } else {
+                hoursFormat.format(sotHours)
+            }
             val valueLayoutResult = textMeasurer.measure(
                 text = valueStr,
                 style = TextStyle(

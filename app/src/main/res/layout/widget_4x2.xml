@@ -1,115 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:orientation="horizontal"
-    android:padding="18dp"
-    android:gravity="center_vertical">
+    android:background="@drawable/widget_background">
 
-    <!-- Left: header + ring -->
-    <LinearLayout
-        android:layout_width="0dp"
+    <ImageView
+        android:id="@+id/widget_waves"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="8dp"
+        android:scaleType="fitXY" />
+
+    <!-- The phone image from the 3D showcase (or the ring until the app has made one). -->
+    <ImageView
+        android:id="@+id/widget_visual"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_horizontal">
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <ImageView
-                android:id="@+id/widget_sun_icon"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_alignParentLeft="true" />
-
-            <ImageView
-                android:id="@+id/widget_battery_icon"
-                android:layout_width="26dp"
-                android:layout_height="13dp"
-                android:layout_alignParentRight="true" />
-        </RelativeLayout>
-
-        <FrameLayout android:layout_width="match_parent" android:layout_height="4dp" />
-
-        <ImageView
-            android:id="@+id/widget_sot_ring"
-            android:layout_width="92dp"
-            android:layout_height="92dp"
-            android:scaleType="fitCenter" />
-    </LinearLayout>
-
-    <!-- Right: divider + stacked stats -->
-    <FrameLayout
-        android:id="@+id/widget_divider"
-        android:layout_width="1dp"
-        android:layout_height="match_parent"
-        android:layout_marginLeft="4dp"
-        android:layout_marginRight="4dp"
-        android:background="#14FFFFFF" />
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter" />
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_weight="1"
         android:orientation="vertical"
         android:gravity="center_vertical"
-        android:paddingLeft="12dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="bottom">
-
-            <TextView
-                android:id="@+id/widget_battery"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="%55"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_cycle_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
-                android:text="12 dng"
-                android:textColor="#99AAB8E8"
-                android:textSize="12sp"
-                android:layout_marginBottom="3dp" />
-        </LinearLayout>
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp">
 
         <TextView
-            android:id="@+id/widget_label_pil_seviyesi"
+            android:id="@+id/widget_device"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pil Seviyesi"
-            android:textColor="#66FFFFFF"
-            android:textSize="10sp"
-            android:layout_marginBottom="14dp" />
+            android:text="vivo"
+            android:letterSpacing="0.14"
+            android:textColor="#7F8AA6"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <!-- Screen-on ring with the sun, where the battery % used to be big. -->
+        <ImageView
+            android:id="@+id/widget_ring"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="4dp"
+            android:scaleType="fitCenter" />
 
         <TextView
-            android:id="@+id/widget_sot_value"
+            android:id="@+id/widget_battery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="6sa 42dk"
-            android:textColor="#7A97FF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
+            android:layout_marginTop="4dp"
+            android:text="96"
+            android:textColor="#AAB3C8"
+            android:textSize="11.5sp"
+            android:maxLines="1" />
         <TextView
-            android:id="@+id/widget_label_since_charge"
+            android:id="@+id/widget_metric"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Şarjdan Beri"
-            android:textColor="#66FFFFFF"
-            android:textSize="10sp" />
+            android:text="@string/metric_est_cycles"
+            android:textColor="#7F8AA6"
+            android:textSize="10.5sp"
+            android:maxLines="1" />
     </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

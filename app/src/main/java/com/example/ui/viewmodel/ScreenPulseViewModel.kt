@@ -29,6 +29,7 @@ sealed interface MainUiState {
         val batteryLogs: List<BatteryLogEntity>,
         val hourlyBuckets: List<Long> = List(6) { 0L }, // real screen-on ms for each 4h block of today (00-04, 04-08, ... 20-24)
         val unlockCount: Int = 0,
+        val chargePeriods: List<com.example.data.model.ChargePeriod> = emptyList(), // newest first
         val hasPermission: Boolean
     ) : MainUiState
 }
@@ -65,7 +66,10 @@ class ScreenPulseViewModel(
      *  on the battery drain chart, to see what was running while the battery dropped. */
     suspend fun getAppUsageForRange(startTime: Long, endTime: Long): List<com.example.data.model.AppUsageItem> {
         return withContext(kotlinx.coroutines.Dispatchers.IO) {
+            // Under a minute rounds to "0dk" (e.g. a few seconds on the home screen while
+            // switching apps) — noise in a "most used" list, so it's left out.
             repository.getAppUsageList(startTime, endTime)
+                .filter { it.foregroundTimeMs + it.backgroundTimeMs >= 60_000L }
         }
     }
 
@@ -83,8 +87,37 @@ class ScreenPulseViewModel(
         USAGE_TIME, APP_NAME, PERCENTAGE
     }
 
+    // Last "since unplug" screen figures, so a cold start can show the home screen at once
+    // (with values from moments ago) instead of waiting for the usage-event scan.
+    private val quickCache by lazy {
+        repository.context.getSharedPreferences("quick_state", android.content.Context.MODE_PRIVATE)
+    }
+
+    private suspend fun emitCachedQuickState() {
+        if (_uiState.value !is MainUiState.Loading || !repository.hasUsageStatsPermission()) return
+        val unplugged = settingsManager.lastUnpluggedTime.first()
+        // Only valid for the same charge period it was measured in.
+        if (unplugged <= 0L || quickCache.getLong("unplugged", -1L) != unplugged) return
+        val since = (System.currentTimeMillis() - unplugged).coerceAtLeast(0L)
+        val on = quickCache.getLong("screenOn", 0L).coerceIn(0L, since)
+        _uiState.value = MainUiState.Success(
+            batteryInfo = repository.getBatteryInfo(),
+            screenOnTimeMs = on,
+            screenOffTimeMs = since - on,
+            timeSinceLastChargeMs = since,
+            appUsageList = emptyList(),
+            usageHistory = emptyList(),
+            batteryLogs = emptyList(),
+            hasPermission = true
+        )
+    }
+
     init {
         viewModelScope.launch {
+            try {
+                withContext(kotlinx.coroutines.Dispatchers.IO) { emitCachedQuickState() }
+            } catch (_: Exception) {
+            }
             val currentBattery = repository.getBatteryInfo().percentage
             settingsManager.initializeIfNeeded(currentBattery)
             refreshStats()
@@ -113,8 +146,25 @@ class ScreenPulseViewModel(
         refreshStats()
     }
 
+    // A refresh scans days of usage events; with the 30s auto-refresh, onResume and power
+    // events all calling this, overlapping runs used to pile up. Skip if one is running.
+    private val refreshLock = kotlinx.coroutines.sync.Mutex()
+
     fun refreshStats() {
         viewModelScope.launch {
+            if (!refreshLock.tryLock()) return@launch
+            try {
+                // PERF FIX: all of this (usage-event scans, loading every app's icon) used to
+                // run on the main thread every 30 seconds, stuttering the UI while open.
+                withContext(kotlinx.coroutines.Dispatchers.IO) { refreshStatsInternal() }
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+    }
+
+    private suspend fun refreshStatsInternal() {
+        run {
             val hasPermission = repository.hasUsageStatsPermission()
             if (!hasPermission) {
                 val batteryInfo = repository.getBatteryInfo()
@@ -128,7 +178,7 @@ class ScreenPulseViewModel(
                     batteryLogs = emptyList(),
                     hasPermission = false
                 )
-                return@launch
+                return
             }
 
             try {
@@ -150,8 +200,6 @@ class ScreenPulseViewModel(
                 val timeSinceCharge = now - lastUnpluggedTime
                 val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
 
-                // Get app usages since unplugged (for the per-app breakdown / Apps screen)
-                val rawAppUsages = repository.getAppUsageList(lastUnpluggedTime, now)
 
                 // Real screen on/off split, from Android's own screen-interactive events —
                 // NOT a sum of per-app foreground time, which can overcount (apps' reported
@@ -160,6 +208,33 @@ class ScreenPulseViewModel(
                 val (realScreenOn, realScreenOff) = repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
                 val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
                 val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
+
+                // Show the home screen right away with what's quick to get (battery, screen
+                // on/off since unplug) — it used to wait on the spinner until everything below
+                // (app list with icons, hourly buckets, charge history…) was done, ~1-2s,
+                // which is also why the showcase phone appeared late. Lists keep their
+                // previous values until the full refresh replaces them.
+                quickCache.edit().putLong("unplugged", lastUnpluggedTime).putLong("screenOn", cleanScreenOn).apply()
+                val previous = _uiState.value as? MainUiState.Success
+                _uiState.value = previous?.copy(
+                    batteryInfo = batteryInfo,
+                    screenOnTimeMs = cleanScreenOn,
+                    screenOffTimeMs = cleanScreenOff,
+                    timeSinceLastChargeMs = cleanTimeSinceCharge,
+                    hasPermission = true
+                ) ?: MainUiState.Success(
+                    batteryInfo = batteryInfo,
+                    screenOnTimeMs = cleanScreenOn,
+                    screenOffTimeMs = cleanScreenOff,
+                    timeSinceLastChargeMs = cleanTimeSinceCharge,
+                    appUsageList = emptyList(),
+                    usageHistory = emptyList(),
+                    batteryLogs = emptyList(),
+                    hasPermission = true
+                )
+
+                // Get app usages since unplugged (for the per-app breakdown / Apps screen)
+                val rawAppUsages = repository.getAppUsageList(lastUnpluggedTime, now)
 
                 // Filter app usages based on search and sort
                 val appUsages = rawAppUsages
@@ -209,6 +284,27 @@ class ScreenPulseViewModel(
 
                 val unlockCount = repository.getUnlockCount(lastUnpluggedTime, now)
 
+                // "Şarj Geçmişi": stored periods, with the ongoing one measured live.
+                val chargePeriods = repository.getDischargeSessions().first().mapNotNull { session ->
+                    val ongoing = session.endTime == null
+                    val end = session.endTime ?: now
+                    if (end - session.startTime < 5 * 60 * 1000L) return@mapNotNull null
+                    val (on, off) = if (ongoing) {
+                        repository.getScreenOnOffFromEvents(session.startTime, now)
+                    } else {
+                        session.screenOnMs to session.screenOffMs
+                    }
+                    com.example.data.model.ChargePeriod(
+                        startTime = session.startTime,
+                        endTime = end,
+                        isOngoing = ongoing,
+                        startLevel = session.startLevel,
+                        endLevel = session.endLevel ?: batteryInfo.percentage,
+                        screenOnMs = on,
+                        screenOffMs = off
+                    )
+                }
+
                 _uiState.value = MainUiState.Success(
                     batteryInfo = batteryInfo,
                     screenOnTimeMs = cleanScreenOn,
@@ -219,6 +315,7 @@ class ScreenPulseViewModel(
                     batteryLogs = batteryLogs,
                     hourlyBuckets = hourlyBuckets,
                     unlockCount = unlockCount,
+                    chargePeriods = chargePeriods,
                     hasPermission = true
                 )
                 // Keep home-screen widgets in sync with the app itself, independent of

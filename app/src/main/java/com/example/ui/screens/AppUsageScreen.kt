@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import android.graphics.drawable.Drawable
 import androidx.compose.animation.*
 import androidx.compose.foundation.Image
@@ -51,6 +53,28 @@ fun AppUsageScreen(
     val sortBy by viewModel.sortBy.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
     val hasNotificationAccess = remember { viewModel.hasNotificationAccess(context) }
+    AppUsageContent(
+        uiState = uiState,
+        searchQuery = searchQuery,
+        sortBy = sortBy,
+        hasNotificationAccess = hasNotificationAccess,
+        onSearchQuery = viewModel::setSearchQuery,
+        onSortBy = viewModel::setSortBy,
+        modifier = modifier
+    )
+}
+
+/** The Apps screen itself, without the ViewModel (also rendered by the screenshot tests). */
+@Composable
+fun AppUsageContent(
+    uiState: MainUiState,
+    searchQuery: String,
+    sortBy: ScreenPulseViewModel.SortOption,
+    hasNotificationAccess: Boolean,
+    onSearchQuery: (String) -> Unit,
+    onSortBy: (ScreenPulseViewModel.SortOption) -> Unit,
+    modifier: Modifier = Modifier
+) {
 
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -87,12 +111,12 @@ fun AppUsageScreen(
                     // Title
                     Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                         Text(
-                            text = "Uygulamalar",
+                            text = stringResource(R.string.nav_apps),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${filteredList.size} uygulama · son şarjdan beri",
+                            text = stringResource(R.string.apps_count_since_charge, filteredList.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -107,13 +131,13 @@ fun AppUsageScreen(
                     ) {
                         TextField(
                             value = searchQuery,
-                            onValueChange = { viewModel.setSearchQuery(it) },
-                            placeholder = { Text("Uygulama ara...") },
+                            onValueChange = { onSearchQuery(it) },
+                            placeholder = { Text(stringResource(R.string.apps_search)) },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Aramayı temizle")
+                                    IconButton(onClick = { onSearchQuery("") }) {
+                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.apps_search_clear))
                                     }
                                 }
                             },
@@ -148,7 +172,7 @@ fun AppUsageScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.FilterList,
-                                    contentDescription = "Sıralama Seçenekleri",
+                                    contentDescription = stringResource(R.string.apps_sort_options),
                                     tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
@@ -158,29 +182,29 @@ fun AppUsageScreen(
                                 onDismissRequest = { showSortMenu = false }
                             ) {
                                 SortMenuItem(
-                                    text = "Kullanım Süresine Göre Sırala",
+                                    text = stringResource(R.string.apps_sort_usage),
                                     icon = Icons.Outlined.Timer,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.USAGE_TIME,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.USAGE_TIME)
+                                        onSortBy(ScreenPulseViewModel.SortOption.USAGE_TIME)
                                         showSortMenu = false
                                     }
                                 )
                                 SortMenuItem(
-                                    text = "İsme Göre Sırala",
+                                    text = stringResource(R.string.apps_sort_name),
                                     icon = Icons.Outlined.SortByAlpha,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.APP_NAME,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.APP_NAME)
+                                        onSortBy(ScreenPulseViewModel.SortOption.APP_NAME)
                                         showSortMenu = false
                                     }
                                 )
                                 SortMenuItem(
-                                    text = "Yüzdeye Göre Sırala",
+                                    text = stringResource(R.string.apps_sort_percent),
                                     icon = Icons.Outlined.PieChart,
                                     selected = sortBy == ScreenPulseViewModel.SortOption.PERCENTAGE,
                                     onClick = {
-                                        viewModel.setSortBy(ScreenPulseViewModel.SortOption.PERCENTAGE)
+                                        onSortBy(ScreenPulseViewModel.SortOption.PERCENTAGE)
                                         showSortMenu = false
                                     }
                                 )
@@ -283,14 +307,14 @@ fun AppUsageRow(item: AppUsageItem, hasNotificationAccess: Boolean) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = String.format(Locale.getDefault(), "Ekran süresinin %.1f%%'i", item.percentageOfTotal),
+                        text = stringResource(R.string.apps_share_of_screen, item.percentageOfTotal),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Detayları genişlet",
+                        contentDescription = stringResource(R.string.apps_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier
                             .size(20.dp)
@@ -312,8 +336,8 @@ fun AppUsageRow(item: AppUsageItem, hasNotificationAccess: Boolean) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    UsageDetailItem(label = "Bugünkü Kullanım", value = formatTime(item.todayUsageMs), modifier = Modifier.weight(1f))
-                    UsageDetailItem(label = "Günlük Ort. (7g)", value = formatTime(item.dailyAverageMs), modifier = Modifier.weight(1f))
+                    UsageDetailItem(label = stringResource(R.string.apps_today), value = formatTime(item.todayUsageMs), modifier = Modifier.weight(1f))
+                    UsageDetailItem(label = stringResource(R.string.apps_daily_avg), value = formatTime(item.dailyAverageMs), modifier = Modifier.weight(1f))
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -322,10 +346,10 @@ fun AppUsageRow(item: AppUsageItem, hasNotificationAccess: Boolean) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    UsageDetailItem(label = "Ön Planda Kullanım", value = formatTime(item.foregroundTimeMs), modifier = Modifier.weight(1f))
+                    UsageDetailItem(label = stringResource(R.string.apps_foreground), value = formatTime(item.foregroundTimeMs), modifier = Modifier.weight(1f))
                     UsageDetailItem(
-                        label = "Arka Plan Kullanımı",
-                        value = if (hasNotificationAccess) formatTime(item.backgroundTimeMs) else "İzin gerekli",
+                        label = stringResource(R.string.apps_background),
+                        value = if (hasNotificationAccess) formatTime(item.backgroundTimeMs) else stringResource(R.string.permission_needed),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -337,11 +361,11 @@ fun AppUsageRow(item: AppUsageItem, hasNotificationAccess: Boolean) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     UsageDetailItem(
-                        label = "Tah. Pil Etkisi",
-                        value = String.format(Locale.getDefault(), "%.1f%%", item.estimatedBatteryUsagePct),
+                        label = stringResource(R.string.apps_battery_impact),
+                        value = stringResource(R.string.fmt_percent_decimal, item.estimatedBatteryUsagePct),
                         modifier = Modifier.weight(1f)
                     )
-                    UsageDetailItem(label = "Paket Durumu", value = "Aktif", modifier = Modifier.weight(1f))
+                    UsageDetailItem(label = stringResource(R.string.apps_package_status), value = stringResource(R.string.apps_active), modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -389,14 +413,14 @@ fun EmptyAppSearchState() {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Uygulama bulunamadı",
+            text = stringResource(R.string.apps_not_found),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Aramanızı daraltmayı deneyin veya filtreyi kontrol edin.",
+            text = stringResource(R.string.apps_not_found_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

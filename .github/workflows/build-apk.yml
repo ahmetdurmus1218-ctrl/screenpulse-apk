@@ -7,6 +7,13 @@ on:
 permissions:
   contents: write
 
+# One build per branch at a time: a newer push cancels the older run. Two runs finishing
+# together both tried to commit dist/app-debug.apk back and the second hit a merge
+# conflict on the binary APK; only the latest APK matters anyway.
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,8 +58,20 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace > build_log.txt 2>&1 || echo "BUILD_FAILED=1" >> $GITHUB_ENV
 
+      # Every screen and widget in every app language, to spot text that doesn't fit.
+      # Only when the commit message asks for it ("[screens]"): the images are large.
+      - name: Locale screenshots
+        if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[screens]')
+        run: |
+          gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
+          rm -rf dist/screens && mkdir -p dist/screens
+          cp -r app/build/locale-screens/* dist/screens/ 2>/dev/null || true
+          tail -n 120 screens_log.txt > dist/screens/log.txt
+          git add -A dist/screens
+
       - name: Commit build log and APK back to repo (for diagnostics/retrieval)
-        if: always()
+        # Not on cancellation: a cancelled run would commit a half-written build log.
+        if: success() || failure()
         run: |
           git config user.email "ci@screenpulse.local"
           git config user.name "ScreenPulse CI"
@@ -69,7 +88,8 @@ jobs:
               exit 0
             fi
             echo "Push failed on attempt $i, pulling and rebasing before retry..."
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            # -X theirs: on a clash in build_log.txt / the APK, this run's (newer) files win.
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || true
             sleep 3
           done
           echo "::error::Failed to push CI build results after 5 attempts"

@@ -1,0 +1,12 @@
+{
+  "name": "screenpulse-showcase",
+  "private": true,
+  "description": "3D home-screen showcase (three.js), bundled into app/src/main/assets/showcase/index.html",
+  "scripts": {
+    "build": "esbuild src/scene.js --bundle --minify --format=iife --target=chrome90 --legal-comments=none --outfile=dist/scene.js && node build-html.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}

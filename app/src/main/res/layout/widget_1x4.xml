@@ -1,79 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:orientation="vertical"
-    android:padding="10dp"
-    android:gravity="center_horizontal">
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-
-    <ImageView
-        android:id="@+id/widget_sot_ring"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:scaleType="fitCenter" />
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="10dp" />
+    android:background="@drawable/widget_background">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <ImageView
+            android:id="@+id/widget_ring"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:scaleType="fitCenter" />
 
         <TextView
             android:id="@+id/widget_battery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="%55"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:layout_marginTop="10dp"
+            android:text="96"
+            android:textColor="#F1F4FA"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
-        <ImageView
-            android:id="@+id/widget_battery_icon"
-            android:layout_width="16dp"
-            android:layout_height="8dp"
-            android:layout_marginLeft="4dp" />
+        <TextView
+            android:id="@+id/widget_label1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/w_screen"
+            android:textColor="#AAB3C8"
+            android:textSize="10.5sp" />
+
+        <TextView
+            android:id="@+id/widget_sot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_screen_on"
+            android:textColor="#7EA2FF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_label2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/w_since"
+            android:textColor="#AAB3C8"
+            android:textSize="10.5sp" />
+
+        <TextView
+            android:id="@+id/widget_since"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_since_charge"
+            android:textColor="#F1F4FA"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_metric"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/metric_est_cycles"
+            android:textColor="#AAB3C8"
+            android:textSize="10.5sp"
+            android:maxLines="2" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/widget_cycle_value"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="12 dng"
-        android:textColor="#99AAB8E8"
-        android:textSize="9sp" />
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-
-    <ImageView
-        android:id="@+id/widget_bolt_icon"
-        android:layout_width="12dp"
-        android:layout_height="12dp" />
-
-    <TextView
-        android:id="@+id/widget_sot_value"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="6sa 42dk"
-        android:textColor="#7A97FF"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginTop="4dp" />
-
-    <TextView
-        android:id="@+id/widget_label_since_charge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Şarjdan Beri"
-        android:textColor="#66FFFFFF"
-        android:textSize="9sp" />
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-
-</LinearLayout>
+</FrameLayout>

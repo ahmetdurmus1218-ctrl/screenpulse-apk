@@ -1,14 +1,10 @@
 package com.example.worker
 
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.ScreenPulseApplication
 import com.example.data.database.UsageHistoryEntity
-import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -38,33 +34,10 @@ class BatteryStateWorker(
     override suspend fun doWork(): Result {
         return try {
             val app = applicationContext as ScreenPulseApplication
-            val settingsManager = app.settingsManager
 
-            val batteryStatusIntent = applicationContext.registerReceiver(
-                null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-            )
-            val status = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-            val isChargingNow = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                status == BatteryManager.BATTERY_STATUS_FULL
-
-            val level = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            val percentage = if (level >= 0 && scale > 0) (level * 100f / scale.toFloat()).toInt() else -1
-
-            val wasCharging = settingsManager.wasCharging.first()
-
-            if (wasCharging && !isChargingNow && percentage >= 0) {
-                // Real unplug transition detected in the background.
-                settingsManager.saveUnpluggedState(System.currentTimeMillis(), percentage)
-                settingsManager.onChargingSessionEnd(percentage)
-            } else if (!wasCharging && isChargingNow) {
-                // Real plug-in transition detected in the background.
-                settingsManager.saveLastChargeTime(System.currentTimeMillis())
-                settingsManager.onChargingSessionStart(percentage)
-            }
-
-            settingsManager.setWasCharging(isChargingNow)
+            // Same transition detection the app/services use (one shared, locked code path,
+            // which also opens/closes the "Şarj Geçmişi" periods).
+            app.repository.checkAndUpdateChargeTransition()
 
             // BUG FIX: battery % was only ever logged when the app was actually open
             // (ScreenPulseViewModel.loadData() -> logCurrentBatteryState()). This worker

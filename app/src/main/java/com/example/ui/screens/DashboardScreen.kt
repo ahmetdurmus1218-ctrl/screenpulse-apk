@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,12 +35,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.example.i18n.Fmt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.R
+import com.example.ui.components.FitText
 import com.example.data.model.BatteryInfo
 import com.example.ui.components.AppIcon
 import com.example.ui.components.IconTile
@@ -59,6 +63,8 @@ import com.example.ui.theme.PulsePeriwinkle
 import com.example.ui.theme.PulseViolet
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
+import com.example.data.model.DeviceIdentity
+import com.example.ui.components.DeviceShowcase
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -69,7 +75,9 @@ import java.util.*
 @Composable
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
-    onNavigateToApps: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenWidgets: () -> Unit,
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -102,44 +110,15 @@ fun DashboardScreen(
                     })
                 } else {
                     val isDark by viewModel.isDarkTheme.collectAsState()
-                    val notificationMode by viewModel.lockScreenNotificationMode.collectAsState()
-
-                    val pendingNotificationMode = remember { mutableStateOf("off") }
-
-                    // Android 13+ requires this runtime permission before any notification —
-                    // including our lock-screen summary — can actually be shown.
-                    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-                        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-                    ) { granted ->
-                        if (granted) {
-                            viewModel.setLockScreenNotificationMode(context, pendingNotificationMode.value)
-                        }
-                    }
-
-                    val onSetNotificationMode: (String) -> Unit = { mode ->
-                        if (mode == "off" || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                            viewModel.setLockScreenNotificationMode(context, mode)
-                        } else {
-                            val alreadyGranted = androidx.core.content.ContextCompat.checkSelfPermission(
-                                context, android.Manifest.permission.POST_NOTIFICATIONS
-                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            if (alreadyGranted) {
-                                viewModel.setLockScreenNotificationMode(context, mode)
-                            } else {
-                                pendingNotificationMode.value = mode
-                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        }
-                    }
 
                     DashboardContent(
                         state = state,
                         onRefresh = { viewModel.refreshStats() },
-                        onNavigateToApps = onNavigateToApps,
+                        onOpenSettings = onOpenSettings,
+                        onOpenWidgets = onOpenWidgets,
+                        onOpenAnalytics = onOpenAnalytics,
                         isDarkTheme = isDark,
-                        onToggleTheme = { viewModel.toggleDarkTheme(context) },
-                        notificationMode = notificationMode,
-                        onSetNotificationMode = onSetNotificationMode
+                        onToggleTheme = { viewModel.toggleDarkTheme(context) }
                     )
                 }
             }
@@ -179,7 +158,7 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
             )
             Image(
                 painter = painterResource(id = R.drawable.img_permission_pulse_1783019355690),
-                contentDescription = "Kullanım İzni Görseli",
+                contentDescription = stringResource(R.string.perm_image_desc),
                 modifier = Modifier
                     .size(148.dp)
                     .clip(RoundedCornerShape(36.dp))
@@ -188,20 +167,20 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
         }
         Spacer(modifier = Modifier.height(20.dp))
         StatusChip(
-            text = "Yalnızca cihazınızda",
+            text = stringResource(R.string.perm_on_device),
             color = MaterialTheme.colorScheme.primary,
             icon = Icons.Outlined.Lock
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Kullanım Erişimi Gerekli",
+            text = stringResource(R.string.perm_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "ScreenPulse; ekran açık kalma süresini, pil sağlığını ve uygulama kullanım verilerini güvenli Android sistem API'leri ile yalnızca cihazınızda takip eder. Hiçbir kişisel veri cihazınızdan dışarı çıkmaz.",
+            text = stringResource(R.string.perm_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -216,7 +195,7 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
         ) {
             Icon(imageVector = Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text("İzin Ver", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.action_allow), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
     }
@@ -230,43 +209,88 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
 fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
-    onNavigateToApps: () -> Unit,
+    onOpenSettings: () -> Unit = {},
+    onOpenWidgets: () -> Unit = {},
+    onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     isDarkTheme: Boolean = true,
-    onToggleTheme: () -> Unit = {},
-    notificationMode: String = "off",
-    onSetNotificationMode: (String) -> Unit = {}
+    onToggleTheme: () -> Unit = {}
 ) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
+    val context = LocalContext.current
+    var nameVersion by remember { mutableIntStateOf(0) } // bumped when the name is edited
+    var editingName by remember { mutableStateOf(false) }
+    val identity by produceState(initialValue = remember { DeviceIdentity.quick() }, nameVersion) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
+    }
+    if (editingName) {
+        DeviceNameDialog(
+            current = identity,
+            isCustom = remember { DeviceIdentity.hasCustomName(context) },
+            onSave = { brand, model ->
+                DeviceIdentity.setCustomName(context, brand, model)
+                nameVersion++
+                editingName = false
+                com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+            },
+            onReset = {
+                DeviceIdentity.clearCustomName(context)
+                nameVersion++
+                editingName = false
+                com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
+            },
+            onDismiss = { editingName = false }
+        )
+    }
+    val showcase3d = com.example.ui.components.rememberShowcase3D()
+    // How far the showcase has scrolled off the top (0 → 1), read by its animation layers.
+    val listState = rememberLazyListState()
+    val showcaseProgress: () -> Float = {
+        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "showcase" }
+        when {
+            item != null && item.size > 0 -> (-item.offset.toFloat() / item.size).coerceIn(0f, 1f)
+            listState.firstVisibleItemIndex > 2 -> 1f
+            else -> 0f
+        }
+    }
+
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { it / 10 }
+        enter = fadeIn(tween(180)) // short: a long fade/slide-in made the home screen feel late
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
         ) {
-            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh) }
+            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh, onOpenSettings) }
             item { WidgetDiagnosticBanner() }
-            item { HeroRingCard(state) }
-            item { TwoStatCardsRow(state) }
-            if (state.appUsageList.isNotEmpty()) {
-                item { MostUsedAppsCard(state, onNavigateToApps) }
-            }
-            item { BatteryInfoCard(state, onRefresh) }
-            item {
-                LockScreenNotificationCard(
-                    currentMode = notificationMode,
-                    onSelectMode = onSetNotificationMode
+            // The person's own phone with the "since last charge" ring on its screen
+            // (replaces the old ring card; battery % and time since charge moved in too).
+            item(key = "showcase") {
+                DeviceShowcase(
+                    identity = identity,
+                    batteryPct = state.batteryInfo.percentage,
+                    sinceChargeMs = state.timeSinceLastChargeMs,
+                    health = state.batteryInfo.health,
+                    temperatureC = state.batteryInfo.temperature,
+                    screenOnMs = state.screenOnTimeMs,
+                    screenOffMs = state.screenOffTimeMs,
+                    scrollProgress = showcaseProgress,
+                    view3d = showcase3d,
+                    isDark = isDarkTheme,
+                    onEditName = { editingName = true },
+                    onPhoneTap = onOpenAnalytics
                 )
             }
-            item { BackgroundMediaAccessCard() }
-            item { WidgetPreviewsSection(state, isDarkTheme) }
+            item { TwoStatCardsRow(state) }
+            item { BatteryInfoCard(state, onRefresh) }
+            item { WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets) }
             item {
                 Text(
-                    "© 2026 ScreenPulseDev — Tüm hakları saklıdır",
+                    stringResource(R.string.footer_copyright) + "\n" + com.example.BuildConfig.VERSION_NAME + " · " + com.example.BuildConfig.BUILD_ID,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     textAlign = TextAlign.Center,
@@ -279,15 +303,68 @@ fun DashboardContent(
     }
 }
 
+/** Lets the person type their phone's real brand and model when detection is off. */
+@Composable
+private fun DeviceNameDialog(
+    current: DeviceIdentity,
+    isCustom: Boolean,
+    onSave: (brand: String, model: String) -> Unit,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var brand by remember { mutableStateOf(current.brand) }
+    var model by remember { mutableStateOf(current.model) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.device_name_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.device_name_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = brand,
+                    onValueChange = { brand = it.take(24) },
+                    label = { Text(stringResource(R.string.device_name_brand)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = model,
+                    onValueChange = { model = it.take(32) },
+                    label = { Text(stringResource(R.string.device_name_model)) },
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(brand, model) },
+                enabled = brand.isNotBlank()
+            ) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            Row {
+                if (isCustom) {
+                    TextButton(onClick = onReset) { Text(stringResource(R.string.device_name_auto)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
+    )
+}
+
 @Composable
 private fun DashboardHeader(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     // Purely presentational: today's date as a small overline above the wordmark.
     val today = remember {
-        SimpleDateFormat("EEEE, d MMMM", Locale("tr")).format(Date())
+        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
             .replaceFirstChar { it.uppercase() }
     }
     Row(
@@ -331,14 +408,20 @@ private fun DashboardHeader(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton(
+                icon = Icons.Outlined.Settings,
+                contentDescription = stringResource(R.string.settings_title),
+                onClick = onOpenSettings
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            RoundIconButton(
                 icon = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                contentDescription = if (isDarkTheme) "Açık temaya geç" else "Koyu temaya geç",
+                contentDescription = stringResource(if (isDarkTheme) R.string.theme_to_light else R.string.theme_to_dark),
                 onClick = onToggleTheme
             )
             Spacer(modifier = Modifier.width(10.dp))
             RoundIconButton(
                 icon = Icons.Default.Refresh,
-                contentDescription = "Yenile",
+                contentDescription = stringResource(R.string.action_refresh),
                 onClick = onRefresh
             )
         }
@@ -351,135 +434,19 @@ private fun RoundIconButton(icon: ImageVector, contentDescription: String, onCli
 }
 
 @Composable
-private fun HeroRingCard(state: MainUiState.Success) {
-    val heroShape = RoundedCornerShape(32.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(heroShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            )
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), heroShape)
-    ) {
-        // Ambient glow behind the ring
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 24.dp)
-                .size(240.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(PulseBlue.copy(alpha = 0.22f), Color.Transparent)
-                    )
-                )
-        )
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(22.dp))
-
-            StatusChip(
-                text = "Son Şarjdan Beri",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                icon = Icons.Outlined.Bolt
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Box(contentAlignment = Alignment.TopCenter) {
-                ScreenOnOffRing(
-                    screenOnMs = state.screenOnTimeMs,
-                    screenOffMs = state.screenOffTimeMs,
-                    modifier = Modifier.size(184.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                LegendDot(color = PulseBlue, label = "Ekran açık")
-                LegendDot(color = PulsePeriwinkle.copy(alpha = 0.7f), label = "Ekran kapalı")
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                HeroStat(
-                    value = "${state.batteryInfo.percentage}%",
-                    label = "Pil Seviyesi",
-                    icon = Icons.Outlined.BatteryStd,
-                    accent = PulseGreen,
-                    modifier = Modifier.weight(1f)
-                )
-                HeroStat(
-                    value = formatTime(state.timeSinceLastChargeMs),
-                    label = "Şarjdan Beri",
-                    icon = Icons.Outlined.Schedule,
-                    accent = PulseAmber,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroStat(
-    value: String,
-    label: String,
-    icon: ImageVector,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconTile(icon = icon, tint = accent, size = 34.dp, iconSize = 17.dp, corner = 11.dp)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
 private fun TwoStatCardsRow(state: MainUiState.Success) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StatCard(
-            title = "Ekran Kapalı Süresi",
+            title = stringResource(R.string.screen_off_time),
             value = formatTime(state.screenOffTimeMs),
             icon = Icons.Outlined.VisibilityOff,
             modifier = Modifier.weight(1f),
             accentColor = PulseViolet
         )
         StatCard(
-            title = "Kilit Açma",
+            title = stringResource(R.string.unlocks),
             value = "${state.unlockCount}",
-            subtitle = "Açılış",
+            subtitle = stringResource(R.string.unlocks_unit),
             icon = Icons.Outlined.LockOpen,
             modifier = Modifier.weight(1f),
             accentColor = PulseAmber
@@ -488,99 +455,11 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
 }
 
 @Composable
-private fun MostUsedAppsCard(state: MainUiState.Success, onNavigateToApps: () -> Unit) {
-    DashboardSectionCard {
-        SectionHeader(
-            icon = Icons.Outlined.Apps,
-            title = "En Çok Kullanılan Uygulamalar",
-            trailing = {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                        .clickable { onNavigateToApps() }
-                        .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Tümünü Gör",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-
-        val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
-        val maxUsage = topApps.maxOfOrNull { it.screenTimeSinceChargeMs }?.coerceAtLeast(1L) ?: 1L
-
-        topApps.forEachIndexed { index, app ->
-            MostUsedAppRow(app.appName, app.icon, app.screenTimeSinceChargeMs, app.percentageOfTotal, maxUsage)
-            if (index != topApps.lastIndex) Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun MostUsedAppRow(
-    appName: String,
-    icon: android.graphics.drawable.Drawable?,
-    usageMs: Long,
-    percentage: Double,
-    maxUsage: Long
-) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(icon = icon, contentDescription = appName, size = 42.dp, imageSize = 30.dp, corner = 14.dp)
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = appName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = formatTime(usageMs),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            PulseProgressBar(
-                progress = (usageMs.toFloat() / maxUsage.toFloat()).coerceIn(0.02f, 1f),
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = String.format(Locale.getDefault(), "Toplamın %%%.1f'i", percentage),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
 private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
     DashboardSectionCard {
         SectionHeader(
             icon = Icons.Outlined.BatteryChargingFull,
-            title = "Pil Bilgisi",
+            title = stringResource(R.string.battery_info),
             accent = PulseGreen,
             trailing = {
                 Box(
@@ -593,7 +472,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Yenile",
+                        contentDescription = stringResource(R.string.action_refresh),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -617,7 +496,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Text(
-                        text = "${state.batteryInfo.percentage}%",
+                        text = Fmt.percent(LocalContext.current, state.batteryInfo.percentage),
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.onSurface
@@ -640,9 +519,9 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CompactStatRow("Sıcaklık", String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature))
-                CompactStatRow("Voltaj", String.format(Locale.getDefault(), "%.2f V", state.batteryInfo.voltage))
-                CompactStatRow("Pil Sağlığı", state.batteryInfo.health)
+                CompactStatRow(stringResource(R.string.temperature), String.format(Locale.getDefault(), "%.1f°C", state.batteryInfo.temperature))
+                CompactStatRow(stringResource(R.string.voltage), String.format(Locale.getDefault(), "%.2f V", state.batteryInfo.voltage))
+                CompactStatRow(stringResource(R.string.battery_health), state.batteryInfo.health)
             }
         }
 
@@ -650,47 +529,107 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Secondary metrics not shown in the compact summary above
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Pil Tüketimi",
-                "${state.batteryInfo.batteryUsedSinceCharge}%",
-                Icons.Outlined.TrendingDown,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Sağlık Döngüsü (Tahmini)",
-                "~${state.batteryInfo.cycleCount} (sonraki: %${state.batteryInfo.cycleProgressPct})",
-                Icons.Outlined.Cached,
-                Modifier.weight(1f)
-            )
+        // Equal tiles: short label on top, big value below — nothing wraps onto a second
+        // line (the old icon + long-label rows wrapped and left the grid uneven).
+        val info = state.batteryInfo
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val unplugged = info.lastUnpluggedTimeMs
+                MetricTile(
+                    label = stringResource(R.string.metric_unplugged),
+                    value = if (unplugged > 0) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(unplugged)) else "—",
+                    caption = if (unplugged > 0) stringResource(R.string.metric_ago, formatTime((System.currentTimeMillis() - unplugged).coerceAtLeast(0L))) else stringResource(R.string.metric_unknown_lower),
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+                MetricTile(
+                    label = stringResource(R.string.metric_used),
+                    value = Fmt.percent(LocalContext.current, info.batteryUsedSinceCharge),
+                    caption = stringResource(R.string.metric_this_charge),
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                MetricTile(
+                    label = stringResource(R.string.metric_est_cycles),
+                    value = "~${info.cycleCount}",
+                    progress = info.cycleProgressPct / 100f,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+                MetricTile(
+                    label = stringResource(R.string.metric_hw_cycles),
+                    value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
+                    caption = stringResource(if (info.hardwareCycleCount >= 0) R.string.metric_from_phone else R.string.metric_not_supported),
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.metric_plug_ins),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${info.plugInCount}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Donanım Döngüsü",
-                if (state.batteryInfo.hardwareCycleCount >= 0) "${state.batteryInfo.hardwareCycleCount}" else "Desteklenmiyor",
-                Icons.Outlined.Memory,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Fişe Takma Sayısı",
-                "${state.batteryInfo.plugInCount}",
-                Icons.Outlined.Power,
-                Modifier.weight(1f)
-            )
+@Composable
+private fun MetricTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    progress: Float? = null
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        FitText(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, minScale = 0.8f)
+        Spacer(modifier = Modifier.height(2.dp))
+        FitText(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        if (progress != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            val dateStr = if (state.batteryInfo.lastUnpluggedTimeMs > 0) {
-                SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(state.batteryInfo.lastUnpluggedTimeMs))
-            } else "Bilinmiyor"
-            BatteryMetricItem("Fişten Çekilme", dateStr, Icons.Outlined.Power, Modifier.weight(1f))
-            Spacer(modifier = Modifier.weight(1f))
+        if (caption != null) {
+            FitText(text = caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, minScale = 0.85f)
         }
     }
 }
@@ -702,8 +641,10 @@ private fun CompactStatRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        // The label gives way (two lines) so the value never breaks into pieces.
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
     }
 }
 
@@ -763,59 +704,6 @@ private fun DashboardSectionCard(content: @Composable ColumnScope.() -> Unit) {
 // ─────────────────────────────────────────────────────────────────────────
 
 @Composable
-fun GridBatteryMetrics(info: BatteryInfo) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem("Pil Tüketimi", "${info.batteryUsedSinceCharge}%", Icons.Outlined.TrendingDown, Modifier.weight(1f))
-            BatteryMetricItem("Sıcaklık", String.format(Locale.getDefault(), "%.1f°C", info.temperature), Icons.Outlined.Thermostat, Modifier.weight(1f))
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem("Voltaj", String.format(Locale.getDefault(), "%.2f V", info.voltage), Icons.Outlined.ElectricBolt, Modifier.weight(1f))
-            BatteryMetricItem("Pil Sağlığı", info.health, Icons.Outlined.HealthAndSafety, Modifier.weight(1f))
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Sağlık Döngüsü (Tahmini)",
-                "~${info.cycleCount} (sonraki: %${info.cycleProgressPct})",
-                Icons.Outlined.Cached,
-                Modifier.weight(1f)
-            )
-            BatteryMetricItem(
-                "Donanım Döngüsü",
-                if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "Desteklenmiyor",
-                Icons.Outlined.Memory,
-                Modifier.weight(1f)
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            BatteryMetricItem(
-                "Fişe Takma Sayısı",
-                "${info.plugInCount}",
-                Icons.Outlined.Power,
-                Modifier.weight(1f)
-            )
-            val dateStr = if (info.lastUnpluggedTimeMs > 0) {
-                SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(info.lastUnpluggedTimeMs))
-            } else "Bilinmiyor"
-            BatteryMetricItem("Fişten Çekilme", dateStr, Icons.Outlined.Power, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-fun BatteryMetricItem(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.padding(4.dp), verticalAlignment = Alignment.Top) {
-        IconTile(icon = icon, tint = MaterialTheme.colorScheme.primary, size = 40.dp, iconSize = 19.dp, corner = 13.dp)
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
-}
-
-@Composable
 fun StatCard(
     title: String,
     value: String,
@@ -839,10 +727,10 @@ fun StatCard(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Text(text = title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         Spacer(modifier = Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(text = value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            FitText(text = value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false))
             if (subtitle != null) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
@@ -851,350 +739,7 @@ fun StatCard(
     }
 }
 
-fun formatTime(timeMs: Long): String {
-    val totalMinutes = (timeMs / 1000) / 60
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-    return if (hours > 0) "${hours}sa ${minutes}dk" else "${minutes}dk"
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// In-app "Widget Örnekleri" preview panel — shows what the real home-screen
-// widgets look like, using the same live data as the rest of the app.
-// These are plain Compose mockups for preview purposes, not the actual
-// AppWidget RemoteViews (those live in com.example.widget).
-// ─────────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
-    val textPrimary = if (isDark) Color.White else Color(0xFF1A1A2E)
-    val textDim = if (isDark) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f)
-    val textDimmer = if (isDark) Color.White.copy(alpha = 0.6f) else Color.Black.copy(alpha = 0.6f)
-    val dividerColor = if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
-
-    Column {
-        SectionHeader(
-            icon = Icons.Outlined.Widgets,
-            title = "Widget Örnekleri",
-            accent = PulseViolet,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 14.dp)
-        )
-
-        androidx.compose.foundation.lazy.LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp)
-        ) {
-            item {
-                WidgetPreviewFrame(label = "4x2 Widget", width = 220.dp, height = 110.dp, isDark = isDark) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(Icons.Outlined.WbSunny, null, tint = Color(0xFFFFC857), modifier = Modifier.align(Alignment.Start).size(14.dp))
-                            MiniRing(state, size = 62.dp, isDark = isDark)
-                        }
-                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("Pil Seviyesi", color = textDim, fontSize = 8.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(formatTime(state.timeSinceLastChargeMs), color = Color(0xFF7A97FF), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("Şarjdan Beri", color = textDim, fontSize = 8.sp)
-                        }
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "2x2 Widget", width = 130.dp, height = 130.dp, isDark = isDark) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        MiniRing(state, size = 66.dp, isDark = isDark)
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Spacer(Modifier.width(4.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, isDark = isDark)
-                        }
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "2x4 Widget", width = 130.dp, height = 220.dp, isDark = isDark) {
-                    Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.WbSunny, null, tint = Color(0xFFFFC857), modifier = Modifier.size(12.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Son Şarjdan Beri", color = textDimmer, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Text(formatTime(state.screenOnTimeMs), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        Text("Ekran Açık Süresi", color = Color(0xFF7A97FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        HorizontalDivider(color = dividerColor)
-                        Spacer(Modifier.height(10.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Spacer(Modifier.width(4.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, isDark = isDark)
-                        }
-                        Text("Pil Seviyesi", color = textDim, fontSize = 8.sp)
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "1x4 Widget", width = 88.dp, height = 220.dp, isDark = isDark) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Spacer(Modifier.weight(1f))
-                        MiniRing(state, size = 48.dp, isDark = isDark)
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("%${state.batteryInfo.percentage}", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Spacer(Modifier.width(3.dp))
-                            MiniBatteryIcon(state.batteryInfo.percentage, small = true, isDark = isDark)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Icon(Icons.Outlined.Bolt, null, tint = Color(0xFFFFC857), modifier = Modifier.size(12.dp))
-                        Text(
-                            formatTime(state.timeSinceLastChargeMs),
-                            color = Color(0xFF7A97FF),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Text("Şarjdan Beri", color = textDim, fontSize = 7.sp)
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WidgetPreviewFrame(
-    label: String,
-    width: androidx.compose.ui.unit.Dp,
-    height: androidx.compose.ui.unit.Dp,
-    isDark: Boolean,
-    content: @Composable BoxScope.() -> Unit
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .width(width)
-                .height(height)
-                .clip(RoundedCornerShape(24.dp))
-                .background(
-                    Brush.linearGradient(
-                        colors = if (isDark) {
-                            listOf(Color(0xFF181B26), Color(0xFF12141C), Color(0xFF08090D))
-                        } else {
-                            listOf(Color(0xFFFFFFFF), Color(0xFFF7F8FC), Color(0xFFEDEFF7))
-                        }
-                    )
-                )
-                .border(
-                    1.dp,
-                    if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.1f),
-                    RoundedCornerShape(24.dp)
-                ),
-            content = content
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun MiniRing(state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, isDark: Boolean) {
-    val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
-    val onPct = if (total > 0) state.screenOnTimeMs / total else 0f
-    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = size.toPx() * 0.12f
-            drawArc(
-                color = Color(0xFF6F98FF).copy(alpha = 0.25f),
-                startAngle = 0f, sweepAngle = 360f, useCenter = false,
-                style = Stroke(stroke, cap = StrokeCap.Round)
-            )
-            drawArc(
-                color = Color(0xFF2B66FF),
-                startAngle = -90f, sweepAngle = 360f * onPct, useCenter = false,
-                style = Stroke(stroke, cap = StrokeCap.Round)
-            )
-        }
-        Text(
-            formatTime(state.screenOnTimeMs),
-            color = if (isDark) Color.White else Color(0xFF1A1A2E),
-            fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.16f).sp,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun MiniBatteryIcon(percentage: Int, small: Boolean = false, isDark: Boolean = true) {
-    val w = if (small) 16.dp else 20.dp
-    val h = if (small) 8.dp else 10.dp
-    Canvas(modifier = Modifier.size(width = w, height = h)) {
-        val bodyRight = size.width - 3f
-        drawRoundRect(
-            color = if (isDark) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f),
-            topLeft = Offset(0f, 0f),
-            size = Size(bodyRight, size.height),
-            cornerRadius = CornerRadius(2f, 2f),
-            style = Stroke(width = 1.5f)
-        )
-        drawRoundRect(
-            color = Color(0xFF00C853),
-            topLeft = Offset(2f, 2f),
-            size = Size((bodyRight - 4f) * (percentage / 100f), size.height - 4f),
-            cornerRadius = CornerRadius(1f, 1f)
-        )
-    }
-}
-
-/**
- * Prompts for Notification Access, the one permission that lets us see real background
- * media playback (e.g. YouTube/Spotify running with the screen off) via MediaSession —
- * something regular screen-time tracking can never see, since it only knows about apps
- * that were actually visible on screen.
- */
-@Composable
-private fun BackgroundMediaAccessCard() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var hasAccess by remember { mutableStateOf(false) }
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-
-    // Re-check whenever the screen resumes (e.g. coming back from the settings page
-    // after granting/revoking access), not just once on first composition.
-    DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                hasAccess = android.provider.Settings.Secure.getString(
-                    context.contentResolver, "enabled_notification_listeners"
-                )?.contains(context.packageName) ?: false
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    PulseCard(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(
-            icon = Icons.Outlined.MusicNote,
-            title = "Arka Plan Medya Takibi",
-            accent = Color(0xFFF472B6)
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            "YouTube, Spotify gibi uygulamaların ekran kapalıyken arka planda çalma süresini görmek için Bildirim Erişimi izni gerekir.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(14.dp))
-
-        if (hasAccess) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
-                    contentDescription = null,
-                    tint = PulseGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    "İzin verildi — takip aktif",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = PulseGreen,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        } else {
-            Button(
-                onClick = {
-                    context.startActivity(
-                        Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                    )
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-                modifier = Modifier.fillMaxWidth().height(48.dp)
-            ) {
-                Text("İzin Ver", fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-/**
- * Lets the person choose how (or whether) the compact battery + screen-time summary
- * shows up as a notification — which, depending on their OEM's own notification
- * display settings (the "Hatırlatma modu" screen in system settings), can then also
- * surface on the lock screen / AOD. Deliberately a picker, not a single switch: the
- * person explicitly asked for both an always-on and a battery-friendlier periodic
- * option to choose between here in the app.
- */
-@Composable
-private fun LockScreenNotificationCard(
-    currentMode: String,
-    onSelectMode: (String) -> Unit
-) {
-    PulseCard(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(
-            icon = Icons.Outlined.Notifications,
-            title = "Kilit Ekranı Bildirimi",
-            accent = PulseAmber
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            "Pil % ve ekran açık süresini bildirim olarak gösterir. Cihazınızın bildirim ayarlarından kilit ekranı/AOD'de görünmesini açabilirsiniz.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        val options = listOf(
-            Triple("off", "Kapalı", Icons.Outlined.NotificationsOff),
-            Triple("continuous", "Sürekli Açık", Icons.Outlined.Bolt),
-            Triple("periodic", "Periyodik", Icons.Outlined.Schedule)
-        )
-
-        SegmentedControl(
-            options = options.map { it.second },
-            icons = options.map { it.third },
-            selectedIndex = options.indexOfFirst { it.first == currentMode },
-            onSelect = { index -> onSelectMode(options[index].first) }
-        )
-
-        if (currentMode == "continuous") {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                "Sürekli açık modda bildirim her zaman görünür kalır ve yaklaşık her dakika güncellenir.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else if (currentMode == "periodic") {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                "Periyodik modda bildirim yaklaşık 15 dakikada bir güncellenir, daha az pil kullanır.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
+fun formatTime(timeMs: Long): String = com.example.i18n.Fmt.duration(timeMs)
 
 /**
  * Temporary diagnostic banner: shows the last widget update error (if any) directly
@@ -1226,7 +771,7 @@ private fun WidgetDiagnosticBanner() {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Widget güncellemesi hata verdi:",
+                    stringResource(R.string.widget_update_error),
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp

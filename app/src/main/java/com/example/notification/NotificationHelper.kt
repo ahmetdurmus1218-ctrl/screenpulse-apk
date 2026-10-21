@@ -1,5 +1,8 @@
 package com.example.notification
 
+import com.example.i18n.Fmt
+import com.example.i18n.L10n
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -42,15 +45,16 @@ object NotificationHelper {
             manager.deleteNotificationChannel("screenpulse_lockscreen")
         } catch (_: Throwable) {
         }
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        // Created every time on purpose: re-creating an existing channel only updates its
+        // name/description, which keeps them in the app's current language.
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Kilit Ekranı Özeti",
+            L10n.s(context, R.string.notif_channel_name),
             // DEFAULT: still no heads-up popup (that needs HIGH), but visible/eligible for
             // lock screen display on OEM skins that filter LOW out of that list.
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Pil yüzdesi ve ekran açık süresini kilit ekranında gösterir."
+            description = L10n.s(context, R.string.notif_channel_desc)
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
@@ -68,7 +72,7 @@ object NotificationHelper {
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_widget_pulse)
             .setContentTitle("ScreenPulse")
-            .setContentText("Yükleniyor…")
+            .setContentText(L10n.s(context, R.string.loading))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -86,18 +90,11 @@ object NotificationHelper {
     ): android.app.Notification {
         ensureChannel(context)
 
-        val minutes = (screenOnMs / 60000f).roundToLong()
-        val h = minutes / 60
-        val m = minutes % 60
-        val screenOnStr = if (h > 0) "${h}sa ${m}dk" else "${m}dk"
-
+        val screenOnStr = Fmt.duration(context, screenOnMs)
         val chargeStr = if (batteryInfo.isCharging) " ⚡" else ""
-        val contentText = String.format(
-            Locale.getDefault(),
-            "%%%d%s  •  Ekran açık: %s",
-            batteryInfo.percentage,
-            chargeStr,
-            screenOnStr
+        val contentText = L10n.s(
+            context, R.string.notif_text,
+            Fmt.percent(context, batteryInfo.percentage), chargeStr, screenOnStr
         )
 
         val openAppIntent = Intent(context, MainActivity::class.java)

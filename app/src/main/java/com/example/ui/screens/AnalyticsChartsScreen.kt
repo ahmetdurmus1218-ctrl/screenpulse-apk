@@ -47,6 +47,10 @@ import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.i18n.Fmt
 import java.util.*
 
 @Composable
@@ -55,8 +59,23 @@ fun AnalyticsChartsScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    AnalyticsChartsContent(uiState = uiState, loadRangeApps = viewModel::getAppUsageForRange, modifier = modifier)
+}
+
+/** Loads the apps used between two timestamps (ScreenPulseViewModel.getAppUsageForRange). */
+typealias RangeAppsLoader = suspend (Long, Long) -> List<com.example.data.model.AppUsageItem>
+
+/** The Analytics screen itself, without the ViewModel (also rendered by the screenshot tests). */
+@Composable
+fun AnalyticsChartsContent(
+    uiState: MainUiState,
+    loadRangeApps: RangeAppsLoader,
+    modifier: Modifier = Modifier
+) {
     var selectedTab by remember { mutableStateOf(0) } // 0 = Hourly, 1 = Daily, 2 = Weekly, 3 = Monthly
-    val tabLabels = listOf("Saat", "Gün", "Hafta", "Ay")
+    val tabLabels = listOf(stringResource(R.string.tab_hour), stringResource(R.string.tab_day), stringResource(R.string.tab_week), stringResource(R.string.tab_month))
+    val weekLabel = stringResource(R.string.chart_week_n)
+    val ctx = LocalContext.current
 
     var selectedRange by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var selectedRangeApps by remember { mutableStateOf<List<com.example.data.model.AppUsageItem>>(emptyList()) }
@@ -90,7 +109,7 @@ fun AnalyticsChartsScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Analizleri görüntülemek için izin verin.",
+                            text = stringResource(R.string.analytics_need_permission),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -108,12 +127,12 @@ fun AnalyticsChartsScreen(
                         item {
                             Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
                                 Text(
-                                    text = "Analiz Raporları",
+                                    text = stringResource(R.string.analytics_title),
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Ekran süresi, pil ve uygulama örüntüleri",
+                                    text = stringResource(R.string.analytics_subtitle),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -125,7 +144,7 @@ fun AnalyticsChartsScreen(
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 SectionHeader(
                                     icon = Icons.Outlined.Timer,
-                                    title = "Ekran Süresi Örüntüleri"
+                                    title = stringResource(R.string.analytics_patterns)
                                 )
 
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -140,12 +159,17 @@ fun AnalyticsChartsScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 // Get filtered chart items based on tab
-                                val filteredHistory = remember(selectedTab, state.usageHistory) {
-                                    getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets)
+                                val filteredHistory = remember(selectedTab, state.usageHistory, state.hourlyBuckets) {
+                                    getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets, weekLabel)
                                 }
+                                // Which bar is "now": for "Saat" the 4-hour block we're in (the
+                                // later blocks of today haven't happened yet), otherwise the last.
+                                val currentHourBlock = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) / 4
 
                                 UsageBarChart(
                                     history = filteredHistory,
+                                    currentIndex = if (selectedTab == 0) currentHourBlock else filteredHistory.lastIndex,
+                                    hideAfterCurrent = selectedTab == 0,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(200.dp)
@@ -158,7 +182,7 @@ fun AnalyticsChartsScreen(
                             PulseCard(modifier = Modifier.fillMaxWidth()) {
                                 SectionHeader(
                                     icon = Icons.Outlined.BatteryAlert,
-                                    title = "Pil Tüketim Eğrisi (24s)",
+                                    title = stringResource(R.string.analytics_battery_curve),
                                     accent = PulseGreen
                                 )
 
@@ -173,7 +197,7 @@ fun AnalyticsChartsScreen(
                                         selectedRange = start to end
                                         isLoadingRangeApps = true
                                         coroutineScope.launch {
-                                            selectedRangeApps = viewModel.getAppUsageForRange(start, end)
+                                            selectedRangeApps = loadRangeApps(start, end)
                                             isLoadingRangeApps = false
                                         }
                                     },
@@ -201,7 +225,7 @@ fun AnalyticsChartsScreen(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "İpucu: bir aralığı parmağınızla sürükleyip seçerek o saatlerde hangi uygulamaların kullanıldığını görebilirsiniz",
+                                            text = stringResource(R.string.analytics_range_tip),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -245,7 +269,7 @@ fun AnalyticsChartsScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "${rangeFormat.format(Date(range.first))} – ${rangeFormat.format(Date(range.second))} arasında en çok kullanılanlar",
+                                            text = stringResource(R.string.analytics_range_title, rangeFormat.format(Date(range.first)), rangeFormat.format(Date(range.second))),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface,
@@ -253,7 +277,7 @@ fun AnalyticsChartsScreen(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "Temizle",
+                                            text = stringResource(R.string.clear),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -269,7 +293,7 @@ fun AnalyticsChartsScreen(
                                     }
                                     if (realDropPct != null) {
                                         Text(
-                                            text = "Bu aralıkta pil %$realDropPct düştü — aşağıdaki dağılım, her uygulamanın bu düşüşteki tahmini payı",
+                                            text = stringResource(R.string.analytics_range_drop, Fmt.percent(ctx, realDropPct)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(top = 4.dp)
@@ -279,13 +303,13 @@ fun AnalyticsChartsScreen(
 
                                     if (isLoadingRangeApps) {
                                         Text(
-                                            text = "Yükleniyor…",
+                                            text = stringResource(R.string.loading),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     } else if (selectedRangeApps.isEmpty()) {
                                         Text(
-                                            text = "Bu aralıkta kayıtlı kullanım bulunamadı",
+                                            text = stringResource(R.string.analytics_range_empty),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -314,19 +338,14 @@ fun AnalyticsChartsScreen(
                                                             val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
                                                             val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
                                                             Text(
-                                                                text = "~%.1f%% pil".format(estPct),
+                                                                text = stringResource(R.string.analytics_battery_share, estPct),
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = PulseCoral
                                                             )
                                                         }
                                                     }
                                                     Spacer(modifier = Modifier.width(8.dp))
-                                                    val mins = (app.foregroundTimeMs + app.backgroundTimeMs) / 60000
-                                                    val label = if (mins >= 60) {
-                                                        "${mins / 60}sa ${mins % 60}dk"
-                                                    } else {
-                                                        "${mins}dk"
-                                                    }
+                                                    val label = Fmt.duration(ctx, app.foregroundTimeMs + app.backgroundTimeMs)
                                                     Text(
                                                         text = label,
                                                         style = MaterialTheme.typography.bodySmall,
@@ -339,6 +358,11 @@ fun AnalyticsChartsScreen(
                                     }
                                 }
                             }
+                        }
+
+                        // Charge-to-charge periods
+                        item {
+                            ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
                         }
 
                         // Screen balance donut
@@ -367,7 +391,7 @@ fun AnalyticsChartsScreen(
                                             )
                                             Spacer(modifier = Modifier.width(10.dp))
                                             Text(
-                                                text = "Kullanım Oranı",
+                                                text = stringResource(R.string.analytics_usage_ratio),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -381,43 +405,13 @@ fun AnalyticsChartsScreen(
 
                                         RatioLegendRow(
                                             color = PulseBlue,
-                                            text = String.format(Locale.getDefault(), "Ekran Açık: %.1f%%", onPct)
+                                            text = stringResource(R.string.analytics_screen_on_pct, onPct)
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                         RatioLegendRow(
                                             color = PulsePeriwinkle.copy(alpha = 0.7f),
-                                            text = String.format(Locale.getDefault(), "Bekleme/Kapalı: %.1f%%", offPct)
+                                            text = stringResource(R.string.analytics_screen_off_pct, offPct)
                                         )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Most Used Apps Leaderboard
-                        item {
-                            PulseCard(modifier = Modifier.fillMaxWidth()) {
-                                SectionHeader(
-                                    icon = Icons.Default.TrendingUp,
-                                    title = "En Çok Kullanılan Uygulamalar",
-                                    accent = PulseViolet
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(5)
-                                if (topApps.isEmpty()) {
-                                    Text(
-                                        text = "Henüz hiçbir uygulama için ekran süresi kaydedilmedi.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth().padding(16.dp)
-                                    )
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                        topApps.forEach { app ->
-                                            AppProgressRow(app = app)
-                                        }
                                     }
                                 }
                             }
@@ -425,49 +419,6 @@ fun AnalyticsChartsScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun AppProgressRow(app: com.example.data.model.AppUsageItem) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AppIcon(icon = app.icon, contentDescription = app.appName, size = 40.dp, imageSize = 28.dp, corner = 13.dp)
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = app.appName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = formatTime(app.screenTimeSinceChargeMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(7.dp))
-
-            PulseProgressBar(
-                progress = (app.percentageOfTotal / 100).toFloat(),
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }
@@ -494,7 +445,8 @@ private fun RatioLegendRow(color: Color, text: String) {
 fun getChartDataForPeriod(
     periodIndex: Int,
     history: List<UsageHistoryEntity>,
-    hourlyBuckets: List<Long> = List(6) { 0L }
+    hourlyBuckets: List<Long> = List(6) { 0L },
+    weekLabel: String = "%d" // e.g. "Hf %1$d" (R.string.chart_week_n)
 ): List<UsageHistoryEntity> {
     // Daily/Weekly (1, 2) build their own calendar-based skeleton below and handle an
     // empty history list fine (all-zero bars); only Monthly (3) and the default case
@@ -558,7 +510,7 @@ fun getChartDataForPeriod(
                 }
                 val weekEntries = weekDates.mapNotNull { byDate[it] }
                 UsageHistoryEntity(
-                    date = "Hf ${4 - weeksAgo}",
+                    date = weekLabel.format(4 - weeksAgo),
                     screenOnTimeMs = weekEntries.sumOf { it.screenOnTimeMs },
                     screenOffTimeMs = weekEntries.sumOf { it.screenOffTimeMs },
                     batteryUsedPct = weekEntries.sumOf { it.batteryUsedPct.coerceAtLeast(0) },
@@ -568,7 +520,7 @@ fun getChartDataForPeriod(
         }
         3 -> { // Monthly: real aggregation of actual stored daily records, grouped by calendar month
             val monthKeyFormat = SimpleDateFormat("yyyy-MM", Locale.getDefault())
-            val monthLabelFormat = SimpleDateFormat("MMM", Locale("tr"))
+            val monthLabelFormat = SimpleDateFormat("MMM", Locale.getDefault())
             val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
             history

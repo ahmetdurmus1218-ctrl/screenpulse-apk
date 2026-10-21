@@ -1,0 +1,412 @@
+<title>ScreenPulse Vitrin Tarzları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Layout: one full-height stage (WebGL) with a thin style switcher on top, the active
+   world's name below the phones, and a detail layer (text left/top, controls right). */
+:root{
+  --ink:#05070c; --fg:#f2f4fa; --dim:#9aa3b8; --faint:#5d6579; --glass:rgba(16,20,32,.62); --line:rgba(255,255,255,.12);
+  --accent:#5b8cff;
+  --display:"Unbounded","Manrope",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--ink);color:var(--fg);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-family:var(--display);font-weight:700;font-size:.72rem;letter-spacing:.32em;color:var(--dim)}
+.styles{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.styles button{font:600 .8rem var(--body);color:var(--dim);background:transparent;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.styles button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+.styles button:focus-visible,.ctrl:focus-visible,.close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:.72rem;color:var(--faint)}
+.world{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);z-index:4;text-align:center;pointer-events:none;transition:opacity .45s ease}
+.world .idx{font-family:var(--display);font-size:.7rem;letter-spacing:.3em;color:var(--accent);transition:color .6s}
+.world h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,7vw,2.6rem);margin:.25em 0 .15em;letter-spacing:-.01em;text-wrap:balance}
+.world p{margin:0;color:var(--dim);font-size:.9rem}
+.detail{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .5s ease .15s}
+.detail.open{opacity:1}
+body.in-detail .top{opacity:0;pointer-events:none}
+.top{transition:opacity .4s}
+.detail.open .ctrls,.detail.open .close{pointer-events:auto}
+.copy{position:absolute;left:max(20px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 92px);max-width:min(46ch,58vw)}
+.copy .eyebrow{font-family:var(--display);font-size:.66rem;letter-spacing:.3em;color:var(--accent)}
+.copy h2{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,6.5vw,3rem);line-height:1.02;margin:.35em 0 .3em;text-wrap:balance}
+.copy p{margin:0;color:var(--dim);line-height:1.5;font-size:.95rem}
+.copy .big{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,5vw,2rem);margin-top:.5em;font-variant-numeric:tabular-nums}
+.ctrls{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.ctrl{display:flex;align-items:center;gap:10px;justify-content:flex-end;font:700 .72rem var(--display);letter-spacing:.12em;color:var(--dim);background:transparent;border:0;cursor:pointer;padding:6px 0}
+.ctrl i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--faint);transition:all .35s}
+.ctrl[aria-pressed="true"]{color:var(--fg)}
+.ctrl[aria-pressed="true"] i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px var(--accent)}
+.close{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 28px);font:700 .74rem var(--display);letter-spacing:.2em;color:var(--fg);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:12px 18px;cursor:pointer}
+.note{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:4;font-size:.62rem;color:var(--faint)}
+@media (max-width:600px){
+  /* Phone: text on top, the big phone in the middle, the controls as a row under it. */
+  .copy{max-width:calc(100vw - 40px);top:calc(env(safe-area-inset-top,0px) + 28px)}
+  .ctrls{top:auto;transform:none;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
+    bottom:calc(env(safe-area-inset-bottom,0px) + 84px);flex-direction:row;justify-content:space-between;gap:4px}
+  .ctrl{flex-direction:column-reverse;gap:6px;justify-content:center;font-size:.6rem;letter-spacing:.08em;flex:1;text-align:center}
+  .close{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+}
+@media (prefers-reduced-motion: reduce){.world,.detail{transition:none}}
+</style>
+
+<div id="stage"></div>
+<div class="top">
+  <div class="brand">SCREENPULSE · VİTRİN</div>
+  <div class="styles" role="group" aria-label="Tarz">
+    <button id="style-arc" data-style="arc" aria-pressed="true">A · Yay</button>
+    <button id="style-flow" data-style="flow" aria-pressed="false">B · Derinlik</button>
+    <button id="style-orbit" data-style="orbit" aria-pressed="false">C · Yörünge</button>
+  </div>
+  <div class="hint" id="hint">Kaydır · yandakine dokun · ortadakine dokun</div>
+</div>
+<div class="world" id="world"><div class="idx" id="w-idx">01 / 05</div><h1 id="w-name">Ekran Süresi</h1><p id="w-sub">Bugün 3sa 25dk</p></div>
+<div class="detail" id="detail" aria-hidden="true">
+  <div class="copy"><div class="eyebrow" id="d-eyebrow">EKRAN SÜRESİ</div><h2 id="d-title"></h2><p id="d-text"></p><div class="big" id="d-big"></div></div>
+  <div class="ctrls" id="ctrls"></div>
+  <button class="close" id="close">← GERİ</button>
+</div>
+<div class="note">Örnek değerler · prototip</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── Data: five "worlds" (like flavours), each with four detail items (like benefits). Example values.
+const WORLDS = [
+  { name:"Ekran Süresi", sub:"Bugün 3sa 25dk", color:"#5b8cff", glow:"#8fb0ff",
+    items:[
+      {k:"BUGÜN", title:"Ekran açık 3sa 25dk", text:"Son şarjdan beri ekranın açık kaldığı süre. Gece arka planda çalan medya ayrı sayılır.", big:"3sa 25dk", ring:.26, label:"Ekran açık"},
+      {k:"KAPALI", title:"Kapalı 9sa 40dk", text:"Ekran kapalıyken geçen süre: bekleme ve uyku dahil.", big:"9sa 40dk", ring:.74, label:"Ekran kapalı"},
+      {k:"KİLİT AÇMA", title:"57 kez açıldı", text:"Telefonun kilidini bugün kaç kez açtığın.", big:"57", ring:.57, label:"Kilit açma"},
+      {k:"EN YOĞUN", title:"12–16 arası", text:"Günün en çok kullanılan dört saati. Bu aralıkta 1,2 saat ekran açık kaldı.", big:"1,2sa", ring:.5, label:"12–16"}]},
+  { name:"Pil", sub:"%64 · Boşalıyor", color:"#37d98b", glow:"#7cf0b8",
+    items:[
+      {k:"SEVİYE", title:"%64 kaldı", text:"Şarjdan çıkarıldığından beri %36 harcandı, saatte ortalama %2,8.", big:"%64", ring:.64, label:"Pil seviyesi"},
+      {k:"SAĞLIK", title:"Pil sağlığı iyi", text:"Telefonun bildirdiği sağlık durumu ve tahmini yıpranma.", big:"İyi", ring:.92, label:"Sağlık"},
+      {k:"SICAKLIK", title:"31,5°C", text:"Normal aralıkta. 40°C üstü pili yıpratır.", big:"31,5°C", ring:.45, label:"Sıcaklık"},
+      {k:"GERİLİM", title:"3,92 V", text:"Pilin anlık gerilimi; şarj seviyesiyle birlikte düşer.", big:"3,92 V", ring:.7, label:"Gerilim"}]},
+  { name:"Şarj Döngüsü", sub:"~214 döngü", color:"#ffb547", glow:"#ffd28a",
+    items:[
+      {k:"TAHMİNİ", title:"~214 döngü", text:"Şarj geçmişinden hesaplanan tahmini tam döngü sayısı.", big:"~214", ring:.4, label:"Tahmini"},
+      {k:"DONANIM", title:"231 döngü", text:"Telefonun kendi pil çipinin bildirdiği sayı.", big:"231", ring:.46, label:"Donanım"},
+      {k:"ŞARJA TAKMA", title:"388 kez", text:"Telefonu toplam kaç kez şarja taktığın.", big:"388", ring:.78, label:"Takma"},
+      {k:"SON DÖNEM", title:"13sa 5dk", text:"Son şarjdan beri geçen süre: %100'den %64'e.", big:"13sa 5dk", ring:.36, label:"Son dönem"}]},
+  { name:"Uygulamalar", sub:"YouTube başta · 1sa 35dk", color:"#a57cff", glow:"#c6aeff",
+    items:[
+      {k:"YOUTUBE", title:"YouTube 1sa 35dk", text:"Toplam ekran süresinin %44,8'i. 48dk'sı arka planda.", big:"1sa 35dk", ring:.45, label:"YouTube"},
+      {k:"INSTAGRAM", title:"Instagram 52dk", text:"Toplamın %24,5'i.", big:"52dk", ring:.25, label:"Instagram"},
+      {k:"WHATSAPP", title:"WhatsApp 31dk", text:"Toplamın %14,6'sı.", big:"31dk", ring:.15, label:"WhatsApp"},
+      {k:"CHROME", title:"Chrome 22dk", text:"Toplamın %10,4'ü.", big:"22dk", ring:.1, label:"Chrome"}]},
+  { name:"Gece Medya", sub:"48dk arka planda çaldı", color:"#2fd6e0", glow:"#86eef3",
+    items:[
+      {k:"ARKA PLAN", title:"48dk çaldı", text:"Ekran kapalıyken gerçekten çalan medya. Sadece oynatılan süre sayılır.", big:"48dk", ring:.33, label:"Arka plan"},
+      {k:"YOUTUBE", title:"YouTube 41dk", text:"Gece 01:10–01:51 arası, ekran kapalı.", big:"41dk", ring:.28, label:"YouTube"},
+      {k:"SPOTIFY", title:"Spotify 7dk", text:"Kısa bir dinleme, ekran kapalı.", big:"7dk", ring:.05, label:"Spotify"},
+      {k:"PİL ETKİSİ", title:"~%4 pil", text:"Arka plan medyanın tahmini pil payı.", big:"~%4", ring:.04, label:"Pil payı"}]},
+];
+const N = WORLDS.length;
+
+// ── Renderer, cameras
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.autoClear = false;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+
+// Environment for metallic reflections: a few bright panels around the phones.
+(function makeEnv(){
+  const env = new THREE.Scene();
+  const g = new THREE.BoxGeometry(1,1,1);
+  const add = (c, i, s, p) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color:c })); m.material.color.multiplyScalar(i); m.scale.set(...s); m.position.set(...p); env.add(m); };
+  env.background = new THREE.Color(0x0b0d14);
+  add(0xffffff, 6, [6, .3, 3], [0, 4, 0]);
+  add(0xbfd2ff, 3, [.3, 4, 4], [-5, 1, 1]);
+  add(0xffffff, 2.2, [.3, 3, 3], [5, 0, -1]);
+  add(0xffe7c8, 1.4, [4, 2, .3], [0, -1, 5]);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, .04).texture;
+})();
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-2, 3, 5); scene.add(key);
+const rim = new THREE.PointLight(0x5b8cff, 18, 12, 2); rim.position.set(2.5, 1.5, -2.2); scene.add(rim);
+scene.add(new THREE.AmbientLight(0x404a66, .35));
+
+// ── Background: world colour field + Codrops/Kan Haritası radial noise transition between worlds
+const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const bgMat = new THREE.ShaderMaterial({
+  uniforms:{ uFrom:{value:new THREE.Color(WORLDS[0].color)}, uTo:{value:new THREE.Color(WORLDS[0].color)}, uGlow:{value:new THREE.Color(WORLDS[0].glow)},
+    uP:{value:1}, uT:{value:0}, uAspect:{value:1}, uOrigin:{value:new THREE.Vector2(0,-.05)}, uDim:{value:1} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader:`precision highp float; varying vec2 vUv;
+    uniform vec3 uFrom,uTo,uGlow; uniform float uP,uT,uAspect,uDim; uniform vec2 uOrigin;
+    float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+    float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
+    vec3 world(vec3 c, vec2 q){ float r=length(q*vec2(.9,1.15)-vec2(0.,-.05)); vec3 base=vec3(.012,.014,.022);
+      return base + c*(.16*exp(-r*r*3.2)) + c*.012; }
+    void main(){
+      vec2 q=(vUv*2.-1.)*vec2(uAspect,1.);
+      vec2 p=q-uOrigin*vec2(uAspect,1.);
+      float d=length(p); float n=fbm(vec3(p*2.6,uT*.4)); float e=d+(n-.5)*.6;
+      float maxD=length(vec2(uAspect,1.))*1.6+.7; float front=uP*maxD;
+      float inside=1.-smoothstep(front-.06,front,e);
+      float band=exp(-pow((e-front)/.085,2.)) * step(uP,.999);
+      float cells=smoothstep(.58,.72,vn(vec3(p*42.,uT*1.6)));
+      vec3 col=mix(world(uFrom,q),world(uTo,q),inside);
+      col+=uGlow*band*(.35+.9*cells);
+      col+= (fract(sin(dot(vUv*512.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.03;
+      gl_FragColor=vec4(col*uDim,1.);
+      #include <encodings_fragment>
+    }`,
+  depthWrite:false, depthTest:false
+});
+bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), bgMat));
+
+// ── Phone model (front only: rounded aluminium body, glass, live screen)
+const PW = 0.78, PH = 1.62, PD = 0.075, PR = 0.13;
+function rounded(w, h, r){ const s = new THREE.Shape(), x=-w/2, y=-h/2;
+  s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); return s; }
+function uvRemap(geo, w, h){ const pos=geo.attributes.position, uv=geo.attributes.uv; for(let i=0;i<uv.count;i++){ uv.setXY(i, pos.getX(i)/w+.5, pos.getY(i)/h+.5); } uv.needsUpdate=true; }
+const bodyGeo = new THREE.ExtrudeGeometry(rounded(PW, PH, PR), { depth:PD, bevelEnabled:true, bevelThickness:.018, bevelSize:.018, bevelSegments:4, curveSegments:18 });
+bodyGeo.translate(0,0,-PD/2);
+const screenGeo = new THREE.ShapeGeometry(rounded(PW-.06, PH-.06, PR-.03), 18); uvRemap(screenGeo, PW-.06, PH-.06);
+
+function drawScreen(ctx, w, item, light){
+  const W = ctx.canvas.width, H = ctx.canvas.height, c = new THREE.Color(w.color);
+  const g = ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"#121a36"); g.addColorStop(1,"#070b18");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  const rg = ctx.createRadialGradient(W/2,H*.42,10,W/2,H*.42,W*.8); rg.addColorStop(0, w.color+"55"); rg.addColorStop(1,"#00000000");
+  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(W/2, 46, 14, 0, Math.PI*2); ctx.fill();
+  ctx.textAlign="center"; ctx.fillStyle="rgba(255,255,255,.55)"; ctx.font="700 26px Manrope, sans-serif";
+  ctx.fillText(w.name.toLocaleUpperCase("tr"), W/2, 150);
+  const cx=W/2, cy=H*.43, r=W*.3, sw=W*.055, frac=item.ring;
+  ctx.lineWidth=sw; ctx.strokeStyle="rgba(255,255,255,.1)"; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle=w.color; ctx.lineCap="round"; ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+frac*Math.PI*2); ctx.stroke();
+  const ex=cx+r*Math.cos(-Math.PI/2+frac*Math.PI*2), ey=cy+r*Math.sin(-Math.PI/2+frac*Math.PI*2);
+  ctx.fillStyle=w.glow; ctx.shadowColor=w.glow; ctx.shadowBlur=30; ctx.beginPath(); ctx.arc(ex,ey,sw*.42,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+  let px=86; ctx.font=`800 ${px}px Unbounded, Manrope, sans-serif`;
+  while(ctx.measureText(item.big).width > r*1.6 && px>30){ px-=4; ctx.font=`800 ${px}px Unbounded, Manrope, sans-serif`; }
+  ctx.fillStyle="#f2f4fa"; ctx.fillText(item.big, cx, cy+px*.32);
+  ctx.font="600 26px Manrope, sans-serif"; ctx.fillStyle="rgba(255,255,255,.6)"; ctx.fillText(item.label, cx, cy+px*.32+46);
+  // bars, like a small chart
+  const bw=W*.62, bx=(W-bw)/2, by=H*.76; ctx.fillStyle="rgba(255,255,255,.08)";
+  for(let i=0;i<6;i++){ const hh=[.25,.1,.45,.9,.7,.4][i]*120; ctx.fillStyle = i===3 ? w.color : "rgba(255,255,255,.12)"; ctx.fillRect(bx+i*(bw/6)+8, by+120-hh, bw/6-16, hh); }
+}
+
+const phones = WORLDS.map((w, i) => {
+  const group = new THREE.Group();
+  const frame = new THREE.MeshPhysicalMaterial({ color:0x9aa3b4, metalness:1, roughness:.24, clearcoat:.6, clearcoatRoughness:.2, envMapIntensity:1.25, transparent:true });
+  const body = new THREE.Mesh(bodyGeo, frame); group.add(body);
+  const cv = document.createElement("canvas"); cv.width=512; cv.height=1060;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+  const scrMat = new THREE.MeshBasicMaterial({ map:tex, toneMapped:false, transparent:true });
+  const scr = new THREE.Mesh(screenGeo, scrMat); scr.position.z = PD/2+.019; group.add(scr);
+  const glass = new THREE.Mesh(screenGeo, new THREE.MeshPhysicalMaterial({ color:0xffffff, metalness:0, roughness:.05, transparent:true, opacity:.14, clearcoat:1, envMapIntensity:1.6 }));
+  glass.position.z = PD/2+.022; group.add(glass);
+  scene.add(group);
+  const ph = { group, frame, scrMat, glass, ctx, tex, item:0, i };
+  ph.redraw = () => { drawScreen(ctx, w, w.items[ph.item]); tex.needsUpdate = true; };
+  ph.redraw();
+  return ph;
+});
+document.fonts && document.fonts.ready.then(() => phones.forEach(p => p.redraw()));
+
+// ── Layout styles: where a phone sits for an offset t (its index minus the current position)
+const STYLES = {
+  arc:  { cam:[0, .05, 5.2], look:[0, .02, 0], spread:.62,
+          pose(t){ const a=t*.58, R=2.3; return { x:Math.sin(a)*R, y:0, z:(Math.cos(a)-1)*R*.95, ry:-a*.9, s:1 }; } },
+  flow: { cam:[0, .1, 5.0], look:[0, 0, 0], spread:.5,
+          pose(t){ const s=Math.sign(t), m=Math.min(Math.abs(t),1), far=Math.max(Math.abs(t)-1,0);
+                   return { x:s*(m*1.05+far*.42), y:0, z:-m*1.1-far*.45, ry:-s*m*1.05, s:1 }; } },
+  orbit:{ cam:[0, 1.15, 5.4], look:[0, -.05, -1.2], spread:.7,
+          pose(t){ const a=t*(Math.PI*2/N), R=2.1; return { x:Math.sin(a)*R, y:0, z:(Math.cos(a)-1)*R, ry:-a, s:1 }; } },
+};
+let styleName = "arc";
+const wrap = (t) => { // shortest offset on a loop of N
+  let x = ((t % N) + N) % N; if (x > N/2) x -= N; return x; };
+
+// ── Motion state
+let pos = 0, vel = 0, target = null, dragging = false, flyIdx = -1, flyK = 0;
+let active = 0, detailOpen = false, detailK = 0, detailItem = 0, itemYaw = 0, itemYawT = 0;
+let trans = { p:1, start:0 }, lastActive = 0;
+
+function setActive(i){
+  if (i === active) return;
+  const w = WORLDS[i];
+  bgMat.uniforms.uFrom.value.copy(mixColorNow());
+  bgMat.uniforms.uTo.value.set(w.color); bgMat.uniforms.uGlow.value.set(w.glow);
+  trans = { p:0, start:performance.now() };
+  rim.color.set(w.color);
+  document.documentElement.style.setProperty("--accent", w.color);
+  active = i;
+  document.getElementById("w-idx").textContent = String(i+1).padStart(2,"0") + " / " + String(N).padStart(2,"0");
+  document.getElementById("w-name").textContent = w.name;
+  document.getElementById("w-sub").textContent = w.sub;
+}
+function mixColorNow(){ const a = bgMat.uniforms.uFrom.value.clone(), b = bgMat.uniforms.uTo.value; return a.lerp(b, Math.min(1, trans.p*1.4)); }
+
+// ── Input: drag with momentum, wheel, taps
+const pointer = { id:null, x0:0, y0:0, x:0, t0:0, lastX:0, lastT:0, moved:0 };
+const pxPerItem = () => Math.min(innerWidth, 900) * STYLES[styleName].spread;
+renderer.domElement.addEventListener("pointerdown", e => {
+  if (detailOpen) return;
+  pointer.id = e.pointerId; pointer.x0 = pointer.x = pointer.lastX = e.clientX; pointer.y0 = e.clientY; pointer.t0 = pointer.lastT = performance.now(); pointer.moved = 0;
+  dragging = true; target = null; vel = 0; renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  if (!dragging || e.pointerId !== pointer.id) return;
+  const dx = e.clientX - pointer.x; pointer.x = e.clientX; pointer.moved += Math.abs(dx);
+  pos -= dx / pxPerItem();
+  const now = performance.now(), dt = Math.max(1, now - pointer.lastT);
+  vel = vel*.6 + (-(e.clientX - pointer.lastX) / pxPerItem() / dt * 16.67)*.4;
+  pointer.lastX = e.clientX; pointer.lastT = now;
+});
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!dragging || e.pointerId !== pointer.id) return;
+  dragging = false;
+  if (pointer.moved < 8 && performance.now() - pointer.t0 < 400) { vel = 0; onTap(e.clientX, e.clientY); }
+});
+renderer.domElement.addEventListener("pointercancel", () => { dragging = false; });
+renderer.domElement.addEventListener("wheel", e => { if (detailOpen) return; e.preventDefault(); target = null; vel += (e.deltaX || e.deltaY) * .0009; }, { passive:false });
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function onTap(x, y){
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(phones.map(p => p.group), true);
+  if (!hits.length) return;
+  let obj = hits[0].object; while (obj.parent && !phones.find(p => p.group === obj)) obj = obj.parent;
+  const ph = phones.find(p => p.group === obj); if (!ph) return;
+  if (ph.i === active && Math.abs(wrap(pos - active)) < .08) openDetail();
+  else { target = pos + wrap(ph.i - pos); flyIdx = ph.i; flyK = 0; }
+}
+
+// ── Detail (benefits) view
+const detail = document.getElementById("detail"), ctrls = document.getElementById("ctrls");
+function openDetail(){
+  detailOpen = true; detailItem = 0; itemYawT = 0;
+  const w = WORLDS[active];
+  ctrls.innerHTML = "";
+  w.items.forEach((it, k) => {
+    const b = document.createElement("button"); b.className = "ctrl"; b.id = "ctrl-" + k;
+    b.innerHTML = `<span>${it.k}</span><i></i>`; b.setAttribute("aria-pressed", k === 0 ? "true" : "false");
+    b.onclick = () => selectItem(k); ctrls.appendChild(b);
+  });
+  showItem(0);
+  detail.classList.add("open"); detail.setAttribute("aria-hidden", "false"); document.body.classList.add("in-detail");
+  document.getElementById("world").style.opacity = 0;
+}
+function selectItem(k){
+  if (k === detailItem) return;
+  detailItem = k; [...ctrls.children].forEach((b, j) => b.setAttribute("aria-pressed", j === k ? "true" : "false"));
+  // Same phone turns to a new angle, its screen changes while it is edge-on-ish.
+  itemYawT = [0, -.42, .42, -.2][k] ?? 0;
+  const ph = phones[active]; setTimeout(() => { ph.item = k; ph.redraw(); }, 260);
+  showItem(k);
+}
+function showItem(k){
+  const w = WORLDS[active], it = w.items[k];
+  document.getElementById("d-eyebrow").textContent = w.name.toLocaleUpperCase("tr") + " · " + it.k;
+  document.getElementById("d-title").textContent = it.title;
+  document.getElementById("d-text").textContent = it.text;
+  document.getElementById("d-big").textContent = it.big;
+  const c = document.querySelector(".copy"); c.animate([{opacity:0, transform:"translateY(10px)"},{opacity:1, transform:"none"}], {duration:450, easing:"cubic-bezier(.2,.8,.2,1)"});
+}
+document.getElementById("close").onclick = () => {
+  detailOpen = false; itemYawT = 0;
+  const ph = phones[active]; if (ph.item !== 0) { setTimeout(() => { ph.item = 0; ph.redraw(); }, 200); }
+  detail.classList.remove("open"); detail.setAttribute("aria-hidden", "true"); document.body.classList.remove("in-detail");
+  document.getElementById("world").style.opacity = 1;
+};
+
+// ── Style switch
+document.querySelectorAll(".styles button").forEach(b => b.onclick = () => {
+  styleName = b.dataset.style;
+  document.querySelectorAll(".styles button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+});
+
+// ── Frame loop
+const clock = new THREE.Clock();
+const camPos = new THREE.Vector3(...STYLES.arc.cam), camLook = new THREE.Vector3(...STYLES.arc.look);
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeIO = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2;
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < .7 ? 40 : 32; camera.updateProjectionMatrix();
+  bgMat.uniforms.uAspect.value = w / h;
+}
+addEventListener("resize", resize); resize();
+
+function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  // Selector physics: momentum while free, spring onto the nearest phone (or the tapped one).
+  if (!dragging) {
+    if (target !== null) {
+      const d = target - pos; vel = lerp(vel, d * .16, .35); if (Math.abs(d) < .002) { pos = target; vel = 0; target = null; flyIdx = -1; }
+    } else {
+      vel *= Math.pow(.9, dt * 60);
+      if (Math.abs(vel) < .02) { const snap = Math.round(pos); vel = lerp(vel, (snap - pos) * .14, .3); }
+    }
+    pos += vel * dt * 60;
+  }
+  const centre = ((Math.round(pos) % N) + N) % N;
+  if (!detailOpen && centre !== active) setActive(centre);
+
+  // Camera eases between styles.
+  const S = STYLES[styleName];
+  camPos.lerp(new THREE.Vector3(...S.cam), .06); camLook.lerp(new THREE.Vector3(...S.look), .06);
+  const aspectPush = camera.aspect < .7 ? 1.12 : 1;
+  camera.position.set(camPos.x + Math.sin(t*.2)*.04, camPos.y + Math.cos(t*.17)*.03, camPos.z * aspectPush);
+  camera.lookAt(camLook);
+
+  detailK = lerp(detailK, detailOpen ? 1 : 0, .075);
+  itemYaw = lerp(itemYaw, itemYawT, .07);
+  if (flyIdx >= 0) flyK = Math.min(1, flyK + dt / .9);
+
+  phones.forEach(ph => {
+    const off = wrap(ph.i - pos), p = S.pose(off), isC = ph.i === active;
+    const g = ph.group, near = Math.max(0, 1 - Math.abs(off));
+    let x = p.x, y = p.y + Math.sin(t*1.1 + ph.i)*.012, z = p.z, ry = p.ry, s = p.s;
+    // A tapped side phone lifts and swings through space on its way to the centre.
+    if (ph.i === flyIdx && flyK < 1) { const k = Math.sin(Math.PI * easeIO(flyK)); y += k * .32; z += k * .55; ry += k * .5 * Math.sign(off || 1); }
+    // Detail: the centre phone grows and moves right; the others sink back and fade.
+    if (isC) { const dk = easeIO(Math.min(1, detailK)); const narrow = camera.aspect < .7;
+      x = lerp(x, narrow ? 0 : .55, dk); y = lerp(y, narrow ? -.18 : 0, dk); z = lerp(z, narrow ? 1.0 : 1.35, dk); ry = lerp(ry, (narrow ? 0 : -.12) + itemYaw, dk); }
+    else { z -= detailK * 1.6; y -= detailK * .25; }
+    g.position.set(x, y, z); g.rotation.set(.03, ry, 0); g.scale.setScalar(s);
+    // Centre is brighter and more reflective; far phones dim. Only fronts are ever shown:
+    // a phone turned more than ~70° away fades out.
+    const facing = Math.cos(ry), turnFade = Math.min(1, Math.max(0, (facing - .2) / .3));
+    const lit = isC ? 1 : (.28 + .45 * near) * (.6 + .4 * facing);
+    const fade = (isC ? 1 : 1 - detailK) * turnFade;
+    ph.scrMat.color.setScalar(lit * fade); ph.scrMat.opacity = fade;
+    ph.frame.envMapIntensity = (isC ? 1.4 : .55 + .5 * near) * fade + .02;
+    ph.frame.color.setScalar(.55 + .45 * lit);
+    ph.glass.material.opacity = .14 * fade; ph.frame.opacity = fade; ph.frame.depthWrite = fade > .98;
+    g.visible = fade > .02;
+  });
+
+  // Background transition and dim in detail.
+  trans.p = Math.min(1, (performance.now() - trans.start) / 1100);
+  bgMat.uniforms.uP.value = easeIO(trans.p); bgMat.uniforms.uT.value = t;
+  bgMat.uniforms.uDim.value = 1 - detailK * .35;
+  rim.intensity = 18 + Math.sin(t*.6)*3;
+
+  renderer.clear(); renderer.render(bgScene, bgCam); renderer.clearDepth(); renderer.render(scene, camera);
+}
+frame();
+</script>
