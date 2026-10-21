@@ -25,7 +25,7 @@ const state = {
 // moved full screen by the app, the phone leaves the card's frame where it was, grows and
 // turns into a big detail pose while the stage expands to the whole screen. See
 // ShowcaseDetail.kt for the app side.
-const DETAIL_OPEN_MS = 720, DETAIL_CLOSE_MS = 600, ITEM_TURN_MS = 620;
+const DETAIL_OPEN_MS = 720, DETAIL_CLOSE_MS = 800, ITEM_TURN_MS = 620;
 // CSS-style cubic-bezier easing (x1, y1, x2, y2), solved for y at time x.
 function cubicBezier(x1, y1, x2, y2) {
   const bx = (t) => 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t;
@@ -485,7 +485,7 @@ function drawWallpaper() {
 
 // Detail-view screens (the ring one is drawScreen). it.kind: 'big' (one value with a
 // gauge) or 'list' (top apps). Texts come localised from the app.
-function screenBase(g, w, h, colour) {
+function screenBase(g, w, h, colour = '#5b8cff') {
   const L = lightScreen;
   const bg = g.createLinearGradient(0, 0, w, h);
   if (L) { bg.addColorStop(0, '#f4f7ff'); bg.addColorStop(1, '#e1e8f7'); }
@@ -554,7 +554,7 @@ function prepareItems() {
       t.anisotropy = 4;
       itemTex[k] = t;
     }
-    drawItem(sc, t.image);
+    try { drawItem(sc, t.image); } catch (e) {} // a bad item mustn't stop the view opening
     t.needsUpdate = true;
     try { renderer.initTexture(t); } catch (e) {}
   });
@@ -772,8 +772,9 @@ function detailFrame(t) {
     k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
   }
   detail.k = k;
-  // Closing runs the same curve from the other end, so it also starts quickly and lands softly.
-  const e = detail.closing || detail.parked ? 1 - easeFly(1 - k) : easeFly(k);
+  // Closing eases in and out: the phone lingers a moment on the left, then glides back
+  // into the card (liked better than a quick start).
+  const e = detail.closing || detail.parked ? easeTurn(k) : easeFly(k);
   // Item turn: the same phone swings to another angle; its screen changes while it is
   // turned furthest, so the swap is hidden in the motion.
   const tk = Math.min(1, (now - detail.turnStart) / ITEM_TURN_MS);

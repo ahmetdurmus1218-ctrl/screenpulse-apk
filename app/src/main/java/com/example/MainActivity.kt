@@ -337,7 +337,12 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             // the app then falls back to the flat phone.
             val sink by animateFloatAsState(
                 targetValue = if (host?.sunk == true) 1f else 0f,
-                animationSpec = androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)), // same curve and length as the phone's flight (scene.js)
+                // Same curves and lengths as the phone's flight (scene.js): in quickly, back gently.
+                animationSpec = if (host?.sunk == true) {
+                    androidx.compose.animation.core.tween(720, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f))
+                } else {
+                    androidx.compose.animation.core.tween(800, easing = androidx.compose.animation.core.CubicBezierEasing(0.65f, 0f, 0.35f, 1f))
+                },
                 label = "sink"
             )
             Box(modifier = Modifier.padding(innerPadding).then(
