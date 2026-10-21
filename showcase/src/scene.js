@@ -708,7 +708,7 @@ function detailFrame(t) {
   portGlow.material.opacity = lerp(portGlow.material.opacity, glowTo * (0.75 + Math.sin(t * 3) * 0.2), 0.08);
   portLight.intensity = lerp(portLight.intensity, glowTo * 1.6, 0.08);
   const narrow = detail.vw / detail.vh < 0.8;
-  const target = narrow ? { x: -0.1, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
+  const target = narrow ? { x: -0.16, y: -0.36, z: 0.25 } : { x: 0.3, y: -0.02, z: 0.6 };
   phone.position.x = lerp(phone.position.x, target.x, e);
   const pose = detail.pose || ITEM_POSE[0];
   phone.position.y = lerp(phone.position.y, target.y + pose.dy + Math.sin(t * 1.1) * 0.02, e);
@@ -743,6 +743,7 @@ function beginDetail() {
   detail.vw = window.innerWidth; detail.vh = window.innerHeight;
   detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
   document.body.classList.add('detail');
+  fitUi();
 }
 function endDetail() {
   detail.on = false; detail.parked = false; detail.closing = false; detail.k = 0;
@@ -772,6 +773,30 @@ function renderUi() {
     b.style.setProperty('--c', detail.items[k].color);
   });
   document.getElementById('more').style.setProperty('--c', it.color);
+  fitUi();
+}
+// Shrinks a text until it fits its box (some languages run much longer than others).
+function fitEl(el, max, min, over) {
+  let s = max;
+  el.style.fontSize = s + 'px';
+  while (s > min && over(el)) { s -= 0.5; el.style.fontSize = s + 'px'; }
+}
+const wide = el => el.scrollWidth > el.clientWidth + 1;
+const tall = el => el.scrollHeight > el.clientHeight + 1;
+// Fits the texts to the screen they're on: called again once the view is full size.
+function fitUi() {
+  const vw = window.innerWidth;
+  fitEl(document.getElementById('value'), 44, 24, wide);
+  fitEl(document.getElementById('text'), 14, 11.5, tall);
+  // The item labels share the right edge with the phone: keep them off it.
+  const labelW = Math.max(56, vw * 0.23);
+  document.querySelectorAll('#ctrls span').forEach(sp => {
+    sp.style.maxWidth = labelW + 'px';
+    sp.style.whiteSpace = 'nowrap';
+    fitEl(sp, 10, 8, wide);
+    if (wide(sp)) sp.style.whiteSpace = 'normal'; // still too long: two lines
+  });
+  document.querySelectorAll('#bar button').forEach(b => fitEl(b, 12, 9, wide));
 }
 function buildUi(ui) {
   const ctrls = document.getElementById('ctrls');
@@ -800,7 +825,7 @@ function resize() {
   if (detail.waiting && Math.abs(w - detail.vw) < 3 && Math.abs(h - detail.vh) < 3) beginDetail();
   // Closed: the view is back at the card's size; leave the parked detail framing.
   if (detail.parked && !(Math.abs(w - detail.vw) < 3 && Math.abs(h - detail.vh) < 3)) endDetail();
-  if (detail.on) { detail.vw = w; detail.vh = h; return; }
+  if (detail.on) { detail.vw = w; detail.vh = h; fitUi(); return; }
   applyCardCamera();
 }
 // The card's camera; with a card part, only that part of the card's frame is drawn.

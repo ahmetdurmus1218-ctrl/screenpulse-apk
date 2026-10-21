@@ -219,8 +219,10 @@ private fun hex(c: Color) = String.format(java.util.Locale.US, "#%06X", 0xFFFFFF
 fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int): Pair<String, String> {
     val context = LocalContext.current
     val b = state.batteryInfo
-    val on = Fmt.duration(context, state.screenOnTimeMs)
-    val since = Fmt.duration(context, state.timeSinceLastChargeMs)
+    // Durations never break across lines in the texts ("9sa" / "4dk").
+    fun dur(ms: Long) = Fmt.duration(context, ms).replace(' ', '\u00A0')
+    val on = dur(state.screenOnTimeMs)
+    val since = dur(state.timeSinceLastChargeMs)
     val pct = Fmt.percent(context, b.percentage)
     val health = stringResource(R.string.showcase_health, b.health, b.temperature)
     val sinceLine = stringResource(R.string.w_since_x, since)
@@ -228,13 +230,13 @@ fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int):
     val top = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
     val maxApp = (top.firstOrNull()?.screenTimeSinceChargeMs ?: 1L).coerceAtLeast(1L)
     val topName = top.firstOrNull()?.appName ?: "—"
-    val topTime = top.firstOrNull()?.let { Fmt.duration(context, it.screenTimeSinceChargeMs) } ?: "—"
+    val topTime = top.firstOrNull()?.let { dur(it.screenTimeSinceChargeMs) } ?: "—"
     val hw = if (b.hardwareCycleCount >= 0) "${stringResource(R.string.metric_hw_cycles)} ${b.hardwareCycleCount}" else null
     fun item(title: String, value: String, text: String, k: Int, screen: JSONObject) =
         JSONObject().put("title", title).put("value", value).put("text", text).put("color", hex(ITEM_COLORS[k]))
             .put("screen", screen.put("color", hex(ITEM_COLORS[k])))
     val items = JSONArray()
-        .put(item(stringResource(R.string.detail_screen_title), on, stringResource(R.string.detail_screen_desc, Fmt.duration(context, state.screenOffTimeMs)), 0,
+        .put(item(stringResource(R.string.detail_screen_title), on, stringResource(R.string.detail_screen_desc, dur(state.screenOffTimeMs)), 0,
             JSONObject().put("kind", "ring")))
         .put(item(stringResource(R.string.detail_battery_title), pct, "$health\n$sinceLine", 1,
             JSONObject().put("kind", "big").put("value", pct).put("caption", stringResource(R.string.label_battery_level))
@@ -246,7 +248,7 @@ fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int):
         .put(item(stringResource(R.string.detail_apps_title), topTime, stringResource(R.string.detail_apps_desc, topName, topTime), 3,
             JSONObject().put("kind", "list").put("title", stringResource(R.string.most_used_apps)).put("rows", JSONArray().apply {
                 top.forEach { a ->
-                    put(JSONObject().put("name", a.appName).put("time", Fmt.duration(context, a.screenTimeSinceChargeMs))
+                    put(JSONObject().put("name", a.appName).put("time", dur(a.screenTimeSinceChargeMs))
                         .put("frac", a.screenTimeSinceChargeMs.toDouble() / maxApp))
                 }
             })))

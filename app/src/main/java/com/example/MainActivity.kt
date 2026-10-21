@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,12 +17,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BarChart
@@ -35,13 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -221,87 +224,103 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             bottomBar = {
-                // Floating pill nav. navigationBarsPadding keeps it clear of the system
+                // Floating icon-only pill. navigationBarsPadding keeps it clear of the system
                 // gesture/3-button bar now that the activity draws edge-to-edge.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background)
                         .navigationBarsPadding()
-                        .padding(horizontal = 28.dp, vertical = 14.dp)
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
+                    // Analytics is reached from the showcase phone, not from here.
+                    val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS)
+                    val selectedIndex = screens.indexOfFirst { it.route == currentRoute }
+                    val primary = MaterialTheme.colorScheme.primary
+                    val view = LocalView.current
+                    val itemWidth = 76.dp
+                    val itemHeight = 52.dp
+                    // The lit pill slides to the chosen item; on Analytics nothing is lit.
+                    val indicatorX by animateDpAsState(
+                        targetValue = itemWidth * selectedIndex.coerceAtLeast(0),
+                        animationSpec = spring(dampingRatio = 0.68f, stiffness = 420f),
+                        label = "navIndicatorX"
+                    )
+                    val indicatorAlpha by animateFloatAsState(
+                        targetValue = if (selectedIndex >= 0) 1f else 0f,
+                        label = "navIndicatorAlpha"
+                    )
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
                             .shadow(
                                 elevation = 16.dp,
-                                shape = RoundedCornerShape(32.dp),
+                                shape = CircleShape,
                                 ambientColor = Color.Black.copy(alpha = 0.35f),
                                 spotColor = Color.Black.copy(alpha = 0.35f)
                             )
-                            .clip(RoundedCornerShape(32.dp))
+                            .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))
-                            .padding(horizontal = 6.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                            .padding(6.dp)
                     ) {
-                        // Analytics is reached from the showcase phone, not from here.
-                    val screens = listOf(ScreenRoute.DASHBOARD, ScreenRoute.APPS)
-                        screens.forEach { screen ->
-                            val selected = currentRoute == screen.route
-                            val bgColor by androidx.compose.animation.animateColorAsState(
-                                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                label = "navItemBg"
-                            )
-                            val fgColor by androidx.compose.animation.animateColorAsState(
-                                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                label = "navItemFg"
-                            )
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isPressed by interactionSource.collectIsPressedAsState()
-                            val scale by animateFloatAsState(
-                                targetValue = if (isPressed) 0.88f else 1f,
-                                animationSpec = spring(dampingRatio = 0.5f, stiffness = 800f),
-                                label = "navItemScale"
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                                    .clip(RoundedCornerShape(26.dp))
-                                    .background(bgColor)
-                                    .clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null
-                                    ) {
-                                        // From Analytics (opened from the phone, above the home screen in the
-                                        // back stack) Summary goes back down to the home screen.
-                                        if (screen == ScreenRoute.DASHBOARD && navController.popBackStack(ScreenRoute.DASHBOARD.route, false)) return@clickable
-                                        navController.navigate(screen.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                    .animateContentSize()
-                                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
-                                    contentDescription = androidx.compose.ui.res.stringResource(screen.titleRes),
-                                    tint = fgColor,
-                                    modifier = Modifier.size(22.dp)
+                        Box(
+                            modifier = Modifier
+                                .offset(x = indicatorX)
+                                .size(itemWidth, itemHeight)
+                                .graphicsLayer { alpha = indicatorAlpha }
+                                .shadow(12.dp, CircleShape, ambientColor = primary, spotColor = primary)
+                                .clip(CircleShape)
+                                .background(Brush.verticalGradient(listOf(lerp(primary, Color.White, 0.22f), primary)))
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            screens.forEach { screen ->
+                                val selected = currentRoute == screen.route
+                                val iconColor by androidx.compose.animation.animateColorAsState(
+                                    targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    label = "navItemFg"
                                 )
-                                if (selected) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = androidx.compose.ui.res.stringResource(screen.titleRes),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = fgColor
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val isPressed by interactionSource.collectIsPressedAsState()
+                                val scale by animateFloatAsState(
+                                    targetValue = when {
+                                        isPressed -> 0.84f
+                                        selected -> 1.1f
+                                        else -> 1f
+                                    },
+                                    animationSpec = spring(dampingRatio = 0.45f, stiffness = 700f),
+                                    label = "navItemScale"
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(itemWidth, itemHeight)
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = null,
+                                            role = Role.Tab
+                                        ) {
+                                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                            // From Analytics (opened from the phone, above the home screen in the
+                                            // back stack) Summary goes back down to the home screen.
+                                            if (screen == ScreenRoute.DASHBOARD && navController.popBackStack(ScreenRoute.DASHBOARD.route, false)) return@clickable
+                                            navController.navigate(screen.route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
+                                        contentDescription = androidx.compose.ui.res.stringResource(screen.titleRes),
+                                        tint = iconColor,
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .graphicsLayer { scaleX = scale; scaleY = scale }
                                     )
                                 }
                             }
