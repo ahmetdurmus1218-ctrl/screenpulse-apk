@@ -198,7 +198,12 @@ fun ChartDetailHost(
             val barTop = full.height - bottom - 18.dp.toPx() - 46.dp.toPx()
             val listH = if (hasList) 132.dp.toPx() else 0f
             val objBottom = maxOf(barTop - listH - 18.dp.toPx(), objTop + 170.dp.toPx())
-            Rect(12.dp.toPx(), objTop, full.width - (if (kind == ChartKind.BATTERY) 92.dp else 104.dp).toPx(), objBottom)
+            val left = 12.dp.toPx()
+            val right = full.width - (if (kind == ChartKind.BATTERY) 92.dp else 104.dp).toPx()
+            // On a tall screen the chart keeps its shape (the curve would stand on end), centred in the room.
+            val h = minOf(objBottom - objTop, (right - left) * (if (kind == ChartKind.BATTERY) 0.8f else 1.15f))
+            val t = objTop + (objBottom - objTop - h) / 2
+            Rect(left, t, right, t + h)
         }
         val stageK = (p * 1.15f).coerceAtMost(1f)
         val g = DetailGeometry(

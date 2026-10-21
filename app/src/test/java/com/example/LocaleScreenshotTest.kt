@@ -15,7 +15,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.BatteryLogEntity
 import com.example.data.database.UsageHistoryEntity
@@ -109,7 +113,10 @@ class LocaleScreenshotTest(private val lang: String) {
                             LaunchedEffect(screen) {
                                 detail.open(ChartKind.entries[screen - 5], Rect(180f, 300f, 400f, 420f), Rect(190f, 310f, 390f, 390f))
                             }
-                            ChartDetailHost(detail, state, loadRangeApps = { _, _ -> state.appUsageList }, onOpenApps = {})
+                            // A phone-sized screen (the window here is very tall, for the long pages).
+                            Box(Modifier.size(400.dp, 860.dp).testTag("chartDetail")) {
+                                ChartDetailHost(detail, state, loadRangeApps = { _, _ -> state.appUsageList }, onOpenApps = {})
+                            }
                         }
                     }
                 }
@@ -120,7 +127,7 @@ class LocaleScreenshotTest(private val lang: String) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
-            compose.onRoot().captureRoboImage("$out/$name.png")
+            (if (i >= 5) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
         }
     }
 
