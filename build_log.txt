@@ -24,22 +24,22 @@ Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/de
 > Task :app:generateDebugBuildConfig
 > Task :app:packageDebugResources
 > Task :app:javaPreCompileDebug
-> Task :app:mergeDebugAssets
 > Task :app:processDebugNavigationResources
+> Task :app:mergeDebugAssets
+> Task :app:parseDebugLocalResources
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
-> Task :app:parseDebugLocalResources
 > Task :app:generateDebugRFile
 > Task :app:mapDebugSourceSetPaths
-> Task :app:compileDebugNavigationResources
-> Task :app:checkDebugDuplicateClasses
-> Task :app:kspDebugKotlin
 > Task :app:checkDebugAarMetadata
+> Task :app:checkDebugDuplicateClasses
+> Task :app:compileDebugNavigationResources
+> Task :app:kspDebugKotlin
 > Task :app:mergeDebugResources
-> Task :app:mergeExtDexDebug
-> Task :app:mergeLibDexDebug
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
@@ -82,8 +82,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792561929940.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792562302483.json
 
-BUILD SUCCESSFUL in 3m 47s
+BUILD SUCCESSFUL in 3m 59s
 39 actionable tasks: 39 executed
 Configuration cache entry stored.
