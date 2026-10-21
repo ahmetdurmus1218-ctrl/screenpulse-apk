@@ -255,7 +255,11 @@ open class ScreenPulseWidgetProvider(
                 ring(46, withText = false)
                 views.setTextViewText(R.id.widget_battery, battery)
                 views.setTextViewText(R.id.widget_metric, "· ${metric.label} ${metric.value}")
-                views.setTextViewText(R.id.widget_sot, t(context, R.string.w_screen_on_since, sot, since))
+                val sotLine = t(context, R.string.w_screen_on_since, sot, since)
+                views.setTextViewText(R.id.widget_sot, sotLine)
+                // Next to the ring there's ~230dp: longer languages shrink the line a little
+                // instead of cutting it off.
+                fitTextSize(context, views, R.id.widget_sot, sotLine, maxSp = 11f, widthDp = 230f, minSp = 9f, bold = false)
             }
             R.layout.widget_2x1 -> {
                 waves(24)
@@ -325,9 +329,9 @@ open class ScreenPulseWidgetProvider(
     }
 
     /** Largest text size (up to [maxSp]) at which [text] fits in [widthDp], bold. */
-    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f) {
+    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
         val metrics = context.resources.displayMetrics
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
         val width = widthDp * metrics.density
         var sp = maxSp
         while (sp > minSp) {
