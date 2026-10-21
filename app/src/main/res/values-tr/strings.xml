@@ -42,8 +42,9 @@
     <string name="showcase_caption">CİHAZINIZ</string>
     <string name="showcase_health">Pil sağlığı %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Analizi aç</string>
+    <string name="showcase_tap_hint">Ayrıntılar için dokunun</string>
     <string name="label_battery_level">Pil seviyesi</string>
-    <string name="label_since_charge">Şarjdan beri</string>
+    <string name="label_since_charge">Son şarjdan bu yana</string>
     <string name="label_on_x">Açık %1$s</string>
     <string name="label_off_x">Kapalı %1$s</string>
     <string name="label_screen_on">Ekran açık</string>
@@ -68,7 +69,7 @@
     <string name="most_used_apps">En Çok Kullanılan Uygulamalar</string>
     <string name="analytics_no_apps">Henüz hiçbir uygulama için ekran süresi kaydedilmedi.</string>
     <string name="chart_week_n">Hf %1$d</string>
-    <string name="apps_count_since_charge">%1$d uygulama · son şarjdan beri</string>
+    <string name="apps_count_since_charge">%1$d uygulama · son şarjdan bu yana</string>
     <string name="apps_search">Uygulama ara...</string>
     <string name="apps_search_clear">Aramayı temizle</string>
     <string name="apps_sort_options">Sıralama Seçenekleri</string>
@@ -132,13 +133,13 @@
     <string name="widgets_caption">%1$d boyut · ana ekrana ekle</string>
     <string name="widget_add">Ana ekrana ekle</string>
     <string name="widget_add_manual">Eklemek için ana ekranda boş bir yere uzun basın, Widget\'lar → ScreenPulse\'u seçin.</string>
-    <string name="w_battery_since">%1$s · Şarjdan beri %2$s</string>
+    <string name="w_battery_since">%1$s · Son şarjdan bu yana %2$s</string>
     <string name="w_est_cycles_x">Tahmini döngü %1$s</string>
     <string name="w_off_temp">Kapalı %1$s · %2$.1f°C</string>
     <string name="w_cycles_short">Döngü %1$s · Fiş %2$s</string>
     <string name="w_screen">Ekran</string>
-    <string name="w_since">Şarjdan</string>
-    <string name="w_screen_on_since">Ekran açık %1$s · Şarjdan beri %2$s</string>
+    <string name="w_since">Son şarjdan</string>
+    <string name="w_screen_on_since">Ekran açık %1$s · Son şarjdan bu yana %2$s</string>
     <string name="w_x_on">%1$s açık</string>
     <string name="media_title">Arka Plan Medya Takibi</string>
     <string name="media_body">YouTube, Spotify gibi uygulamaların ekran kapalıyken arka planda çalma süresini görmek için Bildirim Erişimi izni gerekir.</string>
@@ -157,14 +158,14 @@
     <string name="wm_plugs_short">Fiş</string>
     <string name="w_off_temp_volt">Kapalı %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Fişten çekilme %1$s</string>
-    <string name="w_since_x">Şarjdan beri %1$s</string>
+    <string name="w_since_x">Son şarjdan bu yana %1$s</string>
     <string name="detail_screen_title">Ekran</string>
     <string name="detail_battery_title">Pil</string>
     <string name="detail_cycles_title">Döngü</string>
     <string name="detail_apps_title">Uygulamalar</string>
-    <string name="detail_screen_desc">Son şarjdan beri ekranın açık kaldığı süre. Kapalı geçen süre %1$s.</string>
+    <string name="detail_screen_desc">Son şarjdan bu yana ekranın açık kaldığı süre. Kapalı geçen süre %1$s.</string>
     <string name="detail_cycles_desc">Şarj geçmişinden tahmin edildi. Şimdiye kadar %1$d kez şarja takıldı.</string>
-    <string name="detail_apps_desc">Son şarjdan beri en çok kullanılan: %1$s, %2$s.</string>
+    <string name="detail_apps_desc">Son şarjdan bu yana en çok kullanılan: %1$s, %2$s.</string>
     <string name="detail_more">Ayrıntılı analiz</string>
     <string name="detail_close">Kapat</string>
 </resources>

@@ -843,6 +843,7 @@ class Showcase3DView(context: Context) : WebView(context) {
             .put(
                 "labels",
                 JSONObject()
+                    .put("tap", L10n.s(context, com.example.R.string.showcase_tap_hint))
                     .put("screenOn", L10n.s(context, com.example.R.string.label_screen_on))
                     // Raw templates (no formatting): formatting numbers here would give
                     // locale digits (e.g. Arabic-Indic) that the replace() can't find.

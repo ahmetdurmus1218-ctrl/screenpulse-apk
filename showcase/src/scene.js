@@ -69,7 +69,7 @@ try {
   window.AndroidShowcase?.onWebGlFailed?.();
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -154,12 +154,16 @@ const BACK_Z = -(D / 2 + BEVEL + 0.0015);
 
 // Screen: a canvas texture with the app's own "since last charge" ring.
 const SCR_W = W - 0.06, SCR_H = H - 0.06;
+// Drawn in 640-wide units; the main screen's canvas has twice the pixels so its texts stay
+// sharp on the small, tilted phone in the card.
+const SCR_UNITS = 640, SCR_SCALE = 2;
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 const screenCanvas = document.createElement('canvas');
-screenCanvas.width = 640;
-screenCanvas.height = Math.round(640 * SCR_H / SCR_W);
+screenCanvas.width = SCR_UNITS * SCR_SCALE;
+screenCanvas.height = Math.round(SCR_UNITS * SCR_H / SCR_W) * SCR_SCALE;
 const screenTex = new THREE.CanvasTexture(screenCanvas);
 screenTex.colorSpace = THREE.SRGBColorSpace;
-screenTex.anisotropy = 4;
+screenTex.anisotropy = MAX_ANISO;
 const screenGeo = new THREE.ShapeGeometry(roundedRectShape(SCR_W, SCR_H, R - 0.03), 24);
 remapUV(screenGeo, SCR_W, SCR_H);
 const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
@@ -169,7 +173,7 @@ phone.add(screen);
 const glass = new THREE.Mesh(
   new THREE.ShapeGeometry(roundedRectShape(W - 0.02, H - 0.02, R - 0.01), 24),
   new THREE.MeshPhysicalMaterial({
-    color: 0x000000, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22,
+    color: 0x000000, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.12,
     clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4,
   })
 );
@@ -392,7 +396,7 @@ function buildBack(family) {
 
 // Screen content: the ring (screen on vs off, with the sun at the end of "on").
 // Texts on the phone's screen, in the app's language (sent by the app in setData).
-const labels = { screenOn: 'Ekran açık', on: 'Açık {t}', off: 'Kapalı {t}', hm: '{h}sa {m}dk', m: '{m}dk' };
+const labels = { tap: '', screenOn: 'Ekran açık', on: 'Açık {t}', off: 'Kapalı {t}', hm: '{h}sa {m}dk', m: '{m}dk' };
 function fmt(ms) {
   const m = Math.floor(ms / 60000);
   return m >= 60
@@ -409,9 +413,15 @@ function fitFont(g, text, weight, sizePx, maxW) {
   }
 }
 
+// A screen canvas's context, scaled so drawing uses SCR_UNITS whatever its pixel size.
+function screenContext(c) {
+  const g = c.getContext('2d'), k = c.width / SCR_UNITS;
+  g.setTransform(k, 0, 0, k, 0, 0);
+  return [g, SCR_UNITS, c.height / k];
+}
+
 function drawScreen() {
-  const c = screenCanvas, g = c.getContext('2d');
-  const w = c.width, h = c.height;
+  const [g, w, h] = screenContext(screenCanvas);
   const L = lightScreen;
   const bg = g.createLinearGradient(0, 0, w, h);
   if (L) { bg.addColorStop(0, '#f4f7ff'); bg.addColorStop(1, '#e1e8f7'); }
@@ -470,8 +480,7 @@ function drawScreen() {
 }
 
 function drawWallpaper() {
-  const c = screenCanvas, g = c.getContext('2d');
-  const w = c.width, h = c.height;
+  const [g, w, h] = screenContext(screenCanvas);
   const bg = g.createLinearGradient(0, 0, w * 0.4, h);
   if (lightScreen) { bg.addColorStop(0, '#e9efff'); bg.addColorStop(0.55, '#f4f7ff'); bg.addColorStop(1, '#dfe6f6'); }
   else { bg.addColorStop(0, '#1d2f6b'); bg.addColorStop(0.55, '#0e1838'); bg.addColorStop(1, '#070b18'); }
@@ -497,8 +506,8 @@ function screenBase(g, w, h, colour = '#5b8cff') {
   g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
 }
 function drawItem(it, c) {
-  const g = c.getContext('2d');
-  const w = c.width, h = c.height, L = lightScreen;
+  const [g, w, h] = screenContext(c);
+  const L = lightScreen;
   const main = L ? '#0e1220' : '#f1f4fa', dim = L ? '#5d6577' : '#aab3c8';
   screenBase(g, w, h, it.color);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -548,10 +557,10 @@ function prepareItems() {
     let t = itemTex[k];
     if (!t || t === screenTex) {
       const c = document.createElement('canvas');
-      c.width = screenCanvas.width; c.height = screenCanvas.height;
+      c.width = SCR_UNITS; c.height = screenCanvas.height / SCR_SCALE;
       t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
+      t.anisotropy = MAX_ANISO;
       itemTex[k] = t;
     }
     try { drawItem(sc, t.image); } catch (e) {} // a bad item mustn't stop the view opening
@@ -711,6 +720,7 @@ function frame() {
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
+  placeTapHint(k >= 1, p);
   // Only once drawn at the card's size: the first frames are drawn at the size the view
   // had before the app placed it, which then showed shrunk inside the card for a moment.
   if (state.playing && !firstFrameSent && atCardSize()) {
@@ -727,6 +737,26 @@ function frame() {
   }
 }
 let cardFramePending = false;
+
+// "Tap for details" under the phone in the card, so it's clear the phone opens something.
+// A page element (sharp text), placed under the phone's bottom edge every frame.
+const tapEl = document.getElementById('tap');
+const tapText = tapEl.querySelector('span');
+const phoneBottom = new THREE.Vector3();
+function placeTapHint(introDone, p) {
+  const show = !!state.cardPart && !detail.on && introDone && !!labels.tap;
+  const alpha = show ? Math.max(0, 1 - p * 3) : 0;
+  tapEl.style.opacity = alpha.toFixed(3);
+  if (alpha === 0) return;
+  if (tapText.textContent !== labels.tap) tapText.textContent = labels.tap;
+  phoneBottom.set(0, -H / 2, FRONT_Z);
+  phone.localToWorld(phoneBottom).project(camera);
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const hw = tapEl.offsetWidth / 2, th = tapEl.offsetHeight;
+  const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, hw + 6), vw - hw - 6);
+  const y = Math.min((1 - phoneBottom.y) / 2 * vh + 10, vh - th - 10);
+  tapEl.style.transform = `translate(${(x - hw).toFixed(1)}px, ${y.toFixed(1)}px)`;
+}
 // The page has the size of the card's part the app gave (setCardPart).
 function atCardSize() {
   const cp = state.cardPart;
@@ -983,7 +1013,7 @@ window.Showcase = {
     // restore
     waveGroup.visible = true; particles.visible = true;
     phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     camera.fov = prev.fov;
     resize();
     drawScreen();

@@ -42,6 +42,7 @@
     <string name="showcase_caption">IL TUO DISPOSITIVO</string>
     <string name="showcase_health">Salute batteria %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Apri analisi</string>
+    <string name="showcase_tap_hint">Tocca per i dettagli</string>
     <string name="label_battery_level">Livello batteria</string>
     <string name="label_since_charge">Dalla ricarica</string>
     <string name="label_on_x">Acceso %1$s</string>

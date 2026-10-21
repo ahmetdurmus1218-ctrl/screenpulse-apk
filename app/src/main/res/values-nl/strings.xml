@@ -42,6 +42,7 @@
     <string name="showcase_caption">JOUW APPARAAT</string>
     <string name="showcase_health">Batterijconditie %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Analyse openen</string>
+    <string name="showcase_tap_hint">Tik voor details</string>
     <string name="label_battery_level">Batterijniveau</string>
     <string name="label_since_charge">Sinds opladen</string>
     <string name="label_on_x">Aan %1$s</string>

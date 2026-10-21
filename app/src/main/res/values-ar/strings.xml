@@ -42,6 +42,7 @@
     <string name="showcase_caption">جهازك</string>
     <string name="showcase_health">صحة البطارية %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">فتح التحليلات</string>
+    <string name="showcase_tap_hint">انقر لعرض التفاصيل</string>
     <string name="label_battery_level">مستوى البطارية</string>
     <string name="label_since_charge">منذ الشحن</string>
     <string name="label_on_x">تشغيل %1$s</string>

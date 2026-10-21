@@ -42,6 +42,7 @@
     <string name="showcase_caption">TWOJE URZĄDZENIE</string>
     <string name="showcase_health">Kondycja baterii %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Otwórz analizę</string>
+    <string name="showcase_tap_hint">Dotknij, by zobaczyć więcej</string>
     <string name="label_battery_level">Poziom baterii</string>
     <string name="label_since_charge">Od ładowania</string>
     <string name="label_on_x">Wł. %1$s</string>

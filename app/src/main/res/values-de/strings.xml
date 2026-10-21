@@ -42,6 +42,7 @@
     <string name="showcase_caption">DEIN GERÄT</string>
     <string name="showcase_health">Akkuzustand %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Analyse öffnen</string>
+    <string name="showcase_tap_hint">Für Details tippen</string>
     <string name="label_battery_level">Akkustand</string>
     <string name="label_since_charge">Seit dem Laden</string>
     <string name="label_on_x">An %1$s</string>

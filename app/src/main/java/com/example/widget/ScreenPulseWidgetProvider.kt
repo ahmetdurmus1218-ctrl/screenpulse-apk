@@ -113,13 +113,7 @@ open class ScreenPulseWidgetProvider(
 
                 // Battery-wear figures. Small widgets show one at a time, advancing on every
                 // refresh (as before the redesign); 4x4 shows all of them.
-                val metrics = buildList {
-                    add(WidgetMetric(t(context, R.string.metric_est_cycles), t(context, R.string.wm_cycles_short), "~${batteryInfo.cycleCount}"))
-                    if (batteryInfo.hardwareCycleCount >= 0) {
-                        add(WidgetMetric(t(context, R.string.metric_hw_cycles), t(context, R.string.wm_hw_short), "${batteryInfo.hardwareCycleCount}"))
-                    }
-                    add(WidgetMetric(t(context, R.string.wm_plugs), t(context, R.string.wm_plugs_short), "${batteryInfo.plugInCount}"))
-                }
+                val metrics = widgetMetrics(context, batteryInfo)
                 val rotation = try {
                     settingsManager.advanceAndGetWidgetMetricRotation()
                 } catch (t: Throwable) {
@@ -160,6 +154,14 @@ open class ScreenPulseWidgetProvider(
                 } catch (_: Throwable) {}
             }
         }
+    }
+
+    internal fun widgetMetrics(context: Context, batteryInfo: BatteryInfo): List<WidgetMetric> = buildList {
+        add(WidgetMetric(t(context, R.string.metric_est_cycles), t(context, R.string.wm_cycles_short), "~${batteryInfo.cycleCount}"))
+        if (batteryInfo.hardwareCycleCount >= 0) {
+            add(WidgetMetric(t(context, R.string.metric_hw_cycles), t(context, R.string.wm_hw_short), "${batteryInfo.hardwareCycleCount}"))
+        }
+        add(WidgetMetric(t(context, R.string.wm_plugs), t(context, R.string.wm_plugs_short), "${batteryInfo.plugInCount}"))
     }
 
     internal fun populateWidgetViews(

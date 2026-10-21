@@ -42,6 +42,7 @@
     <string name="showcase_caption">あなたのデバイス</string>
     <string name="showcase_health">バッテリーの状態 %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">分析を開く</string>
+    <string name="showcase_tap_hint">タップして詳細を表示</string>
     <string name="label_battery_level">バッテリー残量</string>
     <string name="label_since_charge">充電後</string>
     <string name="label_on_x">オン %1$s</string>

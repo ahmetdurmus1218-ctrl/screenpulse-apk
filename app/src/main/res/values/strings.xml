@@ -43,8 +43,9 @@
     <string name="showcase_caption">YOUR DEVICE</string>
     <string name="showcase_health">Battery health %1$s · %2$.1f°C</string>
     <string name="showcase_open_analytics">Open analytics</string>
+    <string name="showcase_tap_hint">Tap for details</string>
     <string name="label_battery_level">Battery level</string>
-    <string name="label_since_charge">Since charge</string>
+    <string name="label_since_charge">Since last charge</string>
     <string name="label_on_x">On %1$s</string>
     <string name="label_off_x">Off %1$s</string>
     <string name="label_screen_on">Screen on</string>
@@ -133,13 +134,13 @@
     <string name="widgets_caption">%1$d sizes · add to home screen</string>
     <string name="widget_add">Add to home screen</string>
     <string name="widget_add_manual">To add one, long-press your home screen and choose Widgets → ScreenPulse.</string>
-    <string name="w_battery_since">%1$s · Since charge %2$s</string>
+    <string name="w_battery_since">%1$s · Since last charge %2$s</string>
     <string name="w_est_cycles_x">Estimated cycles %1$s</string>
     <string name="w_off_temp">Off %1$s · %2$.1f°C</string>
     <string name="w_cycles_short">Cycles %1$s · Plug-ins %2$s</string>
     <string name="w_screen">Screen</string>
     <string name="w_since">Since</string>
-    <string name="w_screen_on_since">Screen on %1$s · Since charge %2$s</string>
+    <string name="w_screen_on_since">Screen on %1$s · Since last charge %2$s</string>
     <string name="w_x_on">%1$s on</string>
     <string name="media_title">Background media tracking</string>
     <string name="media_body">To see how long apps like YouTube or Spotify play in the background with the screen off, Notification Access is needed.</string>
@@ -158,7 +159,7 @@
     <string name="wm_plugs_short">Plugs</string>
     <string name="w_off_temp_volt">Off %1$s · %2$.1f°C · %3$.2f V</string>
     <string name="w_unplugged_at">Unplugged %1$s</string>
-    <string name="w_since_x">Since charge %1$s</string>
+    <string name="w_since_x">Since last charge %1$s</string>
     <string name="detail_screen_title">Screen</string>
     <string name="detail_battery_title">Battery</string>
     <string name="detail_cycles_title">Cycles</string>
