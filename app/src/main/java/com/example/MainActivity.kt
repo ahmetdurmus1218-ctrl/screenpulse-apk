@@ -206,6 +206,8 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
         host.onMore = { navController.navigate(ScreenRoute.CHARTS.route) { launchSingleTop = true } }
     }
     androidx.activity.compose.BackHandler(enabled = host?.detailOpen == true) { host?.close() }
+    // The 3D phone sits above the pages: hide it the moment another page is chosen.
+    LaunchedEffect(currentRoute) { host?.setRouteShown(currentRoute == null || currentRoute == ScreenRoute.DASHBOARD.route) }
     val goTo = { route: String ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {

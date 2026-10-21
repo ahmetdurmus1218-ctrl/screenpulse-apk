@@ -70,6 +70,25 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         if (phase == Phase.Closed) layoutInCard()
     }
 
+    private var routeShown = true
+
+    /** The home screen is (not) the current page. Called as soon as the page changes:
+     *  waiting until the home screen leaves composition kept the phone on screen for the
+     *  length of the page fade. Coming back, it fades in with the page. */
+    fun setRouteShown(shown: Boolean) {
+        if (shown == routeShown) return
+        routeShown = shown
+        if (phase != Phase.Closed) return
+        view.animate().cancel()
+        if (!shown) {
+            view.visibility = View.INVISIBLE
+        } else {
+            view.alpha = 0f
+            layoutInCard()
+            view.animate().alpha(1f).setDuration(320).start()
+        }
+    }
+
     /** The home screen is gone (another page): nothing to show. */
     fun hideCard() {
         card = null
@@ -80,7 +99,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
 
     private fun layoutInCard() {
         val c = card
-        if (c == null || view.cardBlank || view.webGlFailed) {
+        if (c == null || !routeShown || view.cardBlank || view.webGlFailed) {
             view.visibility = View.INVISIBLE
             return
         }
@@ -172,6 +191,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             }
             "more" -> {
                 onMore()
+                routeShown = false // leaving for Analytics: don't show it in the card meanwhile
                 view.alpha = 1f
                 view.cancelDetail()
                 view.interactive = false
