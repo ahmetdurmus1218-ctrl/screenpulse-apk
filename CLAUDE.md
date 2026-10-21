@@ -33,6 +33,10 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   screen" (`requestPinAppWidget`). Previews are the real widget `RemoteViews`
   (`ScreenPulseWidgetProvider.populateWidgetViews`) at launcher size, scaled down.
 - `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each).
+- `ui/screens/AnalyticsChartsScreen.kt` — four cards, each chart in 3D on a small stage;
+  a tap opens `ChartDetail.kt` (full-screen view like the phone's: texts on top, the chart's
+  own tabs on the right, apps below). The 3D bars / ring / batteries are drawn in Compose
+  (`ui/components/Scene3D.kt`); the battery curve is `BatteryDrainChart` in a turned layer.
 - `ui/components/DeviceShowcase.kt`, `ShowcaseHost.kt` — the home card's 3D phone: a
   WebView (three.js) placed *above* Compose over the card's right 60% (`PART`); Compose
   drawn there is hidden under it. Labels reach the scene through `setData` → `labels`.
@@ -55,4 +59,6 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
 - Lock-screen notification, background media tracking and language are on the Settings page.
 - Home shows a one-line widgets strip; the gallery is its own page.
 - The phone in the home card shows a "Tap for details" pill under it.
+- Analytics charts keep the app's own look, float in 3D and open like the phone's detail
+  view; the battery curve stays a real curve (alternatives were rejected).
 - `debug.keystore` is committed on purpose (same signature on every build keeps widgets).
