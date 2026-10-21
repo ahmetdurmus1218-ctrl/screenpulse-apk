@@ -416,82 +416,9 @@ fun AnalyticsChartsContent(
                                 }
                             }
                         }
-
-                        // Most Used Apps Leaderboard
-                        item {
-                            PulseCard(modifier = Modifier.fillMaxWidth()) {
-                                SectionHeader(
-                                    icon = Icons.Default.TrendingUp,
-                                    title = stringResource(R.string.most_used_apps),
-                                    accent = PulseViolet
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(5)
-                                if (topApps.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.analytics_no_apps),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth().padding(16.dp)
-                                    )
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                        topApps.forEach { app ->
-                                            AppProgressRow(app = app)
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun AppProgressRow(app: com.example.data.model.AppUsageItem) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AppIcon(icon = app.icon, contentDescription = app.appName, size = 40.dp, imageSize = 28.dp, corner = 13.dp)
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = app.appName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = formatTime(app.screenTimeSinceChargeMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(7.dp))
-
-            PulseProgressBar(
-                progress = (app.percentageOfTotal / 100).toFloat(),
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }
