@@ -85,8 +85,18 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         } else {
             view.alpha = 0f
             layoutInCard()
-            view.animate().alpha(1f).setDuration(320).start()
+            // Resized meanwhile (back from Analytics, left from the detail view): it fades
+            // in on its first frame at the card's size instead.
+            if (!awaitingCardFrame) view.animate().alpha(1f).setDuration(320).start()
         }
+    }
+
+    private var awaitingCardFrame = false
+
+    private fun showCardFrame() {
+        awaitingCardFrame = false
+        view.animate().cancel()
+        view.animate().alpha(1f).setDuration(if (routeShown) 160 else 0).start()
     }
 
     /** The home screen is gone (another page): nothing to show. */
@@ -112,6 +122,12 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             lp.width = w
             lp.height = h
             view.layoutParams = lp
+            // Until the page has drawn at the new size it shows its last frame squeezed
+            // into it (at start: the full-size frame, a small second phone in the card).
+            // Its first frame at this size ("card") shows it again.
+            view.alpha = 0f
+            awaitingCardFrame = true
+            view.postDelayed({ if (phase == Phase.Closed && awaitingCardFrame) showCardFrame() }, 1500)
         }
         val o = containerOrigin()
         view.translationX = (left - o[0]).toFloat()
@@ -173,7 +189,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 sunk = true
             }
             // First frame back at the card's size.
-            "card" -> view.alpha = 1f
+            "card" -> if (phase == Phase.Closed) showCardFrame()
             // The page's Close button already started flying back.
             "close" -> if (phase == Phase.Open || phase == Phase.Opening) {
                 phase = Phase.Closing
@@ -186,8 +202,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 view.alpha = 0f
                 phase = Phase.Closed
                 sunk = false
-                layoutInCard()
-                view.postDelayed({ view.alpha = 1f }, 600) // if the card frame never comes
+                layoutInCard() // shown again on its first frame at the card's size
             }
             "more" -> {
                 onMore()

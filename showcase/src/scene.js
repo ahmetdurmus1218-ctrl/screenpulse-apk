@@ -636,7 +636,9 @@ function frame() {
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
-  if (state.playing && !firstFrameSent) {
+  // Only once drawn at the card's size: the first frames are drawn at the size the view
+  // had before the app placed it, which then showed shrunk inside the card for a moment.
+  if (state.playing && !firstFrameSent && atCardSize()) {
     firstFrameSent = true;
     window.AndroidShowcase?.onFirstFrame?.();
   }
@@ -650,6 +652,11 @@ function frame() {
   }
 }
 let cardFramePending = false;
+// The page has the size of the card's part the app gave (setCardPart).
+function atCardSize() {
+  const cp = state.cardPart;
+  return !!cp && Math.abs(window.innerWidth - (cp.cw - cp.ox)) < 3 && Math.abs(window.innerHeight - cp.ch) < 3;
+}
 
 const NEAR = 0.1, FAR = 50;
 const stageEl = document.getElementById('stage');
@@ -827,6 +834,8 @@ function resize() {
   if (detail.parked && !(Math.abs(w - detail.vw) < 3 && Math.abs(h - detail.vh) < 3)) endDetail();
   if (detail.on) { detail.vw = w; detail.vh = h; fitUi(); return; }
   applyCardCamera();
+  // Resized to the card's part: the app shows the view again on its first frame.
+  if (atCardSize()) cardFramePending = true;
 }
 // The card's camera; with a card part, only that part of the card's frame is drawn.
 function applyCardCamera() {
@@ -927,6 +936,7 @@ window.Showcase = {
     state.cardPart = { cw, ch, ox };
     document.body.classList.add('card');
     if (!detail.on) applyCardCamera();
+    if (!detail.on && atCardSize()) cardFramePending = true;
   },
   // Leave at once (the app is going to another page).
   cancelDetail() {
