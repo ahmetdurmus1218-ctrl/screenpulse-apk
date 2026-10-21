@@ -8,7 +8,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,6 +26,10 @@ import com.example.data.model.DeviceIdentity
 import com.example.i18n.AppLanguage
 import com.example.i18n.L10n
 import com.example.ui.screens.AnalyticsChartsContent
+import com.example.ui.screens.ChartDetailController
+import com.example.ui.screens.ChartDetailHost
+import com.example.ui.screens.ChartKind
+import androidx.compose.ui.geometry.Rect
 import com.example.ui.screens.AppUsageContent
 import com.example.ui.screens.DashboardContent
 import com.example.ui.screens.SettingsContent
@@ -86,7 +92,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 Box(Modifier.fillMaxSize()) {
                     when (screen) {
                         0 -> DashboardContent(state = state, onRefresh = {})
-                        1 -> AnalyticsChartsContent(uiState = state, loadRangeApps = { _, _ -> state.appUsageList })
+                        1 -> AnalyticsChartsContent(uiState = state, detail = remember { ChartDetailController() })
                         2 -> AppUsageContent(
                             uiState = state,
                             searchQuery = "",
@@ -97,11 +103,20 @@ class LocaleScreenshotTest(private val lang: String) {
                         )
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                         4 -> WidgetsContent(state = state, isDark = true, onBack = {})
+                        else -> {
+                            // The charts' detail views, opened from a card-sized spot.
+                            val detail = remember(screen) { ChartDetailController() }
+                            LaunchedEffect(screen) {
+                                detail.open(ChartKind.entries[screen - 5], Rect(180f, 300f, 400f, 420f), Rect(190f, 310f, 390f, 390f))
+                            }
+                            ChartDetailHost(detail, state, loadRangeApps = { _, _ -> state.appUsageList }, onOpenApps = {})
+                        }
                     }
                 }
             }
         }
-        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets").withIndex()) {
+        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio")
+        for ((i, name) in names.withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
@@ -209,6 +224,9 @@ class LocaleScreenshotTest(private val lang: String) {
                 )
             },
             batteryLogs = (0..24).map { i -> BatteryLogEntity(now - (24 - i) * h, (100 - i * 3).coerceAtLeast(5), false) },
+            // A week of charging back up and running down again.
+            weekBatteryLogs = (0..71).map { i -> BatteryLogEntity(now - (168 - i * 2) * h, 100 - (i * 2 % 26) * 3, false) } +
+                (0..24).map { i -> BatteryLogEntity(now - (24 - i) * h + 1, (100 - i * 3).coerceAtLeast(5), false) },
             hourlyBuckets = listOf(10 * m, 0L, 35 * m, 62 * m, 48 * m, 50 * m),
             unlockCount = 57,
             chargePeriods = periods,

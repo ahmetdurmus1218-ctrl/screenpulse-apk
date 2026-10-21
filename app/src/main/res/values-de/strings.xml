@@ -168,4 +168,26 @@
     <string name="detail_apps_desc">Seit dem Laden am meisten genutzt: %1$s, %2$s.</string>
     <string name="detail_more">Alle Analysen</string>
     <string name="detail_close">Schließen</string>
+    <string name="chart3d_tab_24h">24 Stunden</string>
+    <string name="chart3d_tab_this_charge">Diese Ladung</string>
+    <string name="chart3d_tab_7d">7 Tage</string>
+    <string name="chart3d_battery_title">Akkuverbrauch</string>
+    <string name="chart3d_rate">Im Schnitt %1$s pro Stunde</string>
+    <string name="chart3d_curve_hint">Über die Kurve ziehen, um einen Bereich zu wählen</string>
+    <string name="chart3d_dropped">%1$s gefallen</string>
+    <string name="chart3d_range_apps">Unten: genutzte Apps und ihr geschätzter Anteil</string>
+    <string name="chart3d_selected_peak">%1$s · am meisten: %2$s</string>
+    <string name="chart3d_bar_hint">Tippe auf einen Balken für die Apps dieser Zeit</string>
+    <string name="chart3d_avg">Ø %1$s</string>
+    <string name="chart3d_tab_on">An</string>
+    <string name="chart3d_tab_off">Aus</string>
+    <string name="chart3d_tab_hours">Stunden</string>
+    <string name="chart3d_screen_on">Bildschirm an</string>
+    <string name="chart3d_screen_off">Bildschirm aus</string>
+    <string name="chart3d_since_on">Seit dem letzten Laden %1$s an</string>
+    <string name="chart3d_since_off">Seit dem letzten Laden %1$s aus / im Standby</string>
+    <string name="chart3d_unlocks">%1$d-mal entsperrt</string>
+    <string name="chart3d_in_day">Im Tagesverlauf</string>
+    <string name="chart3d_peak_hours">Wann der Bildschirm heute am meisten an war</string>
+    <string name="chart3d_in_block">%1$s in diesem Block</string>
 </resources>

@@ -168,4 +168,26 @@
     <string name="detail_apps_desc">Найбільше від останнього заряджання: %1$s, %2$s.</string>
     <string name="detail_more">Уся аналітика</string>
     <string name="detail_close">Закрити</string>
+    <string name="chart3d_tab_24h">24 години</string>
+    <string name="chart3d_tab_this_charge">Цей заряд</string>
+    <string name="chart3d_tab_7d">7 днів</string>
+    <string name="chart3d_battery_title">Витрата батареї</string>
+    <string name="chart3d_rate">У середньому %1$s на годину</string>
+    <string name="chart3d_curve_hint">Проведіть по кривій, щоб вибрати відрізок</string>
+    <string name="chart3d_dropped">Впав на %1$s</string>
+    <string name="chart3d_range_apps">Нижче: застосунки та їхня орієнтовна частка</string>
+    <string name="chart3d_selected_peak">%1$s · найбільше: %2$s</string>
+    <string name="chart3d_bar_hint">Торкніться стовпця, щоб побачити застосунки того часу</string>
+    <string name="chart3d_avg">Сер. %1$s</string>
+    <string name="chart3d_tab_on">Увімк.</string>
+    <string name="chart3d_tab_off">Вимк.</string>
+    <string name="chart3d_tab_hours">Години</string>
+    <string name="chart3d_screen_on">Екран увімкнено</string>
+    <string name="chart3d_screen_off">Екран вимкнено</string>
+    <string name="chart3d_since_on">Увімкнено %1$s від останньої зарядки</string>
+    <string name="chart3d_since_off">Вимкнено або в очікуванні %1$s від останньої зарядки</string>
+    <string name="chart3d_unlocks">Розблоковано %1$d разів</string>
+    <string name="chart3d_in_day">Протягом дня</string>
+    <string name="chart3d_peak_hours">Коли екран був увімкнений найбільше сьогодні</string>
+    <string name="chart3d_in_block">%1$s у цьому блоці</string>
 </resources>

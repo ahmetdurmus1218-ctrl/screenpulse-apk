@@ -169,4 +169,26 @@
     <string name="detail_apps_desc">Most used since the last charge: %1$s, %2$s.</string>
     <string name="detail_more">Full analytics</string>
     <string name="detail_close">Close</string>
+    <string name="chart3d_tab_24h">24 hours</string>
+    <string name="chart3d_tab_this_charge">This charge</string>
+    <string name="chart3d_tab_7d">7 days</string>
+    <string name="chart3d_battery_title">Battery drain</string>
+    <string name="chart3d_rate">%1$s per hour on average</string>
+    <string name="chart3d_curve_hint">Drag along the curve to pick a range</string>
+    <string name="chart3d_dropped">Dropped %1$s</string>
+    <string name="chart3d_range_apps">Below: the apps used and their estimated share</string>
+    <string name="chart3d_selected_peak">%1$s · busiest: %2$s</string>
+    <string name="chart3d_bar_hint">Tap a bar to see that time\'s apps</string>
+    <string name="chart3d_avg">Avg. %1$s</string>
+    <string name="chart3d_tab_on">On</string>
+    <string name="chart3d_tab_off">Off</string>
+    <string name="chart3d_tab_hours">Hours</string>
+    <string name="chart3d_screen_on">Screen on</string>
+    <string name="chart3d_screen_off">Screen off</string>
+    <string name="chart3d_since_on">On for %1$s since the last charge</string>
+    <string name="chart3d_since_off">Off or on standby for %1$s since the last charge</string>
+    <string name="chart3d_unlocks">Unlocked %1$d times</string>
+    <string name="chart3d_in_day">During the day</string>
+    <string name="chart3d_peak_hours">When the screen was on the most today</string>
+    <string name="chart3d_in_block">%1$s in this block</string>
 </resources>

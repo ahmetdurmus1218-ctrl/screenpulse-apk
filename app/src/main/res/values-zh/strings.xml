@@ -168,4 +168,26 @@
     <string name="detail_apps_desc">自充电以来用得最多：%1$s，%2$s。</string>
     <string name="detail_more">完整分析</string>
     <string name="detail_close">关闭</string>
+    <string name="chart3d_tab_24h">24 小时</string>
+    <string name="chart3d_tab_this_charge">本次充电</string>
+    <string name="chart3d_tab_7d">7 天</string>
+    <string name="chart3d_battery_title">电池消耗</string>
+    <string name="chart3d_rate">平均每小时 %1$s</string>
+    <string name="chart3d_curve_hint">在曲线上拖动以选择时段</string>
+    <string name="chart3d_dropped">下降了 %1$s</string>
+    <string name="chart3d_range_apps">下方：使用过的应用及其估计占比</string>
+    <string name="chart3d_selected_peak">%1$s · 最多：%2$s</string>
+    <string name="chart3d_bar_hint">点按柱形查看那段时间的应用</string>
+    <string name="chart3d_avg">平均 %1$s</string>
+    <string name="chart3d_tab_on">亮屏</string>
+    <string name="chart3d_tab_off">熄屏</string>
+    <string name="chart3d_tab_hours">时段</string>
+    <string name="chart3d_screen_on">屏幕亮起</string>
+    <string name="chart3d_screen_off">屏幕关闭</string>
+    <string name="chart3d_since_on">自上次充电以来亮屏 %1$s</string>
+    <string name="chart3d_since_off">自上次充电以来熄屏/待机 %1$s</string>
+    <string name="chart3d_unlocks">解锁 %1$d 次</string>
+    <string name="chart3d_in_day">一天之中</string>
+    <string name="chart3d_peak_hours">今天屏幕亮着最多的时段</string>
+    <string name="chart3d_in_block">此时段 %1$s</string>
 </resources>

@@ -19,7 +19,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -214,12 +216,21 @@ fun ScreenOnOffRing(
     }
 }
 
+/**
+ * [interactive] off: just the curve (no range picking). [labelAlpha] fades the axis texts and
+ * the % badge (0 in the small Analytics card). [liftSelection]: the picked stretch is drawn in
+ * [liftColor], raised off the curve with its drop on it (the 3D detail view).
+ */
 @Composable
 fun BatteryDrainChart(
     logs: List<BatteryLogEntity>,
     modifier: Modifier = Modifier,
     onRangeSelected: ((startTime: Long, endTime: Long) -> Unit)? = null,
-    onSelectionCleared: (() -> Unit)? = null
+    onSelectionCleared: (() -> Unit)? = null,
+    interactive: Boolean = true,
+    labelAlpha: Float = 1f,
+    liftSelection: Boolean = false,
+    liftColor: Color = com.example.ui.theme.PulseCoral
 ) {
     val ctx = LocalContext.current
     val chartColor = PulseGreen // battery charts use green, distinct from the blue brand accent
@@ -250,7 +261,7 @@ fun BatteryDrainChart(
     var draggingHandle by remember(logs) { mutableStateOf(0) } // 0 = none, 1 = start edge, 2 = end edge
 
     Canvas(
-        modifier = modifier
+        modifier = if (!interactive) modifier else modifier
             .pointerInput(logs) {
                 detectDragGestures(
                     onDragStart = { offset ->
@@ -335,8 +346,9 @@ fun BatteryDrainChart(
             Offset(x, y)
         }
 
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val xLabelStyle = TextStyle(color = onSurface.copy(alpha = 0.55f), fontSize = 10.sp)
+        // Over more than a day and a half the hours alone would repeat: show the weekday.
+        val timeFormat = SimpleDateFormat(if (maxTime - minTime > 36 * 3600 * 1000L) "EEE" else "HH:mm", Locale.getDefault())
+        val xLabelStyle = TextStyle(color = onSurface.copy(alpha = 0.55f * labelAlpha), fontSize = 10.sp)
         val minGap = 10.dp.toPx()
         val targetLabelCount = 6
         val candidateIndices = if (activeLogs.size <= targetLabelCount) {
@@ -373,7 +385,7 @@ fun BatteryDrainChart(
         }
 
         // Draw horizontal grid lines with percentage labels (100/75/50/25/0)
-        val textStyle = TextStyle(color = onSurface.copy(alpha = 0.55f), fontSize = 10.sp)
+        val textStyle = TextStyle(color = onSurface.copy(alpha = 0.55f * labelAlpha), fontSize = 10.sp)
         for (i in 0..4) {
             val gridY = plotHeight * (i / 4f)
             if (i in 1..3) {
@@ -386,7 +398,7 @@ fun BatteryDrainChart(
                 )
             }
             val pctLabel = Fmt.percent(ctx, 100 - i * 25)
-            drawText(
+            if (labelAlpha > 0f) drawText(
                 textMeasurer = textMeasurer,
                 text = pctLabel,
                 topLeft = Offset(8.dp.toPx(), (gridY - 12.dp.toPx()).coerceIn(0f, plotHeight - 14.dp.toPx())),
@@ -406,7 +418,7 @@ fun BatteryDrainChart(
         }
 
         // Highlight the currently selected time range, if any, behind the line itself.
-        if (dragStartFrac != null && dragEndFrac != null) {
+        if (!liftSelection && dragStartFrac != null && dragEndFrac != null) {
             val loFrac = minOf(dragStartFrac!!, dragEndFrac!!)
             val hiFrac = maxOf(dragStartFrac!!, dragEndFrac!!)
             drawRect(
@@ -449,35 +461,83 @@ fun BatteryDrainChart(
             }
         }
 
+        val lifted = liftSelection && dragStartFrac != null && dragEndFrac != null &&
+            kotlin.math.abs(dragEndFrac!! - dragStartFrac!!) > 0.002f
+        // The rest of the curve steps back while a stretch is lifted out of it.
+        val baseAlpha = if (lifted) 0.4f else 1f
         drawPath(
             path = path,
-            brush = Brush.horizontalGradient(listOf(chartColor.copy(alpha = 0.65f), chartColor)),
+            brush = Brush.horizontalGradient(listOf(chartColor.copy(alpha = 0.65f * baseAlpha), chartColor.copy(alpha = baseAlpha))),
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
 
         // Draw glowing area under the path
+        val fillPath = Path().apply {
+            addPath(path)
+            lineTo(width, plotHeight)
+            lineTo(0f, plotHeight)
+            close()
+        }
         if (points.isNotEmpty()) {
-            val fillPath = Path().apply {
-                addPath(path)
-                lineTo(width, plotHeight)
-                lineTo(0f, plotHeight)
-                close()
-            }
             drawPath(
                 path = fillPath,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        chartColor.copy(alpha = 0.28f),
-                        chartColor.copy(alpha = 0.06f),
+                        chartColor.copy(alpha = 0.28f * baseAlpha),
+                        chartColor.copy(alpha = 0.06f * baseAlpha),
                         chartColor.copy(alpha = 0.0f)
                     )
                 )
             )
         }
 
+        if (lifted) {
+            val lo = minOf(dragStartFrac!!, dragEndFrac!!) * width
+            val hi = maxOf(dragStartFrac!!, dragEndFrac!!) * width
+            fun curveY(x: Float): Float {
+                val j = points.indexOfFirst { it.x >= x }
+                return when {
+                    j <= 0 -> points.first().y
+                    else -> {
+                        val a = points[j - 1]; val b = points[j]
+                        if (b.x == a.x) b.y else a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
+                    }
+                }
+            }
+            val lift = Offset(-3.dp.toPx(), -7.dp.toPx())
+            // Its shadow where it was, then the stretch itself, raised toward the viewer.
+            clipRect(left = lo, right = hi) {
+                drawPath(fillPath, Color.Black.copy(alpha = 0.22f))
+            }
+            translate(lift.x, lift.y) {
+                clipRect(left = lo, right = hi) {
+                    drawPath(fillPath, Brush.verticalGradient(listOf(liftColor.copy(alpha = 0.55f), liftColor.copy(alpha = 0.05f)), 0f, plotHeight))
+                    drawPath(path, liftColor.copy(alpha = 0.35f), style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round))
+                    drawPath(path, liftColor, style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                val handleW = 8.dp.toPx()
+                val handleH = 22.dp.toPx()
+                for (x in listOf(lo, hi)) {
+                    val y = curveY(x)
+                    drawRoundRect(Color.White, Offset(x - handleW / 2, y - handleH / 2), Size(handleW, handleH), CornerRadius(handleW / 2))
+                }
+                // The drop on this stretch, in a pill above it.
+                val dropPct = ((curveY(hi) - curveY(lo)) / plotHeight * 100f).let { kotlin.math.round(it).toInt() }.coerceAtLeast(0)
+                val dropText = "−" + Fmt.percent(ctx, dropPct)
+                val pillStyle = TextStyle(color = Color(0xFF1A0904), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                val m = textMeasurer.measure(dropText, pillStyle)
+                val pw = m.size.width + 16.dp.toPx()
+                val ph = m.size.height + 6.dp.toPx()
+                val px = ((lo + hi) / 2 - pw / 2).coerceIn(0f, (width - pw).coerceAtLeast(0f))
+                val py = (minOf(curveY(lo), curveY(hi)) - ph - 14.dp.toPx()).coerceAtLeast(0f)
+                drawRoundRect(liftColor, Offset(px, py), Size(pw, ph), CornerRadius(ph / 2))
+                drawText(m, topLeft = Offset(px + 8.dp.toPx(), py + 3.dp.toPx()))
+            }
+        }
+
         // Draw X Axis time labels — positions already computed above, in sync with the
         // vertical reference lines.
-        visibleLabels.forEach { tl ->
+        if (labelAlpha > 0f) visibleLabels.forEach { tl ->
             drawText(
                 textMeasurer = textMeasurer,
                 text = tl.text,
@@ -488,6 +548,10 @@ fun BatteryDrainChart(
 
         // Floating rounded badge on the last point showing the current battery %
         val lastPoint = points.last()
+        if (labelAlpha <= 0f || lifted) {
+            drawCircle(color = chartColor.copy(alpha = baseAlpha), radius = 4.dp.toPx(), center = lastPoint)
+            return@Canvas
+        }
         val badgeText = Fmt.percent(ctx, activeLogs.last().batteryLevel)
         val badgeTextStyle = TextStyle(color = Color(0xFF04261A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         val measuredBadge = textMeasurer.measure(badgeText, badgeTextStyle)
