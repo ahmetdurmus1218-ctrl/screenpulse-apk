@@ -27,6 +27,7 @@ import com.example.ui.screens.AnalyticsChartsContent
 import com.example.ui.screens.AppUsageContent
 import com.example.ui.screens.DashboardContent
 import com.example.ui.screens.SettingsContent
+import com.example.ui.screens.WidgetsContent
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
@@ -95,11 +96,12 @@ class LocaleScreenshotTest(private val lang: String) {
                             onSortBy = {}
                         )
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
+                        4 -> WidgetsContent(state = state, isDark = true, onBack = {})
                     }
                 }
             }
         }
-        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps", "4_settings").withIndex()) {
+        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets").withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()

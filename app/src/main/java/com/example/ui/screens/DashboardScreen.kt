@@ -76,6 +76,7 @@ import java.util.*
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
     onOpenSettings: () -> Unit,
+    onOpenWidgets: () -> Unit,
     onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -114,6 +115,7 @@ fun DashboardScreen(
                         state = state,
                         onRefresh = { viewModel.refreshStats() },
                         onOpenSettings = onOpenSettings,
+                        onOpenWidgets = onOpenWidgets,
                         onOpenAnalytics = onOpenAnalytics,
                         isDarkTheme = isDark,
                         onToggleTheme = { viewModel.toggleDarkTheme(context) }
@@ -208,6 +210,7 @@ fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit = {},
+    onOpenWidgets: () -> Unit = {},
     onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {}
@@ -284,7 +287,7 @@ fun DashboardContent(
             }
             item { TwoStatCardsRow(state) }
             item { BatteryInfoCard(state, onRefresh) }
-            item { WidgetPreviewsSection(state, isDarkTheme) }
+            item { WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets) }
             item {
                 Text(
                     stringResource(R.string.footer_copyright) + "\n" + com.example.BuildConfig.VERSION_NAME + " · " + com.example.BuildConfig.BUILD_ID,
@@ -737,240 +740,6 @@ fun StatCard(
 }
 
 fun formatTime(timeMs: Long): String = com.example.i18n.Fmt.duration(timeMs)
-
-// ─────────────────────────────────────────────────────────────────────────
-// In-app "Widget Örnekleri" preview panel — shows what the real home-screen
-// widgets look like, using the same live data as the rest of the app.
-// These are plain Compose mockups for preview purposes, not the actual
-// AppWidget RemoteViews (those live in com.example.widget).
-// ─────────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
-    val context = LocalContext.current
-    // The same phone still the real widgets use (saved by the 3D showcase), if made yet.
-    val phone = remember(state.timeSinceLastChargeMs / 60_000, isDark) {
-        val file = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(context, light = !isDark)
-        if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path)?.asImageBitmap() else null
-    }
-    val battery = Fmt.percent(context, state.batteryInfo.percentage)
-    val sot = formatTime(state.screenOnTimeMs)
-    val since = formatTime(state.timeSinceLastChargeMs)
-    // Same colours as the real widgets, which follow the app theme.
-    val stageText = if (isDark) Color(0xFFF1F4FA) else Color(0xFF0E1220)
-    val stageDim = if (isDark) Color(0xFFAAB3C8) else Color(0xFF4E5668)
-    val stageCaption = if (isDark) Color(0xFF7F8AA6) else Color(0xFF7A8499)
-    val stageBlue = if (isDark) Color(0xFF7EA2FF) else Color(0xFF2F5BFF)
-    val identity = remember { com.example.data.model.DeviceIdentity.quick() }.let { quick ->
-        produceState(quick) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                com.example.data.model.DeviceIdentity.resolve(context)
-            }
-        }.value
-    }
-    val deviceCaption = "${identity.brand} ${identity.model}".uppercase(Locale.ROOT)
-
-    Column {
-        SectionHeader(
-            icon = Icons.Outlined.Widgets,
-            title = stringResource(R.string.widget_examples),
-            accent = PulseViolet,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 14.dp)
-        )
-
-        // All seven sizes, in the same layout as the real widgets (com.example.widget).
-        androidx.compose.foundation.lazy.LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.Bottom,
-            contentPadding = PaddingValues(horizontal = 4.dp)
-        ) {
-            item {
-                WidgetPreviewFrame(label = "4x2", width = 240.dp, height = 120.dp, isDark = isDark) {
-                    Column(modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp)) {
-                        PreviewCaption(deviceCaption, stageCaption)
-                        Spacer(Modifier.height(2.dp))
-                        StageRing(isDark, state, 58.dp)
-                        Spacer(Modifier.height(2.dp))
-                        FitText(stringResource(R.string.w_battery_since, battery, since), color = stageDim, fontSize = 9.5.sp)
-                        FitText(stringResource(R.string.w_est_cycles_x, "~${state.batteryInfo.cycleCount}"), color = stageCaption, fontSize = 8.5.sp)
-                    }
-                    PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp, top = 6.dp, bottom = 6.dp).fillMaxHeight())
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "4x4", width = 240.dp, height = 240.dp, isDark = isDark) {
-                    // Top block, then the ring in whatever height is left, then the two lines
-                    // pinned to the bottom: with a large system font nothing runs off the card.
-                    Column(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.58f).padding(start = 14.dp, top = 14.dp, bottom = 12.dp)) {
-                        PreviewCaption(stringResource(R.string.showcase_caption), stageCaption)
-                        FitText(identity.brand, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        FitText(identity.model, color = stageText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Spacer(Modifier.height(4.dp))
-                        FitText(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                            StageRing(isDark, state, minOf(70.dp, maxHeight, maxWidth))
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        FitText(stringResource(R.string.w_off_temp, formatTime(state.screenOffTimeMs), state.batteryInfo.temperature), color = stageDim, fontSize = 8.5.sp)
-                        FitText(stringResource(R.string.w_cycles_short, "~${state.batteryInfo.cycleCount}", "${state.batteryInfo.plugInCount}"), color = stageCaption, fontSize = 8.5.sp)
-                    }
-                    PreviewPhone(isDark, phone, state, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = 20.dp, bottom = 20.dp).fillMaxHeight())
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "2x4", width = 120.dp, height = 240.dp, isDark = isDark) {
-                    Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-                        PreviewPhone(isDark, phone, state, Modifier.fillMaxWidth().weight(1f))
-                        PreviewCaption(deviceCaption, stageCaption)
-                        StageRing(isDark, state, 56.dp)
-                        FitText("$battery · $since", color = stageDim, fontSize = 9.sp)
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "2x2", width = 120.dp, height = 120.dp, isDark = isDark) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        StageRing(isDark, state, 70.dp)
-                        Spacer(Modifier.height(4.dp))
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text(" · $since", color = stageDim, fontSize = 8.5.sp, modifier = Modifier.padding(bottom = 2.dp))
-                        }
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "1x4", width = 60.dp, height = 240.dp, isDark = isDark) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        StageRing(isDark, state, 44.dp, showText = false)
-                        Spacer(Modifier.height(8.dp))
-                        Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Spacer(Modifier.height(10.dp))
-                        Text(stringResource(R.string.w_screen), color = stageDim, fontSize = 8.5.sp)
-                        FitText(sot, color = stageBlue, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 3.dp))
-                        Spacer(Modifier.height(10.dp))
-                        Text(stringResource(R.string.w_since), color = stageDim, fontSize = 8.5.sp)
-                        FitText(since, color = stageText, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 3.dp))
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "4x1", width = 240.dp, height = 60.dp, isDark = isDark) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        StageRing(isDark, state, 40.dp, showText = false)
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            FitText(stringResource(R.string.w_screen_on_since, sot, since), color = stageDim, fontSize = 9.sp)
-                        }
-                    }
-                }
-            }
-            item {
-                WidgetPreviewFrame(label = "2x1", width = 120.dp, height = 60.dp, isDark = isDark) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        StageRing(isDark, state, 38.dp, showText = false)
-                        Spacer(Modifier.width(6.dp))
-                        Column {
-                            Text(battery, color = stageText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            FitText(stringResource(R.string.w_x_on, sot), color = stageBlue, fontSize = 9.sp)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreviewCaption(text: String, color: Color) {
-    Text(text, color = color, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
-}
-
-/** The real widgets' phone still if the 3D showcase has saved one, else the ring. */
-@Composable
-private fun PreviewPhone(isDark: Boolean, phone: androidx.compose.ui.graphics.ImageBitmap?, state: MainUiState.Success, modifier: Modifier) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        if (phone != null) {
-            androidx.compose.foundation.Image(bitmap = phone, contentDescription = null, modifier = Modifier.fillMaxHeight())
-        } else {
-            StageRing(isDark, state, 70.dp)
-        }
-    }
-}
-
-/** The app's ring, recoloured for the widgets' dark stage whatever the app theme is. */
-@Composable
-private fun StageRing(isDark: Boolean, state: MainUiState.Success, size: androidx.compose.ui.unit.Dp, showText: Boolean = true) {
-    MaterialTheme(
-        colorScheme = if (isDark) MaterialTheme.colorScheme.copy(
-            onSurface = Color(0xFFF1F4FA),
-            onSurfaceVariant = Color(0xFFAAB3C8),
-            surfaceContainerHigh = Color(0xFF1C2742)
-        ) else MaterialTheme.colorScheme,
-        typography = MaterialTheme.typography,
-        shapes = MaterialTheme.shapes
-    ) {
-        if (showText) {
-            ScreenOnOffRing(state.screenOnTimeMs, state.screenOffTimeMs, Modifier.size(size))
-        } else {
-            // Ring only: the compact ring's centre text would not fit at this size.
-            Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-                ScreenOnOffRing(state.screenOnTimeMs, state.screenOffTimeMs, Modifier.size(size))
-                Box(Modifier.size(size * 0.62f).clip(CircleShape).background(if (isDark) Color(0xFF0B1226) else Color(0xFFEEF2FB)))
-            }
-        }
-    }
-}
-
-/** A widget-sized tile on the same dark stage as the real widgets (widget_background.xml). */
-@Composable
-private fun WidgetPreviewFrame(
-    label: String,
-    width: androidx.compose.ui.unit.Dp,
-    height: androidx.compose.ui.unit.Dp,
-    isDark: Boolean,
-    content: @Composable BoxScope.() -> Unit
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .width(width)
-                .height(height)
-                .clip(RoundedCornerShape(24.dp))
-                .background(
-                    Brush.verticalGradient(
-                        if (isDark) listOf(Color(0xFF0A1226), Color(0xFF070B16), Color(0xFF05070D))
-                        else listOf(Color(0xFFF6F8FC), Color(0xFFEEF2FB), Color(0xFFE8EDF8))
-                    )
-                )
-                .background(
-                    Brush.radialGradient(
-                        listOf(if (isDark) Color(0xFF13244D) else Color(0xFFD9E4FF), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(width.value * 2f, height.value * 0.6f),
-                        radius = 400f
-                    )
-                )
-                .border(1.dp, if (isDark) Color(0xFF1D2A48) else Color(0xFFD9E1F0), RoundedCornerShape(24.dp)),
-            content = content
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
-}
 
 /**
  * Temporary diagnostic banner: shows the last widget update error (if any) directly

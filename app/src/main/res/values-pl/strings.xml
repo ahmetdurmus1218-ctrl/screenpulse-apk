@@ -128,7 +128,10 @@
     <string name="metric_from_phone">podane przez telefon</string>
     <string name="metric_not_supported">nieobsługiwane</string>
     <string name="metric_plug_ins">Podłączenia</string>
-    <string name="widget_examples">Przykładowe widżety</string>
+    <string name="widgets_title">Widżety</string>
+    <string name="widgets_caption">%1$d rozmiarów · dodaj do ekranu głównego</string>
+    <string name="widget_add">Dodaj do ekranu głównego</string>
+    <string name="widget_add_manual">Aby dodać, przytrzymaj palec na ekranie głównym i wybierz Widżety → ScreenPulse.</string>
     <string name="w_battery_since">%1$s · Od ładowania %2$s</string>
     <string name="w_est_cycles_x">Szacowane cykle %1$s</string>
     <string name="w_off_temp">Wył. %1$s · %2$.1f°C</string>

@@ -128,7 +128,10 @@
     <string name="metric_from_phone">dilaporkan ponsel</string>
     <string name="metric_not_supported">tidak didukung</string>
     <string name="metric_plug_ins">Jumlah dicolokkan</string>
-    <string name="widget_examples">Contoh widget</string>
+    <string name="widgets_title">Widget</string>
+    <string name="widgets_caption">%1$d ukuran · tambahkan ke layar utama</string>
+    <string name="widget_add">Tambahkan ke layar utama</string>
+    <string name="widget_add_manual">Untuk menambahkan, tekan lama layar utama lalu pilih Widget → ScreenPulse.</string>
     <string name="w_battery_since">%1$s · Sejak diisi %2$s</string>
     <string name="w_est_cycles_x">Perkiraan siklus %1$s</string>
     <string name="w_off_temp">Mati %1$s · %2$.1f°C</string>

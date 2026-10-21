@@ -28,10 +28,12 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -56,6 +58,7 @@ import com.example.ui.screens.AnalyticsChartsScreen
 import com.example.ui.screens.AppUsageScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.WidgetsScreen
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -72,7 +75,8 @@ enum class ScreenRoute(
     DASHBOARD("dashboard", R.string.nav_summary, Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
     APPS("apps", R.string.nav_apps, Icons.Filled.Apps, Icons.Outlined.Apps),
     CHARTS("charts", R.string.nav_analytics, Icons.Filled.BarChart, Icons.Outlined.BarChart),
-    SETTINGS("settings", R.string.settings_title, Icons.Filled.Settings, Icons.Outlined.Settings)
+    SETTINGS("settings", R.string.settings_title, Icons.Filled.Settings, Icons.Outlined.Settings),
+    WIDGETS("widgets", R.string.widgets_title, Icons.Filled.Widgets, Icons.Outlined.Widgets)
 }
 
 class MainActivity : ComponentActivity() {
@@ -370,8 +374,9 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 composable(ScreenRoute.DASHBOARD.route) {
                     DashboardScreen(
                         viewModel = viewModel,
-                        // Above the home screen in the back stack, so Back returns to it.
+                        // Both pages sit above the home screen in the back stack, so Back returns to it.
                         onOpenSettings = { navController.navigate(ScreenRoute.SETTINGS.route) { launchSingleTop = true } },
+                        onOpenWidgets = { navController.navigate(ScreenRoute.WIDGETS.route) { launchSingleTop = true } },
                         // Tap on the showcase phone: its detail view opens from the card
                         // (without WebGL there is no 3D phone to open: straight to Analytics).
                         onOpenAnalytics = { _ ->
@@ -395,6 +400,9 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 }
                 composable(ScreenRoute.SETTINGS.route) {
                     SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+                }
+                composable(ScreenRoute.WIDGETS.route) {
+                    WidgetsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
                 }
             }
             }

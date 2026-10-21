@@ -128,7 +128,10 @@
     <string name="metric_from_phone">휴대폰 보고값</string>
     <string name="metric_not_supported">지원 안 됨</string>
     <string name="metric_plug_ins">충전 횟수</string>
-    <string name="widget_examples">위젯 예시</string>
+    <string name="widgets_title">위젯</string>
+    <string name="widgets_caption">%1$d가지 크기 · 홈 화면에 추가</string>
+    <string name="widget_add">홈 화면에 추가</string>
+    <string name="widget_add_manual">추가하려면 홈 화면을 길게 누르고 위젯 → ScreenPulse를 선택하세요.</string>
     <string name="w_battery_since">%1$s · 충전 후 %2$s</string>
     <string name="w_est_cycles_x">예상 사이클 %1$s</string>
     <string name="w_off_temp">꺼짐 %1$s · %2$.1f°C</string>

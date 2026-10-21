@@ -128,7 +128,10 @@
     <string name="metric_from_phone">حسب الهاتف</string>
     <string name="metric_not_supported">غير مدعوم</string>
     <string name="metric_plug_ins">مرات التوصيل</string>
-    <string name="widget_examples">أمثلة على الأدوات</string>
+    <string name="widgets_title">الأدوات</string>
+    <string name="widgets_caption">%1$d مقاسات · أضِف إلى الشاشة الرئيسية</string>
+    <string name="widget_add">إضافة إلى الشاشة الرئيسية</string>
+    <string name="widget_add_manual">للإضافة، اضغط مطولاً على الشاشة الرئيسية واختر الأدوات ← ScreenPulse.</string>
     <string name="w_battery_since">%1$s · منذ الشحن %2$s</string>
     <string name="w_est_cycles_x">الدورات التقديرية %1$s</string>
     <string name="w_off_temp">إيقاف %1$s · %2$.1f°C</string>

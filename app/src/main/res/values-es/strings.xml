@@ -128,7 +128,10 @@
     <string name="metric_from_phone">según el teléfono</string>
     <string name="metric_not_supported">no compatible</string>
     <string name="metric_plug_ins">Veces conectado</string>
-    <string name="widget_examples">Ejemplos de widgets</string>
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_caption">%1$d tamaños · añadir a la pantalla de inicio</string>
+    <string name="widget_add">Añadir a la pantalla de inicio</string>
+    <string name="widget_add_manual">Para añadir uno, mantén pulsada la pantalla de inicio y elige Widgets → ScreenPulse.</string>
     <string name="w_battery_since">%1$s · Desde la carga %2$s</string>
     <string name="w_est_cycles_x">Ciclos estimados %1$s</string>
     <string name="w_off_temp">Apagada %1$s · %2$.1f°C</string>

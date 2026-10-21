@@ -128,7 +128,10 @@
     <string name="metric_from_phone">由手机报告</string>
     <string name="metric_not_supported">不支持</string>
     <string name="metric_plug_ins">充电次数</string>
-    <string name="widget_examples">小组件示例</string>
+    <string name="widgets_title">小部件</string>
+    <string name="widgets_caption">%1$d 种尺寸 · 添加到主屏幕</string>
+    <string name="widget_add">添加到主屏幕</string>
+    <string name="widget_add_manual">如需添加，请长按主屏幕，然后选择“小部件”→ ScreenPulse。</string>
     <string name="w_battery_since">%1$s · 自充电 %2$s</string>
     <string name="w_est_cycles_x">估计循环 %1$s</string>
     <string name="w_off_temp">息屏 %1$s · %2$.1f°C</string>

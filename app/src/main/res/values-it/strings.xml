@@ -128,7 +128,10 @@
     <string name="metric_from_phone">dal telefono</string>
     <string name="metric_not_supported">non supportato</string>
     <string name="metric_plug_ins">Collegamenti</string>
-    <string name="widget_examples">Esempi di widget</string>
+    <string name="widgets_title">Widget</string>
+    <string name="widgets_caption">%1$d formati · aggiungi alla schermata Home</string>
+    <string name="widget_add">Aggiungi alla schermata Home</string>
+    <string name="widget_add_manual">Per aggiungerne uno, tieni premuto sulla schermata Home e scegli Widget → ScreenPulse.</string>
     <string name="w_battery_since">%1$s · Dalla ricarica %2$s</string>
     <string name="w_est_cycles_x">Cicli stimati %1$s</string>
     <string name="w_off_temp">Spento %1$s · %2$.1f°C</string>

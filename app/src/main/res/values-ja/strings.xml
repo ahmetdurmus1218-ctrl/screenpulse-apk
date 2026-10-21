@@ -128,7 +128,10 @@
     <string name="metric_from_phone">スマホが報告</string>
     <string name="metric_not_supported">非対応</string>
     <string name="metric_plug_ins">充電回数</string>
-    <string name="widget_examples">ウィジェットの例</string>
+    <string name="widgets_title">ウィジェット</string>
+    <string name="widgets_caption">%1$d サイズ · ホーム画面に追加</string>
+    <string name="widget_add">ホーム画面に追加</string>
+    <string name="widget_add_manual">追加するには、ホーム画面を長押しして［ウィジェット］→ ScreenPulse を選びます。</string>
     <string name="w_battery_since">%1$s · 充電後 %2$s</string>
     <string name="w_est_cycles_x">推定サイクル %1$s</string>
     <string name="w_off_temp">オフ %1$s · %2$.1f°C</string>

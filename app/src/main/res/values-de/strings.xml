@@ -128,7 +128,10 @@
     <string name="metric_from_phone">vom Telefon gemeldet</string>
     <string name="metric_not_supported">nicht unterstützt</string>
     <string name="metric_plug_ins">Ladevorgänge</string>
-    <string name="widget_examples">Widget-Beispiele</string>
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_caption">%1$d Größen · zum Startbildschirm hinzufügen</string>
+    <string name="widget_add">Zum Startbildschirm hinzufügen</string>
+    <string name="widget_add_manual">Halte dazu eine freie Stelle auf dem Startbildschirm gedrückt und wähle Widgets → ScreenPulse.</string>
     <string name="w_battery_since">%1$s · Seit Laden %2$s</string>
     <string name="w_est_cycles_x">Geschätzte Zyklen %1$s</string>
     <string name="w_off_temp">Aus %1$s · %2$.1f°C</string>
