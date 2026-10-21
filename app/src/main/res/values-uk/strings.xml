@@ -3,6 +3,7 @@
     <string name="nav_summary">Огляд</string>
     <string name="nav_apps">Застосунки</string>
     <string name="nav_analytics">Аналітика</string>
+    <string name="settings_title">Налаштування</string>
     <string name="fmt_duration_hm">%1$d год %2$d хв</string>
     <string name="fmt_duration_m">%1$d хв</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">Скасувати</string>
     <string name="action_refresh">Оновити</string>
     <string name="action_allow">Дозволити</string>
+    <string name="action_back">Назад</string>
     <string name="loading">Завантаження…</string>
     <string name="device_name_edit">Змінити назву пристрою</string>
     <string name="device_name_title">Ваш телефон</string>

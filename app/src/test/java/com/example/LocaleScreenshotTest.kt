@@ -26,6 +26,7 @@ import com.example.i18n.L10n
 import com.example.ui.screens.AnalyticsChartsContent
 import com.example.ui.screens.AppUsageContent
 import com.example.ui.screens.DashboardContent
+import com.example.ui.screens.SettingsContent
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
@@ -83,7 +84,7 @@ class LocaleScreenshotTest(private val lang: String) {
             MyApplicationTheme(darkTheme = true) {
                 Box(Modifier.fillMaxSize()) {
                     when (screen) {
-                        0 -> DashboardContent(state = state, onRefresh = {}, onNavigateToApps = {})
+                        0 -> DashboardContent(state = state, onRefresh = {})
                         1 -> AnalyticsChartsContent(uiState = state, loadRangeApps = { _, _ -> state.appUsageList })
                         2 -> AppUsageContent(
                             uiState = state,
@@ -93,11 +94,12 @@ class LocaleScreenshotTest(private val lang: String) {
                             onSearchQuery = {},
                             onSortBy = {}
                         )
+                        3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                     }
                 }
             }
         }
-        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps").withIndex()) {
+        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps", "4_settings").withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()

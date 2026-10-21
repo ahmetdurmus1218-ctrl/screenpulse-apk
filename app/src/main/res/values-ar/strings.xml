@@ -3,6 +3,7 @@
     <string name="nav_summary">الملخص</string>
     <string name="nav_apps">التطبيقات</string>
     <string name="nav_analytics">التحليلات</string>
+    <string name="settings_title">الإعدادات</string>
     <string name="fmt_duration_hm">%1$d س %2$d د</string>
     <string name="fmt_duration_m">%1$d د</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">إلغاء</string>
     <string name="action_refresh">تحديث</string>
     <string name="action_allow">سماح</string>
+    <string name="action_back">رجوع</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="device_name_edit">تعديل اسم الجهاز</string>
     <string name="device_name_title">هاتفك</string>

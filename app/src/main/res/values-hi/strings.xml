@@ -3,6 +3,7 @@
     <string name="nav_summary">सारांश</string>
     <string name="nav_apps">ऐप्स</string>
     <string name="nav_analytics">विश्लेषण</string>
+    <string name="settings_title">सेटिंग्स</string>
     <string name="fmt_duration_hm">%1$d घं %2$d मि</string>
     <string name="fmt_duration_m">%1$d मि</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">रद्द करें</string>
     <string name="action_refresh">रीफ़्रेश करें</string>
     <string name="action_allow">अनुमति दें</string>
+    <string name="action_back">वापस</string>
     <string name="loading">लोड हो रहा है…</string>
     <string name="device_name_edit">डिवाइस का नाम बदलें</string>
     <string name="device_name_title">आपका फ़ोन</string>

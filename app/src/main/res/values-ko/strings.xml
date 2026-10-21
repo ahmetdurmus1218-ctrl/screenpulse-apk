@@ -3,6 +3,7 @@
     <string name="nav_summary">요약</string>
     <string name="nav_apps">앱</string>
     <string name="nav_analytics">분석</string>
+    <string name="settings_title">설정</string>
     <string name="fmt_duration_hm">%1$d시간 %2$d분</string>
     <string name="fmt_duration_m">%1$d분</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">취소</string>
     <string name="action_refresh">새로고침</string>
     <string name="action_allow">허용</string>
+    <string name="action_back">뒤로</string>
     <string name="loading">불러오는 중…</string>
     <string name="device_name_edit">기기 이름 편집</string>
     <string name="device_name_title">내 휴대폰</string>

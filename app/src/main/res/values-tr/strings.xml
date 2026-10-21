@@ -3,6 +3,7 @@
     <string name="nav_summary">Özet</string>
     <string name="nav_apps">Uygulamalar</string>
     <string name="nav_analytics">Analiz</string>
+    <string name="settings_title">Ayarlar</string>
     <string name="fmt_duration_hm">%1$dsa %2$ddk</string>
     <string name="fmt_duration_m">%1$ddk</string>
     <string name="fmt_percent">%%%1$d</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">İptal</string>
     <string name="action_refresh">Yenile</string>
     <string name="action_allow">İzin Ver</string>
+    <string name="action_back">Geri</string>
     <string name="loading">Yükleniyor…</string>
     <string name="device_name_edit">Cihaz adını düzenle</string>
     <string name="device_name_title">Telefonunuz</string>

@@ -3,6 +3,7 @@
     <string name="nav_summary">Resumo</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_analytics">Análise</string>
+    <string name="settings_title">Configurações</string>
     <string name="fmt_duration_hm">%1$dh %2$dmin</string>
     <string name="fmt_duration_m">%1$dmin</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -10,6 +11,7 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_refresh">Atualizar</string>
     <string name="action_allow">Permitir</string>
+    <string name="action_back">Voltar</string>
     <string name="loading">Carregando…</string>
     <string name="device_name_edit">Editar nome do dispositivo</string>
     <string name="device_name_title">Seu telefone</string>

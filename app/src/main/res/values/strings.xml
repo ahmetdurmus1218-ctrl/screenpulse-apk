@@ -4,6 +4,7 @@
     <string name="nav_summary">Summary</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_analytics">Analytics</string>
+    <string name="settings_title">Settings</string>
     <string name="fmt_duration_hm">%1$dh %2$dm</string>
     <string name="fmt_duration_m">%1$dm</string>
     <string name="fmt_percent">%1$d%%</string>
@@ -11,6 +12,7 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_allow">Allow</string>
+    <string name="action_back">Back</string>
     <string name="loading">Loading…</string>
     <string name="device_name_edit">Edit device name</string>
     <string name="device_name_title">Your phone</string>

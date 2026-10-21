@@ -75,7 +75,7 @@ import java.util.*
 @Composable
 fun DashboardScreen(
     viewModel: ScreenPulseViewModel,
-    onNavigateToApps: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -109,45 +109,14 @@ fun DashboardScreen(
                     })
                 } else {
                     val isDark by viewModel.isDarkTheme.collectAsState()
-                    val notificationMode by viewModel.lockScreenNotificationMode.collectAsState()
-
-                    val pendingNotificationMode = remember { mutableStateOf("off") }
-
-                    // Android 13+ requires this runtime permission before any notification —
-                    // including our lock-screen summary — can actually be shown.
-                    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-                        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-                    ) { granted ->
-                        if (granted) {
-                            viewModel.setLockScreenNotificationMode(context, pendingNotificationMode.value)
-                        }
-                    }
-
-                    val onSetNotificationMode: (String) -> Unit = { mode ->
-                        if (mode == "off" || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                            viewModel.setLockScreenNotificationMode(context, mode)
-                        } else {
-                            val alreadyGranted = androidx.core.content.ContextCompat.checkSelfPermission(
-                                context, android.Manifest.permission.POST_NOTIFICATIONS
-                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            if (alreadyGranted) {
-                                viewModel.setLockScreenNotificationMode(context, mode)
-                            } else {
-                                pendingNotificationMode.value = mode
-                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        }
-                    }
 
                     DashboardContent(
                         state = state,
                         onRefresh = { viewModel.refreshStats() },
-                        onNavigateToApps = onNavigateToApps,
+                        onOpenSettings = onOpenSettings,
                         onOpenAnalytics = onOpenAnalytics,
                         isDarkTheme = isDark,
-                        onToggleTheme = { viewModel.toggleDarkTheme(context) },
-                        notificationMode = notificationMode,
-                        onSetNotificationMode = onSetNotificationMode
+                        onToggleTheme = { viewModel.toggleDarkTheme(context) }
                     )
                 }
             }
@@ -238,12 +207,10 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
 fun DashboardContent(
     state: MainUiState.Success,
     onRefresh: () -> Unit,
-    onNavigateToApps: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onOpenAnalytics: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     isDarkTheme: Boolean = true,
-    onToggleTheme: () -> Unit = {},
-    notificationMode: String = "off",
-    onSetNotificationMode: (String) -> Unit = {}
+    onToggleTheme: () -> Unit = {}
 ) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
@@ -251,22 +218,6 @@ fun DashboardContent(
     val context = LocalContext.current
     var nameVersion by remember { mutableIntStateOf(0) } // bumped when the name is edited
     var editingName by remember { mutableStateOf(false) }
-    var choosingLanguage by remember { mutableStateOf(false) }
-    if (choosingLanguage) {
-        LanguageDialog(
-            current = remember { com.example.i18n.AppLanguage.get(context) },
-            onSelect = { tag ->
-                choosingLanguage = false
-                if (tag != com.example.i18n.AppLanguage.get(context)) {
-                    com.example.i18n.AppLanguage.set(context, tag)
-                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(context)
-                    // Re-created activity picks the language up in attachBaseContext.
-                    context.findActivity()?.recreate()
-                }
-            },
-            onDismiss = { choosingLanguage = false }
-        )
-    }
     val identity by produceState(initialValue = remember { DeviceIdentity.quick() }, nameVersion) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
     }
@@ -311,7 +262,7 @@ fun DashboardContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
         ) {
-            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh, onLanguage = { choosingLanguage = true }) }
+            item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh, onOpenSettings) }
             item { WidgetDiagnosticBanner() }
             // The person's own phone with the "since last charge" ring on its screen
             // (replaces the old ring card; battery % and time since charge moved in too).
@@ -332,17 +283,7 @@ fun DashboardContent(
                 )
             }
             item { TwoStatCardsRow(state) }
-            if (state.appUsageList.isNotEmpty()) {
-                item { MostUsedAppsCard(state, onNavigateToApps) }
-            }
             item { BatteryInfoCard(state, onRefresh) }
-            item {
-                LockScreenNotificationCard(
-                    currentMode = notificationMode,
-                    onSelectMode = onSetNotificationMode
-                )
-            }
-            item { BackgroundMediaAccessCard() }
             item { WidgetPreviewsSection(state, isDarkTheme) }
             item {
                 Text(
@@ -357,49 +298,6 @@ fun DashboardContent(
             }
         }
     }
-}
-
-private fun android.content.Context.findActivity(): android.app.Activity? {
-    var c: android.content.Context? = this
-    while (c is android.content.ContextWrapper) {
-        if (c is android.app.Activity) return c
-        c = c.baseContext
-    }
-    return null
-}
-
-/** The app's language, independent of the phone's (AppLanguage); each in its own name. */
-@Composable
-private fun LanguageDialog(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.language_title)) },
-        text = {
-            androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-                items(com.example.i18n.AppLanguage.options.size) { index ->
-                    val (tag, name) = com.example.i18n.AppLanguage.options[index]
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onSelect(tag) }
-                            .padding(vertical = 10.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = tag == current, onClick = { onSelect(tag) })
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (tag.isEmpty()) stringResource(R.string.language_system) else name,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
 }
 
 /** Lets the person type their phone's real brand and model when detection is off. */
@@ -459,7 +357,7 @@ private fun DashboardHeader(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onRefresh: () -> Unit,
-    onLanguage: () -> Unit
+    onOpenSettings: () -> Unit
 ) {
     // Purely presentational: today's date as a small overline above the wordmark.
     val today = remember {
@@ -507,9 +405,9 @@ private fun DashboardHeader(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton(
-                icon = Icons.Outlined.Language,
-                contentDescription = stringResource(R.string.language_title),
-                onClick = onLanguage
+                icon = Icons.Outlined.Settings,
+                contentDescription = stringResource(R.string.settings_title),
+                onClick = onOpenSettings
             )
             Spacer(modifier = Modifier.width(10.dp))
             RoundIconButton(
@@ -550,94 +448,6 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
             modifier = Modifier.weight(1f),
             accentColor = PulseAmber
         )
-    }
-}
-
-@Composable
-private fun MostUsedAppsCard(state: MainUiState.Success, onNavigateToApps: () -> Unit) {
-    DashboardSectionCard {
-        SectionHeader(
-            icon = Icons.Outlined.Apps,
-            title = stringResource(R.string.most_used_apps),
-            trailing = {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                        .clickable { onNavigateToApps() }
-                        .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(R.string.see_all),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-
-        val topApps = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
-        val maxUsage = topApps.maxOfOrNull { it.screenTimeSinceChargeMs }?.coerceAtLeast(1L) ?: 1L
-
-        topApps.forEachIndexed { index, app ->
-            MostUsedAppRow(app.appName, app.icon, app.screenTimeSinceChargeMs, app.percentageOfTotal, maxUsage)
-            if (index != topApps.lastIndex) Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun MostUsedAppRow(
-    appName: String,
-    icon: android.graphics.drawable.Drawable?,
-    usageMs: Long,
-    percentage: Double,
-    maxUsage: Long
-) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(icon = icon, contentDescription = appName, size = 42.dp, imageSize = 30.dp, corner = 14.dp)
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = appName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = formatTime(usageMs),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            PulseProgressBar(
-                progress = (usageMs.toFloat() / maxUsage.toFloat()).coerceIn(0.02f, 1f),
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.share_of_total, percentage),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }
 
@@ -1159,132 +969,6 @@ private fun WidgetPreviewFrame(
         )
         Spacer(Modifier.height(8.dp))
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun BackgroundMediaAccessCard() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var hasAccess by remember { mutableStateOf(false) }
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-
-    // Re-check whenever the screen resumes (e.g. coming back from the settings page
-    // after granting/revoking access), not just once on first composition.
-    DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                hasAccess = android.provider.Settings.Secure.getString(
-                    context.contentResolver, "enabled_notification_listeners"
-                )?.contains(context.packageName) ?: false
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    PulseCard(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(
-            icon = Icons.Outlined.MusicNote,
-            title = stringResource(R.string.media_title),
-            accent = Color(0xFFF472B6)
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.media_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(14.dp))
-
-        if (hasAccess) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
-                    contentDescription = null,
-                    tint = PulseGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    stringResource(R.string.media_granted),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = PulseGreen,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        } else {
-            Button(
-                onClick = {
-                    context.startActivity(
-                        Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                    )
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-                modifier = Modifier.fillMaxWidth().height(48.dp)
-            ) {
-                Text(stringResource(R.string.action_allow), fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-/**
- * Lets the person choose how (or whether) the compact battery + screen-time summary
- * shows up as a notification — which, depending on their OEM's own notification
- * display settings (the "Hatırlatma modu" screen in system settings), can then also
- * surface on the lock screen / AOD. Deliberately a picker, not a single switch: the
- * person explicitly asked for both an always-on and a battery-friendlier periodic
- * option to choose between here in the app.
- */
-@Composable
-private fun LockScreenNotificationCard(
-    currentMode: String,
-    onSelectMode: (String) -> Unit
-) {
-    PulseCard(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(
-            icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.lock_title),
-            accent = PulseAmber
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.lock_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        val options = listOf(
-            Triple("off", stringResource(R.string.lock_off), Icons.Outlined.NotificationsOff),
-            Triple("continuous", stringResource(R.string.lock_continuous), Icons.Outlined.Bolt),
-            Triple("periodic", stringResource(R.string.lock_periodic), Icons.Outlined.Schedule)
-        )
-
-        SegmentedControl(
-            options = options.map { it.second },
-            icons = options.map { it.third },
-            selectedIndex = options.indexOfFirst { it.first == currentMode },
-            onSelect = { index -> onSelectMode(options[index].first) }
-        )
-
-        if (currentMode == "continuous") {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.lock_continuous_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else if (currentMode == "periodic") {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.lock_periodic_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }
 
