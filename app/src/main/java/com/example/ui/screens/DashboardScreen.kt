@@ -939,8 +939,8 @@ fun formatTime(timeMs: Long): String = com.example.i18n.Fmt.duration(timeMs)
 private fun WidgetPreviewsSection(state: MainUiState.Success, isDark: Boolean) {
     val context = LocalContext.current
     // The same phone still the real widgets use (saved by the 3D showcase), if made yet.
-    val phone = remember(state.timeSinceLastChargeMs / 60_000) {
-        val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+    val phone = remember(state.timeSinceLastChargeMs / 60_000, isDark) {
+        val file = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(context, light = !isDark)
         if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path)?.asImageBitmap() else null
     }
     val battery = Fmt.percent(context, state.batteryInfo.percentage)

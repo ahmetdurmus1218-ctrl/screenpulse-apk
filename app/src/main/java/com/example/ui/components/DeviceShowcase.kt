@@ -162,6 +162,8 @@ fun DeviceShowcase(
     )
     LaunchedEffect(identity, screenOnMs, screenOffMs, isDark) {
         view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed, light = !isDark)
+        // The theme (the phone's finish) or the name changed: the widgets need its still too.
+        if (introPlayed) view3d.saveSnapshotIfNeeded(identity)
     }
     LaunchedEffect(view3d) {
         snapshotFlow { Triple(scrollProgress(), tilt.x, tilt.y) }.collectLatest { (p, x, y) ->
@@ -783,29 +785,32 @@ class Showcase3DView(context: Context) : WebView(context) {
      *  after the intro, so that resize isn't noticeable. */
     fun saveSnapshotIfNeeded(identity: DeviceIdentity) {
         if (!ready || webGlFailed) return
-        val file = java.io.File(context.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+        val light = lightStage
+        val file = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(context, light)
         val prefs = context.getSharedPreferences("showcase", Context.MODE_PRIVATE)
-        // The still shows the current finish, so a theme change makes a new one.
-        val id = "${identity.brand}|${identity.model}|$lightStage"
+        // One still per theme, since it shows the current finish.
+        val key = if (light) "snapshot_id_light" else "snapshot_id_dark"
+        val id = "${identity.brand}|${identity.model}"
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7L * 24 * 3600 * 1000
-        if (fresh && prefs.getString("snapshot_id", null) == id) return
-        prefs.edit().putString("snapshot_id", id).apply()
-        saveSnapshot()
+        if (fresh && prefs.getString(key, null) == id) return
+        prefs.edit().putString(key, id).apply()
+        saveSnapshot(light)
     }
 
     /** Saves a still of the 3D phone for the home-screen widgets (which can't run WebGL)
      *  and refreshes them. */
-    private fun saveSnapshot() {
+    private fun saveSnapshot(light: Boolean) {
         evaluateJavascript("Showcase.snapshot(360,560)") { result ->
             val appContext = context.applicationContext
             Thread {
                 try {
                     val dataUrl = org.json.JSONTokener(result).nextValue() as? String ?: return@Thread
                     val bytes = android.util.Base64.decode(dataUrl.substringAfter(','), android.util.Base64.DEFAULT)
-                    val target = java.io.File(appContext.filesDir, com.example.widget.ScreenPulseWidgetProvider.PHONE_IMAGE_FILE)
+                    val target = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(appContext, light)
                     val tmp = java.io.File(appContext.filesDir, target.name + ".tmp")
                     tmp.writeBytes(bytes)
                     tmp.renameTo(target)
+                    java.io.File(appContext.filesDir, com.example.widget.ScreenPulseWidgetProvider.OLD_PHONE_IMAGE_FILE).delete()
                     com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(appContext)
                 } catch (_: Throwable) {
                 }

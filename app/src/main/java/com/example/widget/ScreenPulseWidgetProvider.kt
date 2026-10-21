@@ -195,7 +195,7 @@ open class ScreenPulseWidgetProvider(
         // Large widgets show the phone image the 3D showcase saved; until the app has been
         // opened once there is none, so the ring stands in.
         fun phoneOrRing(heightDp: Int) {
-            val phone = loadPhoneImage(context, heightDp)
+            val phone = loadPhoneImage(context, heightDp, light = !isDark)
             views.setImageViewBitmap(
                 R.id.widget_visual,
                 phone ?: phoneShapedRing(drawSunRing(context, (heightDp * 0.5f).toInt(), screenOnMs, screenOffMs, sot, isDark))
@@ -447,11 +447,12 @@ open class ScreenPulseWidgetProvider(
         return bitmap
     }
 
-    /** The phone still saved by the 3D showcase, scaled for a widget [heightDp] tall. */
-    private fun loadPhoneImage(context: Context, heightDp: Int): Bitmap? {
-        val file = java.io.File(context.filesDir, PHONE_IMAGE_FILE)
+    /** The phone still saved by the 3D showcase for this theme, scaled for a widget
+     *  [heightDp] tall. None yet for the theme: the ring stands in (not the other finish). */
+    private fun loadPhoneImage(context: Context, heightDp: Int, light: Boolean): Bitmap? {
+        val file = phoneImageFile(context, light)
         if (!file.exists()) return null
-        val key = "${file.lastModified()}:$heightDp"
+        val key = "${file.name}:${file.lastModified()}:$heightDp"
         phoneCache[key]?.let { return it }
         return try {
             val density = context.resources.displayMetrics.density.coerceAtMost(2.5f)
@@ -475,7 +476,13 @@ open class ScreenPulseWidgetProvider(
 
     companion object {
         /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
-        const val PHONE_IMAGE_FILE = "widget_phone.png"
+        /** One still per theme (the phone's finish follows it), so switching the theme
+         *  switches the widgets' phone right away. Saved by the 3D showcase. */
+        fun phoneImageFile(context: Context, light: Boolean) =
+            java.io.File(context.filesDir, if (light) "widget_phone_light.png" else "widget_phone_dark.png")
+
+        /** The single still of earlier versions, whichever theme it was taken in. */
+        const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"
 
         private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
         private val phoneCache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
