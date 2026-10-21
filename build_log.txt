@@ -10,8 +10,8 @@ For more details see https://docs.gradle.org/9.3.1/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
 Calculating task graph as no cached configuration is available for tasks: assembleDebug
-> Task :app:preBuild UP-TO-DATE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 
@@ -26,16 +26,17 @@ Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/de
 > Task :app:javaPreCompileDebug
 > Task :app:processDebugNavigationResources
 > Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile
 > Task :app:desugarDebugFileDependencies
 > Task :app:checkDebugDuplicateClasses
-> Task :app:checkDebugAarMetadata
+> Task :app:compressDebugAssets
 > Task :app:kspDebugKotlin
-> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
 > Task :app:mergeExtDexDebug
 > Task :app:mergeLibDexDebug
+> Task :app:compileDebugKotlin
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugRFile
 > Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
@@ -43,7 +44,6 @@ Searched locations: /home/runner/work/screenpulse-apk/screenpulse-apk/app/src/de
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugJniLibFolders
-> Task :app:mergeDebugResources
 > Task :app:mergeDebugNativeLibs
 
 > Task :app:stripDebugDebugSymbols
@@ -52,6 +52,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeDebugResources
 > Task :app:processDebugResources
 
 > Task :app:compileDebugKotlin
@@ -87,8 +88,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792583532215.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792583857808.json
 
-BUILD SUCCESSFUL in 3m
+BUILD SUCCESSFUL in 3m 33s
 39 actionable tasks: 39 executed
 Configuration cache entry stored.
