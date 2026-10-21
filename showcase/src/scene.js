@@ -109,12 +109,13 @@ phone.add(new THREE.Mesh(bodyGeo, frameMat));
 // Body finishes. The dark graphite one suits the dark stage; on the light stage a dark
 // slab looked out of place, so lighter metals (optionally with a light screen) exist too.
 const FINISHES = {
-  graphite: { frame: 0x2a3348, metalness: 0.85, roughness: 0.28, lightScreen: false },
-  silver:   { frame: 0xc9cfd9, metalness: 1.0,  roughness: 0.22, lightScreen: false },
-  white:    { frame: 0xe7eaf0, metalness: 0.55, roughness: 0.3,  lightScreen: true },
-  titanium: { frame: 0xa39e94, metalness: 1.0,  roughness: 0.3,  lightScreen: true },
+  graphite: { frame: 0x2a3348, metalness: 0.85, roughness: 0.28, lightScreen: false, back: 0x323c55, lightBack: false },
+  silver:   { frame: 0xc9cfd9, metalness: 1.0,  roughness: 0.22, lightScreen: false, back: 0xd6dbe3, lightBack: true },
+  white:    { frame: 0xe7eaf0, metalness: 0.55, roughness: 0.3,  lightScreen: true,  back: 0xffffff, lightBack: true },
+  titanium: { frame: 0xa39e94, metalness: 1.0,  roughness: 0.3,  lightScreen: true,  back: 0xbab4aa, lightBack: true },
 };
 let lightScreen = false;
+let lightBack = false; // a light back glass: dark texts drawn on it
 function applyFinish(name) {
   const f = FINISHES[name] || FINISHES.graphite;
   frameMat.color.set(f.frame);
@@ -123,6 +124,13 @@ function applyFinish(name) {
   lightScreen = f.lightScreen;
   // The dark glass layer reads as a grey veil over a light screen; keep only reflections.
   glass.material.opacity = lightScreen ? 0.05 : 0.22;
+  // The back glass is the body's colour too (a white phone was dark from behind).
+  backPanel.material.color.set(f.back);
+  if (lightBack !== f.lightBack) {
+    lightBack = f.lightBack;
+    buildBack(state.data.family);
+    drawBackBattery(lastBackItem);
+  }
 }
 
 const FRONT_Z = D / 2 + BEVEL + 0.0015;
@@ -199,22 +207,26 @@ backCanvas.width = 420; backCanvas.height = 700;
 const backTex = new THREE.CanvasTexture(backCanvas);
 backTex.colorSpace = THREE.SRGBColorSpace;
 const backBattery = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.46, 0.766),
+  new THREE.PlaneGeometry(0.396, 0.66),
   new THREE.MeshBasicMaterial({ map: backTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
 );
 backBattery.rotation.y = Math.PI;
-backBattery.position.set(0, -0.08, -(D / 2 + BEVEL + 0.006)); // between the camera and the wordmark
+backBattery.position.set(0, -0.2, -(D / 2 + BEVEL + 0.006)); // between the camera and the wordmark
 phone.add(backBattery);
+let lastBackItem = null;
 function drawBackBattery(it) {
+  lastBackItem = it || null;
   const g = backCanvas.getContext('2d'), w = backCanvas.width, h = backCanvas.height;
   g.clearRect(0, 0, w, h);
   if (!it) { backTex.needsUpdate = true; return; }
   const col = it.color || '#37d98b', f = Math.max(0.03, Math.min(1, it.frac || 0));
-  const bx = w * 0.27, by = h * 0.1, bw = w * 0.46, bh = h * 0.6, r = 34;
+  const line = lightBack ? 'rgba(40,50,72,0.5)' : 'rgba(220,228,245,0.7)';
+  // Battery on top, the value and two lines below it, all inside the canvas.
+  const bx = w * 0.29, by = 46, bw = w * 0.42, bh = h * 0.5, r = 30;
   const rr = (x, y, ww, hh, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, ww, hh, rad) : g.rect(x, y, ww, hh); };
   // cap and body outline
-  g.fillStyle = 'rgba(220,228,245,0.55)'; rr(w / 2 - bw * 0.18, by - 26, bw * 0.36, 30, 10); g.fill();
-  g.lineWidth = 10; g.strokeStyle = 'rgba(220,228,245,0.7)'; rr(bx, by, bw, bh, r); g.stroke();
+  g.fillStyle = line; rr(w / 2 - bw * 0.18, by - 26, bw * 0.36, 30, 10); g.fill();
+  g.lineWidth = 10; g.strokeStyle = line; rr(bx, by, bw, bh, r); g.stroke();
   // fill, glowing
   const inner = 20, fh = (bh - inner * 2) * f;
   g.save(); g.shadowColor = col; g.shadowBlur = 40;
@@ -222,11 +234,13 @@ function drawBackBattery(it) {
   gr.addColorStop(0, col); gr.addColorStop(1, col + 'cc');
   g.fillStyle = gr; rr(bx + inner, by + bh - inner - fh, bw - inner * 2, fh, 16); g.fill(); g.restore();
   // value and lines
-  g.textAlign = 'center'; g.fillStyle = '#f1f4fa';
-  fitFont(g, it.value || '', 800, 96, w * 0.9); g.fillText(it.value || '', w / 2, by + bh + 110);
-  (it.lines || []).slice(0, 2).forEach((line, i) => {
-    g.fillStyle = i === 0 ? 'rgba(241,244,250,0.85)' : 'rgba(170,179,200,0.85)';
-    fitFont(g, line, 600, 34, w * 0.92); g.fillText(line, w / 2, by + bh + 170 + i * 46);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = lightBack ? '#0e1220' : '#f1f4fa';
+  fitFont(g, it.value || '', 800, 92, w * 0.86); g.fillText(it.value || '', w / 2, by + bh + 104);
+  (it.lines || []).slice(0, 2).forEach((text, i) => {
+    g.fillStyle = lightBack ? (i === 0 ? 'rgba(14,18,32,0.85)' : 'rgba(78,86,104,0.9)')
+      : (i === 0 ? 'rgba(241,244,250,0.85)' : 'rgba(170,179,200,0.85)');
+    fitFont(g, text, 600, 34, w * 0.9); g.fillText(text, w / 2, by + bh + 164 + i * 48);
   });
   backTex.needsUpdate = true;
 }
@@ -246,6 +260,7 @@ backGroup.rotation.y = Math.PI; // local +x now points to the viewer's right whe
 phone.add(backGroup);
 
 const islandMat = new THREE.MeshPhysicalMaterial({ color: 0x151b2a, metalness: 0.5, roughness: 0.25, clearcoat: 1 });
+const rimMat = new THREE.MeshStandardMaterial({ color: 0xd9dee8, metalness: 1, roughness: 0.16 });
 const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a96b5, metalness: 1, roughness: 0.22 });
 const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05070c, metalness: 0.2, roughness: 0.05, clearcoat: 1 }); // no iridescence: slow shader compile on phones
 const flashMat = new THREE.MeshStandardMaterial({ color: 0xe9e4d0, emissive: 0x443f30, roughness: 0.6 });
@@ -256,11 +271,26 @@ function cylinder(r, h, mat, x, y, z = 0) {
   m.position.set(x, y, z + h / 2);
   return m;
 }
-function lens(x, y, r) {
+function lens(x, y, r, z = 0) {
   const g = new THREE.Group();
-  g.add(cylinder(r, 0.022, ringMat, x, y));
-  g.add(cylinder(r * 0.8, 0.026, lensMat, x, y));
+  g.add(cylinder(r, 0.022, ringMat, x, y, z));
+  g.add(cylinder(r * 0.8, 0.026, lensMat, x, y, z));
   return g;
+}
+// A small "ZEISS" mark on the island (camera brand on vivo's flagships).
+function zeissMark(x, y, z) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(214,220,232,0.8)';
+  g.font = '700 54px sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('ZEISS', 128, 50);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.028), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  m.position.set(x, y, z + 0.001);
+  return m;
 }
 function roundedIsland(cx, cy, w, h, r) {
   const geo = new THREE.ExtrudeGeometry(roundedRectShape(w, h, r), {
@@ -278,11 +308,19 @@ function buildBack(family) {
   const L = -W / 2;
   switch (family) {
     case 'VIVO': {
-      const c = [L + 0.2, TOP - 0.25];
-      backGroup.add(cylinder(0.16, 0.016, islandMat, c[0], c[1]));
-      backGroup.add(lens(c[0], c[1] + 0.065, 0.052));
-      backGroup.add(lens(c[0], c[1] - 0.065, 0.052));
-      backGroup.add(cylinder(0.016, 0.02, flashMat, c[0] + 0.11, c[1]));
+      // X200 / X300 style: a large round black island in the middle near the top with a
+      // polished metal rim, the lenses around the ZEISS mark, the flash outside it.
+      const c = [0, TOP - 0.36], ir = 0.235;
+      backGroup.add(cylinder(ir + 0.012, 0.012, rimMat, c[0], c[1]));
+      backGroup.add(cylinder(ir, 0.02, islandMat, c[0], c[1]));
+      const d = 0.098;
+      backGroup.add(lens(c[0] - d, c[1] + d, 0.062, 0.02));
+      backGroup.add(lens(c[0] + d, c[1] + d, 0.062, 0.02));
+      backGroup.add(lens(c[0] - d, c[1] - d, 0.062, 0.02));
+      backGroup.add(lens(c[0] + d, c[1] - d, 0.042, 0.02)); // smaller fourth (periscope / sensor)
+      backGroup.add(zeissMark(c[0], c[1], 0.024));
+      backGroup.add(cylinder(0.018, 0.012, flashMat, W / 2 - 0.1, TOP - 0.12));
+      backGroup.add(cylinder(0.018, 0.012, flashMat, W / 2 - 0.1, TOP - 0.17));
       break;
     }
     case 'SAMSUNG':
@@ -325,7 +363,7 @@ function buildBack(family) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(170,179,200,0.55)';
+  g.fillStyle = lightBack ? 'rgba(60,70,92,0.55)' : 'rgba(170,179,200,0.55)';
   g.font = '600 64px sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText((state.data.brand || '').toLowerCase(), 256, 64);
