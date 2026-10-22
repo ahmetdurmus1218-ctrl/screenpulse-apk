@@ -5,24 +5,24 @@ Calculating task graph as no cached configuration is available for tasks: assemb
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:processDebugGoogleServices FROM-CACHE
-> Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:generateDebugBuildConfig
 > Task :app:generateDebugResources
+> Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:processDebugNavigationResources
 > Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
 > Task :app:desugarDebugFileDependencies FROM-CACHE
-> Task :app:parseDebugLocalResources
-> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugRFile
 > Task :app:mapDebugSourceSetPaths
 > Task :app:compileDebugNavigationResources FROM-CACHE
-> Task :app:checkDebugDuplicateClasses
-> Task :app:generateDebugRFile
-> Task :app:mergeLibDexDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:mergeLibDexDebug FROM-CACHE
 > Task :app:processDebugManifest FROM-CACHE
 > Task :app:processDebugManifestForPackage FROM-CACHE
 > Task :app:mergeDebugJniLibFolders
@@ -72,8 +72,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792656616236.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792657162318.json
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 1m 9s
 39 actionable tasks: 28 executed, 11 from cache
 Configuration cache entry stored.
