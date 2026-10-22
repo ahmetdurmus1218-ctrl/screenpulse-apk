@@ -63,7 +63,7 @@ magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the 
 "Ekran açık" are drawn flat in its middle by the app. A ProgressBar stretches its frames, so
 every phone box keeps the phone's shape (~0.521). If the sway changes, remake all of it.
 The phone notifications also have the home card's wave lines flowing behind the phone
-(`notif_waves_flow*`: an animated vector of StageBackground's waves, so it runs smoothly at the
+(`notif_waves_flow*`: an animated vector of StageBackground's waves, one morphing path per line, so it runs smoothly at the
 screen's rate; written by `tools/notif_waves.py`, don't edit by hand).
 
 ## Texts
