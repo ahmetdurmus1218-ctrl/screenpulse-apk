@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen-on ring 70% full on the phone's screen as it sways, in step with
+     notif_phone_sway / widget_phone_sway_*: the showcase's ring (drawScreen) warped onto the
+     screen of each frame. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/ring_14_00" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_01" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_02" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_03" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_04" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_05" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_06" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_07" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_08" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_09" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_10" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_11" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_12" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_13" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_14" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_15" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_16" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_17" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_18" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_19" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_20" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_21" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_22" android:duration="100" />
+    <item android:drawable="@drawable/ring_14_23" android:duration="100" />
+</animation-list>

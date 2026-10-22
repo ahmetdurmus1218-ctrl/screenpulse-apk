@@ -184,8 +184,8 @@ object NotificationHelper {
         fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
             setTextViewText(R.id.notif_battery, battery)
             setTextViewText(R.id.notif_line, oneLine)
-            // On the phone's screen, which is dark whatever the system's theme.
-            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (25 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, null, true, onScreen = true))
+            // The ring turning with the phone on its screen (too small here for the texts).
+            ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 25, 48, screenOnMs, screenOffMs)
         }
 
         return when (style) {
@@ -197,13 +197,16 @@ object NotificationHelper {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (67 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, sot, true, onScreen = true))
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 67, 128, screenOnMs, screenOffMs)
+                // The phone's screen is dark whatever the system's theme.
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 67, screenOnMs, screenOffMs, sot, true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (69 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, sot, true, onScreen = true))
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 69, 132, screenOnMs, screenOffMs)
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 69, screenOnMs, screenOffMs, sot, true))
             }
         }
     }

@@ -45,7 +45,13 @@
                 android:minHeight="128dp"
                 android:minWidth="67dp" />
 
-            <!-- Today's ring on the phone's screen (the phone turns about its middle). -->
+            <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
+            <FrameLayout
+                android:id="@+id/notif_ring_box"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Its texts, flat in its middle. -->
             <ImageView
                 android:id="@+id/notif_ring"
                 android:layout_width="match_parent"

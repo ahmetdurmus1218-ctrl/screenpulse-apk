@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ring layer (40% full) added over a swaying phone (ScreenPulseWidgetProvider.ringLayer). -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@android:style/Widget.ProgressBar"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:indeterminate="true"
+    android:indeterminateDrawable="@drawable/ring_sway_08"
+    android:indeterminateOnly="true"
+    android:maxHeight="1000dp"
+    android:maxWidth="1000dp"
+    android:minHeight="0dp"
+    android:minWidth="0dp" />

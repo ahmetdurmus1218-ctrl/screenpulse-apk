@@ -196,15 +196,14 @@ open class ScreenPulseWidgetProvider(
         )
         // Large widgets: the 3D phone swaying (frames played by a ProgressBar, the one thing
         // a widget animates by itself), in the theme's finish, today's ring on its screen.
-        // The ring fills the phone's screen ([phoneWidthDp]: the widget_visual box's width),
-        // with the screen time in it; the line beside says it too.
-        fun phone(phoneWidthDp: Int) {
+        // The ring turns with the phone on its screen (a layer of frames in step with the
+        // phone's), the screen time flat in its middle; the line beside says it too.
+        // [boxWdp] x [boxHdp]: the widget_visual box.
+        fun phone(boxWdp: Int, boxHdp: Int) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
-            phone.setImageViewBitmap(
-                R.id.widget_phone_ring,
-                // The light finish has a light screen.
-                drawSunRing(context, (phoneWidthDp * PHONE_RING).toInt(), screenOnMs, screenOffMs, sot, isDark, onScreen = true)
-            )
+            addRingLayer(context, phone, R.id.phone_ring_box, boxWdp, boxHdp, screenOnMs, screenOffMs)
+            // The light finish has a light screen.
+            phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
             views.removeAllViews(R.id.widget_visual)
             views.addView(R.id.widget_visual, phone)
             views.setTextViewText(R.id.widget_sot, t(context, R.string.label_screen_on) + " " + sot)
@@ -213,14 +212,14 @@ open class ScreenPulseWidgetProvider(
         when (targetLayoutResId) {
             R.layout.widget_4x2 -> {
                 waves(44)
-                phone(74)
+                phone(74, 142)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, t(context, R.string.w_battery_since, battery, since))
                 views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
             }
             R.layout.widget_4x4 -> {
                 waves(64)
-                phone(141)
+                phone(141, 270)
                 views.setTextViewText(R.id.widget_brand, identity.brand)
                 views.setTextViewText(R.id.widget_model, identity.model)
                 views.setTextViewText(R.id.widget_battery, battery)
@@ -238,7 +237,7 @@ open class ScreenPulseWidgetProvider(
             }
             R.layout.widget_2x4 -> {
                 waves(56)
-                phone(89)
+                phone(89, 170)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, "$battery · $since")
                 views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
@@ -336,8 +335,9 @@ open class ScreenPulseWidgetProvider(
 
     /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
      *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. [onScreen]: the
-     *  small ring on a phone's screen, thinner, so its texts can be bigger. */
-    internal fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true, onScreen: Boolean = false): Bitmap {
+     *  small ring on a phone's screen, thinner, so its texts can be bigger; [textOnly]: just
+     *  those texts (the turning ring itself is a layer of frames, see addRingLayer). */
+    internal fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true, onScreen: Boolean = false, textOnly: Boolean = false): Bitmap {
         val density = context.resources.displayMetrics.density.coerceAtMost(3f)
         val size = (sizeDp * density).toInt().coerceAtLeast(16)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -357,8 +357,8 @@ open class ScreenPulseWidgetProvider(
             strokeWidth = stroke
             color = Color.parseColor(if (isDark) "#73A9BCFF" else "#66A9BCFF")
         }
-        canvas.drawArc(rect, 0f, 360f, false, off)
-        if (frac > 0f) {
+        if (!textOnly) canvas.drawArc(rect, 0f, 360f, false, off)
+        if (frac > 0f && !textOnly) {
             val on = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
                 strokeWidth = stroke
@@ -372,24 +372,26 @@ open class ScreenPulseWidgetProvider(
         }
 
         // Sun: halo, core and 8 rays.
-        val angle = Math.toRadians((-90.0 + 360.0 * frac))
-        val sx = cx + r * Math.cos(angle).toFloat()
-        val sy = cy + r * Math.sin(angle).toFloat()
-        val sun = Color.parseColor("#FFD54F")
-        canvas.drawCircle(sx, sy, sunHalo, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun; alpha = 56 })
-        canvas.drawCircle(sx, sy, size * 0.035f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun })
-        val ray = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = sun
-            strokeWidth = size * 0.012f
-            strokeCap = Paint.Cap.ROUND
-        }
-        for (i in 0 until 8) {
-            val a = i * Math.PI / 4
-            canvas.drawLine(
-                sx + (size * 0.05f) * Math.cos(a).toFloat(), sy + (size * 0.05f) * Math.sin(a).toFloat(),
-                sx + (size * 0.072f) * Math.cos(a).toFloat(), sy + (size * 0.072f) * Math.sin(a).toFloat(),
-                ray
-            )
+        if (!textOnly) {
+            val angle = Math.toRadians((-90.0 + 360.0 * frac))
+            val sx = cx + r * Math.cos(angle).toFloat()
+            val sy = cy + r * Math.sin(angle).toFloat()
+            val sun = Color.parseColor("#FFD54F")
+            canvas.drawCircle(sx, sy, sunHalo, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun; alpha = 56 })
+            canvas.drawCircle(sx, sy, size * 0.035f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun })
+            val ray = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = sun
+                strokeWidth = size * 0.012f
+                strokeCap = Paint.Cap.ROUND
+            }
+            for (i in 0 until 8) {
+                val a = i * Math.PI / 4
+                canvas.drawLine(
+                    sx + (size * 0.05f) * Math.cos(a).toFloat(), sy + (size * 0.05f) * Math.sin(a).toFloat(),
+                    sx + (size * 0.072f) * Math.cos(a).toFloat(), sy + (size * 0.072f) * Math.sin(a).toFloat(),
+                    ray
+                )
+            }
         }
 
         if (centerText != null) {
@@ -405,7 +407,8 @@ open class ScreenPulseWidgetProvider(
             }
             val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
-                textSize = size * if (onScreen) 0.11f else 0.075f
+                // On a small phone it would be too small to read: not under ~6.5dp.
+                textSize = if (onScreen) maxOf(size * 0.11f, 6.5f * density) else size * 0.075f
                 textAlign = Paint.Align.CENTER
             }
             // Shrink to stay inside the ring in longer languages ("3 godz. 25 min").
@@ -459,10 +462,62 @@ open class ScreenPulseWidgetProvider(
         fun phoneImageFile(context: Context, light: Boolean) =
             java.io.File(context.filesDir, if (light) "widget_phone_light.png" else "widget_phone_dark.png")
 
-        /** The ring (with its sun) on a phone's screen, as a part of the phone box's width:
-         *  the biggest that stays inside the screen at every turn of the sway, measured on all
-         *  24 frames (the screen is narrowest at ~0.61), with a little room. */
-        internal const val PHONE_RING = 0.575f
+        /** Where the ring layer sits in a phone box, as parts of its width and height (left,
+         *  top, right, bottom): the ring and its sun at any turn, measured when the ring_*
+         *  frames were warped onto the screen of each phone frame. */
+        private val RING_RECT = floatArrayOf(0.1532f, 0.3179f, 0.844f, 0.6851f)
+
+        /** The ring layers, 0%, 5%, … 100% full (ring_sway_*). */
+        private val RING_LAYERS = intArrayOf(
+            R.layout.ring_layer_00,
+            R.layout.ring_layer_01,
+            R.layout.ring_layer_02,
+            R.layout.ring_layer_03,
+            R.layout.ring_layer_04,
+            R.layout.ring_layer_05,
+            R.layout.ring_layer_06,
+            R.layout.ring_layer_07,
+            R.layout.ring_layer_08,
+            R.layout.ring_layer_09,
+            R.layout.ring_layer_10,
+            R.layout.ring_layer_11,
+            R.layout.ring_layer_12,
+            R.layout.ring_layer_13,
+            R.layout.ring_layer_14,
+            R.layout.ring_layer_15,
+            R.layout.ring_layer_16,
+            R.layout.ring_layer_17,
+            R.layout.ring_layer_18,
+            R.layout.ring_layer_19,
+            R.layout.ring_layer_20
+        )
+
+        /** The texts in the ring's middle: a square of this part of the phone box's width. */
+        private const val RING_TEXT = 0.72f
+
+        /** Puts the ring that turns with the phone into [boxId] (a FrameLayout over the phone in
+         *  a [boxWdp] x [boxHdp] box): the layer nearest today's share, padded to its place. */
+        internal fun addRingLayer(context: Context, views: RemoteViews, boxId: Int, boxWdp: Int, boxHdp: Int, screenOnMs: Long, screenOffMs: Long) {
+            val total = (screenOnMs + screenOffMs).toFloat()
+            val frac = if (total > 0) (screenOnMs / total).coerceIn(0f, 1f) else 0f
+            val layer = RING_LAYERS[Math.round(frac * (RING_LAYERS.size - 1))]
+            views.removeAllViews(boxId)
+            views.addView(boxId, RemoteViews(context.packageName, layer))
+            val d = context.resources.displayMetrics.density
+            val w = boxWdp * d
+            val h = boxHdp * d
+            views.setViewPadding(
+                boxId,
+                (RING_RECT[0] * w).toInt(), (RING_RECT[1] * h).toInt(),
+                ((1 - RING_RECT[2]) * w).toInt(), ((1 - RING_RECT[3]) * h).toInt()
+            )
+        }
+
+        /** The screen time and "Ekran açık", flat in the middle of that ring. */
+        internal fun ringText(context: Context, boxWdp: Int, screenOnMs: Long, screenOffMs: Long, text: String, darkScreen: Boolean): Bitmap =
+            ScreenPulseWidgetProvider().drawSunRing(
+                context, (boxWdp * RING_TEXT).toInt(), screenOnMs, screenOffMs, text, darkScreen, onScreen = true, textOnly = true
+            )
 
         /** The single still of earlier versions, whichever theme it was taken in. */
         const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The large widgets' swaying 3D phone (dark theme), added into their widget_visual box
-     (RemoteViews.addView). The ring is today's, drawn by the app and kept on the phone's
-     screen: the phone turns about its middle, so the screen's centre hardly moves. -->
+     (RemoteViews.addView), with the ring turning on its screen: a ring_layer_* whose
+     frames are in step with the phone's, and the app's texts flat in its middle. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -19,6 +19,13 @@
         android:minHeight="0dp"
         android:minWidth="0dp" />
 
+    <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
+    <FrameLayout
+        android:id="@+id/phone_ring_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Its texts, flat in its middle. -->
     <ImageView
         android:id="@+id/widget_phone_ring"
         android:layout_width="match_parent"
