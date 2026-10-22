@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">一天之中</string>
     <string name="chart3d_peak_hours">今天屏幕亮着最多的时段</string>
     <string name="chart3d_in_block">此时段 %1$s</string>
+    <string name="notif_style_title">外观</string>
+    <string name="notif_style_plain">简洁</string>
+    <string name="notif_style_ring">圆环</string>
+    <string name="notif_style_wide">宽版</string>
+    <string name="notif_style_phone">3D 手机</string>
+    <string name="notif_style_large">大号</string>
+    <string name="notif_style_hint">部分手机在锁屏上会折叠显示；向下拉即可查看全部。</string>
 </resources>

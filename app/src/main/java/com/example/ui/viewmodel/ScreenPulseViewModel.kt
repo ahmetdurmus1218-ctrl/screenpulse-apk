@@ -55,6 +55,18 @@ class ScreenPulseViewModel(
     val lockScreenNotificationMode: StateFlow<String> = settingsManager.lockScreenNotificationMode
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, "off")
 
+    val notificationStyle: StateFlow<String> = settingsManager.notificationStyle
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, com.example.notification.NotificationHelper.Style.DEFAULT)
+
+    /** Saves the notification's look and, if it's on, shows it in the new look right away. */
+    fun setNotificationStyle(context: android.content.Context, style: String) {
+        viewModelScope.launch {
+            settingsManager.setNotificationStyle(style)
+            val mode = lockScreenNotificationMode.value
+            if (mode != "off") com.example.notification.LockScreenNotificationController.applyMode(context, mode)
+        }
+    }
+
     /** Persists the choice and immediately starts/stops the underlying service/worker. */
     fun setLockScreenNotificationMode(context: android.content.Context, mode: String) {
         viewModelScope.launch {

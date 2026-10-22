@@ -182,10 +182,13 @@ class LocaleScreenshotTest(private val lang: String) {
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
-        val (collapsed, expanded) = NotificationHelper.contentViews(
-            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs
-        )
-        for ((name, views) in listOf("notification_collapsed" to collapsed, "notification_expanded" to expanded)) {
+        val looks = listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
+            val (collapsed, expanded) = NotificationHelper.contentViews(
+                context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+            )!!
+            listOf("notification_${style}_collapsed" to collapsed, "notification_${style}_expanded" to expanded)
+        }
+        for ((name, views) in looks) {
             val host = FrameLayout(context).apply {
                 setBackgroundColor(0xFFF3F3F7.toInt())
                 setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())

@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Durante il giorno</string>
     <string name="chart3d_peak_hours">Quando lo schermo è stato più acceso oggi</string>
     <string name="chart3d_in_block">%1$s in questa fascia</string>
+    <string name="notif_style_title">Aspetto</string>
+    <string name="notif_style_plain">Semplice</string>
+    <string name="notif_style_ring">Anello</string>
+    <string name="notif_style_wide">Largo</string>
+    <string name="notif_style_phone">Telefono 3D</string>
+    <string name="notif_style_large">Grande</string>
+    <string name="notif_style_hint">Alcuni telefoni la mostrano ridotta sulla schermata di blocco; trascinala in giù per vederla tutta.</string>
 </resources>

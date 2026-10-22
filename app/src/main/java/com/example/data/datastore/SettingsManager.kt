@@ -22,6 +22,7 @@ class SettingsManager(private val context: Context) {
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
         private val KEY_LOCK_SCREEN_NOTIFICATION_MODE = stringPreferencesKey("lock_screen_notification_mode")
+        private val KEY_NOTIFICATION_STYLE = stringPreferencesKey("notification_style")
         private val KEY_DISCHARGE_BACKFILL_VERSION = intPreferencesKey("discharge_backfill_version")
     }
 
@@ -36,6 +37,17 @@ class SettingsManager(private val context: Context) {
     suspend fun setLockScreenNotificationMode(mode: String) {
         context.dataStore.edit { preferences ->
             preferences[KEY_LOCK_SCREEN_NOTIFICATION_MODE] = mode
+        }
+    }
+
+    /** How that notification looks (NotificationHelper.Style): plain, ring, wide, phone, large. */
+    val notificationStyle: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[KEY_NOTIFICATION_STYLE] ?: com.example.notification.NotificationHelper.Style.DEFAULT
+    }
+
+    suspend fun setNotificationStyle(style: String) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_NOTIFICATION_STYLE] = style
         }
     }
 

@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">하루 동안</string>
     <string name="chart3d_peak_hours">오늘 화면이 가장 많이 켜져 있던 시간</string>
     <string name="chart3d_in_block">이 구간 %1$s</string>
+    <string name="notif_style_title">모양</string>
+    <string name="notif_style_plain">기본</string>
+    <string name="notif_style_ring">링</string>
+    <string name="notif_style_wide">와이드</string>
+    <string name="notif_style_phone">3D 휴대폰</string>
+    <string name="notif_style_large">크게</string>
+    <string name="notif_style_hint">잠금 화면에서 접힌 상태로 보이는 휴대폰도 있어요. 아래로 당기면 전체가 보여요.</string>
 </resources>

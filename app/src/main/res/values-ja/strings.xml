@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">1日の中で</string>
     <string name="chart3d_peak_hours">今日画面が最もオンだった時間帯</string>
     <string name="chart3d_in_block">この時間帯 %1$s</string>
+    <string name="notif_style_title">見た目</string>
+    <string name="notif_style_plain">シンプル</string>
+    <string name="notif_style_ring">リング</string>
+    <string name="notif_style_wide">ワイド</string>
+    <string name="notif_style_phone">3Dスマホ</string>
+    <string name="notif_style_large">大</string>
+    <string name="notif_style_hint">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
 </resources>

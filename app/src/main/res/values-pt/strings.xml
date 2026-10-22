@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Durante o dia</string>
     <string name="chart3d_peak_hours">Quando a tela ficou mais ligada hoje</string>
     <string name="chart3d_in_block">%1$s neste bloco</string>
+    <string name="notif_style_title">Aparência</string>
+    <string name="notif_style_plain">Simples</string>
+    <string name="notif_style_ring">Anel</string>
+    <string name="notif_style_wide">Largo</string>
+    <string name="notif_style_phone">Celular 3D</string>
+    <string name="notif_style_large">Grande</string>
+    <string name="notif_style_hint">Alguns celulares a mostram recolhida na tela de bloqueio; puxe para baixo para ver tudo.</string>
 </resources>

@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Dans la journée</string>
     <string name="chart3d_peak_hours">Quand l\'écran a été le plus allumé aujourd\'hui</string>
     <string name="chart3d_in_block">%1$s dans ce créneau</string>
+    <string name="notif_style_title">Apparence</string>
+    <string name="notif_style_plain">Simple</string>
+    <string name="notif_style_ring">Anneau</string>
+    <string name="notif_style_wide">Large</string>
+    <string name="notif_style_phone">Téléphone 3D</string>
+    <string name="notif_style_large">Grand</string>
+    <string name="notif_style_hint">Certains téléphones l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
 </resources>

@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Протягом дня</string>
     <string name="chart3d_peak_hours">Коли екран був увімкнений найбільше сьогодні</string>
     <string name="chart3d_in_block">%1$s у цьому блоці</string>
+    <string name="notif_style_title">Вигляд</string>
+    <string name="notif_style_plain">Простий</string>
+    <string name="notif_style_ring">Кільце</string>
+    <string name="notif_style_wide">Широкий</string>
+    <string name="notif_style_phone">3D-телефон</string>
+    <string name="notif_style_large">Великий</string>
+    <string name="notif_style_hint">Деякі телефони показують його згорнутим на екрані блокування; потягніть униз, щоб побачити все.</string>
 </resources>

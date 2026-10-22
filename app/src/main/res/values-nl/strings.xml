@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Gedurende de dag</string>
     <string name="chart3d_peak_hours">Wanneer het scherm vandaag het meest aan was</string>
     <string name="chart3d_in_block">%1$s in dit blok</string>
+    <string name="notif_style_title">Uiterlijk</string>
+    <string name="notif_style_plain">Eenvoudig</string>
+    <string name="notif_style_ring">Ring</string>
+    <string name="notif_style_wide">Breed</string>
+    <string name="notif_style_phone">3D-telefoon</string>
+    <string name="notif_style_large">Groot</string>
+    <string name="notif_style_hint">Sommige telefoons tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
 </resources>

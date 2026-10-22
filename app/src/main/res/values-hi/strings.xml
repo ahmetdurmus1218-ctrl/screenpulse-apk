@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">दिन भर में</string>
     <string name="chart3d_peak_hours">आज स्क्रीन सबसे ज़्यादा कब चालू रही</string>
     <string name="chart3d_in_block">इस ब्लॉक में %1$s</string>
+    <string name="notif_style_title">रूप</string>
+    <string name="notif_style_plain">सादा</string>
+    <string name="notif_style_ring">रिंग</string>
+    <string name="notif_style_wide">चौड़ा</string>
+    <string name="notif_style_phone">3D फ़ोन</string>
+    <string name="notif_style_large">बड़ा</string>
+    <string name="notif_style_hint">कुछ फ़ोन लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
 </resources>

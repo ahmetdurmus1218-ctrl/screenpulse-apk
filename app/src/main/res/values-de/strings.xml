@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Im Tagesverlauf</string>
     <string name="chart3d_peak_hours">Wann der Bildschirm heute am meisten an war</string>
     <string name="chart3d_in_block">%1$s in diesem Block</string>
+    <string name="notif_style_title">Aussehen</string>
+    <string name="notif_style_plain">Schlicht</string>
+    <string name="notif_style_ring">Ring</string>
+    <string name="notif_style_wide">Breit</string>
+    <string name="notif_style_phone">3D-Handy</string>
+    <string name="notif_style_large">Groß</string>
+    <string name="notif_style_hint">Manche Handys zeigen sie auf dem Sperrbildschirm verkleinert; zum Aufklappen nach unten ziehen.</string>
 </resources>

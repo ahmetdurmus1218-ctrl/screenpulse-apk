@@ -18,6 +18,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.example.widget.ScreenPulseWidgetProvider
+import com.example.data.model.DeviceIdentity
 import com.example.MainActivity
 import com.example.R
 import com.example.data.model.BatteryInfo
@@ -89,13 +90,25 @@ object NotificationHelper {
             .build()
     }
 
+    /** The looks the person can choose in Settings (SettingsManager.notificationStyle). */
+    object Style {
+        const val PLAIN = "plain"   // the system's title + text
+        const val RING = "ring"     // the same, with the ring as its picture
+        const val WIDE = "wide"     // like the 4x1 widget: ring, battery, screen time
+        const val PHONE = "phone"   // the 3D phone, battery, screen time, ring
+        const val LARGE = "large"   // like the 4x2 widget: phone name, phone, ring with the time
+        const val DEFAULT = PHONE
+        val ALL = listOf(PLAIN, RING, WIDE, PHONE, LARGE)
+    }
+
     fun buildNotification(
         context: Context,
         batteryInfo: BatteryInfo,
         screenOnMs: Long,
         ongoing: Boolean,
         screenOffMs: Long = 0L,
-        sinceChargeMs: Long = -1L
+        sinceChargeMs: Long = -1L,
+        style: String = Style.DEFAULT
     ): android.app.Notification {
         ensureChannel(context)
 
@@ -123,48 +136,83 @@ object NotificationHelper {
             .setContentIntent(pendingIntent)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
         try {
-            val (collapsed, expanded) = contentViews(context, batteryInfo, screenOnMs, screenOffMs, sinceChargeMs)
-            builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                .setCustomContentView(collapsed)
-                .setCustomBigContentView(expanded)
+            if (style == Style.RING) {
+                val battery = Fmt.percent(context, batteryInfo.percentage) + chargeStr
+                builder.setContentTitle(battery + "  •  " + L10n.s(context, R.string.label_screen_on) + " " + screenOnStr)
+                if (sinceChargeMs >= 0) builder.setContentText(L10n.s(context, R.string.w_since_x, Fmt.duration(context, sinceChargeMs)))
+                builder.setLargeIcon(ScreenPulseWidgetProvider().drawSunRing(context, 64, screenOnMs, screenOffMs, null, isNight(context)))
+            } else {
+                contentViews(context, batteryInfo, screenOnMs, screenOffMs, sinceChargeMs, style)?.let { (collapsed, expanded) ->
+                    builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                        .setCustomContentView(collapsed)
+                        .setCustomBigContentView(expanded)
+                }
+            }
         } catch (_: Throwable) {
             // The plain title + text above stay.
         }
         return builder.build()
     }
 
-    /** The custom content: collapsed (short, Android limits its height) and expanded. */
+    private fun isNight(context: Context) =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** The custom content for [style]: collapsed (short, Android limits its height) and
+     *  expanded; null for the looks that use the system's own layout. */
     internal fun contentViews(
         context: Context,
         batteryInfo: BatteryInfo,
         screenOnMs: Long,
         screenOffMs: Long,
-        sinceChargeMs: Long
-    ): Pair<RemoteViews, RemoteViews> {
-        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        sinceChargeMs: Long,
+        style: String = Style.DEFAULT
+    ): Pair<RemoteViews, RemoteViews>? {
+        if (style == Style.PLAIN || style == Style.RING) return null
+        val night = isNight(context)
         val provider = ScreenPulseWidgetProvider()
         val battery = Fmt.percent(context, batteryInfo.percentage) + if (batteryInfo.isCharging) " ⚡" else ""
         val sot = Fmt.duration(context, screenOnMs)
         val since = if (sinceChargeMs >= 0) Fmt.duration(context, sinceChargeMs) else null
         val screenLine = L10n.s(context, R.string.label_screen_on) + " " + sot
+        val sinceLine = since?.let { L10n.s(context, R.string.w_since_x, it) }
+        val oneLine = if (since != null) L10n.s(context, R.string.w_screen_on_since, sot, since) else screenLine
+        val metric = if (batteryInfo.cycleCount >= 0) L10n.s(context, R.string.metric_est_cycles) + " ~" + batteryInfo.cycleCount else null
 
-        val collapsed = RemoteViews(context.packageName, R.layout.notification_collapsed)
-        collapsed.setTextViewText(R.id.notif_battery, battery)
-        collapsed.setTextViewText(R.id.notif_line, if (since != null) L10n.s(context, R.string.w_screen_on_since, sot, since) else screenLine)
-        collapsed.setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 40, screenOnMs, screenOffMs, null, night))
-        setPhone(context, collapsed, provider, 48, screenOnMs, screenOffMs)
-
-        val expanded = RemoteViews(context.packageName, R.layout.notification_expanded)
-        expanded.setTextViewText(R.id.notif_battery, battery)
-        expanded.setTextViewText(R.id.notif_line1, screenLine)
-        if (since != null) {
-            expanded.setTextViewText(R.id.notif_line2, L10n.s(context, R.string.w_since_x, since))
-        } else {
-            expanded.setViewVisibility(R.id.notif_line2, View.GONE)
+        // Like the 4x1 widget: the ring first, then battery and the one line.
+        fun wide(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_wide).apply {
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 44, screenOnMs, screenOffMs, null, night))
+            setTextViewText(R.id.notif_battery, battery)
+            if (metric != null) setTextViewText(R.id.notif_metric, "· $metric") else setViewVisibility(R.id.notif_metric, View.GONE)
+            setTextViewText(R.id.notif_line, oneLine)
         }
-        expanded.setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 58, screenOnMs, screenOffMs, null, night))
-        setPhone(context, expanded, provider, 116, screenOnMs, screenOffMs)
-        return collapsed to expanded
+
+        fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
+            setTextViewText(R.id.notif_battery, battery)
+            setTextViewText(R.id.notif_line, oneLine)
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 40, screenOnMs, screenOffMs, null, night))
+            setPhone(context, this, provider, 48, screenOnMs, screenOffMs)
+        }
+
+        return when (style) {
+            Style.WIDE -> wide() to wide()
+            Style.LARGE -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_large).apply {
+                val identity = DeviceIdentity.resolve(context)
+                // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
+                setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
+                setTextViewText(R.id.notif_battery, battery)
+                if (sinceLine != null) setTextViewText(R.id.notif_line1, sinceLine) else setViewVisibility(R.id.notif_line1, View.GONE)
+                if (metric != null) setTextViewText(R.id.notif_line2, metric) else setViewVisibility(R.id.notif_line2, View.GONE)
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 76, screenOnMs, screenOffMs, sot, night))
+                setPhone(context, this, provider, 110, screenOnMs, screenOffMs)
+            }
+            else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
+                setTextViewText(R.id.notif_battery, battery)
+                setTextViewText(R.id.notif_line1, screenLine)
+                if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 58, screenOnMs, screenOffMs, null, night))
+                setPhone(context, this, provider, 116, screenOnMs, screenOffMs)
+            }
+        }
     }
 
     private fun setPhone(context: Context, views: RemoteViews, provider: ScreenPulseWidgetProvider, heightDp: Int, screenOnMs: Long, screenOffMs: Long) {

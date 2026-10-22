@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">W ciągu dnia</string>
     <string name="chart3d_peak_hours">Kiedy ekran był dziś najdłużej włączony</string>
     <string name="chart3d_in_block">%1$s w tym bloku</string>
+    <string name="notif_style_title">Wygląd</string>
+    <string name="notif_style_plain">Prosty</string>
+    <string name="notif_style_ring">Pierścień</string>
+    <string name="notif_style_wide">Szeroki</string>
+    <string name="notif_style_phone">Telefon 3D</string>
+    <string name="notif_style_large">Duży</string>
+    <string name="notif_style_hint">Niektóre telefony pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
 </resources>

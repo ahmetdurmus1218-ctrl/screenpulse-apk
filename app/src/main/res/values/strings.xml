@@ -191,4 +191,11 @@
     <string name="chart3d_in_day">During the day</string>
     <string name="chart3d_peak_hours">When the screen was on the most today</string>
     <string name="chart3d_in_block">%1$s in this block</string>
+    <string name="notif_style_title">Appearance</string>
+    <string name="notif_style_plain">Plain</string>
+    <string name="notif_style_ring">Ring</string>
+    <string name="notif_style_wide">Wide</string>
+    <string name="notif_style_phone">3D phone</string>
+    <string name="notif_style_large">Large</string>
+    <string name="notif_style_hint">Some phones show it collapsed on the lock screen; pull it down to see all of it.</string>
 </resources>

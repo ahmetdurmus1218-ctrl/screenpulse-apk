@@ -190,4 +190,11 @@
     <string name="chart3d_in_day">Gün ərzində</string>
     <string name="chart3d_peak_hours">Bu gün ekranın ən çox açıq olduğu saatlar</string>
     <string name="chart3d_in_block">Bu blokda %1$s</string>
+    <string name="notif_style_title">Görünüş</string>
+    <string name="notif_style_plain">Sadə</string>
+    <string name="notif_style_ring">Halqa</string>
+    <string name="notif_style_wide">Geniş</string>
+    <string name="notif_style_phone">3D telefon</string>
+    <string name="notif_style_large">Böyük</string>
+    <string name="notif_style_hint">Bəzi telefonlar kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
 </resources>
