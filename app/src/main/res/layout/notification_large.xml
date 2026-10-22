@@ -28,22 +28,22 @@
         android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="67dp"
-            android:layout_height="128dp">
+            android:layout_width="74dp"
+            android:layout_height="142dp">
 
             <ProgressBar
                 android:id="@+id/notif_phone"
                 style="@android:style/Widget.ProgressBar"
-                android:layout_width="67dp"
-                android:layout_height="128dp"
+                android:layout_width="74dp"
+                android:layout_height="142dp"
                 android:importantForAccessibility="no"
                 android:indeterminate="true"
                 android:indeterminateDrawable="@drawable/notif_phone_sway"
                 android:indeterminateOnly="true"
-                android:maxHeight="128dp"
-                android:maxWidth="67dp"
-                android:minHeight="128dp"
-                android:minWidth="67dp" />
+                android:maxHeight="142dp"
+                android:maxWidth="74dp"
+                android:minHeight="142dp"
+                android:minWidth="74dp" />
 
             <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
             <FrameLayout
@@ -92,7 +92,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>

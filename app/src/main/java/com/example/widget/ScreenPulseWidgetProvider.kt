@@ -407,17 +407,32 @@ open class ScreenPulseWidgetProvider(
             }
             val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
-                // On a small phone it would be too small to read: not under ~6.5dp.
-                textSize = if (onScreen) maxOf(size * 0.11f, 6.5f * density) else size * 0.075f
+                textSize = size * if (onScreen) 0.11f else 0.075f
                 textAlign = Paint.Align.CENTER
             }
-            // Shrink to stay inside the ring in longer languages ("3 godz. 25 min").
-            val hole = size * if (onScreen) 0.68f else 0.56f
+            // Shrink to stay inside the ring in longer languages ("3 godz. 25 min"). Over the
+            // turning ring (textOnly) the room is its hole at the narrowest turn, with a margin.
+            val hole = size * when {
+                textOnly -> 0.54f
+                onScreen -> 0.68f
+                else -> 0.56f
+            }
             val label = t(context, R.string.label_screen_on)
-            while (big.measureText(centerText) > hole && big.textSize > size * 0.08f) big.textSize *= 0.92f
-            while (small.measureText(label) > hole && small.textSize > size * 0.05f) small.textSize *= 0.92f
-            canvas.drawText(centerText, cx, cy + size * 0.04f, big)
-            canvas.drawText(label, cx, cy + size * if (onScreen) 0.17f else 0.15f, small)
+            while (big.measureText(centerText) > hole && big.textSize > size * 0.06f) big.textSize *= 0.94f
+            while (small.measureText(label) > hole && small.textSize > size * 0.04f) small.textSize *= 0.94f
+            if (textOnly && small.textSize < 5.5f * density) {
+                // Too small to read on this phone: the time alone, "1sa" over "35dk", so each
+                // part can be twice as big.
+                val parts = centerText.split(' ', limit = 2)
+                big.textSize = size * 0.24f
+                while (parts.any { big.measureText(it) > hole } && big.textSize > size * 0.06f) big.textSize *= 0.94f
+                val lineH = big.descent() - big.ascent()
+                val top = cy - lineH * parts.size / 2f
+                parts.forEachIndexed { i, part -> canvas.drawText(part, cx, top + lineH * i - big.ascent(), big) }
+            } else {
+                canvas.drawText(centerText, cx, cy + size * 0.04f, big)
+                canvas.drawText(label, cx, cy + size * if (onScreen) 0.17f else 0.15f, small)
+            }
         }
         return bitmap
     }

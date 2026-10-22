@@ -150,6 +150,23 @@ object NotificationHelper {
         return builder.build()
     }
 
+    /** One line next to a [phoneWidthDp] wide phone, shrunk (13 → 10sp) to stay on one line:
+     *  wrapped, "…bu yana 4sa" / "0dk" looked broken. The room is the screen's width less
+     *  the notification's frame (~110dp on the lock screen and in the shade) and the phone. */
+    private fun fitLine(context: Context, views: RemoteViews, id: Int, text: String, phoneWidthDp: Int) {
+        views.setTextViewText(id, text)
+        val metrics = context.resources.displayMetrics
+        val roomDp = context.resources.configuration.screenWidthDp - 110f - phoneWidthDp - 20f
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        var sp = 13f
+        while (sp > 10f) {
+            paint.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            if (paint.measureText(text) <= roomDp * metrics.density) break
+            sp -= 0.5f
+        }
+        views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+    }
+
     private fun isNight(context: Context) =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
@@ -197,18 +214,18 @@ object NotificationHelper {
                 // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
                 setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
                 setTextViewText(R.id.notif_battery, sot)
-                setTextViewText(R.id.notif_line1, screenLine)
-                if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 67, 128, screenOnMs, screenOffMs)
+                fitLine(context, this, R.id.notif_line1, screenLine, 74)
+                if (sinceLine != null) fitLine(context, this, R.id.notif_line2, sinceLine, 74) else setViewVisibility(R.id.notif_line2, View.GONE)
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 74, 142, screenOnMs, screenOffMs)
                 // The phone's screen is dark whatever the system's theme.
-                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 67, screenOnMs, screenOffMs, sot, true))
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 74, screenOnMs, screenOffMs, sot, true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
                 setTextViewText(R.id.notif_battery, sot)
-                setTextViewText(R.id.notif_line1, screenLine)
-                if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 69, 132, screenOnMs, screenOffMs)
-                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 69, screenOnMs, screenOffMs, sot, true))
+                fitLine(context, this, R.id.notif_line1, screenLine, 78)
+                if (sinceLine != null) fitLine(context, this, R.id.notif_line2, sinceLine, 78) else setViewVisibility(R.id.notif_line2, View.GONE)
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 78, 150, screenOnMs, screenOffMs)
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 78, screenOnMs, screenOffMs, sot, true))
             }
         }
     }
