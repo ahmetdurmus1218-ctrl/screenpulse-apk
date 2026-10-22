@@ -17,6 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.BatteryChargingFull
+import com.example.ui.icons.DarkMode
+import com.example.ui.icons.ErrorOutline
+import com.example.ui.icons.LightMode
+import com.example.ui.icons.LockOpen
+import com.example.ui.icons.OpenInNew
+import com.example.ui.icons.VisibilityOff
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*

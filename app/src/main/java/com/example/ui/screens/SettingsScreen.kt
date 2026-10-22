@@ -8,8 +8,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.Bolt
+import com.example.ui.icons.ChevronRight
+import com.example.ui.icons.Language
+import com.example.ui.icons.MusicNote
+import com.example.ui.icons.NotificationsOff
+import com.example.ui.icons.Schedule
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
