@@ -54,7 +54,10 @@ Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate
 the one thing they play on their own. `notif_phone_sway` / `widget_phone_sway_{dark,light}`
 are animation-lists of 24 frames of the showcase phone (`res/drawable-nodpi/*.webp`, made with
 `Showcase.snapshot` at turned poses in Playwright); the live ring is an ImageView on the
-phone's screen. The ProgressBar stretches its frames, so its box must keep the phone's shape.
+phone's screen. The ProgressBar stretches its frames, so its box must keep the phone's shape
+(~0.521). The frames are shifted so the screen's centre stays put, and the ring's size
+(`PHONE_RING`) was measured on all 24 frames (screen painted magenta in the snapshot): if the
+sway changes, measure again so the ring stays on the screen.
 
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.

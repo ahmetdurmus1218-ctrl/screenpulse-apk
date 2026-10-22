@@ -459,8 +459,10 @@ open class ScreenPulseWidgetProvider(
         fun phoneImageFile(context: Context, light: Boolean) =
             java.io.File(context.filesDir, if (light) "widget_phone_light.png" else "widget_phone_dark.png")
 
-        /** The ring on a phone's screen, as a part of the phone's width (the screen is ~0.85). */
-        internal const val PHONE_RING = 0.74f
+        /** The ring (with its sun) on a phone's screen, as a part of the phone box's width:
+         *  the biggest that stays inside the screen at every turn of the sway, measured on all
+         *  24 frames (the screen is narrowest at ~0.61), with a little room. */
+        internal const val PHONE_RING = 0.575f
 
         /** The single still of earlier versions, whichever theme it was taken in. */
         const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"

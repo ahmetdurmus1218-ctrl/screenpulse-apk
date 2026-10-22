@@ -185,7 +185,7 @@ object NotificationHelper {
             setTextViewText(R.id.notif_battery, battery)
             setTextViewText(R.id.notif_line, oneLine)
             // On the phone's screen, which is dark whatever the system's theme.
-            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (26 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, null, true, onScreen = true))
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (25 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, null, true, onScreen = true))
         }
 
         return when (style) {
