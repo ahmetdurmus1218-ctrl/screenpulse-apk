@@ -9,11 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.app.PendingIntent
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -28,8 +23,8 @@ import kotlin.math.roundToLong
 /**
  * Builds the compact battery + screen-time notification used for the lock-screen /
  * AOD display feature. The content is a small custom view in the system's own frame
- * (DecoratedCustomViewStyle): the 3D phone still the showcase saved for the widgets,
- * battery and screen time, the ring. Kept to plain views and the system's notification
+ * (DecoratedCustomViewStyle): the 3D phone gently swaying (frames of the showcase's phone,
+ * played by the system itself: see notif_phone_sway), battery and screen time, the ring. Kept to plain views and the system's notification
  * text styles; the standard title + text stay set under it, so anything that can't show
  * the custom view (or a failure building it) still gets the old compact notification.
  */
@@ -190,7 +185,6 @@ object NotificationHelper {
             setTextViewText(R.id.notif_battery, battery)
             setTextViewText(R.id.notif_line, oneLine)
             setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 40, screenOnMs, screenOffMs, null, night))
-            setPhone(context, this, provider, 48, screenOnMs, screenOffMs)
         }
 
         return when (style) {
@@ -203,70 +197,13 @@ object NotificationHelper {
                 if (sinceLine != null) setTextViewText(R.id.notif_line1, sinceLine) else setViewVisibility(R.id.notif_line1, View.GONE)
                 if (metric != null) setTextViewText(R.id.notif_line2, metric) else setViewVisibility(R.id.notif_line2, View.GONE)
                 setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 76, screenOnMs, screenOffMs, sot, night))
-                setPhone(context, this, provider, 110, screenOnMs, screenOffMs)
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
                 setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 58, screenOnMs, screenOffMs, null, night))
-                setPhone(context, this, provider, 116, screenOnMs, screenOffMs)
             }
         }
-    }
-
-    private fun setPhone(context: Context, views: RemoteViews, provider: ScreenPulseWidgetProvider, heightDp: Int, screenOnMs: Long, screenOffMs: Long) {
-        val phone = phoneBitmap(context, heightDp)
-        if (phone == null) {
-            // The app hasn't saved the phone yet (it does once its home screen has shown).
-            views.setViewVisibility(R.id.notif_phone, View.GONE)
-            return
-        }
-        // Today's ring on the phone's screen (the saved still shows only its wallpaper).
-        val out = phone.copy(Bitmap.Config.ARGB_8888, true)
-        val density = context.resources.displayMetrics.density
-        val ringPx = out.width * 0.52f
-        val ring = provider.drawSunRing(context, (ringPx / density).toInt().coerceAtLeast(8), screenOnMs, screenOffMs, null, true)
-        val cx = out.width * 0.49f
-        val cy = out.height * 0.48f
-        // A little narrower than tall: the phone is turned slightly away.
-        val dst = RectF(cx - ringPx * 0.46f, cy - ringPx / 2, cx + ringPx * 0.46f, cy + ringPx / 2)
-        Canvas(out).drawBitmap(ring, null, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-        views.setImageViewBitmap(R.id.notif_phone, out)
-    }
-
-    private var phoneCache: Pair<String, Bitmap>? = null
-
-    /** The showcase's saved phone (the widgets' too), cropped to the phone, [heightDp] tall.
-     *  The crop is kept (one per saved still); only the scaling runs on each refresh. */
-    private fun phoneBitmap(context: Context, heightDp: Int): Bitmap? {
-        val file = ScreenPulseWidgetProvider.phoneImageFile(context, light = false).takeIf { it.exists() }
-            ?: ScreenPulseWidgetProvider.phoneImageFile(context, light = true).takeIf { it.exists() }
-            ?: return null
-        val density = context.resources.displayMetrics.density.coerceAtMost(2f)
-        val target = (heightDp * density).toInt().coerceAtLeast(16)
-        val key = "${file.path}:${file.lastModified()}"
-        val cropped = phoneCache?.takeIf { it.first == key }?.second ?: cropPhone(file)?.also { phoneCache = key to it } ?: return null
-        return Bitmap.createScaledBitmap(cropped, (cropped.width * target / cropped.height).coerceAtLeast(1), target, true)
-    }
-
-    private fun cropPhone(file: java.io.File): Bitmap? {
-        val decoded = BitmapFactory.decodeFile(file.path) ?: return null
-        // The still has empty space around the phone: keep only the phone.
-        val w = decoded.width
-        val h = decoded.height
-        val px = IntArray(w * h)
-        decoded.getPixels(px, 0, w, 0, 0, w, h)
-        var x0 = w; var y0 = h; var x1 = -1; var y1 = -1
-        for (y in 0 until h) for (x in 0 until w) {
-            if ((px[y * w + x] ushr 24) > 16) {
-                if (x < x0) x0 = x
-                if (x > x1) x1 = x
-                if (y < y0) y0 = y
-                if (y > y1) y1 = y
-            }
-        }
-        if (x1 < x0 || y1 < y0) return null
-        return Bitmap.createBitmap(decoded, x0, y0, x1 - x0 + 1, y1 - y0 + 1)
     }
 }

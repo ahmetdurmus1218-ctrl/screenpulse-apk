@@ -1,18 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lock-screen notification, collapsed (Android keeps this one short): the 3D phone,
-     battery and screen time, the ring. Text styles follow the system's notification colours. -->
+<!-- Lock-screen notification, collapsed (Android keeps this one short): the swaying 3D
+     phone (a ProgressBar playing notif_phone_sway), battery and screen time, the ring. Text styles follow the system's notification colours. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <ImageView
+    <ProgressBar
         android:id="@+id/notif_phone"
-        android:layout_width="30dp"
+        style="@android:style/Widget.ProgressBar"
+        android:layout_width="26dp"
         android:layout_height="48dp"
         android:importantForAccessibility="no"
-        android:scaleType="fitCenter" />
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/notif_phone_sway"
+        android:indeterminateOnly="true"
+        android:maxHeight="48dp"
+        android:maxWidth="26dp"
+        android:minHeight="48dp"
+        android:minWidth="26dp" />
 
     <LinearLayout
         android:layout_width="0dp"
