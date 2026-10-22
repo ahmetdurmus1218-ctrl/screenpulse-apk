@@ -32,8 +32,8 @@
 
             <FrameLayout
                 android:id="@+id/widget_visual"
-                android:layout_width="78dp"
-                android:layout_height="150dp"
+                android:layout_width="89dp"
+                android:layout_height="170dp"
                 android:layout_gravity="center" />
         </FrameLayout>
 
@@ -48,13 +48,17 @@
             android:textStyle="bold"
             android:maxLines="1" />
 
-        <!-- Screen-on ring with the sun, where the battery % used to be big. -->
-        <ImageView
-            android:id="@+id/widget_ring"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+        <!-- Screen time; the ring with the sun is on the phone's screen. -->
+        <TextView
+            android:id="@+id/widget_sot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:scaleType="fitCenter" />
+            android:text="@string/label_screen_on"
+            android:textColor="#7EA2FF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_battery"

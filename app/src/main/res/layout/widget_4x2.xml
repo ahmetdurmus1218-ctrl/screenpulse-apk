@@ -17,8 +17,8 @@
          to the box, so the box keeps the phone's shape (about 0.52 : 1). -->
     <FrameLayout
         android:id="@+id/widget_visual"
-        android:layout_width="67dp"
-        android:layout_height="128dp"
+        android:layout_width="74dp"
+        android:layout_height="142dp"
         android:layout_gravity="end|center_vertical"
         android:layout_marginEnd="12dp" />
 
@@ -41,13 +41,17 @@
             android:textStyle="bold"
             android:maxLines="1" />
 
-        <!-- Screen-on ring with the sun, where the battery % used to be big. -->
-        <ImageView
-            android:id="@+id/widget_ring"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginTop="4dp"
-            android:scaleType="fitCenter" />
+        <!-- Screen time; the ring with the sun is on the phone's screen. -->
+        <TextView
+            android:id="@+id/widget_sot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/label_screen_on"
+            android:textColor="#7EA2FF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_battery"

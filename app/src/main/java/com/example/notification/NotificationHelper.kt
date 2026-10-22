@@ -185,7 +185,7 @@ object NotificationHelper {
             setTextViewText(R.id.notif_battery, battery)
             setTextViewText(R.id.notif_line, oneLine)
             // On the phone's screen, which is dark whatever the system's theme.
-            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 14, screenOnMs, screenOffMs, null, true))
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (26 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, null, true, onScreen = true))
         }
 
         return when (style) {
@@ -197,13 +197,13 @@ object NotificationHelper {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 31, screenOnMs, screenOffMs, null, true))
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (67 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, sot, true, onScreen = true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 33, screenOnMs, screenOffMs, null, true))
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, (69 * ScreenPulseWidgetProvider.PHONE_RING).toInt(), screenOnMs, screenOffMs, sot, true, onScreen = true))
             }
         }
     }

@@ -10,22 +10,22 @@
     android:paddingBottom="4dp">
 
     <FrameLayout
-        android:layout_width="61dp"
-        android:layout_height="116dp">
+        android:layout_width="69dp"
+        android:layout_height="132dp">
 
         <ProgressBar
             android:id="@+id/notif_phone"
             style="@android:style/Widget.ProgressBar"
-            android:layout_width="61dp"
-            android:layout_height="116dp"
+            android:layout_width="69dp"
+            android:layout_height="132dp"
             android:importantForAccessibility="no"
             android:indeterminate="true"
             android:indeterminateDrawable="@drawable/notif_phone_sway"
             android:indeterminateOnly="true"
-            android:maxHeight="116dp"
-            android:maxWidth="61dp"
-            android:minHeight="116dp"
-            android:minWidth="61dp" />
+            android:maxHeight="132dp"
+            android:maxWidth="69dp"
+            android:minHeight="132dp"
+            android:minWidth="69dp" />
 
         <!-- Today's ring on the phone's screen (the phone turns about its middle). -->
         <ImageView
