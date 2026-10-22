@@ -8,13 +8,16 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - For bigger UI changes, show examples (mockup images) first and wait for a choice.
   When asked for "ideas first", give a short list of options with a recommendation.
 - After a change, send the new APK as a file plus the raw link:
-  `https://github.com/ahmetdurmus1218-ctrl/screenpulse-apk/raw/<branch>/dist/app-debug.apk`
+  `https://github.com/ahmetdurmus1218-ctrl/screenpulse-apk/raw/apk-<branch>/dist/app-debug.apk`
 
 ## Build and check
 - There is no Android SDK in the cloud container: CI builds every push
-  (`.github/workflows/build-apk.yml`) and commits `build_log.txt` and
-  `dist/app-debug.apk` back to the branch as "CI build log + APK [skip ci]".
-  Pull after CI before the next commit. Look for `^e: ` / `BUILD` in `build_log.txt`.
+  (`.github/workflows/build-apk.yml`) and force-pushes `build_log.txt`, `dist/app-debug.apk`
+  (and `dist/screens/`) as one commit to the branch `apk-<branch>`; nothing is committed
+  back to the source branch. Get them with `git fetch origin apk-<branch>` and
+  `git show FETCH_HEAD:build_log.txt` / `git archive FETCH_HEAD dist | tar -x -C <dir>`
+  (the commit message names the source commit). Look for `^e: ` / `BUILD` in the log.
+  Don't commit build outputs to source branches: that's what grew the repository to ~1 GB.
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.
