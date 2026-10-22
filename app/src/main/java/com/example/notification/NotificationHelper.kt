@@ -24,7 +24,8 @@ import kotlin.math.roundToLong
  * Builds the compact battery + screen-time notification used for the lock-screen /
  * AOD display feature. The content is a small custom view in the system's own frame
  * (DecoratedCustomViewStyle): the 3D phone gently swaying (frames of the showcase's phone,
- * played by the system itself: see notif_phone_sway), battery and screen time, the ring. Kept to plain views and the system's notification
+ * played by the system itself: see notif_phone_sway) with the ring on its screen, the
+ * screen-on time big, battery under it. Kept to plain views and the system's notification
  * text styles; the standard title + text stay set under it, so anything that can't show
  * the custom view (or a failure building it) still gets the old compact notification.
  */
@@ -89,8 +90,8 @@ object NotificationHelper {
     object Style {
         const val PLAIN = "plain"   // the system's title + text
         const val RING = "ring"     // the same, with the ring as its picture
-        const val WIDE = "wide"     // like the 4x1 widget: ring, battery, screen time
-        const val PHONE = "phone"   // the 3D phone, battery, screen time, ring
+        const val WIDE = "wide"     // like the 4x1 widget: ring, screen time, battery
+        const val PHONE = "phone"   // the 3D phone with the ring, screen time, battery
         const val LARGE = "large"   // like the 4x2 widget: the phone's name over the phone
         const val DEFAULT = PHONE
         val ALL = listOf(PLAIN, RING, WIDE, PHONE, LARGE)
@@ -133,7 +134,7 @@ object NotificationHelper {
         try {
             if (style == Style.RING) {
                 val battery = Fmt.percent(context, batteryInfo.percentage) + chargeStr
-                builder.setContentTitle(battery + "  •  " + L10n.s(context, R.string.label_screen_on) + " " + screenOnStr)
+                builder.setContentTitle(L10n.s(context, R.string.label_screen_on) + " " + screenOnStr + "  •  " + battery)
                 if (sinceChargeMs >= 0) builder.setContentText(L10n.s(context, R.string.w_since_x, Fmt.duration(context, sinceChargeMs)))
                 builder.setLargeIcon(ScreenPulseWidgetProvider().drawSunRing(context, 64, screenOnMs, screenOffMs, null, isNight(context)))
             } else {
@@ -168,21 +169,22 @@ object NotificationHelper {
         val battery = Fmt.percent(context, batteryInfo.percentage) + if (batteryInfo.isCharging) " ⚡" else ""
         val sot = Fmt.duration(context, screenOnMs)
         val since = if (sinceChargeMs >= 0) Fmt.duration(context, sinceChargeMs) else null
-        val screenLine = L10n.s(context, R.string.label_screen_on) + " " + sot
+        // The screen-on time is the big text; "Ekran açık" and the battery go under it.
+        val label = L10n.s(context, R.string.label_screen_on)
         val sinceLine = since?.let { L10n.s(context, R.string.w_since_x, it) }
-        val oneLine = if (since != null) L10n.s(context, R.string.w_screen_on_since, sot, since) else screenLine
-        val metric = if (batteryInfo.cycleCount >= 0) L10n.s(context, R.string.metric_est_cycles) + " ~" + batteryInfo.cycleCount else null
+        val screenLine = "$label · $battery"
+        val oneLine = listOfNotNull(label, battery, sinceLine).joinToString(" · ")
 
-        // Like the 4x1 widget: the ring first, then battery and the one line.
+        // Like the 4x1 widget: the ring first, then the screen-on time and the one line.
         fun wide(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_wide).apply {
             setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 44, screenOnMs, screenOffMs, null, night))
-            setTextViewText(R.id.notif_battery, battery)
-            if (metric != null) setTextViewText(R.id.notif_metric, "· $metric") else setViewVisibility(R.id.notif_metric, View.GONE)
-            setTextViewText(R.id.notif_line, oneLine)
+            setTextViewText(R.id.notif_battery, sot)
+            setTextViewText(R.id.notif_metric, "· $label")
+            setTextViewText(R.id.notif_line, listOfNotNull(battery, sinceLine).joinToString(" · "))
         }
 
         fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
-            setTextViewText(R.id.notif_battery, battery)
+            setTextViewText(R.id.notif_battery, sot)
             setTextViewText(R.id.notif_line, oneLine)
             // The ring turning with the phone on its screen (too small here for the texts).
             ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 25, 48, screenOnMs, screenOffMs)
@@ -194,7 +196,7 @@ object NotificationHelper {
                 val identity = DeviceIdentity.resolve(context)
                 // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
                 setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
-                setTextViewText(R.id.notif_battery, battery)
+                setTextViewText(R.id.notif_battery, sot)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
                 ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 67, 128, screenOnMs, screenOffMs)
@@ -202,7 +204,7 @@ object NotificationHelper {
                 setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 67, screenOnMs, screenOffMs, sot, true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
-                setTextViewText(R.id.notif_battery, battery)
+                setTextViewText(R.id.notif_battery, sot)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
                 ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 69, 132, screenOnMs, screenOffMs)
