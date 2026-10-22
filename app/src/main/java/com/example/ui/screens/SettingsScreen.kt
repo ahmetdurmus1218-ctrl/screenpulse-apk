@@ -3,8 +3,6 @@ package com.example.ui.screens
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -349,7 +347,8 @@ private fun LockScreenNotificationCard(
         Text(
             stringResource(R.string.notif_style_title),
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(10.dp))
         NotificationStylePicker(selected = currentStyle, onSelect = onSelectStyle)
@@ -373,17 +372,18 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
         styles.PHONE to R.string.notif_style_phone,
         styles.LARGE to R.string.notif_style_large
     )
+    // All five side by side, sharing the card's width.
     Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { (style, label) ->
             val on = style == selected
             val accent = MaterialTheme.colorScheme.primary
-            val shape = RoundedCornerShape(16.dp)
+            val shape = RoundedCornerShape(12.dp)
             Column(
                 modifier = Modifier
-                    .width(92.dp)
+                    .weight(1f)
                     .clip(shape)
                     .clickable { onSelect(style) }
                     .padding(bottom = 4.dp),
@@ -391,12 +391,13 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
             ) {
                 Box(
                     modifier = Modifier
-                        .size(92.dp, 64.dp)
+                        .fillMaxWidth()
+                        .height(48.dp)
                         .clip(shape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .border(if (on) 2.dp else 1.dp, if (on) accent else MaterialTheme.colorScheme.outline, shape)
                 ) {
-                    StyleSketch(style, Modifier.fillMaxSize().padding(10.dp))
+                    StyleSketch(style, Modifier.fillMaxSize().padding(7.dp))
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -404,7 +405,8 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                     color = if (on) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2
                 )
             }
         }
