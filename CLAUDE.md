@@ -62,9 +62,12 @@ The ring turns with it: `ring_sway_00..20` (0–100% in 5% steps) are the showca
 magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the time and
 "Ekran açık" are drawn flat in its middle by the app. A ProgressBar stretches its frames, so
 every phone box keeps the phone's shape (~0.521). If the sway changes, remake all of it.
-The phone notifications also have the home card's wave lines flowing behind the phone
-(`notif_waves_flow*`: an animated vector of StageBackground's waves, one morphing path per line, so it runs smoothly at the
-screen's rate; written by `tools/notif_waves.py`, don't edit by hand).
+The phone notifications also have the home card's wave lines behind the phone
+(`notif_waves_flow*`: an animated vector of StageBackground's waves, one path per line morphing
+between two of its shapes and back, eased; written by `tools/notif_waves.py`, don't edit by
+hand). It plays at the screen's rate, so it's smooth. Things that failed here: wave frames
+in an animation-list (~8 fps, stepped) and a travelling wave made of 16 copies per line taking
+turns (blinked at each hand-over). Keep it to one path per line, no copy switching.
 
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.
@@ -79,3 +82,12 @@ screen's rate; written by `tools/notif_waves.py`, don't edit by hand).
 - Analytics charts keep the app's own look, float in 3D and open like the phone's detail
   view; the battery curve stays a real curve (alternatives were rejected).
 - `debug.keystore` is committed on purpose (same signature on every build keeps widgets).
+- Lock-screen notification: five looks to pick in Settings (plain, ring, wide, phone, large);
+  the default is "phone". Its big text is the screen-on time (not the battery %); the lines
+  beside the phone stay on one line (`fitLine` shrinks them). Android collapses notifications
+  on the lock screen; it can't be forced to stay expanded (told to the owner).
+- The phone in the notification and the large widgets floats slowly like the home card's
+  (approved). The screen-on ring sits on the phone's screen and turns with it, drawn like the
+  app's ring (gradient, the sun with rays); its texts fit inside it. The large widgets have no
+  separate ring any more, their phones are bigger instead.
+- The notification has the home card's wave lines under the phone, moving smoothly (approved).
