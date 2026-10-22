@@ -5,16 +5,16 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <!-- The home card's wave lines under the phone, swaying with it. -->
+    <!-- The home card's wave lines flowing under the phone (an animated vector). -->
     <ProgressBar
         android:id="@+id/notif_waves"
         style="@android:style/Widget.ProgressBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="64dp"
         android:layout_gravity="bottom"
         android:importantForAccessibility="no"
         android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/notif_waves_sway"
+        android:indeterminateDrawable="@drawable/notif_waves_flow"
         android:indeterminateOnly="true"
         android:maxHeight="1000dp"
         android:maxWidth="1000dp"

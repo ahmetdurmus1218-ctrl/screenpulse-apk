@@ -62,8 +62,9 @@ The ring turns with it: `ring_sway_00..20` (0–100% in 5% steps) are the showca
 magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the time and
 "Ekran açık" are drawn flat in its middle by the app. A ProgressBar stretches its frames, so
 every phone box keeps the phone's shape (~0.521). If the sway changes, remake all of it.
-The phone notifications also have the home card's wave lines behind the phone's bottom
-(`notif_waves_sway`: the showcase's updateWaves drawn flat, swaying on the same 48-step loop).
+The phone notifications also have the home card's wave lines flowing behind the phone
+(`notif_waves_flow*`: an animated vector of StageBackground's waves, so it runs smoothly at the
+screen's rate; written by `tools/notif_waves.py`, don't edit by hand).
 
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.
