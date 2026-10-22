@@ -52,8 +52,11 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
 ## Moving phone in the notification and widgets
 Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate animation is
 the one thing they play on their own. `notif_phone_sway` / `widget_phone_sway_{dark,light}`
-are animation-lists of 24 frames of the showcase phone (`res/drawable-nodpi/*.webp`, made with
-`Showcase.snapshot` at turned poses in Playwright), shifted so the screen's centre stays put.
+are animation-lists of 25 frames of the showcase phone (`res/drawable-nodpi/*.webp`, made with
+`Showcase.snapshot` at turned poses in Playwright) played there and back (48 steps × 120 ms):
+a slow float like the home card's, as on a wave (yaw and roll on cos θ, pitch and a ±2% size
+breath on cos 2θ, so the way back is the same path). Shifted so the screen's centre stays put
+(the text drawn over it can't move), so there is no up-and-down bob.
 The ring turns with it: `ring_sway_00..20` (0–100% in 5% steps) are the showcase's ring
 (drawScreen) warped onto each frame's screen (corners measured with the screen painted
 magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the time and

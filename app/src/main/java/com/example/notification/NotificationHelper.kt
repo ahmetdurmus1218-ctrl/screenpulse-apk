@@ -23,7 +23,7 @@ import kotlin.math.roundToLong
 /**
  * Builds the compact battery + screen-time notification used for the lock-screen /
  * AOD display feature. The content is a small custom view in the system's own frame
- * (DecoratedCustomViewStyle): the 3D phone gently swaying (frames of the showcase's phone,
+ * (DecoratedCustomViewStyle): the 3D phone floating as on a slow wave (frames of the showcase's phone,
  * played by the system itself: see notif_phone_sway) with the ring on its screen, the
  * screen-on time big, battery under it. Kept to plain views and the system's notification
  * text styles; the standard title + text stay set under it, so anything that can't show

@@ -480,7 +480,7 @@ open class ScreenPulseWidgetProvider(
         /** Where the ring layer sits in a phone box, as parts of its width and height (left,
          *  top, right, bottom): the ring and its sun at any turn, measured when the ring_*
          *  frames were warped onto the screen of each phone frame. */
-        private val RING_RECT = floatArrayOf(0.1532f, 0.3179f, 0.844f, 0.6851f)
+        private val RING_RECT = floatArrayOf(0.1644f, 0.3296f, 0.8302f, 0.683f)
 
         /** The ring layers, 0%, 5%, … 100% full (ring_sway_*). */
         private val RING_LAYERS = intArrayOf(
