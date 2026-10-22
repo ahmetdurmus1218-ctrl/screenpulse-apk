@@ -1,40 +1,40 @@
 Starting a Gradle Daemon (subsequent builds will be faster)
 Calculating task graph as no cached configuration is available for tasks: assembleDebug
-> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:processDebugGoogleServices FROM-CACHE
 > Task :app:generateDebugBuildConfig
-> Task :app:generateDebugResources
 > Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:generateDebugResources
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
 > Task :app:packageDebugResources
 > Task :app:desugarDebugFileDependencies FROM-CACHE
 > Task :app:processDebugNavigationResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:parseDebugLocalResources
 > Task :app:generateDebugRFile
-> Task :app:mapDebugSourceSetPaths
-> Task :app:checkDebugAarMetadata
-> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:mergeExtDexDebug FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:checkDebugDuplicateClasses
-> Task :app:processDebugMainManifest FROM-CACHE
 > Task :app:mergeLibDexDebug FROM-CACHE
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugMainManifest FROM-CACHE
 > Task :app:processDebugManifest FROM-CACHE
 > Task :app:processDebugManifestForPackage FROM-CACHE
-> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
 > Task :app:mergeDebugNativeLibs
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
 
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeExtDexDebug FROM-CACHE
 > Task :app:mergeDebugResources
 > Task :app:processDebugResources
 > Task :app:kspDebugKotlin
@@ -71,8 +71,8 @@ See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
 > Task :app:packageDebug
 > Task :app:assembleDebug
 > Task :app:createDebugApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792669557152.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1792669811417.json
 
-BUILD SUCCESSFUL in 1m 17s
+BUILD SUCCESSFUL in 1m 15s
 39 actionable tasks: 28 executed, 11 from cache
 Configuration cache entry stored.
