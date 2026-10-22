@@ -342,7 +342,7 @@ open class ScreenPulseWidgetProvider(
         views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
     }
 
-    private fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true): Bitmap {
+    internal fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true): Bitmap {
         val density = context.resources.displayMetrics.density.coerceAtMost(3f)
         val size = (sizeDp * density).toInt().coerceAtLeast(16)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

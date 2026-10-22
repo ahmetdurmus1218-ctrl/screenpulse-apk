@@ -39,10 +39,11 @@ class LockScreenNotificationWorker(
             } else {
                 rawLastUnplugged
             }
-            val (screenOnMs, _) = repository.getScreenOnOffFromEvents(lastUnplugged, now)
+            val (screenOnMs, screenOffMs) = repository.getScreenOnOffFromEvents(lastUnplugged, now)
 
             val notification = NotificationHelper.buildNotification(
-                applicationContext, batteryInfo, screenOnMs, ongoing = false
+                applicationContext, batteryInfo, screenOnMs, ongoing = false,
+                screenOffMs = screenOffMs, sinceChargeMs = if (lastUnplugged == rawLastUnplugged) now - lastUnplugged else -1L
             )
             NotificationManagerCompat.from(applicationContext)
                 .notify(NotificationHelper.NOTIFICATION_ID, notification)

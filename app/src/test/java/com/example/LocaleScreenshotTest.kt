@@ -42,6 +42,7 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import com.example.widget.ScreenPulseWidgetProvider
+import com.example.notification.NotificationHelper
 import com.example.widget.WidgetMetric
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
@@ -135,6 +136,11 @@ class LocaleScreenshotTest(private val lang: String) {
     fun widgets() {
         val provider = ScreenPulseWidgetProvider()
         val state = sampleState()
+        // The phone still the 3D showcase saves (Showcase.snapshot), as on a phone that has
+        // opened the app once: the large widgets and the notification show it.
+        javaClass.classLoader!!.getResourceAsStream("phone_snapshot.png")!!.use { input ->
+            ScreenPulseWidgetProvider.phoneImageFile(context, light = false).outputStream().use { input.copyTo(it) }
+        }
         val metrics = listOf(
             WidgetMetric(L10n.s(context, R.string.metric_est_cycles), L10n.s(context, R.string.wm_cycles_short), "~214"),
             WidgetMetric(L10n.s(context, R.string.wm_plugs), L10n.s(context, R.string.wm_plugs_short), "388")
@@ -173,6 +179,24 @@ class LocaleScreenshotTest(private val lang: String) {
             host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
             bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}.png")
+        }
+
+        // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
+        val (collapsed, expanded) = NotificationHelper.contentViews(
+            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs
+        )
+        for ((name, views) in listOf("notification_collapsed" to collapsed, "notification_expanded" to expanded)) {
+            val host = FrameLayout(context).apply {
+                setBackgroundColor(0xFFF3F3F7.toInt())
+                setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+            }
+            host.addView(views.apply(context, host), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            val w = (360 * density).toInt()
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            host.layout(0, 0, w, host.measuredHeight)
+            val bitmap = Bitmap.createBitmap(w, host.measuredHeight, Bitmap.Config.ARGB_8888)
+            host.draw(Canvas(bitmap))
+            bitmap.captureRoboImage("$out/widgets/$name.png")
         }
     }
 
