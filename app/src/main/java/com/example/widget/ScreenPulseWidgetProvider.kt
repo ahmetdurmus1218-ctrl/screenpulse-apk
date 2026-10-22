@@ -194,20 +194,23 @@ open class ScreenPulseWidgetProvider(
             R.id.widget_ring,
             drawSunRing(context, sizeDp, screenOnMs, screenOffMs, if (withText) sot else null, isDark)
         )
-        // Large widgets show the phone image the 3D showcase saved; until the app has been
-        // opened once there is none, so the ring stands in.
-        fun phoneOrRing(heightDp: Int) {
-            val phone = loadPhoneImage(context, heightDp, light = !isDark)
-            views.setImageViewBitmap(
-                R.id.widget_visual,
-                phone ?: phoneShapedRing(drawSunRing(context, (heightDp * 0.5f).toInt(), screenOnMs, screenOffMs, sot, isDark))
+        // Large widgets: the 3D phone swaying (frames played by a ProgressBar, the one thing
+        // a widget animates by itself), in the theme's finish, today's ring on its screen.
+        fun phone(ringDp: Int, ringText: Boolean) {
+            val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
+            phone.setImageViewBitmap(
+                R.id.widget_phone_ring,
+                // The light finish has a light screen.
+                drawSunRing(context, ringDp, screenOnMs, screenOffMs, if (ringText) sot else null, isDark)
             )
+            views.removeAllViews(R.id.widget_visual)
+            views.addView(R.id.widget_visual, phone)
         }
 
         when (targetLayoutResId) {
             R.layout.widget_4x2 -> {
                 waves(44)
-                phoneOrRing(130)
+                phone(36, ringText = false)
                 ring(64, withText = true)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, t(context, R.string.w_battery_since, battery, since))
@@ -215,7 +218,7 @@ open class ScreenPulseWidgetProvider(
             }
             R.layout.widget_4x4 -> {
                 waves(64)
-                phoneOrRing(250)
+                phone(68, ringText = true)
                 ring(92, withText = true)
                 views.setTextViewText(R.id.widget_brand, identity.brand)
                 views.setTextViewText(R.id.widget_model, identity.model)
@@ -234,7 +237,7 @@ open class ScreenPulseWidgetProvider(
             }
             R.layout.widget_2x4 -> {
                 waves(56)
-                phoneOrRing(150)
+                phone(42, ringText = false)
                 ring(72, withText = true)
                 views.setTextViewText(R.id.widget_device, deviceCaption)
                 views.setTextViewText(R.id.widget_battery, "$battery · $since")
@@ -318,17 +321,6 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
-     *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. */
-    /** Puts a square ring on a phone-proportioned transparent canvas, so the stand-in takes
-     *  the phone image's place without growing over the widget's text. */
-    private fun phoneShapedRing(ring: Bitmap): Bitmap {
-        val out = Bitmap.createBitmap(ring.width, (ring.width / 0.5f).toInt(), Bitmap.Config.ARGB_8888)
-        Canvas(out).drawBitmap(ring, 0f, (out.height - ring.height) / 2f, null)
-        return out
-    }
-
-    /** Largest text size (up to [maxSp]) at which [text] fits in [widthDp], bold. */
     private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
         val metrics = context.resources.displayMetrics
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
@@ -342,6 +334,8 @@ open class ScreenPulseWidgetProvider(
         views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
     }
 
+    /** The app's screen on/off ring with the sun at the end of "on", as in the showcase.
+     *  [centerText] (e.g. "40dk") is drawn inside with "Ekran açık" under it. */
     internal fun drawSunRing(context: Context, sizeDp: Int, screenOnMs: Long, screenOffMs: Long, centerText: String?, isDark: Boolean = true): Bitmap {
         val density = context.resources.displayMetrics.density.coerceAtMost(3f)
         val size = (sizeDp * density).toInt().coerceAtLeast(16)
@@ -453,33 +447,6 @@ open class ScreenPulseWidgetProvider(
         return bitmap
     }
 
-    /** The phone still saved by the 3D showcase for this theme, scaled for a widget
-     *  [heightDp] tall. None yet for the theme: the ring stands in (not the other finish). */
-    private fun loadPhoneImage(context: Context, heightDp: Int, light: Boolean): Bitmap? {
-        val file = phoneImageFile(context, light)
-        if (!file.exists()) return null
-        val key = "${file.name}:${file.lastModified()}:$heightDp"
-        phoneCache[key]?.let { return it }
-        return try {
-            val density = context.resources.displayMetrics.density.coerceAtMost(2.5f)
-            val target = (heightDp * density).toInt()
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            var sample = 1
-            while (bounds.outHeight / (sample * 2) >= target) sample *= 2
-            val decoded = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
-                ?: return null
-            val scaled = if (decoded.height > target) {
-                Bitmap.createScaledBitmap(decoded, decoded.width * target / decoded.height, target, true)
-            } else decoded
-            phoneCache.clear()
-            phoneCache[key] = scaled
-            scaled
-        } catch (_: Throwable) {
-            null
-        }
-    }
-
     companion object {
         /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
         /** One still per theme (the phone's finish follows it), so switching the theme
@@ -491,7 +458,6 @@ open class ScreenPulseWidgetProvider(
         const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"
 
         private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
-        private val phoneCache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
 
         fun updateAllWidgets(context: Context) {
             try {

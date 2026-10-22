@@ -91,7 +91,7 @@ object NotificationHelper {
         const val RING = "ring"     // the same, with the ring as its picture
         const val WIDE = "wide"     // like the 4x1 widget: ring, battery, screen time
         const val PHONE = "phone"   // the 3D phone, battery, screen time, ring
-        const val LARGE = "large"   // like the 4x2 widget: phone name, phone, ring with the time
+        const val LARGE = "large"   // like the 4x2 widget: the phone's name over the phone
         const val DEFAULT = PHONE
         val ALL = listOf(PLAIN, RING, WIDE, PHONE, LARGE)
     }
@@ -184,7 +184,8 @@ object NotificationHelper {
         fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
             setTextViewText(R.id.notif_battery, battery)
             setTextViewText(R.id.notif_line, oneLine)
-            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 40, screenOnMs, screenOffMs, null, night))
+            // On the phone's screen, which is dark whatever the system's theme.
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 14, screenOnMs, screenOffMs, null, true))
         }
 
         return when (style) {
@@ -194,15 +195,15 @@ object NotificationHelper {
                 // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
                 setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
                 setTextViewText(R.id.notif_battery, battery)
-                if (sinceLine != null) setTextViewText(R.id.notif_line1, sinceLine) else setViewVisibility(R.id.notif_line1, View.GONE)
-                if (metric != null) setTextViewText(R.id.notif_line2, metric) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 76, screenOnMs, screenOffMs, sot, night))
+                setTextViewText(R.id.notif_line1, screenLine)
+                if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 31, screenOnMs, screenOffMs, null, true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
                 setTextViewText(R.id.notif_battery, battery)
                 setTextViewText(R.id.notif_line1, screenLine)
                 if (sinceLine != null) setTextViewText(R.id.notif_line2, sinceLine) else setViewVisibility(R.id.notif_line2, View.GONE)
-                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 58, screenOnMs, screenOffMs, null, night))
+                setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 33, screenOnMs, screenOffMs, null, true))
             }
         }
     }

@@ -21,14 +21,21 @@
         android:paddingEnd="16dp"
         android:paddingBottom="14dp">
 
-        <ImageView
-            android:id="@+id/widget_visual"
+        <!-- The swaying 3D phone (widget_phone_dark/light is added in), in a box of its
+             shape, centred in the room above the texts. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="6dp"
-            android:scaleType="fitCenter" />
+            android:layout_marginBottom="6dp">
+
+            <FrameLayout
+                android:id="@+id/widget_visual"
+                android:layout_width="78dp"
+                android:layout_height="150dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/widget_device"

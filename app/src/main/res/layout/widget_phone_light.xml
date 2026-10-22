@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The large widgets' swaying 3D phone (light theme), added into their widget_visual box
+     (RemoteViews.addView). The ring is today's, drawn by the app and kept on the phone's
+     screen: the phone turns about its middle, so the screen's centre hardly moves. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ProgressBar
+        style="@android:style/Widget.ProgressBar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/widget_phone_sway_light"
+        android:indeterminateOnly="true"
+        android:maxHeight="1000dp"
+        android:maxWidth="1000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp" />
+
+    <ImageView
+        android:id="@+id/widget_phone_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="center" />
+</FrameLayout>

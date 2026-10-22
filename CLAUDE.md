@@ -49,6 +49,13 @@ commit `package-lock.json`. To check the card look without a phone, load the pag
 Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart(...)`,
 `Showcase.setData({... skipIntro: true, labels: {...}})`, `Showcase.play(0)` and screenshot.
 
+## Moving phone in the notification and widgets
+Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate animation is
+the one thing they play on their own. `notif_phone_sway` / `widget_phone_sway_{dark,light}`
+are animation-lists of 24 frames of the showcase phone (`res/drawable-nodpi/*.webp`, made with
+`Showcase.snapshot` at turned poses in Playwright); the live ring is an ImageView on the
+phone's screen. The ProgressBar stretches its frames, so its box must keep the phone's shape.
+
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.
   Every new string goes into all of them; escape `'` as `\'`.

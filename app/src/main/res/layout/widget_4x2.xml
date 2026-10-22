@@ -13,17 +13,14 @@
         android:layout_marginBottom="8dp"
         android:scaleType="fitXY" />
 
-    <!-- The phone image from the 3D showcase (or the ring until the app has made one). -->
-    <ImageView
+    <!-- The swaying 3D phone (widget_phone_dark/light is added in). Its frames are drawn
+         to the box, so the box keeps the phone's shape (about 0.52 : 1). -->
+    <FrameLayout
         android:id="@+id/widget_visual"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_width="67dp"
+        android:layout_height="128dp"
         android:layout_gravity="end|center_vertical"
-        android:layout_marginEnd="10dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:adjustViewBounds="true"
-        android:scaleType="fitCenter" />
+        android:layout_marginEnd="12dp" />
 
     <LinearLayout
         android:layout_width="wrap_content"

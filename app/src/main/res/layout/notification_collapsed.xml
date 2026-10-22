@@ -1,25 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lock-screen notification, collapsed (Android keeps this one short): the swaying 3D
-     phone (a ProgressBar playing notif_phone_sway), battery and screen time, the ring. Text styles follow the system's notification colours. -->
+     phone (a ProgressBar playing notif_phone_sway), battery and screen time, today's ring on its screen. Text styles follow the system's notification colours. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <ProgressBar
-        android:id="@+id/notif_phone"
-        style="@android:style/Widget.ProgressBar"
+    <FrameLayout
         android:layout_width="26dp"
-        android:layout_height="48dp"
-        android:importantForAccessibility="no"
-        android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/notif_phone_sway"
-        android:indeterminateOnly="true"
-        android:maxHeight="48dp"
-        android:maxWidth="26dp"
-        android:minHeight="48dp"
-        android:minWidth="26dp" />
+        android:layout_height="48dp">
+
+        <ProgressBar
+            android:id="@+id/notif_phone"
+            style="@android:style/Widget.ProgressBar"
+            android:layout_width="26dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
+            android:indeterminateDrawable="@drawable/notif_phone_sway"
+            android:indeterminateOnly="true"
+            android:maxHeight="48dp"
+            android:maxWidth="26dp"
+            android:minHeight="48dp"
+            android:minWidth="26dp" />
+
+        <!-- Today's ring on the phone's screen (the phone turns about its middle). -->
+        <ImageView
+            android:id="@+id/notif_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="center" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -47,10 +60,4 @@
             android:maxLines="1"
             android:textSize="12sp" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/notif_ring"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:importantForAccessibility="no" />
 </LinearLayout>

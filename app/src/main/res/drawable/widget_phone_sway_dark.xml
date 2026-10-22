@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The large widgets' 3D phone gently swaying, graphite (dark theme) finish: frames of the showcase's
+     phone (Showcase.snapshot at 24 turns), played by a ProgressBar like notif_phone_sway. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/widget_phone_dark_00" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_01" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_02" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_03" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_04" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_05" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_06" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_07" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_08" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_09" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_10" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_11" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_12" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_13" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_14" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_15" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_16" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_17" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_18" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_19" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_20" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_21" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_22" android:duration="100" />
+    <item android:drawable="@drawable/widget_phone_dark_23" android:duration="100" />
+</animation-list>
