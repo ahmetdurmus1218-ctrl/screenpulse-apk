@@ -1,12 +1,8 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.roborazzi)
-  alias(libs.plugins.secrets)
-  alias(libs.plugins.google.services)
 }
 
 android {
@@ -55,14 +51,10 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // NOTE: signing with the "release" config requires a real upload keystore
-      // (see README / KEYSTORE_PATH env var). Falls back to the debug key so a
-      // release build still produces an installable, working APK out of the box.
-      signingConfig = if (file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks").exists()) {
-        signingConfigs.getByName("release")
-      } else {
-        signingConfigs.getByName("debug")
-      }
+      // Always the real upload key (KEYSTORE_PATH / STORE_PASSWORD / KEY_PASSWORD): a release
+      // build without it fails instead of falling back to the committed debug key, which
+      // anyone can use to sign a fake "update".
+      signingConfig = signingConfigs.getByName("release")
     }
     debug {
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
@@ -78,17 +70,6 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
-}
-
-// Configure the Secrets Gradle Plugin to use .env and .env.example files
-// to match the convention used in Web projects.
-secrets {
-  propertiesFileName = ".env"
-  defaultPropertiesFileName = ".env.example"
-}
-
-googleServices {
-  missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
 
