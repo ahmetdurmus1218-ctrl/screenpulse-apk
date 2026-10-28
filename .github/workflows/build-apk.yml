@@ -52,9 +52,6 @@ jobs:
         with:
           gradle-version: 9.3.1
 
-      - name: Create placeholder .env (Gemini key not used by this app)
-        run: echo "GEMINI_API_KEY=unused" > .env
-
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace > build_log.txt 2>&1 || echo "BUILD_FAILED=1" >> $GITHUB_ENV
 

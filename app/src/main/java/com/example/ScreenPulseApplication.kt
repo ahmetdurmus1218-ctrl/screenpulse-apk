@@ -19,9 +19,12 @@ class ScreenPulseApplication : Application() {
         super.onCreate()
         com.example.i18n.L10n.init(this)
 
-        // Register crash logger FIRST, before anything else can throw.
-        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler(CrashLogger(this, previousHandler))
+        // Register crash logger FIRST, before anything else can throw. Debug builds only: it
+        // writes to the public Downloads folder; Play shows release crashes in its console.
+        if (BuildConfig.DEBUG) {
+            val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler(CrashLogger(this, previousHandler))
+        }
 
         val database = ScreenPulseDatabase.getDatabase(this)
         settingsManager = SettingsManager(this)
