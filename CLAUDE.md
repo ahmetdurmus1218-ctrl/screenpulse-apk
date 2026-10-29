@@ -22,7 +22,9 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   the signed Play bundle `dist/app-release.aab` (+ `release_log.txt`) when the repo secret
   `UPLOAD_KEY_PASSWORD` is set; it decrypts the upload key `signing/upload-key.jks.enc`
   (openssl aes-256-cbc, pbkdf2, 600000 iterations). versionCode is CI's run number.
-  Never commit the plain `.jks`.
+  Never commit the plain `.jks`. Store texts, graphics and the Play Console steps are in
+  `play-store/` (texts in 18 languages: edit `play-store/tools/listings.py` and run it; the
+  privacy policy is published from the public repo `teknoweb` via GitHub Pages).
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.

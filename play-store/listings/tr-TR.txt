@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Ekran ve Pil
+
+KISA AÇIKLAMA:
+Son şarjdan bu yana ekran süresi, pil ve uygulama kullanımı. Reklamsız.
+
+TAM AÇIKLAMA:
+ScreenPulse, telefonunuzu son şarjdan bu yana nasıl kullandığınızı tek bakışta gösterir.
+
+• Ekran açık ve kapalı süresi: Son şarjdan bu yana ekran ne kadar açık kaldı, ne kadar uykudaydı.
+• Pil takibi: Pil yüzdesi, şarj geçmişi ve pilin nasıl azaldığını gösteren grafik.
+• Uygulama kullanımı: En çok hangi uygulamaları kullandığınızı ve ne kadar süre açık kaldıklarını görün.
+• Arka planda medya: Ekran kapalıyken müzik veya video çalan uygulamaların süresini de ölçün (isteğe bağlı).
+• 3D telefon kartı: Tüm bilgiler, dokununca detayları açılan hareketli bir 3D telefonda.
+• Grafikler: Günlük kullanım, ekran süresi ve pil grafikleri.
+• Ana ekran widget'ları: Yedi farklı boyutta, açık ve koyu temalı widget'lar.
+• Kilit ekranı bildirimi: Ekran süresini kilit ekranında görün; beş farklı görünüm.
+• 18 dil desteği, açık ve koyu tema.
+
+Gizliliğiniz önce gelir:
+• İnternet izni yok: Hiçbir veri telefonunuzdan çıkmaz.
+• Reklam yok, takip yok, hesap gerekmez.
+• Tüm bilgiler yalnızca telefonunuzda saklanır.
+
+Not: Uygulama kullanımını gösterebilmek için Android'in "Kullanım erişimi" izni gerekir. Bu izni uygulama içinden tek dokunuşla açabilir, istediğiniz zaman geri alabilirsiniz.

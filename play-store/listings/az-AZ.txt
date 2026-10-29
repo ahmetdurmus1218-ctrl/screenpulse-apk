@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Ekran və Batareya
+
+KISA AÇIKLAMA:
+Son şarjdan bəri ekran vaxtı, batareya və tətbiq istifadəsi. Reklamsız.
+
+TAM AÇIKLAMA:
+ScreenPulse telefonunuzu son şarjdan bəri necə istifadə etdiyinizi bir baxışda göstərir.
+
+• Ekranın açıq və bağlı vaxtı: son şarjdan bəri ekran nə qədər açıq qalıb, telefon nə qədər yatıb.
+• Batareya: batareya səviyyəsi, şarj tarixçəsi və batareyanın necə azaldığını göstərən qrafik.
+• Tətbiq istifadəsi: ən çox hansı tətbiqləri və nə qədər istifadə etdiyinizi görün.
+• Arxa planda media: ekran bağlı ikən musiqi və ya video oynadan tətbiqləri də ölçün (istəyə bağlı).
+• 3D telefon kartı: bütün məlumatlar bir toxunuşla təfərrüatları açan üzən 3D telefonda.
+• Qrafiklər: gündəlik istifadə, ekran vaxtı və batareya.
+• Ana ekran vidcetləri: yeddi ölçü, açıq və tünd.
+• Kilid ekranı bildirişi: ekran vaxtınızı kilid ekranında görün, beş fərqli görünüş.
+• 18 dil, açıq və tünd tema.
+
+Məxfiliyiniz hər şeydən önəmlidir:
+• İnternet icazəsi yoxdur: heç bir məlumat telefonunuzdan çıxmır.
+• Reklam yox, izləmə yox, hesab tələb olunmur.
+• Bütün məlumatlar yalnız telefonunuzda saxlanılır.
+
+Qeyd: tətbiq istifadəsini göstərmək üçün Android-in "İstifadə girişi" icazəsi lazımdır. Onu tətbiqdən bir toxunuşla aça və istənilən vaxt geri ala bilərsiniz.

@@ -43,17 +43,35 @@ Video linki isterse: Ayarlar → Kilit ekranı bildirimi açılıp kilit ekranı
 ## 3. Mağaza sayfası
 Sol menü: **Büyüme → Mağaza varlığı → Ana mağaza girişi**
 
-- Uygulama adı: `ScreenPulse: Ekran ve Pil`
-- Kısa açıklama: `listing.md` → Türkçe kısa açıklama
-- Tam açıklama: `listing.md` → Türkçe tam açıklama
+- Uygulama adı, kısa açıklama, tam açıklama: `listings/tr-TR.txt` dosyasından kopyala.
 - Uygulama simgesi: `store-graphics/icon-512.png`
 - Öne çıkan grafik: `store-graphics/feature-1024x500.png`
 - Telefon ekran görüntüleri: `store-graphics/phone-1.png` … (sırayla)
 - Tablet görüntüleri: boş bırak.
 → **Kaydet**
 
-İngilizce: aynı sayfada **Çevirileri yönet → Kendi çevirilerimi ekle → English (United States) – en-US**,
-`listing.md` → English metinleri yapıştır (görseller aynı kalabilir).
+**Diğer diller:** aynı sayfada **Çevirileri yönet → Kendi çevirilerimi ekle** → aşağıdaki dilleri seç → her dil için `listings/<kod>.txt` içindeki adı ve açıklamaları yapıştır.
+İngilizce sayfada öne çıkan grafik olarak `feature-1024x500-en.png` kullan; diğer diller Türkçe ile aynı görselleri gösterir (istersen İngilizceyi koy).
+
+| Dil | Dosya |
+|---|---|
+| English (United States) | `en-US.txt` |
+| Deutsch | `de-DE.txt` |
+| Français (France) | `fr-FR.txt` |
+| Español (España) | `es-ES.txt` |
+| Italiano | `it-IT.txt` |
+| Português (Brasil) | `pt-BR.txt` |
+| Русский | `ru-RU.txt` |
+| Українська | `uk.txt` |
+| Polski | `pl-PL.txt` |
+| Nederlands | `nl-NL.txt` |
+| العربية | `ar.txt` |
+| हिन्दी | `hi-IN.txt` |
+| Indonesia | `id.txt` |
+| 中文 (简体) | `zh-CN.txt` |
+| 日本語 | `ja-JP.txt` |
+| 한국어 | `ko-KR.txt` |
+| Azərbaycan | `az-AZ.txt` |
 
 **Mağaza ayarları** (Mağaza varlığı → Mağaza ayarları):
 - Uygulama kategorisi: **Araçlar**

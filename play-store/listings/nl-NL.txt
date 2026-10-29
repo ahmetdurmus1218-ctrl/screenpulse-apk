@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Scherm en accu
+
+KISA AÇIKLAMA:
+Schermtijd, accu en app-gebruik sinds de laatste keer opladen. Zonder reclame.
+
+TAM AÇIKLAMA:
+ScreenPulse laat in één oogopslag zien hoe je je telefoon sinds de laatste keer opladen hebt gebruikt.
+
+• Scherm aan en uit: hoe lang het scherm aan was en hoe lang de telefoon sliep sinds de laatste keer opladen.
+• Accu: accuniveau, laadgeschiedenis en een grafiek van hoe de accu leegliep.
+• App-gebruik: welke apps je het meest gebruikte en hoe lang.
+• Media op de achtergrond: meet ook apps die muziek of video afspelen terwijl het scherm uit is (optioneel).
+• 3D-telefoonkaart: alles op een zwevende 3D-telefoon die met één tik de details opent.
+• Grafieken: dagelijks gebruik, schermtijd en accu.
+• Widgets voor het startscherm: zeven formaten, licht en donker.
+• Melding op het vergrendelscherm: je schermtijd op het vergrendelscherm, in vijf stijlen.
+• 18 talen, licht en donker thema.
+
+Je privacy eerst:
+• Geen internettoestemming: er verlaten geen gegevens je telefoon.
+• Geen advertenties, geen tracking, geen account.
+• Alles wordt alleen op je telefoon opgeslagen.
+
+Let op: om app-gebruik te tonen heeft Android de toestemming 'Gebruikstoegang' nodig. Je zet die in de app met één tik aan en kunt hem altijd weer intrekken.
