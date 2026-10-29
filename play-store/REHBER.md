@@ -6,11 +6,12 @@ Hesap doğrulanınca bu sırayla git. Hepsi https://play.google.com/console adre
 
 ## 1. Uygulamayı oluştur
 **Tüm uygulamalar → Uygulama oluştur**
-- Uygulama adı: `ScreenPulse`
-- Varsayılan dil: **Türkçe – tr-TR**
+- Uygulama adı: `ScreenPulse: Screen & Battery`
+- Paket adı: `com.teknoweb.screenpulse`
+- Varsayılan dil: **İngilizce (ABD) – en-US** (listede olmayan ülkelerde bu görünür)
 - Uygulama veya oyun: **Uygulama**
 - Ücretsiz veya ücretli: **Ücretsiz**
-- Alttaki iki beyan kutusunu işaretle → **Uygulama oluştur**
+- Üç beyan kutusunu da işaretle (politikalar, Play Uygulama İmzalama, ABD ihracat yasaları) → **Uygulama oluştur**
 
 ---
 
@@ -43,19 +44,20 @@ Video linki isterse: Ayarlar → Kilit ekranı bildirimi açılıp kilit ekranı
 ## 3. Mağaza sayfası
 Sol menü: **Büyüme → Mağaza varlığı → Ana mağaza girişi**
 
-- Uygulama adı, kısa açıklama, tam açıklama: `listings/tr-TR.txt` dosyasından kopyala.
+Ana sayfa İngilizce (varsayılan dil):
+- Uygulama adı, kısa açıklama, tam açıklama: `listings/en-US.txt` dosyasından kopyala.
 - Uygulama simgesi: `store-graphics/icon-512.png`
-- Öne çıkan grafik: `store-graphics/feature-1024x500.png`
-- Telefon ekran görüntüleri: `store-graphics/phone-1.png` … (sırayla)
+- Öne çıkan grafik: `store-graphics/feature-1024x500-en.png`
+- Telefon ekran görüntüleri: `store-graphics/phone-1-en.png` … `phone-6-en.png` (sırayla)
 - Tablet görüntüleri: boş bırak.
 → **Kaydet**
 
 **Diğer diller:** aynı sayfada **Çevirileri yönet → Kendi çevirilerimi ekle** → aşağıdaki dilleri seç → her dil için `listings/<kod>.txt` içindeki adı ve açıklamaları yapıştır.
-İngilizce sayfada öne çıkan grafik olarak `feature-1024x500-en.png` kullan; diğer diller Türkçe ile aynı görselleri gösterir (istersen İngilizceyi koy).
+**Türkçe** çeviride görselleri de değiştir: öne çıkan grafik `feature-1024x500.png`, ekran görüntüleri `phone-1.png` … `phone-6.png`. Diğer diller İngilizce görselleri gösterir.
 
 | Dil | Dosya |
 |---|---|
-| English (United States) | `en-US.txt` |
+| Türkçe | `tr-TR.txt` |
 | Deutsch | `de-DE.txt` |
 | Français (France) | `fr-FR.txt` |
 | Español (España) | `es-ES.txt` |
