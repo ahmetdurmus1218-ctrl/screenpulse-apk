@@ -1,8 +1,8 @@
-// Play Store phone screenshots (1080x1920) from phone screenshots: node store-shots.js <shots dir> <out dir>
+// Play Store phone screenshots (1080x1920) from phone captures: node store-shots.js <shots dir> <out dir> [tr,en]
 // <shots dir> holds home/detail/charts/apps/battery.jpg and the cropped notif-card.png / widget-card.png.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const dir = process.argv[2], outDir = process.argv[3];
+const dir = process.argv[2], outDir = process.argv[3], langs = (process.argv[4] || 'tr,en').split(',');
 const img = f => 'data:image/' + (f.endsWith('png') ? 'png' : 'jpeg') + ';base64,' + fs.readFileSync(path.join(dir, f)).toString('base64');
 const T = {
   tr: [
@@ -26,10 +26,10 @@ const css = `
 *{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
 body{font-family:Roboto,'Segoe UI',system-ui,sans-serif;color:#fff;
  background:radial-gradient(90% 60% at 50% 30%,#17306b 0%,#0a1230 45%,#05070d 100%)}
-.head{position:absolute;left:70px;right:70px;top:110px;text-align:center}
+.head{position:absolute;left:70px;right:70px;top:80px;text-align:center}
 h1{font-size:68px;line-height:1.12;font-weight:800;margin:0;letter-spacing:-1px}
 p{font-size:36px;color:#b9c6ec;margin:22px 0 0;font-weight:500}
-.shot{position:absolute;left:50%;transform:translateX(-50%);top:450px;width:740px;border-radius:56px;
+.shot{position:absolute;left:50%;transform:translateX(-50%);top:395px;width:672px;border-radius:52px;
  border:3px solid rgba(150,175,255,.35);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 80px rgba(70,110,255,.25);overflow:hidden}
 .shot img{display:block;width:100%}
 .cards{position:absolute;left:60px;right:60px;top:560px;display:flex;flex-direction:column;gap:70px;align-items:center}
@@ -39,9 +39,11 @@ p{font-size:36px;color:#b9c6ec;margin:22px 0 0;font-weight:500}
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  for (const lang of ['tr', 'en']) {
-    for (let i = 0; i < T[lang].length; i++) {
-      const [h, s, f] = T[lang][i];
+  for (const lang of langs) {
+    // A screen whose capture is missing is left out; the rest keep their order.
+    const list = T[lang].filter(([, , f]) => !f || fs.existsSync(path.join(dir, f)));
+    for (let i = 0; i < list.length; i++) {
+      const [h, s, f] = list[i];
       const body = f
         ? `<div class="shot"><img src="${img(f)}"></div>`
         : `<div class="cards"><div class="card" style="border-radius:54px"><img src="${img('notif-card.png')}"></div><div class="card" style="border-radius:50px"><img src="${img('widget-card.png')}"></div></div>`;

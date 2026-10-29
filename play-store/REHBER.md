@@ -48,7 +48,7 @@ Ana sayfa İngilizce (varsayılan dil):
 - Uygulama adı, kısa açıklama, tam açıklama: `listings/en-US.txt` dosyasından kopyala.
 - Uygulama simgesi: `store-graphics/icon-512.png`
 - Öne çıkan grafik: `store-graphics/feature-1024x500-en.png`
-- Telefon ekran görüntüleri: `store-graphics/phone-1-en.png` … `phone-6-en.png` (sırayla)
+- Telefon ekran görüntüleri: `store-graphics/phone-1-en.png` … `phone-5-en.png` (sırayla)
 - Tablet görüntüleri: boş bırak.
 → **Kaydet**
 
