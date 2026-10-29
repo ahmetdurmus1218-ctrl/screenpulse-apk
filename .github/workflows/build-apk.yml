@@ -57,6 +57,23 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace > build_log.txt 2>&1 || echo "BUILD_FAILED=1" >> $GITHUB_ENV
 
+      # The Play upload (.aab), signed with the upload key. The key is committed only encrypted
+      # (signing/upload-key.jks.enc); the secret UPLOAD_KEY_PASSWORD opens it and is also the
+      # key's own password. Skipped while that secret isn't set.
+      - name: Build release bundle for Google Play
+        if: env.BUILD_FAILED != '1'
+        env:
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$UPLOAD_KEY_PASSWORD" ]; then echo "No UPLOAD_KEY_PASSWORD secret, skipping"; exit 0; fi
+          KEY="$RUNNER_TEMP/upload-key.jks"
+          printf %s "$UPLOAD_KEY_PASSWORD" > "$RUNNER_TEMP/key-pass"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signing/upload-key.jks.enc -out "$KEY" -pass file:"$RUNNER_TEMP/key-pass"
+          rm "$RUNNER_TEMP/key-pass"
+          KEYSTORE_PATH="$KEY" STORE_PASSWORD="$UPLOAD_KEY_PASSWORD" KEY_PASSWORD="$UPLOAD_KEY_PASSWORD" \
+            gradle bundleRelease --stacktrace > release_log.txt 2>&1 || echo "RELEASE_FAILED=1" >> $GITHUB_ENV
+          rm -f "$KEY"
+
       # Every screen and widget in every app language, to spot text that doesn't fit.
       # Only when the commit message asks for it ("[screens]"): the images are large.
       - name: Locale screenshots
@@ -76,8 +93,12 @@ jobs:
           OUT=$(mktemp -d)
           mkdir -p "$OUT/dist"
           cp build_log.txt "$OUT/"
+          [ -f release_log.txt ] && cp release_log.txt "$OUT/"
           if ls app/build/outputs/apk/debug/*.apk 1> /dev/null 2>&1; then
             cp app/build/outputs/apk/debug/*.apk "$OUT/dist/app-debug.apk"
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "$OUT/dist/app-release.aab"
           fi
           if [ "$SCREENS_TAKEN" = "1" ]; then
             mkdir -p "$OUT/dist/screens"
@@ -98,7 +119,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fail job if build failed
-        if: env.BUILD_FAILED == '1'
+        if: env.BUILD_FAILED == '1' || env.RELEASE_FAILED == '1'
         run: exit 1
 
       - name: Upload APK artifact

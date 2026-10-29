@@ -22,3 +22,6 @@ local.properties
 # Build outputs live on the apk-<branch> branches (see CLAUDE.md).
 /build_log.txt
 /dist/
+
+# The Play upload key is only committed encrypted (signing/upload-key.jks.enc).
+*.jks

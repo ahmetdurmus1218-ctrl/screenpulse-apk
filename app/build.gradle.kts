@@ -10,10 +10,11 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.screenpulse.hqzmvy"
+    applicationId = "com.teknoweb.screenpulse"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
+    // Play needs a higher versionCode on every upload: CI's run number always grows.
+    versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2
     versionName = "2.0"
     // Which commit this APK was built from (CI sets GITHUB_SHA), shown under the home
     // screen so it's clear whether the newest build is installed.

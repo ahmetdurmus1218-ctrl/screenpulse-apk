@@ -18,6 +18,11 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   `git show FETCH_HEAD:build_log.txt` / `git archive FETCH_HEAD dist | tar -x -C <dir>`
   (the commit message names the source commit). Look for `^e: ` / `BUILD` in the log.
   Don't commit build outputs to source branches: that's what grew the repository to ~1 GB.
+- Google Play: package `com.teknoweb.screenpulse` (developer name TeknoWeb). CI also builds
+  the signed Play bundle `dist/app-release.aab` (+ `release_log.txt`) when the repo secret
+  `UPLOAD_KEY_PASSWORD` is set; it decrypts the upload key `signing/upload-key.jks.enc`
+  (openssl aes-256-cbc, pbkdf2, 600000 iterations). versionCode is CI's run number.
+  Never commit the plain `.jks`.
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.
