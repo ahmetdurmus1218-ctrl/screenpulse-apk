@@ -101,3 +101,15 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   app's ring (gradient, the sun with rays); its texts fit inside it. The large widgets have no
   separate ring any more, their phones are bigger instead.
 - The notification has the home card's wave lines under the phone, moving smoothly (approved).
+
+## Promo video
+Source in `promo/space-video/` (see its README; the recordings and music file are not in git).
+What the owner asked for: no status bar (clock, network, recording pill) on any phone screen;
+60 fps; big captions; music that stays strong to the end with a DAN-DAN-DAN hit on every
+feature; no bright glare on the phones; no yellow outline frames. The video must stress how
+ScreenPulse differs from the phone's own battery screen, in this order: 1) screen-on time from
+unplug to plug ("Fişten fişe ekran süresi"), 2) on the lock screen and widgets without opening
+the app, easy on the battery, 3) cycles, temperature, voltage in the app and the widget. Only
+real features; don't say "Reklam yok" (ads may come later), don't name competitors, no "en iyi".
+Latest version sent: `ScreenPulse-uzay-tr-v5.mp4` (86 s). An English version waits for English
+recordings.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter Display';font-weight:400;src:url('fonts/InterDisplay-Regular.otf')}
+@font-face{font-family:'Inter Display';font-weight:600;src:url('fonts/InterDisplay-SemiBold.otf')}
+@font-face{font-family:'Inter Display';font-weight:700;src:url('fonts/InterDisplay-Bold.otf')}
+@font-face{font-family:'Inter Display';font-weight:800;src:url('fonts/InterDisplay-ExtraBold.otf')}
+html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden;font-family:'Inter Display','Inter',sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:absolute;left:0;top:0}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#cap{position:absolute;width:800px;top:50%;opacity:0}
+#cap .eb{font-size:27px;font-weight:700;letter-spacing:.3em;margin-bottom:22px;white-space:nowrap;text-shadow:0 0 18px currentColor}
+#cap .tt{font-size:80px;font-weight:700;line-height:1.05;color:#fff;letter-spacing:-.02em;transform-origin:left center;text-shadow:0 0 34px rgba(110,150,255,.45),0 4px 18px rgba(0,0,0,.65)}
+#cap .bar{width:80px;height:5px;border-radius:3px;margin-bottom:24px;box-shadow:0 0 16px currentColor}
+#word{position:absolute;left:0;right:0;text-align:center;font-size:96px;font-weight:700;color:#fff;letter-spacing:-.01em;opacity:0}
+#slogan{position:absolute;left:0;right:0;text-align:center;font-size:46px;font-weight:600;color:#d6e0ff;letter-spacing:.01em;opacity:0;text-shadow:0 0 24px rgba(110,150,255,.5)}
+#sub{position:absolute;left:0;right:0;text-align:center;font-size:54px;font-weight:700;color:#fff;letter-spacing:-.01em;opacity:0;text-shadow:0 0 30px rgba(110,150,255,.5),0 4px 16px rgba(0,0,0,.7)}
+#flare{position:absolute;left:0;top:0;width:0;height:0;mix-blend-mode:screen}
+#flare div{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+#flare .streak{width:1700px;height:10px;background:radial-gradient(ellipse at center,rgba(210,225,255,.95) 0%,rgba(110,150,255,.55) 18%,rgba(60,90,255,.15) 45%,transparent 70%)}
+#flare .streak2{width:900px;height:46px;background:radial-gradient(ellipse at center,rgba(120,160,255,.35) 0%,transparent 70%)}
+#flare .core{width:260px;height:260px;background:radial-gradient(circle,rgba(220,230,255,.32) 0%,rgba(150,180,255,.16) 25%,rgba(70,100,255,.05) 50%,transparent 70%)}
+#flare .g{border:1px solid rgba(140,170,255,.25);background:radial-gradient(circle,rgba(120,150,255,.10) 0%,rgba(120,150,255,.05) 60%,transparent 72%)}
+#sweep{position:absolute;top:-20%;height:140%;width:900px;left:0;mix-blend-mode:screen;opacity:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(90,130,255,.18) 30%,rgba(225,235,255,.95) 50%,rgba(90,130,255,.18) 70%,transparent 100%);transform-origin:center}
+#stats,#priv{position:absolute;inset:0;opacity:0;perspective:1400px}
+.bigt{position:absolute;left:0;right:0;text-align:center;font-size:80px;font-weight:700;color:#fff;letter-spacing:-.02em;text-shadow:0 0 34px rgba(110,150,255,.45),0 4px 18px rgba(0,0,0,.6)}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;transform-style:preserve-3d}
+.st-card{width:340px;height:250px;margin:0 22px;border-radius:30px;background:linear-gradient(160deg,rgba(70,100,220,.34),rgba(16,24,72,.5));border:1.5px solid rgba(150,175,255,.55);box-shadow:0 0 50px rgba(70,110,255,.35),inset 0 1px 0 rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.st-num{font-size:140px;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 26px rgba(130,160,255,.75)}
+.st-lab{font-size:30px;font-weight:600;color:#dfe7ff;margin-top:12px}
+#shield{position:absolute;left:50%;top:215px;width:190px;height:222px;margin-left:-95px;filter:drop-shadow(0 0 28px rgba(74,222,128,.55))}
+.chip{margin:0 14px;font-size:34px;font-weight:600;color:#eafff2;padding:18px 36px;border-radius:999px;border:1.5px solid rgba(90,225,150,.65);background:rgba(20,80,50,.38);box-shadow:0 0 30px rgba(60,220,130,.3)}
+#cap .eb.hero{display:inline-block;padding:9px 22px;border:1.5px solid currentColor;border-radius:999px;background:rgba(255,200,97,.08);box-shadow:0 0 22px rgba(255,200,97,.25),inset 0 0 12px rgba(255,200,97,.12)}
+.pill{display:inline-block;font-size:30px;font-weight:700;letter-spacing:.3em;color:#ffc861;padding:10px 26px 10px 32px;border:1.5px solid #ffc861;border-radius:999px;background:rgba(255,200,97,.08);box-shadow:0 0 26px rgba(255,200,97,.3),inset 0 0 12px rgba(255,200,97,.12);text-shadow:0 0 16px rgba(255,200,97,.6)}
+.dsc{position:absolute;inset:0;opacity:0}
+.ctr{position:absolute;left:0;right:0;text-align:center}
+#plCountL{font-size:30px;font-weight:700;letter-spacing:.3em;color:#9fc0ff;text-shadow:0 0 14px rgba(120,160,255,.6)}
+#plCountN{font-size:132px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.02em;text-shadow:0 0 40px rgba(90,150,255,.8),0 4px 18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#plBar{position:absolute;left:420px;width:1080px;top:668px;height:28px;border-radius:14px;background:rgba(60,80,140,.25);border:1.5px solid rgba(140,170,255,.35);overflow:hidden;box-shadow:0 0 30px rgba(60,100,255,.25)}
+#plFill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(60,90,200,.35),rgba(80,120,255,.45))}
+.plSeg{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#9fe6ff,#3d7bff);box-shadow:0 0 18px #5aa0ff}
+#plHead{position:absolute;top:648px;width:6px;height:68px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 24px #9fc8ff,0 0 6px #fff}
+.plug{position:absolute;top:610px;width:150px;height:150px;margin-left:-75px}
+.plLab{position:absolute;top:772px;width:420px;margin-left:-210px;text-align:center;font-size:32px;font-weight:600;color:#dfe7ff}
+#plSub{font-size:56px;font-weight:700;color:#ffc861;text-shadow:0 0 30px rgba(255,190,80,.55),0 4px 16px rgba(0,0,0,.7)}
+.side{position:absolute;top:470px;width:430px;font-size:50px;font-weight:700;line-height:1.08;color:#fff;text-shadow:0 0 30px rgba(110,150,255,.5),0 4px 16px rgba(0,0,0,.7)}
+.side small{display:block;font-size:26px;font-weight:700;letter-spacing:.25em;margin-bottom:12px;color:#9fc0ff}
+#eco{display:inline-flex;align-items:center;gap:20px;font-size:54px;font-weight:700;color:#eafff2;padding:16px 44px;border-radius:999px;border:2px solid rgba(90,225,150,.8);background:rgba(20,80,50,.5);box-shadow:0 0 40px rgba(60,220,130,.45)}
+#more{font-size:120px;font-weight:800;color:#fff;letter-spacing:-.02em;text-shadow:0 0 50px rgba(110,150,255,.7),0 4px 18px rgba(0,0,0,.6)}
+.rc-card{width:500px;height:300px;margin:0 20px;border-radius:30px;background:linear-gradient(160deg,rgba(90,110,220,.34),rgba(16,24,72,.55));border:1.5px solid rgba(255,200,97,.6);box-shadow:0 0 50px rgba(255,190,80,.22),inset 0 1px 0 rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px;box-sizing:border-box}
+.rc-n{font-size:34px;font-weight:800;letter-spacing:.2em;color:#ffc861;text-shadow:0 0 18px rgba(255,190,80,.7);margin-bottom:18px}
+.rc-t{font-size:46px;font-weight:700;line-height:1.1;color:#fff;text-shadow:0 0 24px rgba(130,160,255,.6)}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="ov">
+  <div id="cap"><div class="bar"></div><div class="eb"></div><div class="tt"></div></div>
+  <div id="word">ScreenPulse</div>
+  <div id="slogan"></div>
+  <div id="sub"></div>
+  <div id="stats"><div class="bigt" id="stT" style="top:300px"></div><div class="row" style="top:470px">
+    <div class="st-card"><div class="st-num">7</div><div class="st-lab"></div></div><div class="st-card"><div class="st-num">5</div><div class="st-lab"></div></div><div class="st-card"><div class="st-num">18</div><div class="st-lab"></div></div></div></div>
+  <div id="priv"><svg id="shield" viewBox="0 0 120 140"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4232"/><stop offset="1" stop-color="#0b1a13"/></linearGradient></defs>
+    <path d="M60 6 L108 24 V66 C108 100 86 122 60 134 C34 122 12 100 12 66 V24 Z" fill="url(#sg)" stroke="#4ade80" stroke-width="6" stroke-linejoin="round"/>
+    <path id="check" d="M37 70 L54 87 L85 53" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" stroke-dashoffset="80"/></svg>
+    <div class="bigt" id="pvT" style="top:495px"></div><div class="row" style="top:655px"><div class="chip"></div><div class="chip"></div><div class="chip"></div></div></div>
+  <div id="plug" class="dsc"><div class="ctr" id="plE" style="top:120px"><span class="pill"></span></div><div class="bigt" id="plT" style="top:200px"></div>
+    <div class="ctr" id="plCount" style="top:370px"><div id="plCountL"></div><div id="plCountN">0dk</div></div>
+    <div id="plBar"><div id="plFill"></div></div><div id="plHead"></div>
+    <svg class="plug" id="plugL" viewBox="0 0 100 100"><g fill="none" stroke="#9fb2ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 14 V32 M62 14 V32"/><path d="M26 32 H74 V50 C74 64 63 72 50 72 C37 72 26 64 26 50 Z" fill="#9fb2ff" fill-opacity=".14"/><path d="M50 72 V86 C50 92 46 94 40 94"/></g></svg><svg class="plug" id="plugR" viewBox="0 0 100 100"><g fill="none" stroke="#43e09a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 14 V32 M62 14 V32"/><path d="M26 32 H74 V50 C74 64 63 72 50 72 C37 72 26 64 26 50 Z" fill="#43e09a" fill-opacity=".14"/><path d="M50 72 V86 C50 92 46 94 40 94"/></g></svg><div class="plLab" id="plLL"></div><div class="plLab" id="plLR"></div>
+    <div class="ctr" id="plS" style="top:880px"><span id="plSub"></span></div></div>
+  <div id="lw" class="dsc"><div class="ctr" id="lwE" style="top:42px"><span class="pill"></span></div><div class="bigt" id="lwT" style="top:96px;font-size:72px"></div>
+    <div class="side" id="lwL" style="left:70px;text-align:right"></div><div class="side" id="lwR" style="right:70px;text-align:left"></div>
+    <div class="ctr" id="lwB" style="top:952px;font-size:52px;font-weight:700;color:#fff;text-shadow:0 0 30px rgba(110,150,255,.5),0 4px 16px rgba(0,0,0,.7)"></div>
+    <div class="ctr" id="lwC" style="top:935px"><span id="eco"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M10 9.5l-2 3h4l-2 3"/></svg><span id="ecoT"></span></span></div></div>
+  <div id="moreW" class="dsc"><div class="ctr" style="top:455px"><span id="more"></span></div></div>
+  <div id="recap" class="dsc" style="perspective:1400px"><div class="bigt" id="rcT" style="top:280px"></div><div class="row" style="top:450px">
+    <div class="rc-card"><div class="rc-n">01</div><div class="rc-t"></div></div><div class="rc-card"><div class="rc-n">02</div><div class="rc-t"></div></div><div class="rc-card"><div class="rc-n">03</div><div class="rc-t"></div></div></div></div>
+  <div id="flare"><div class="streak2"></div><div class="streak"></div><div class="core"></div><div class="g" id="g1"></div><div class="g" id="g2"></div><div class="g" id="g3"></div></div>
+  <div id="sweep"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body></html>
