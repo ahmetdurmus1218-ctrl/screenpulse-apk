@@ -111,5 +111,6 @@ ScreenPulse differs from the phone's own battery screen, in this order: 1) scree
 unplug to plug ("Fişten fişe ekran süresi"), 2) on the lock screen and widgets without opening
 the app, easy on the battery, 3) cycles, temperature, voltage in the app and the widget. Only
 real features; don't say "Reklam yok" (ads may come later), don't name competitors, no "en iyi".
-Latest version sent: `ScreenPulse-uzay-tr-v5.mp4` (86 s). An English version waits for English
-recordings.
+Latest versions sent: `ScreenPulse-uzay-tr-v5.mp4` and `ScreenPulse-space-en-v1.mp4` (86 s each,
+same cut; the English one from the owner's English recordings). They go to YouTube and the
+store listing's video field (Turkish listing / English listing).

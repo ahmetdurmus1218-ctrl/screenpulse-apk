@@ -22,5 +22,8 @@ Timeline (`SCENES` in main.js; the music in music.py follows the same cut times)
 Each feature's caption lands on a DAN-DAN-DAN hit 0.5/0.75/1.0 s after its cut.
 
 `tex/`: cards cropped from the recordings, the owner's widget / notification screenshots
-(status bar painted over) and the large 4x4 widget. English needs `frames_en/`, `tex_en/`
-and `tex/en-widget.jpg`, `tex/en-notif.jpg`, `tex/widget4_en.png` from English recordings.
+(status bar painted over) and the large 4x4 widget. English (`?lang=en`): cards in `tex_en/`,
+`tex/en-widget.jpg`, `tex/en-notif.jpg`, `tex/widget4_en.png` (the 4x4 from the in-app widget
+gallery); frames from the English recordings `rec_en/e1..e3.mp4` (not in git) with
+`extract_en.sh`, after which the phone's grey side-bar handles on the right edge
+(x 1046+, y 130-320 and 405-735) were painted over. render-pc.js only does Turkish.

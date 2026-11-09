@@ -45,7 +45,7 @@ const TXT = {
     pattern: ['SCREEN TIME PATTERNS', 'Hour, day, week, month.'],
     curve: ['BATTERY DRAIN', 'See every drop instantly.'],
     charge: ['CHARGE HISTORY', 'Every charge on record.'],
-    ratio: ['USAGE RATIO', 'When is your screen on?'],
+    ratio: ['USAGE RATIO', 'On, off,\nhour by hour.'],
     apps: ['APPS', 'Which app, and how long?'],
     info: ['DIFFERENCE 03 · BATTERY HEALTH', 'Cycles, temperature, voltage.'],
     widgets: ['WIDGETS & NOTIFICATION', 'Widgets and lock-screen notification.'],
@@ -813,7 +813,7 @@ function widget4(t, S) { // FARK 03 (2): the large widget shows cycles, temperat
   const k = E.outC(seg(u, 0, 1.3)), out = E.inC(seg(u, 3.5, 4));
   c.g.position.set(.95, lerp(-.25, 0, k) + .03 * Math.sin(u * 1.3), 0); c.g.rotation.set(lerp(.5, .04, k) + .02 * Math.sin(u), lerp(-.6, -.2, k) - .05 * seg(u, 1.3, 4), 0);
   c.u.uAccent.value.set(0x2a3f8f); c.u.uSweep.value = lerp(-.3, 1.4, seg(u, .6, 1.5));
-  c.u.uHiR.value.set(.025, .022, .62, .178); c.u.uHi.value = E.outC(seg(u, HIT0 + .5, HIT0 + .9)) * (1 - out);
+  if (LANG === 'tr') c.u.uHiR.value.set(.025, .022, .62, .178); else c.u.uHiR.value.set(.035, .03, .66, .2); c.u.uHi.value = E.outC(seg(u, HIT0 + .5, HIT0 + .9)) * (1 - out);
   c.glow.material.color.set(0x3050ff); c.glow.material.opacity = .3;
   orbit(new V3(.35, 0, 0), lerp(4.9, 4.45, E.outC(seg(u, 0, 3.5))) - out * 3, -.06, .03);
   const w = 1 - E.outC(seg(u, 0, .45)); if (w > 0) { camera.rotateX(w * .9); fx.uniforms.uDir.value.set(0, w * .08); }
