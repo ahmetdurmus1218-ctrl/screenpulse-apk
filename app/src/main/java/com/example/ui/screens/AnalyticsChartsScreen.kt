@@ -31,6 +31,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.example.data.database.UsageHistoryEntity
 import com.example.ui.components.AppIcon
 import com.example.ui.components.BatteryDrainChart
+import com.example.ui.components.Adaptive
 import com.example.ui.components.IconTile
 import com.example.ui.components.PulseCard
 import com.example.ui.components.PulseProgressBar
@@ -116,306 +117,328 @@ fun AnalyticsChartsContent(
                         )
                     }
                 } else {
+                    // Title
+                    val titleBlock: @Composable () -> Unit = {
+                        Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
+                            Text(
+                                text = stringResource(R.string.analytics_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.analytics_subtitle),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    // Usage Period Tabs & Bar Chart
+                    val patternsCard: @Composable () -> Unit = {
+                        PulseCard(modifier = Modifier.fillMaxWidth()) {
+                            SectionHeader(
+                                icon = Icons.Outlined.Timer,
+                                title = stringResource(R.string.analytics_patterns)
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // Segmented pill control with a filled selected state
+                            SegmentedControl(
+                                options = tabLabels,
+                                selectedIndex = selectedTab,
+                                onSelect = { index -> selectedTab = index }
+                            )
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            // Get filtered chart items based on tab
+                            val filteredHistory = remember(selectedTab, state.usageHistory, state.hourlyBuckets) {
+                                getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets, weekLabel)
+                            }
+                            // Which bar is "now": for "Saat" the 4-hour block we're in (the
+                            // later blocks of today haven't happened yet), otherwise the last.
+                            val currentHourBlock = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) / 4
+
+                            UsageBarChart(
+                                history = filteredHistory,
+                                currentIndex = if (selectedTab == 0) currentHourBlock else filteredHistory.lastIndex,
+                                hideAfterCurrent = selectedTab == 0,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(200.dp)
+                            )
+                        }
+                    }
+                    // Battery Drain Chart
+                    val drainCard: @Composable () -> Unit = {
+                        PulseCard(modifier = Modifier.fillMaxWidth()) {
+                            SectionHeader(
+                                icon = Icons.Outlined.BatteryAlert,
+                                title = stringResource(R.string.analytics_battery_curve),
+                                accent = PulseGreen
+                            )
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            BatteryDrainChart(
+                                logs = state.batteryLogs,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(180.dp),
+                                onRangeSelected = { start, end ->
+                                    selectedRange = start to end
+                                    isLoadingRangeApps = true
+                                    coroutineScope.launch {
+                                        selectedRangeApps = loadRangeApps(start, end)
+                                        isLoadingRangeApps = false
+                                    }
+                                },
+                                onSelectionCleared = {
+                                    selectedRange = null
+                                    selectedRangeApps = emptyList()
+                                }
+                            )
+
+                            if (selectedRange == null) {
+                                Row(
+                                    modifier = Modifier
+                                        .padding(top = 12.dp)
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.TouchApp,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.analytics_range_tip),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                val range = selectedRange!!
+                                val rangeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+
+                                // Real measured battery % drop within this exact window — linearly
+                                // interpolated between the surrounding log points (not snapped to
+                                // "nearest point before", which could return 0% for narrow windows
+                                // that fall entirely between two sparse data points).
+                                val logsInOrder = state.batteryLogs.sortedBy { it.timestamp }
+                                fun batteryAt(t: Long): Int? {
+                                    if (logsInOrder.isEmpty()) return null
+                                    val before = logsInOrder.lastOrNull { it.timestamp <= t }
+                                    val after = logsInOrder.firstOrNull { it.timestamp >= t }
+                                    return when {
+                                        before != null && after != null && before.timestamp != after.timestamp -> {
+                                            val frac = (t - before.timestamp).toFloat() / (after.timestamp - before.timestamp)
+                                            (before.batteryLevel + ((after.batteryLevel - before.batteryLevel) * frac)).toInt()
+                                        }
+                                        before != null -> before.batteryLevel
+                                        after != null -> after.batteryLevel
+                                        else -> null
+                                    }
+                                }
+                                val batteryAtStart = batteryAt(range.first)
+                                val batteryAtEnd = batteryAt(range.second)
+                                val realDropPct = if (batteryAtStart != null && batteryAtEnd != null) {
+                                    (batteryAtStart - batteryAtEnd).coerceAtLeast(0)
+                                } else null
+                                val totalActiveMs = selectedRangeApps.sumOf { it.foregroundTimeMs + it.backgroundTimeMs }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.analytics_range_title, rangeFormat.format(Date(range.first)), rangeFormat.format(Date(range.second))),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.clear),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                            .clickable {
+                                                selectedRange = null
+                                                selectedRangeApps = emptyList()
+                                            }
+                                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                                if (realDropPct != null) {
+                                    Text(
+                                        text = stringResource(R.string.analytics_range_drop, Fmt.percent(ctx, realDropPct)),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                if (isLoadingRangeApps) {
+                                    Text(
+                                        text = stringResource(R.string.loading),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else if (selectedRangeApps.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.analytics_range_empty),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        selectedRangeApps.take(5).forEach { app ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                AppIcon(
+                                                    icon = app.icon,
+                                                    contentDescription = null,
+                                                    size = 32.dp,
+                                                    imageSize = 24.dp,
+                                                    corner = 10.dp
+                                                )
+                                                Spacer(modifier = Modifier.width(10.dp))
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = app.appName,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                    if (realDropPct != null && realDropPct > 0 && totalActiveMs > 0) {
+                                                        val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
+                                                        val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
+                                                        Text(
+                                                            text = stringResource(R.string.analytics_battery_share, estPct),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = PulseCoral
+                                                        )
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                val label = Fmt.duration(ctx, app.foregroundTimeMs + app.backgroundTimeMs)
+                                                Text(
+                                                    text = label,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Charge-to-charge periods
+                    val historyCard: @Composable () -> Unit = {
+                        ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
+                    }
+                    // Screen balance donut
+                    val ratioCard: @Composable () -> Unit = {
+                        PulseCard(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                ScreenOnOffRing(
+                                    screenOnMs = state.screenOnTimeMs,
+                                    screenOffMs = state.screenOffTimeMs,
+                                    modifier = Modifier.size(110.dp)
+                                )
+
+                                Spacer(modifier = Modifier.width(20.dp))
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconTile(
+                                            icon = Icons.Outlined.PieChart,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            size = 32.dp,
+                                            iconSize = 17.dp,
+                                            corner = 10.dp
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = stringResource(R.string.analytics_usage_ratio),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(14.dp))
+
+                                    val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
+                                    val onPct = if (total > 0) (state.screenOnTimeMs / total) * 100 else 0f
+                                    val offPct = if (total > 0) (state.screenOffTimeMs / total) * 100 else 0f
+
+                                    RatioLegendRow(
+                                        color = PulseBlue,
+                                        text = stringResource(R.string.analytics_screen_on_pct, onPct)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    RatioLegendRow(
+                                        color = PulsePeriwinkle.copy(alpha = 0.7f),
+                                        text = stringResource(R.string.analytics_screen_off_pct, offPct)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    // Phones: one column. Tablets and landscape: two columns, centred.
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val twoColumns = Adaptive.twoColumns(maxWidth)
+                    val max = if (twoColumns) Adaptive.MAX_WIDE else Adaptive.MAX_SINGLE
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = Adaptive.listSides(maxWidth, max).first),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
-                        contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)
+                        contentPadding = Adaptive.contentPadding(maxWidth, max, top = 20.dp, bottom = 32.dp)
                     ) {
-                        // Title
-                        item {
-                            Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
-                                Text(
-                                    text = stringResource(R.string.analytics_title),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = stringResource(R.string.analytics_subtitle),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        // Usage Period Tabs & Bar Chart
-                        item {
-                            PulseCard(modifier = Modifier.fillMaxWidth()) {
-                                SectionHeader(
-                                    icon = Icons.Outlined.Timer,
-                                    title = stringResource(R.string.analytics_patterns)
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                // Segmented pill control with a filled selected state
-                                SegmentedControl(
-                                    options = tabLabels,
-                                    selectedIndex = selectedTab,
-                                    onSelect = { index -> selectedTab = index }
-                                )
-
-                                Spacer(modifier = Modifier.height(24.dp))
-
-                                // Get filtered chart items based on tab
-                                val filteredHistory = remember(selectedTab, state.usageHistory, state.hourlyBuckets) {
-                                    getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets, weekLabel)
-                                }
-                                // Which bar is "now": for "Saat" the 4-hour block we're in (the
-                                // later blocks of today haven't happened yet), otherwise the last.
-                                val currentHourBlock = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) / 4
-
-                                UsageBarChart(
-                                    history = filteredHistory,
-                                    currentIndex = if (selectedTab == 0) currentHourBlock else filteredHistory.lastIndex,
-                                    hideAfterCurrent = selectedTab == 0,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(200.dp)
-                                )
-                            }
-                        }
-
-                        // Battery Drain Chart
-                        item {
-                            PulseCard(modifier = Modifier.fillMaxWidth()) {
-                                SectionHeader(
-                                    icon = Icons.Outlined.BatteryAlert,
-                                    title = stringResource(R.string.analytics_battery_curve),
-                                    accent = PulseGreen
-                                )
-
-                                Spacer(modifier = Modifier.height(20.dp))
-
-                                BatteryDrainChart(
-                                    logs = state.batteryLogs,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(180.dp),
-                                    onRangeSelected = { start, end ->
-                                        selectedRange = start to end
-                                        isLoadingRangeApps = true
-                                        coroutineScope.launch {
-                                            selectedRangeApps = loadRangeApps(start, end)
-                                            isLoadingRangeApps = false
-                                        }
-                                    },
-                                    onSelectionCleared = {
-                                        selectedRange = null
-                                        selectedRangeApps = emptyList()
+                        item { titleBlock() }
+                        if (twoColumns) {
+                            item {
+                                Row(horizontalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
+                                        patternsCard()
+                                        ratioCard()
                                     }
-                                )
-
-                                if (selectedRange == null) {
-                                    Row(
-                                        modifier = Modifier
-                                            .padding(top = 12.dp)
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
-                                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.TouchApp,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.analytics_range_tip),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                } else {
-                                    val range = selectedRange!!
-                                    val rangeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-                                    // Real measured battery % drop within this exact window — linearly
-                                    // interpolated between the surrounding log points (not snapped to
-                                    // "nearest point before", which could return 0% for narrow windows
-                                    // that fall entirely between two sparse data points).
-                                    val logsInOrder = state.batteryLogs.sortedBy { it.timestamp }
-                                    fun batteryAt(t: Long): Int? {
-                                        if (logsInOrder.isEmpty()) return null
-                                        val before = logsInOrder.lastOrNull { it.timestamp <= t }
-                                        val after = logsInOrder.firstOrNull { it.timestamp >= t }
-                                        return when {
-                                            before != null && after != null && before.timestamp != after.timestamp -> {
-                                                val frac = (t - before.timestamp).toFloat() / (after.timestamp - before.timestamp)
-                                                (before.batteryLevel + ((after.batteryLevel - before.batteryLevel) * frac)).toInt()
-                                            }
-                                            before != null -> before.batteryLevel
-                                            after != null -> after.batteryLevel
-                                            else -> null
-                                        }
-                                    }
-                                    val batteryAtStart = batteryAt(range.first)
-                                    val batteryAtEnd = batteryAt(range.second)
-                                    val realDropPct = if (batteryAtStart != null && batteryAtEnd != null) {
-                                        (batteryAtStart - batteryAtEnd).coerceAtLeast(0)
-                                    } else null
-                                    val totalActiveMs = selectedRangeApps.sumOf { it.foregroundTimeMs + it.backgroundTimeMs }
-
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.analytics_range_title, rangeFormat.format(Date(range.first)), rangeFormat.format(Date(range.second))),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.clear),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                                                .clickable {
-                                                    selectedRange = null
-                                                    selectedRangeApps = emptyList()
-                                                }
-                                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                                        )
-                                    }
-                                    if (realDropPct != null) {
-                                        Text(
-                                            text = stringResource(R.string.analytics_range_drop, Fmt.percent(ctx, realDropPct)),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(top = 4.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(10.dp))
-
-                                    if (isLoadingRangeApps) {
-                                        Text(
-                                            text = stringResource(R.string.loading),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    } else if (selectedRangeApps.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.analytics_range_empty),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    } else {
-                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            selectedRangeApps.take(5).forEach { app ->
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    AppIcon(
-                                                        icon = app.icon,
-                                                        contentDescription = null,
-                                                        size = 32.dp,
-                                                        imageSize = 24.dp,
-                                                        corner = 10.dp
-                                                    )
-                                                    Spacer(modifier = Modifier.width(10.dp))
-                                                    Column(modifier = Modifier.weight(1f)) {
-                                                        Text(
-                                                            text = app.appName,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-                                                        if (realDropPct != null && realDropPct > 0 && totalActiveMs > 0) {
-                                                            val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
-                                                            val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
-                                                            Text(
-                                                                text = stringResource(R.string.analytics_battery_share, estPct),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = PulseCoral
-                                                            )
-                                                        }
-                                                    }
-                                                    Spacer(modifier = Modifier.width(8.dp))
-                                                    val label = Fmt.duration(ctx, app.foregroundTimeMs + app.backgroundTimeMs)
-                                                    Text(
-                                                        text = label,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.primary
-                                                    )
-                                                }
-                                            }
-                                        }
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
+                                        drainCard()
+                                        historyCard()
                                     }
                                 }
                             }
+                        } else {
+                            item { patternsCard() }
+                            item { drainCard() }
+                            item { historyCard() }
+                            item { ratioCard() }
                         }
-
-                        // Charge-to-charge periods
-                        item {
-                            ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
-                        }
-
-                        // Screen balance donut
-                        item {
-                            PulseCard(modifier = Modifier.fillMaxWidth()) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    ScreenOnOffRing(
-                                        screenOnMs = state.screenOnTimeMs,
-                                        screenOffMs = state.screenOffTimeMs,
-                                        modifier = Modifier.size(110.dp)
-                                    )
-
-                                    Spacer(modifier = Modifier.width(20.dp))
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            IconTile(
-                                                icon = Icons.Outlined.PieChart,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                size = 32.dp,
-                                                iconSize = 17.dp,
-                                                corner = 10.dp
-                                            )
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            Text(
-                                                text = stringResource(R.string.analytics_usage_ratio),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-
-                                        Spacer(modifier = Modifier.height(14.dp))
-
-                                        val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
-                                        val onPct = if (total > 0) (state.screenOnTimeMs / total) * 100 else 0f
-                                        val offPct = if (total > 0) (state.screenOffTimeMs / total) * 100 else 0f
-
-                                        RatioLegendRow(
-                                            color = PulseBlue,
-                                            text = stringResource(R.string.analytics_screen_on_pct, onPct)
-                                        )
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        RatioLegendRow(
-                                            color = PulsePeriwinkle.copy(alpha = 0.7f),
-                                            text = stringResource(R.string.analytics_screen_off_pct, offPct)
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                    }
                     }
                 }
             }

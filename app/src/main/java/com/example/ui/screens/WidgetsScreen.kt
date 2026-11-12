@@ -97,12 +97,15 @@ fun WidgetsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Tablets and landscape: a readable width, centred; the margins still scroll the page.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val side = com.example.ui.components.Adaptive.side(maxWidth, com.example.ui.components.Adaptive.MAX_SINGLE)
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
+            .padding(start = side, end = side, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         PageHeader(title = stringResource(R.string.widgets_title), onBack = onBack)
@@ -113,6 +116,7 @@ fun WidgetsContent(
                 CircularProgressIndicator(strokeWidth = 3.dp)
             }
         }
+    }
     }
 }
 

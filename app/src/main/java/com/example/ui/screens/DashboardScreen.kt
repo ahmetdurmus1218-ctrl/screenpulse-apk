@@ -138,7 +138,8 @@ fun PermissionOnboarding(onRequestPermission: () -> Unit) {
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .heightIn(min = maxHeight)
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            // Tablets: the text and button keep a phone's width, centred.
+            .padding(horizontal = maxOf(24.dp, (maxWidth - 480.dp) / 2), vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -255,39 +256,78 @@ fun DashboardContent(
         }
     }
 
+    // The person's own phone with the "since last charge" ring on its screen
+    // (replaces the old ring card; battery % and time since charge moved in too).
+    val showcase: @Composable () -> Unit = {
+        DeviceShowcase(
+            identity = identity,
+            batteryPct = state.batteryInfo.percentage,
+            sinceChargeMs = state.timeSinceLastChargeMs,
+            health = state.batteryInfo.health,
+            temperatureC = state.batteryInfo.temperature,
+            screenOnMs = state.screenOnTimeMs,
+            screenOffMs = state.screenOffTimeMs,
+            scrollProgress = showcaseProgress,
+            view3d = showcase3d,
+            isDark = isDarkTheme,
+            onEditName = { editingName = true },
+            onPhoneTap = onOpenAnalytics
+        )
+    }
+
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(tween(180)) // short: a long fade/slide-in made the home screen feel late
     ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Phones: one column. Wider (tablet portrait, foldable, landscape): the stats in two
+        // columns under the phone. Widest (tablet landscape): the phone beside the stats.
+        val twoColumns = com.example.ui.components.Adaptive.twoColumns(maxWidth)
+        val sideBySide = com.example.ui.components.Adaptive.sideBySide(maxWidth)
+        val max = if (twoColumns) com.example.ui.components.Adaptive.MAX_WIDE else com.example.ui.components.Adaptive.MAX_SINGLE
+        val gap = com.example.ui.components.Adaptive.GAP
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = com.example.ui.components.Adaptive.listSides(maxWidth, max).first),
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
+            contentPadding = com.example.ui.components.Adaptive.contentPadding(maxWidth, max, top = 16.dp, bottom = 32.dp)
         ) {
             item { DashboardHeader(isDarkTheme, onToggleTheme, onRefresh, onOpenSettings) }
             item { WidgetDiagnosticBanner() }
-            // The person's own phone with the "since last charge" ring on its screen
-            // (replaces the old ring card; battery % and time since charge moved in too).
-            item(key = "showcase") {
-                DeviceShowcase(
-                    identity = identity,
-                    batteryPct = state.batteryInfo.percentage,
-                    sinceChargeMs = state.timeSinceLastChargeMs,
-                    health = state.batteryInfo.health,
-                    temperatureC = state.batteryInfo.temperature,
-                    screenOnMs = state.screenOnTimeMs,
-                    screenOffMs = state.screenOffTimeMs,
-                    scrollProgress = showcaseProgress,
-                    view3d = showcase3d,
-                    isDark = isDarkTheme,
-                    onEditName = { editingName = true },
-                    onPhoneTap = onOpenAnalytics
-                )
+            when {
+                sideBySide -> item(key = "showcase") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        Column(modifier = Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(gap)) {
+                            showcase()
+                            TwoStatCardsRow(state)
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
+                            BatteryInfoCard(state, onRefresh)
+                            WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets)
+                        }
+                    }
+                }
+                twoColumns -> {
+                    item(key = "showcase") { showcase() }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
+                                StatCardsColumn(state)
+                                WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                BatteryInfoCard(state, onRefresh)
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    item(key = "showcase") { showcase() }
+                    item { TwoStatCardsRow(state) }
+                    item { BatteryInfoCard(state, onRefresh) }
+                    item { WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets) }
+                }
             }
-            item { TwoStatCardsRow(state) }
-            item { BatteryInfoCard(state, onRefresh) }
-            item { WidgetsStrip(state, isDarkTheme, onClick = onOpenWidgets) }
             item {
                 Text(
                     stringResource(R.string.footer_copyright) + "\n" + com.example.BuildConfig.VERSION_NAME + " · " + com.example.BuildConfig.BUILD_ID,
@@ -299,6 +339,7 @@ fun DashboardContent(
                         .padding(top = 8.dp, bottom = 16.dp)
                 )
             }
+        }
         }
     }
 }
@@ -449,6 +490,28 @@ private fun TwoStatCardsRow(state: MainUiState.Success) {
             subtitle = stringResource(R.string.unlocks_unit),
             icon = Icons.Outlined.LockOpen,
             modifier = Modifier.weight(1f),
+            accentColor = PulseAmber
+        )
+    }
+}
+
+/** The same two cards one under the other (two-column layout: beside the battery card). */
+@Composable
+private fun StatCardsColumn(state: MainUiState.Success) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.example.ui.components.Adaptive.GAP)) {
+        StatCard(
+            title = stringResource(R.string.screen_off_time),
+            value = formatTime(state.screenOffTimeMs),
+            icon = Icons.Outlined.VisibilityOff,
+            modifier = Modifier.fillMaxWidth(),
+            accentColor = PulseViolet
+        )
+        StatCard(
+            title = stringResource(R.string.unlocks),
+            value = "${state.unlockCount}",
+            subtitle = stringResource(R.string.unlocks_unit),
+            icon = Icons.Outlined.LockOpen,
+            modifier = Modifier.fillMaxWidth(),
             accentColor = PulseAmber
         )
     }

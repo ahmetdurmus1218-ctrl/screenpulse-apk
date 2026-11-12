@@ -93,7 +93,11 @@ scene.add(rim);
 scene.add(new THREE.AmbientLight(0x1a2650, 0.6));
 
 // ---------------------------------------------------------------- phone
-const W = 0.76, H = 1.6, R = 0.11, D = 0.07, BEVEL = 0.018;
+// On a tablet the app loads the page as index.html#tablet: the same scene with a tablet
+// (wider, thinner, smaller corners, the front camera in the bezel, a small camera on the back).
+const TABLET = /(^|[#&])tablet($|&)/.test(location.hash);
+const W = TABLET ? 1.0 : 0.76, H = TABLET ? 1.5 : 1.6, R = TABLET ? 0.075 : 0.11;
+const D = TABLET ? 0.05 : 0.07, BEVEL = TABLET ? 0.014 : 0.018;
 
 function roundedRectShape(w, h, r) {
   const s = new THREE.Shape();
@@ -153,7 +157,8 @@ const FRONT_Z = D / 2 + BEVEL + 0.0015;
 const BACK_Z = -(D / 2 + BEVEL + 0.0015);
 
 // Screen: a canvas texture with the app's own "since last charge" ring.
-const SCR_W = W - 0.06, SCR_H = H - 0.06;
+const BEZEL = TABLET ? 0.1 : 0.06; // both sides together
+const SCR_W = W - BEZEL, SCR_H = H - BEZEL;
 // Drawn in 640-wide units; the main screen's canvas has twice the pixels so its texts stay
 // sharp on the small, tilted phone in the card.
 const SCR_UNITS = 640, SCR_SCALE = 2;
@@ -179,6 +184,12 @@ const glass = new THREE.Mesh(
 );
 glass.position.z = FRONT_Z + 0.002;
 phone.add(glass);
+// A tablet's front camera sits in the bezel (a phone's is a punch hole in the screen: frontCamera()).
+if (TABLET) {
+  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.009, 24), new THREE.MeshBasicMaterial({ color: 0x05070c }));
+  cam.position.set(0, H / 2 - BEZEL / 4, FRONT_Z + 0.001);
+  phone.add(cam);
+}
 
 function remapUV(geo, w, h) {
   const pos = geo.attributes.position, uv = geo.attributes.uv;
@@ -326,7 +337,14 @@ const TOP = H / 2;
 function buildBack(family) {
   backGroup.clear();
   const L = -W / 2;
+  // Tablets of every brand: a small camera (two lenses) and flash in the top corner.
+  if (TABLET) family = 'TABLET';
   switch (family) {
+    case 'TABLET':
+      backGroup.add(lens(L + 0.12, TOP - 0.12, 0.042));
+      backGroup.add(lens(L + 0.12, TOP - 0.23, 0.036));
+      backGroup.add(cylinder(0.014, 0.012, flashMat, L + 0.21, TOP - 0.12));
+      break;
     case 'VIVO': {
       // X200 / X300 style: a large round black island in the middle near the top with a
       // polished metal rim, the lenses around the ZEISS mark, the flash outside it.
@@ -414,6 +432,11 @@ function fitFont(g, text, weight, sizePx, maxW) {
 }
 
 // A screen canvas's context, scaled so drawing uses SCR_UNITS whatever its pixel size.
+// A phone's front camera, a punch hole near the top of the screen (a tablet's is in the bezel).
+function frontCamera(g, w) {
+  if (TABLET) return;
+  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+}
 function screenContext(c) {
   const g = c.getContext('2d'), k = c.width / SCR_UNITS;
   g.setTransform(k, 0, 0, k, 0, 0);
@@ -428,7 +451,7 @@ function drawScreen() {
   else { bg.addColorStop(0, '#16224a'); bg.addColorStop(1, '#0a1024'); }
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   // front camera
-  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+  frontCamera(g, w);
 
   const on = state.data.screenOnMs, off = state.data.screenOffMs;
   const frac = on + off > 0 ? on / (on + off) : 0;
@@ -488,7 +511,7 @@ function drawWallpaper() {
   const glow = g.createRadialGradient(w * 0.7, h * 0.3, 0, w * 0.7, h * 0.3, w * 0.9);
   glow.addColorStop(0, 'rgba(91,140,255,0.35)'); glow.addColorStop(1, 'rgba(91,140,255,0)');
   g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+  frontCamera(g, w);
   screenTex.needsUpdate = true;
 }
 
@@ -503,7 +526,7 @@ function screenBase(g, w, h, colour = '#5b8cff') {
   const glow = g.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, w * 0.85);
   glow.addColorStop(0, colour + (L ? '33' : '44')); glow.addColorStop(1, colour + '00');
   g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#000'; g.beginPath(); g.arc(w / 2, 46, 15, 0, Math.PI * 2); g.fill();
+  frontCamera(g, w);
 }
 function drawItem(it, c) {
   const [g, w, h] = screenContext(c);
@@ -835,11 +858,13 @@ function detailFrame(t) {
   const a = frustumOfCard(), b = frustumOfDetail();
   camera.projectionMatrix.makePerspective(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e), lerp(a[3], b[3], e), NEAR, FAR);
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  // The stage grows from the card to the whole screen.
+  // The stage grows from the card to the whole screen. On a wide (tablet) card the phone's
+  // frame (rect) is only the card's right part; the stage starts from the whole card (sx, sw).
   const r = detail.rect, se = easeOut(Math.min(1, e * 1.15));
-  stageEl.style.left = lerp(r.x, 0, se) + 'px';
+  const sx = r.sx ?? r.x, sw = r.sw ?? r.w;
+  stageEl.style.left = lerp(sx, 0, se) + 'px';
   stageEl.style.top = lerp(r.y, 0, se) + 'px';
-  stageEl.style.width = lerp(r.w, detail.vw, se) + 'px';
+  stageEl.style.width = lerp(sw, detail.vw, se) + 'px';
   stageEl.style.height = lerp(r.h, detail.vh, se) + 'px';
   stageEl.style.borderRadius = lerp(28, 0, se) + 'px';
   const col = detail.items[detail.item]?.color;

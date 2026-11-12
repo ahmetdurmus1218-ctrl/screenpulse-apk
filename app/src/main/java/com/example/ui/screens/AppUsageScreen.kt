@@ -107,9 +107,13 @@ fun AppUsageContent(
                     }
                 }
 
+                // Tablets and landscape: the list keeps a readable width, centred; the
+                // margins stay part of the list, so a swipe there still scrolls it.
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val extra = com.example.ui.components.Adaptive.side(maxWidth, com.example.ui.components.Adaptive.MAX_SINGLE) - 16.dp
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Title
-                    Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
+                    Column(modifier = Modifier.padding(start = 20.dp + extra, end = 20.dp + extra, top = 20.dp)) {
                         Text(
                             text = stringResource(R.string.nav_apps),
                             style = MaterialTheme.typography.headlineSmall,
@@ -126,7 +130,7 @@ fun AppUsageContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = 16.dp + extra, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextField(
@@ -217,7 +221,7 @@ fun AppUsageContent(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 32.dp),
+                            contentPadding = PaddingValues(start = 16.dp + extra, end = 16.dp + extra, top = 2.dp, bottom = 32.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(filteredList, key = { it.packageName }) { item ->
@@ -225,6 +229,7 @@ fun AppUsageContent(
                             }
                         }
                     }
+                }
                 }
             }
         }

@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -290,7 +291,8 @@ fun DeviceShowcase(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 16.dp)
-                .size(width = 150.dp, height = 300.dp)
+                // A tablet: as tall as the phone, wider (the 3D one's proportions).
+                .size(width = if (view3d.tablet) 200.dp else 150.dp, height = 300.dp)
                 .graphicsLayer {
                     val p = scrollProgress()
                     // Same curves as the 3D intro (scene.js): turn eases in-out, rise eases out.
@@ -313,6 +315,7 @@ fun DeviceShowcase(
                 screenOnMs = screenOnMs,
                 screenOffMs = screenOffMs,
                 lightPhone = !isDark && LIGHT_FINISH_HAS_LIGHT_SCREEN,
+                tablet = view3d.tablet,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -327,7 +330,7 @@ fun DeviceShowcase(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .size(width = 168.dp, height = 340.dp)
+                    .size(width = if (view3d.tablet) 220.dp else 168.dp, height = 340.dp)
                     .semantics {
                         role = Role.Button
                         onClick(label = openLabel) { open(); true }
@@ -423,8 +426,9 @@ private fun StageBackground(phase: State<Float>, isDark: Boolean, modifier: Modi
 }
 
 @Composable
-private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean, modifier: Modifier = Modifier) {
-    val bodyShape = RoundedCornerShape(30.dp)
+private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean, modifier: Modifier = Modifier, tablet: Boolean = false) {
+    // A tablet: smaller corners, a wider bezel with the front camera in it.
+    val bodyShape = RoundedCornerShape(if (tablet) 18.dp else 30.dp)
     // Same finish as the 3D phone (LIGHT_FINISH on the light stage), so the hand-over
     // from this stand-in to the 3D scene doesn't change the phone's colour.
     val body = if (lightPhone) listOf(Color(0xFFF1F3F7), Color(0xFFD9DDE5), Color(0xFFC3C9D3)) else listOf(BodyLight, BodyMid, BodyDark)
@@ -436,16 +440,22 @@ private fun PhoneFront(screenOnMs: Long, screenOffMs: Long, lightPhone: Boolean,
             .clip(bodyShape)
             .background(Brush.linearGradient(body))
             .border(1.5.dp, if (lightPhone) Color(0xFFB7BECB) else BodyEdge, bodyShape)
-            .padding(6.dp)
+            .then(
+                if (tablet) Modifier.drawWithContent {
+                    drawContent()
+                    drawCircle(Color.Black, radius = 2.5.dp.toPx(), center = Offset(size.width / 2, 5.dp.toPx()))
+                } else Modifier
+            )
+            .padding(if (tablet) 10.dp else 6.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(if (tablet) 10.dp else 24.dp))
                 .background(Brush.linearGradient(screenBg))
         ) {
-            // Front camera punch-hole.
-            Box(
+            // Front camera punch-hole (a tablet's is in the bezel, above).
+            if (!tablet) Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 9.dp)
@@ -558,6 +568,37 @@ private fun rememberDeviceTilt(): TiltState {
     return tilt
 }
 
+/** Screenshot tests draw phones and tablets on one test machine: they set the answer. */
+@androidx.annotation.VisibleForTesting
+object TabletOverride { var value: Boolean? = null }
+
+/**
+ * A tablet, not a phone: the showcase then shows a tablet. Android's own line between
+ * them (smallest width 600dp); an unfolded foldable is that wide too but stays a phone
+ * (it has a hinge sensor), and so does a phone in a big pop-up or desktop window.
+ */
+fun isTabletDevice(context: Context): Boolean {
+    TabletOverride.value?.let { return it }
+    val wm = context.getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager
+    // The whole display, not this window (split screen on a tablet is still a tablet).
+    val sw = try {
+        if (android.os.Build.VERSION.SDK_INT >= 30 && wm != null) {
+            val b = wm.maximumWindowMetrics.bounds
+            (minOf(b.width(), b.height()) / context.resources.displayMetrics.density).toInt()
+        } else {
+            val m = android.util.DisplayMetrics()
+            @Suppress("DEPRECATION") wm?.defaultDisplay?.getRealMetrics(m)
+            if (m.widthPixels > 0) (minOf(m.widthPixels, m.heightPixels) / m.density).toInt()
+            else context.resources.configuration.smallestScreenWidthDp
+        }
+    } catch (_: Throwable) {
+        context.resources.configuration.smallestScreenWidthDp
+    }
+    val foldable = android.os.Build.VERSION.SDK_INT >= 30 &&
+        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
+    return sw >= 600 && !foldable
+}
+
 /**
  * WebView hosting the three.js showcase (app/src/main/assets/showcase, built from
  * /showcase). Touch is ignored so the home page scrolls normally over it. Kept alive by
@@ -566,6 +607,8 @@ private fun rememberDeviceTilt(): TiltState {
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class Showcase3DView(context: Context) : WebView(context) {
+    /** The scene shows a tablet instead of a phone ([isTabletDevice]). */
+    val tablet = isTabletDevice(context)
     var webGlFailed by mutableStateOf(false)
         private set
     /** The scene runs but is not drawn inside the card (the detail view may still work). */
@@ -611,7 +654,7 @@ class Showcase3DView(context: Context) : WebView(context) {
                 return true
             }
         }
-        loadUrl("file:///android_asset/showcase/index.html")
+        loadUrl("file:///android_asset/showcase/index.html" + if (tablet) "#tablet" else "")
     }
 
     private inner class Bridge {
@@ -666,9 +709,9 @@ class Showcase3DView(context: Context) : WebView(context) {
 
     /** Card at (x, y, w, h) in the full-screen view (vw x vh), all in CSS px; items and
      *  labels as JSON (detailJson). */
-    fun openDetail(x: Float, y: Float, w: Float, h: Float, vw: Float, vh: Float, items: String, ui: String) {
+    fun openDetail(x: Float, y: Float, w: Float, h: Float, vw: Float, vh: Float, items: String, ui: String, stageX: Float = x, stageW: Float = w) {
         if (!ready) return
-        val js = "Showcase.openDetail({x:%.1f,y:%.1f,w:%.1f,h:%.1f},%.1f,%.1f,%s,%s)".format(java.util.Locale.US, x, y, w, h, vw, vh, items, ui)
+        val js = "Showcase.openDetail({x:%.1f,y:%.1f,w:%.1f,h:%.1f,sx:%.1f,sw:%.1f},%.1f,%.1f,%s,%s)".format(java.util.Locale.US, x, y, w, h, stageX, stageW, vw, vh, items, ui)
         evaluateJavascript(js, null)
     }
 
@@ -803,7 +846,8 @@ class Showcase3DView(context: Context) : WebView(context) {
         val prefs = context.getSharedPreferences("showcase", Context.MODE_PRIVATE)
         // One still per theme, since it shows the current finish.
         val key = if (light) "snapshot_id_light" else "snapshot_id_dark"
-        val id = "${identity.brand}|${identity.model}"
+        // With the device's form: a tablet's still (a tablet now) replaces the old phone one.
+        val id = "${identity.brand}|${identity.model}" + if (tablet) "|tablet" else ""
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7L * 24 * 3600 * 1000
         if (fresh && prefs.getString(key, null) == id) return
         prefs.edit().putString(key, id).apply()

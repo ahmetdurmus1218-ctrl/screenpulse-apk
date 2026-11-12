@@ -101,13 +101,15 @@ fun SettingsContent(
         )
     }
 
+    // Tablets and landscape: a readable width, centred (Adaptive).
+    BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val max = com.example.ui.components.Adaptive.MAX_SINGLE
     LazyColumn(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = com.example.ui.components.Adaptive.listSides(maxWidth, max).first),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
+        contentPadding = com.example.ui.components.Adaptive.contentPadding(maxWidth, max, top = 16.dp, bottom = 32.dp)
     ) {
         item { PageHeader(title = stringResource(R.string.settings_title), onBack = onBack) }
         item {
@@ -118,6 +120,7 @@ fun SettingsContent(
         }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
+    }
     }
 }
 

@@ -122,8 +122,13 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             view.visibility = View.INVISIBLE
             return
         }
-        val ox = (c.width() * PART).roundToInt()
-        val left = c.left + ox
+        // The scene frames the phone in the card's right part, at most a phone card wide
+        // ([FRAME_MAX_DP]): on a tablet's wide card it stays at the right, where its tap
+        // area and stand-in are, instead of drifting to the middle.
+        val d = view.resources.displayMetrics.density
+        val fw = frameWidth(c, d)
+        val ox = (fw * PART).roundToInt()
+        val left = c.right - fw + ox
         val w = c.right - left
         val h = c.height()
         val lp = view.layoutParams
@@ -150,11 +155,10 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         }
         view.clipBounds = clip
         view.visibility = View.VISIBLE
-        val d = view.resources.displayMetrics.density
-        val part = "%.1f,%.1f,%.1f".format(java.util.Locale.US, c.width() / d, h / d, ox / d)
+        val part = "%.1f,%.1f,%.1f".format(java.util.Locale.US, fw / d, h / d, ox / d)
         if (part != lastPart) {
             lastPart = part
-            view.setCardPart(c.width() / d, h / d, ox / d)
+            view.setCardPart(fw / d, h / d, ox / d)
         }
     }
 
@@ -165,9 +169,12 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         phase = Phase.Opening
         val d = view.resources.displayMetrics.density
         val o = containerOrigin()
+        val fw = frameWidth(c, d)
+        // The phone flies out of its frame (the card's right part); the stage grows from the whole card.
         view.openDetail(
-            (c.left - o[0]) / d, (c.top - o[1]) / d, c.width() / d, c.height() / d,
-            container.width / d, container.height / d, items, ui
+            (c.right - fw - o[0]) / d, (c.top - o[1]) / d, fw / d, c.height() / d,
+            container.width / d, container.height / d, items, ui,
+            stageX = (c.left - o[0]) / d, stageW = c.width() / d
         )
         view.interactive = true
         // Hidden while the view grows to full screen: until the page has drawn at the new
@@ -227,9 +234,14 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         }
     }
 
+    /** Width (px) of the card part the scene frames the phone in: the whole card on a phone. */
+    private fun frameWidth(card: Rect, density: Float): Int = minOf(card.width(), (FRAME_MAX_DP * density).roundToInt())
+
     companion object {
-        /** The view covers the card from here (fraction of its width) to its right edge. */
+        /** The view covers the frame from here (fraction of its width) to its right edge. */
         const val PART = 0.4f
+        /** Widest frame the scene gets (dp): a phone's card is narrower, so phones are unchanged. */
+        const val FRAME_MAX_DP = 400f
     }
 }
 
