@@ -20,6 +20,13 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   them (tr, de, ru, ar…) to check that texts fit.
 - If a CI job fails within seconds with no steps run, it's GitHub Actions itself
   (billing/limits), not the code.
+- `[screens]` also renders every screen at phone, foldable and tablet sizes (portrait and
+  landscape) into `dist/devices/<device>/` (`DeviceSizeScreenshotTest`; `<screen>.png` is
+  one screenful, `<screen>_full.png` the whole page) and widgets at tablet launcher cells.
+- Local build without CI (when the owner says not to push yet): run
+  `tools/local-build/setup.sh` once (needs `dl.google.com` allowed in the environment's
+  network; the owner's personal environment `screenpulse-apk` allows it), then
+  `/opt/gradle-9.3.1/bin/gradle assembleDebug` and the screenshot tests above.
 
 ## Layout of the code (app/src/main/java/com/example)
 - `MainActivity.kt` — nav (`ScreenRoute`): DASHBOARD, APPS (bottom bar), CHARTS (opened
@@ -36,6 +43,10 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - `ui/components/DeviceShowcase.kt`, `ShowcaseHost.kt` — the home card's 3D phone: a
   WebView (three.js) placed *above* Compose over the card's right 60% (`PART`); Compose
   drawn there is hidden under it. Labels reach the scene through `setData` → `labels`.
+  On a card wider than `FRAME_MAX_DP` (400dp, tablets) the scene frames the device in the
+  card's right 400dp only, so it stays where its tap area and stand-in are.
+- `ui/components/Adaptive.kt` — tablet / wide-screen layout, decided from the page's own
+  width (BoxWithConstraints), never the device: under 700dp the phone layout, unchanged.
 
 ## 3D showcase
 Edit `showcase/src/scene.js` (and page CSS/HTML in `showcase/build-html.js`), then
@@ -44,6 +55,19 @@ Edit `showcase/src/scene.js` (and page CSS/HTML in `showcase/build-html.js`), th
 commit `package-lock.json`. To check the card look without a phone, load the page in
 Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart(...)`,
 `Showcase.setData({... skipIntro: true, labels: {...}})`, `Showcase.play(0)` and screenshot.
+
+## Tablets (update prepared 2026-11, commit "Tablet and wide-screen layouts")
+- On a tablet the 3D card shows a **tablet, not a phone** (owner's decision): the app loads
+  the scene as `index.html#tablet` (`isTabletDevice`: smallest display width ≥ 600dp and no
+  hinge sensor, so unfolded foldables stay phones). The drawn stand-in, the detail view and
+  the widgets' device still are tablets too.
+- Home: from 700dp the stats sit in two columns under the device card; from 1000dp
+  (tablet landscape) the card is on the left beside the battery card. Analytics: two
+  columns from 700dp. Apps, Settings, Widgets: centred, at most 720dp wide.
+- Phones must stay pixel-identical: compare `dist/devices/phone*` before/after a change.
+- Not done yet, ask the owner: in Arabic (RTL) the Compose texts move right but the 3D
+  view stays on the right (also on phones); widgets don't grow their text on big tablet
+  cells; texts that say "phone" ("reported by phone", "Your phone") also show on tablets.
 
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.
