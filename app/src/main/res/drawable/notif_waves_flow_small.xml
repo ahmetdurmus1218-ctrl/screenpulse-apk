@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home card's wave lines (StageBackground in DeviceShowcase.kt) undulating under the
+     notification's phone, played smoothly by the system as a ProgressBar's indeterminate
+     drawable. Written by tools/notif_waves.py. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="360dp" android:height="28dp" android:viewportWidth="360" android:viewportHeight="28">
+        <path android:name="w0" android:pathData="M0,8.80 L6,9.38 L12,9.95 L18,10.50 L24,11.03 L30,11.54 L36,12.01 L42,12.43 L48,12.82 L54,13.15 L60,13.42 L66,13.64 L72,13.80 L78,13.90 L84,13.94 L90,13.92 L96,13.84 L102,13.70 L108,13.52 L114,13.28 L120,12.99 L126,12.67 L132,12.32 L138,11.94 L144,11.53 L150,11.12 L156,10.70 L162,10.28 L168,9.86 L174,9.46 L180,9.08 L186,8.73 L192,8.41 L198,8.13 L204,7.89 L210,7.69 L216,7.55 L222,7.45 L228,7.40 L234,7.40 L240,7.45 L246,7.56 L252,7.70 L258,7.89 L264,8.12 L270,8.38 L276,8.67 L282,8.99 L288,9.32 L294,9.66 L300,10.00 L306,10.34 L312,10.67 L318,10.99 L324,11.28 L330,11.54 L336,11.76 L342,11.95 L348,12.09 L354,12.18 L360,12.22" android:strokeWidth="0.8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="360" android:endY="0">
+                    <item android:color="#005B8CFF" android:offset="0" />
+                    <item android:color="#7E5B8CFF" android:offset="0.4" />
+                    <item android:color="#005B8CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:name="w1" android:pathData="M0,12.30 L6,12.85 L12,13.39 L18,13.89 L24,14.36 L30,14.80 L36,15.18 L42,15.52 L48,15.80 L54,16.03 L60,16.19 L66,16.30 L72,16.35 L78,16.33 L84,16.26 L90,16.14 L96,15.96 L102,15.73 L108,15.46 L114,15.15 L120,14.80 L126,14.43 L132,14.04 L138,13.64 L144,13.23 L150,12.82 L156,12.42 L162,12.04 L168,11.67 L174,11.33 L180,11.03 L186,10.76 L192,10.53 L198,10.35 L204,10.21 L210,10.13 L216,10.09 L222,10.10 L228,10.17 L234,10.28 L240,10.44 L246,10.64 L252,10.88 L258,11.15 L264,11.45 L270,11.77 L276,12.11 L282,12.46 L288,12.81 L294,13.16 L300,13.50 L306,13.81 L312,14.11 L318,14.38 L324,14.61 L330,14.80 L336,14.94 L342,15.03 L348,15.07 L354,15.06 L360,14.99" android:strokeWidth="0.8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="360" android:endY="0">
+                    <item android:color="#005B8CFF" android:offset="0" />
+                    <item android:color="#665B8CFF" android:offset="0.4" />
+                    <item android:color="#005B8CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:name="w2" android:pathData="M0,15.73 L6,16.24 L12,16.72 L18,17.15 L24,17.54 L30,17.88 L36,18.17 L42,18.40 L48,18.57 L54,18.68 L60,18.74 L66,18.73 L72,18.67 L78,18.55 L84,18.38 L90,18.16 L96,17.90 L102,17.60 L108,17.27 L114,16.91 L120,16.53 L126,16.14 L132,15.74 L138,15.35 L144,14.96 L150,14.58 L156,14.23 L162,13.91 L168,13.61 L174,13.36 L180,13.14 L186,12.97 L192,12.85 L198,12.78 L204,12.75 L210,12.78 L216,12.86 L222,12.98 L228,13.15 L234,13.36 L240,13.61 L246,13.90 L252,14.21 L258,14.54 L264,14.89 L270,15.25 L276,15.61 L282,15.96 L288,16.31 L294,16.63 L300,16.93 L306,17.21 L312,17.44 L318,17.63 L324,17.78 L330,17.88 L336,17.92 L342,17.91 L348,17.84 L354,17.72 L360,17.54" android:strokeWidth="0.8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="360" android:endY="0">
+                    <item android:color="#005B8CFF" android:offset="0" />
+                    <item android:color="#4E5B8CFF" android:offset="0.4" />
+                    <item android:color="#005B8CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:name="w3" android:pathData="M0,19.06 L6,19.50 L12,19.89 L18,20.23 L24,20.52 L30,20.76 L36,20.93 L42,21.05 L48,21.11 L54,21.11 L60,21.06 L66,20.95 L72,20.78 L78,20.57 L84,20.32 L90,20.03 L96,19.71 L102,19.36 L108,18.99 L114,18.61 L120,18.23 L126,17.84 L132,17.47 L138,17.11 L144,16.77 L150,16.45 L156,16.17 L162,15.93 L168,15.73 L174,15.57 L180,15.46 L186,15.40 L192,15.39 L198,15.43 L204,15.52 L210,15.66 L216,15.84 L222,16.07 L228,16.33 L234,16.62 L240,16.94 L246,17.29 L252,17.65 L258,18.01 L264,18.38 L270,18.75 L276,19.10 L282,19.44 L288,19.74 L294,20.02 L300,20.26 L306,20.46 L312,20.62 L318,20.72 L324,20.77 L330,20.76 L336,20.69 L342,20.57 L348,20.39 L354,20.15 L360,19.86" android:strokeWidth="0.8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="360" android:endY="0">
+                    <item android:color="#005B8CFF" android:offset="0" />
+                    <item android:color="#365B8CFF" android:offset="0.4" />
+                    <item android:color="#005B8CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:name="w4" android:pathData="M0,22.24 L6,22.58 L12,22.87 L18,23.11 L24,23.29 L30,23.41 L36,23.48 L42,23.48 L48,23.43 L54,23.33 L60,23.17 L66,22.97 L72,22.73 L78,22.44 L84,22.13 L90,21.79 L96,21.43 L102,21.07 L108,20.69 L114,20.32 L120,19.95 L126,19.60 L132,19.28 L138,18.98 L144,18.71 L150,18.48 L156,18.29 L162,18.15 L168,18.05 L174,18.00 L180,18.01 L186,18.06 L192,18.16 L198,18.31 L204,18.51 L210,18.74 L216,19.02 L222,19.32 L228,19.66 L234,20.01 L240,20.38 L246,20.76 L252,21.14 L258,21.52 L264,21.88 L270,22.22 L276,22.54 L282,22.83 L288,23.08 L294,23.28 L300,23.44 L306,23.55 L312,23.60 L318,23.60 L324,23.53 L330,23.41 L336,23.24 L342,23.00 L348,22.71 L354,22.37 L360,21.97" android:strokeWidth="0.8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="360" android:endY="0">
+                    <item android:color="#005B8CFF" android:offset="0" />
+                    <item android:color="#1E5B8CFF" android:offset="0.4" />
+                    <item android:color="#005B8CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        </vector>
+    </aapt:attr>
+    <target android:name="w0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3000" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="pathData" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M0,8.80 L6,9.38 L12,9.95 L18,10.50 L24,11.03 L30,11.54 L36,12.01 L42,12.43 L48,12.82 L54,13.15 L60,13.42 L66,13.64 L72,13.80 L78,13.90 L84,13.94 L90,13.92 L96,13.84 L102,13.70 L108,13.52 L114,13.28 L120,12.99 L126,12.67 L132,12.32 L138,11.94 L144,11.53 L150,11.12 L156,10.70 L162,10.28 L168,9.86 L174,9.46 L180,9.08 L186,8.73 L192,8.41 L198,8.13 L204,7.89 L210,7.69 L216,7.55 L222,7.45 L228,7.40 L234,7.40 L240,7.45 L246,7.56 L252,7.70 L258,7.89 L264,8.12 L270,8.38 L276,8.67 L282,8.99 L288,9.32 L294,9.66 L300,10.00 L306,10.34 L312,10.67 L318,10.99 L324,11.28 L330,11.54 L336,11.76 L342,11.95 L348,12.09 L354,12.18 L360,12.22" android:valueTo="M0,10.81 L6,10.83 L12,10.79 L18,10.70 L24,10.55 L30,10.36 L36,10.12 L42,9.83 L48,9.50 L54,9.13 L60,8.72 L66,8.29 L72,7.84 L78,7.38 L84,6.90 L90,6.43 L96,5.96 L102,5.51 L108,5.07 L114,4.67 L120,4.30 L126,3.97 L132,3.68 L138,3.44 L144,3.26 L150,3.14 L156,3.07 L162,3.07 L168,3.13 L174,3.25 L180,3.43 L186,3.68 L192,3.98 L198,4.33 L204,4.73 L210,5.17 L216,5.66 L222,6.17 L228,6.70 L234,7.26 L240,7.82 L246,8.39 L252,8.95 L258,9.50 L264,10.04 L270,10.54 L276,11.01 L282,11.45 L288,11.84 L294,12.18 L300,12.47 L306,12.71 L312,12.89 L318,13.01 L324,13.08 L330,13.08 L336,13.03 L342,12.93 L348,12.77 L354,12.57 L360,12.33" android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+    <target android:name="w1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3000" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="pathData" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M0,12.30 L6,12.85 L12,13.39 L18,13.89 L24,14.36 L30,14.80 L36,15.18 L42,15.52 L48,15.80 L54,16.03 L60,16.19 L66,16.30 L72,16.35 L78,16.33 L84,16.26 L90,16.14 L96,15.96 L102,15.73 L108,15.46 L114,15.15 L120,14.80 L126,14.43 L132,14.04 L138,13.64 L144,13.23 L150,12.82 L156,12.42 L162,12.04 L168,11.67 L174,11.33 L180,11.03 L186,10.76 L192,10.53 L198,10.35 L204,10.21 L210,10.13 L216,10.09 L222,10.10 L228,10.17 L234,10.28 L240,10.44 L246,10.64 L252,10.88 L258,11.15 L264,11.45 L270,11.77 L276,12.11 L282,12.46 L288,12.81 L294,13.16 L300,13.50 L306,13.81 L312,14.11 L318,14.38 L324,14.61 L330,14.80 L336,14.94 L342,15.03 L348,15.07 L354,15.06 L360,14.99" android:valueTo="M0,13.58 L6,13.48 L12,13.33 L18,13.13 L24,12.87 L30,12.57 L36,12.23 L42,11.85 L48,11.44 L54,11.00 L60,10.53 L66,10.05 L72,9.57 L78,9.08 L84,8.60 L90,8.13 L96,7.69 L102,7.27 L108,6.88 L114,6.54 L120,6.24 L126,5.99 L132,5.80 L138,5.66 L144,5.58 L150,5.57 L156,5.61 L162,5.73 L168,5.90 L174,6.13 L180,6.42 L186,6.76 L192,7.15 L198,7.59 L204,8.06 L210,8.56 L216,9.09 L222,9.64 L228,10.20 L234,10.76 L240,11.32 L246,11.87 L252,12.39 L258,12.89 L264,13.37 L270,13.80 L276,14.19 L282,14.53 L288,14.82 L294,15.06 L300,15.24 L306,15.37 L312,15.44 L318,15.44 L324,15.40 L330,15.30 L336,15.15 L342,14.95 L348,14.72 L354,14.44 L360,14.14" android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+    <target android:name="w2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3000" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="pathData" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M0,15.73 L6,16.24 L12,16.72 L18,17.15 L24,17.54 L30,17.88 L36,18.17 L42,18.40 L48,18.57 L54,18.68 L60,18.74 L66,18.73 L72,18.67 L78,18.55 L84,18.38 L90,18.16 L96,17.90 L102,17.60 L108,17.27 L114,16.91 L120,16.53 L126,16.14 L132,15.74 L138,15.35 L144,14.96 L150,14.58 L156,14.23 L162,13.91 L168,13.61 L174,13.36 L180,13.14 L186,12.97 L192,12.85 L198,12.78 L204,12.75 L210,12.78 L216,12.86 L222,12.98 L228,13.15 L234,13.36 L240,13.61 L246,13.90 L252,14.21 L258,14.54 L264,14.89 L270,15.25 L276,15.61 L282,15.96 L288,16.31 L294,16.63 L300,16.93 L306,17.21 L312,17.44 L318,17.63 L324,17.78 L330,17.88 L336,17.92 L342,17.91 L348,17.84 L354,17.72 L360,17.54" android:valueTo="M0,16.13 L6,15.91 L12,15.65 L18,15.34 L24,14.99 L30,14.60 L36,14.17 L42,13.72 L48,13.25 L54,12.76 L60,12.26 L66,11.76 L72,11.27 L78,10.79 L84,10.33 L90,9.90 L96,9.50 L102,9.14 L108,8.83 L114,8.56 L120,8.36 L126,8.21 L132,8.12 L138,8.09 L144,8.12 L150,8.22 L156,8.38 L162,8.60 L168,8.88 L174,9.21 L180,9.59 L186,10.02 L192,10.48 L198,10.98 L204,11.50 L210,12.04 L216,12.59 L222,13.14 L228,13.70 L234,14.24 L240,14.76 L246,15.26 L252,15.72 L258,16.15 L264,16.54 L270,16.88 L276,17.17 L282,17.41 L288,17.59 L294,17.72 L300,17.79 L306,17.80 L312,17.76 L318,17.66 L324,17.52 L330,17.32 L336,17.09 L342,16.82 L348,16.53 L354,16.20 L360,15.86" android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+    <target android:name="w3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3000" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="pathData" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M0,19.06 L6,19.50 L12,19.89 L18,20.23 L24,20.52 L30,20.76 L36,20.93 L42,21.05 L48,21.11 L54,21.11 L60,21.06 L66,20.95 L72,20.78 L78,20.57 L84,20.32 L90,20.03 L96,19.71 L102,19.36 L108,18.99 L114,18.61 L120,18.23 L126,17.84 L132,17.47 L138,17.11 L144,16.77 L150,16.45 L156,16.17 L162,15.93 L168,15.73 L174,15.57 L180,15.46 L186,15.40 L192,15.39 L198,15.43 L204,15.52 L210,15.66 L216,15.84 L222,16.07 L228,16.33 L234,16.62 L240,16.94 L246,17.29 L252,17.65 L258,18.01 L264,18.38 L270,18.75 L276,19.10 L282,19.44 L288,19.74 L294,20.02 L300,20.26 L306,20.46 L312,20.62 L318,20.72 L324,20.77 L330,20.76 L336,20.69 L342,20.57 L348,20.39 L354,20.15 L360,19.86" android:valueTo="M0,18.45 L6,18.13 L12,17.77 L18,17.37 L24,16.93 L30,16.47 L36,15.98 L42,15.48 L48,14.97 L54,14.46 L60,13.96 L66,13.46 L72,12.99 L78,12.55 L84,12.14 L90,11.77 L96,11.44 L102,11.16 L108,10.94 L114,10.78 L120,10.68 L126,10.64 L132,10.66 L138,10.75 L144,10.89 L150,11.10 L156,11.37 L162,11.69 L168,12.06 L174,12.47 L180,12.92 L186,13.41 L192,13.92 L198,14.45 L204,14.99 L210,15.54 L216,16.08 L222,16.62 L228,17.13 L234,17.63 L240,18.09 L246,18.51 L252,18.90 L258,19.24 L264,19.52 L270,19.76 L276,19.94 L282,20.07 L288,20.14 L294,20.15 L300,20.11 L306,20.02 L312,19.87 L318,19.69 L324,19.46 L330,19.19 L336,18.90 L342,18.58 L348,18.25 L354,17.91 L360,17.56" android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+    <target android:name="w4">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3000" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="pathData" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M0,22.24 L6,22.58 L12,22.87 L18,23.11 L24,23.29 L30,23.41 L36,23.48 L42,23.48 L48,23.43 L54,23.33 L60,23.17 L66,22.97 L72,22.73 L78,22.44 L84,22.13 L90,21.79 L96,21.43 L102,21.07 L108,20.69 L114,20.32 L120,19.95 L126,19.60 L132,19.28 L138,18.98 L144,18.71 L150,18.48 L156,18.29 L162,18.15 L168,18.05 L174,18.00 L180,18.01 L186,18.06 L192,18.16 L198,18.31 L204,18.51 L210,18.74 L216,19.02 L222,19.32 L228,19.66 L234,20.01 L240,20.38 L246,20.76 L252,21.14 L258,21.52 L264,21.88 L270,22.22 L276,22.54 L282,22.83 L288,23.08 L294,23.28 L300,23.44 L306,23.55 L312,23.60 L318,23.60 L324,23.53 L330,23.41 L336,23.24 L342,23.00 L348,22.71 L354,22.37 L360,21.97" android:valueTo="M0,20.56 L6,20.15 L12,19.71 L18,19.24 L24,18.74 L30,18.23 L36,17.71 L42,17.19 L48,16.67 L54,16.17 L60,15.68 L66,15.23 L72,14.80 L78,14.42 L84,14.08 L90,13.79 L96,13.56 L102,13.38 L108,13.26 L114,13.21 L120,13.22 L126,13.29 L132,13.43 L138,13.62 L144,13.88 L150,14.19 L156,14.54 L162,14.95 L168,15.39 L174,15.86 L180,16.36 L186,16.88 L192,17.42 L198,17.95 L204,18.49 L210,19.01 L216,19.52 L222,20.01 L228,20.46 L234,20.88 L240,21.26 L246,21.60 L252,21.88 L258,22.12 L264,22.29 L270,22.42 L276,22.49 L282,22.50 L288,22.46 L294,22.37 L300,22.22 L306,22.04 L312,21.82 L318,21.56 L324,21.27 L330,20.96 L336,20.63 L342,20.29 L348,19.95 L354,19.61 L360,19.29" android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -24,16 +24,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Dashboard
+import com.example.ui.icons.Apps
+import com.example.ui.icons.BarChart
+import com.example.ui.icons.Dashboard
+import com.example.ui.icons.Widgets
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -204,6 +200,8 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val currentRoute = navBackStackEntry?.destination?.route
     // The showcase phone's product-detail view (ShowcaseHost).
     val host = com.example.ui.components.LocalShowcaseHost.current
+    // The Analytics charts' detail view (ChartDetail.kt), drawn over everything.
+    val chartDetail = remember { com.example.ui.screens.ChartDetailController() }
     val showcase3d = com.example.ui.components.LocalShowcase3D.current
     val uiState by viewModel.uiState.collectAsState()
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -353,9 +351,10 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                 },
                 label = "sink"
             )
+            val chartSink = chartDetail.amount
             Box(modifier = Modifier.padding(innerPadding).then(
-                if (host?.detailOpen == true || sink > 0f) Modifier.graphicsLayer {
-                    val p = sink
+                if (host?.detailOpen == true || sink > 0f || chartSink > 0f) Modifier.graphicsLayer {
+                    val p = maxOf(sink, chartSink)
                     val s = 1f - 0.06f * p
                     scaleX = s
                     scaleY = s
@@ -396,7 +395,7 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
                     AppUsageScreen(viewModel = viewModel)
                 }
                 composable(ScreenRoute.CHARTS.route) {
-                    AnalyticsChartsScreen(viewModel = viewModel)
+                    AnalyticsChartsScreen(viewModel = viewModel, detail = chartDetail)
                 }
                 composable(ScreenRoute.SETTINGS.route) {
                     SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
@@ -407,5 +406,14 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
             }
             }
         }
+        com.example.ui.screens.ChartDetailHost(
+            controller = chartDetail,
+            uiState = uiState,
+            loadRangeApps = viewModel::getAppUsageForRange,
+            onOpenApps = {
+                chartDetail.dismiss()
+                goTo(ScreenRoute.APPS.route)
+            }
+        )
     }
 }

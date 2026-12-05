@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Screen & Battery
+
+KISA AÇIKLAMA:
+Screen time, battery and app usage since your last charge. Widgets, no ads.
+
+TAM AÇIKLAMA:
+ScreenPulse shows at a glance how you've used your phone since the last charge.
+
+• Screen on and off time: how long the screen was on, and how long the phone slept, since the last charge.
+• Battery tracking: battery level, charge history and a chart of how the battery drained.
+• App usage: see which apps you used most and for how long.
+• Background media: also measure apps playing music or video while the screen is off (optional).
+• 3D phone card: everything on a floating 3D phone that opens into details with a tap.
+• Charts: daily usage, screen time and battery charts.
+• Home screen widgets: seven sizes, light and dark.
+• Lock screen notification: see your screen time on the lock screen, in five looks.
+• 18 languages, light and dark theme.
+
+Your privacy comes first:
+• No internet permission: no data ever leaves your phone.
+• No ads, no tracking, no account.
+• Everything is stored only on your phone.
+
+Note: to show app usage, Android's "Usage access" permission is needed. You can turn it on from the app with one tap and revoke it any time.

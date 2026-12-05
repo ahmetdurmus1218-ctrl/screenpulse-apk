@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lock-screen notification, expanded: the swaying 3D phone large (a ProgressBar playing
+     notif_phone_sway), battery, two lines, today's ring on its screen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- The home card's wave lines flowing under the phone (an animated vector). -->
+    <ProgressBar
+        android:id="@+id/notif_waves"
+        style="@android:style/Widget.ProgressBar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/notif_waves_flow"
+        android:indeterminateOnly="true"
+        android:maxHeight="1000dp"
+        android:maxWidth="1000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+
+        <FrameLayout
+            android:layout_width="78dp"
+            android:layout_height="150dp">
+
+            <ProgressBar
+                android:id="@+id/notif_phone"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="78dp"
+                android:layout_height="150dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/notif_phone_sway"
+                android:indeterminateOnly="true"
+                android:maxHeight="150dp"
+                android:maxWidth="78dp"
+                android:minHeight="150dp"
+                android:minWidth="78dp" />
+
+            <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
+            <FrameLayout
+                android:id="@+id/notif_ring_box"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Its texts, flat in its middle. -->
+            <ImageView
+                android:id="@+id/notif_ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="center" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notif_battery"
+                style="@style/TextAppearance.Compat.Notification.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/notif_line1"
+                style="@style/TextAppearance.Compat.Notification"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/notif_line2"
+                style="@style/TextAppearance.Compat.Notification"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

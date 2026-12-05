@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen-on ring 25% full on the phone's screen as it floats, in step with
+     notif_phone_sway / widget_phone_sway_*: the showcase's ring (drawScreen) warped onto the
+     screen of each frame. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/ring_05_00" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_01" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_02" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_03" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_04" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_05" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_06" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_07" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_08" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_09" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_10" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_11" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_12" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_13" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_14" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_15" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_16" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_17" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_18" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_19" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_20" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_21" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_22" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_23" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_24" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_23" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_22" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_21" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_20" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_19" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_18" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_17" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_16" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_15" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_14" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_13" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_12" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_11" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_10" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_09" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_08" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_07" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_06" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_05" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_04" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_03" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_02" android:duration="120" />
+    <item android:drawable="@drawable/ring_05_01" android:duration="120" />
+</animation-list>

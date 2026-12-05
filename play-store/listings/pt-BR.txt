@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Tela e Bateria
+
+KISA AÇIKLAMA:
+Tempo de tela, bateria e uso de apps desde a última carga. Sem anúncios.
+
+TAM AÇIKLAMA:
+O ScreenPulse mostra de relance como você usou o celular desde a última carga.
+
+• Tela ligada e desligada: quanto tempo a tela ficou ligada e quanto tempo o celular dormiu desde a última carga.
+• Bateria: nível, histórico de carga e um gráfico de como ela descarregou.
+• Uso de apps: quais apps você mais usou e por quanto tempo.
+• Mídia em segundo plano: mede também apps que tocam música ou vídeo com a tela desligada (opcional).
+• Cartão de celular 3D: tudo em um celular 3D flutuante que abre os detalhes com um toque.
+• Gráficos: uso diário, tempo de tela e bateria.
+• Widgets para a tela inicial: sete tamanhos, claros e escuros.
+• Notificação na tela de bloqueio: seu tempo de tela na tela de bloqueio, em cinco estilos.
+• 18 idiomas, tema claro e escuro.
+
+Sua privacidade em primeiro lugar:
+• Sem permissão de internet: nenhum dado sai do seu celular.
+• Sem anúncios, sem rastreamento, sem conta.
+• Tudo fica salvo só no seu celular.
+
+Observação: para mostrar o uso de apps, o Android precisa da permissão "Acesso ao uso". Você pode ativá-la no app com um toque e revogá-la quando quiser.

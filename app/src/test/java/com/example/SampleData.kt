@@ -67,6 +67,9 @@ object SampleData {
                 )
             },
             batteryLogs = (0..24).map { i -> BatteryLogEntity(now - (24 - i) * h, (100 - i * 3).coerceAtLeast(5), false) },
+            // A week of charging back up and running down again.
+            weekBatteryLogs = (0..71).map { i -> BatteryLogEntity(now - (168 - i * 2) * h, 100 - (i * 2 % 26) * 3, false) } +
+                (0..24).map { i -> BatteryLogEntity(now - (24 - i) * h + 1, (100 - i * 3).coerceAtLeast(5), false) },
             hourlyBuckets = listOf(10 * m, 0L, 35 * m, 62 * m, 48 * m, 50 * m),
             unlockCount = 57,
             chargePeriods = periods,

@@ -8,13 +8,23 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - For bigger UI changes, show examples (mockup images) first and wait for a choice.
   When asked for "ideas first", give a short list of options with a recommendation.
 - After a change, send the new APK as a file plus the raw link:
-  `https://github.com/ahmetdurmus1218-ctrl/screenpulse-apk/raw/<branch>/dist/app-debug.apk`
+  `https://github.com/ahmetdurmus1218-ctrl/screenpulse-apk/raw/apk-<branch>/dist/app-debug.apk`
 
 ## Build and check
 - There is no Android SDK in the cloud container: CI builds every push
-  (`.github/workflows/build-apk.yml`) and commits `build_log.txt` and
-  `dist/app-debug.apk` back to the branch as "CI build log + APK [skip ci]".
-  Pull after CI before the next commit. Look for `^e: ` / `BUILD` in `build_log.txt`.
+  (`.github/workflows/build-apk.yml`) and force-pushes `build_log.txt`, `dist/app-debug.apk`
+  (and `dist/screens/`) as one commit to the branch `apk-<branch>`; nothing is committed
+  back to the source branch. Get them with `git fetch origin apk-<branch>` and
+  `git show FETCH_HEAD:build_log.txt` / `git archive FETCH_HEAD dist | tar -x -C <dir>`
+  (the commit message names the source commit). Look for `^e: ` / `BUILD` in the log.
+  Don't commit build outputs to source branches: that's what grew the repository to ~1 GB.
+- Google Play: package `com.teknoweb.screenpulse` (developer name TeknoWeb). CI also builds
+  the signed Play bundle `dist/app-release.aab` (+ `release_log.txt`) when the repo secret
+  `UPLOAD_KEY_PASSWORD` is set; it decrypts the upload key `signing/upload-key.jks.enc`
+  (openssl aes-256-cbc, pbkdf2, 600000 iterations). versionCode is CI's run number.
+  Never commit the plain `.jks`. Store texts, graphics and the Play Console steps are in
+  `play-store/` (texts in 18 languages: edit `play-store/tools/listings.py` and run it; the
+  privacy policy is published from the public repo `teknoweb` via GitHub Pages).
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.
@@ -40,6 +50,10 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   screen" (`requestPinAppWidget`). Previews are the real widget `RemoteViews`
   (`ScreenPulseWidgetProvider.populateWidgetViews`) at launcher size, scaled down.
 - `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each).
+- `ui/screens/AnalyticsChartsScreen.kt` — four cards, each chart in 3D on a small stage;
+  a tap opens `ChartDetail.kt` (full-screen view like the phone's: texts on top, the chart's
+  own tabs on the right, apps below). The 3D bars / ring / batteries are drawn in Compose
+  (`ui/components/Scene3D.kt`); the battery curve is `BatteryDrainChart` in a turned layer.
 - `ui/components/DeviceShowcase.kt`, `ShowcaseHost.kt` — the home card's 3D phone: a
   WebView (three.js) placed *above* Compose over the card's right 60% (`PART`); Compose
   drawn there is hidden under it. Labels reach the scene through `setData` → `labels`.
@@ -69,6 +83,26 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
   view stays on the right (also on phones); widgets don't grow their text on big tablet
   cells; texts that say "phone" ("reported by phone", "Your phone") also show on tablets.
 
+## Moving phone in the notification and widgets
+Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate animation is
+the one thing they play on their own. `notif_phone_sway` / `widget_phone_sway_{dark,light}`
+are animation-lists of 25 frames of the showcase phone (`res/drawable-nodpi/*.webp`, made with
+`Showcase.snapshot` at turned poses in Playwright) played there and back (48 steps × 120 ms):
+a slow float like the home card's, as on a wave (yaw and roll on cos θ, pitch and a ±2% size
+breath on cos 2θ, so the way back is the same path). Shifted so the screen's centre stays put
+(the text drawn over it can't move), so there is no up-and-down bob.
+The ring turns with it: `ring_sway_00..20` (0–100% in 5% steps) are the showcase's ring
+(drawScreen) warped onto each frame's screen (corners measured with the screen painted
+magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the time and
+"Ekran açık" are drawn flat in its middle by the app. A ProgressBar stretches its frames, so
+every phone box keeps the phone's shape (~0.521). If the sway changes, remake all of it.
+The phone notifications also have the home card's wave lines behind the phone
+(`notif_waves_flow*`: an animated vector of StageBackground's waves, one path per line morphing
+between two of its shapes and back, eased; written by `tools/notif_waves.py`, don't edit by
+hand). It plays at the screen's rate, so it's smooth. Things that failed here: wave frames
+in an animation-list (~8 fps, stepped) and a travelling wave made of 16 copies per line taking
+turns (blinked at each hand-over). Keep it to one path per line, no copy switching.
+
 ## Texts
 - 18 languages: `res/values` (English) and `values-{tr,de,fr,es,it,pt,ru,uk,pl,nl,ar,hi,in,zh,ja,ko,az}`.
   Every new string goes into all of them; escape `'` as `\'`.
@@ -79,4 +113,28 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
 - Lock-screen notification, background media tracking and language are on the Settings page.
 - Home shows a one-line widgets strip; the gallery is its own page.
 - The phone in the home card shows a "Tap for details" pill under it.
+- Analytics charts keep the app's own look, float in 3D and open like the phone's detail
+  view; the battery curve stays a real curve (alternatives were rejected).
 - `debug.keystore` is committed on purpose (same signature on every build keeps widgets).
+- Lock-screen notification: five looks to pick in Settings (plain, ring, wide, phone, large);
+  the default is "phone". Its big text is the screen-on time (not the battery %); the lines
+  beside the phone stay on one line (`fitLine` shrinks them). Android collapses notifications
+  on the lock screen; it can't be forced to stay expanded (told to the owner).
+- The phone in the notification and the large widgets floats slowly like the home card's
+  (approved). The screen-on ring sits on the phone's screen and turns with it, drawn like the
+  app's ring (gradient, the sun with rays); its texts fit inside it. The large widgets have no
+  separate ring any more, their phones are bigger instead.
+- The notification has the home card's wave lines under the phone, moving smoothly (approved).
+
+## Promo video
+Source in `promo/space-video/` (see its README; the recordings and music file are not in git).
+What the owner asked for: no status bar (clock, network, recording pill) on any phone screen;
+60 fps; big captions; music that stays strong to the end with a DAN-DAN-DAN hit on every
+feature; no bright glare on the phones; no yellow outline frames. The video must stress how
+ScreenPulse differs from the phone's own battery screen, in this order: 1) screen-on time from
+unplug to plug ("Fişten fişe ekran süresi"), 2) on the lock screen and widgets without opening
+the app, easy on the battery, 3) cycles, temperature, voltage in the app and the widget. Only
+real features; don't say "Reklam yok" (ads may come later), don't name competitors, no "en iyi".
+Latest versions sent: `ScreenPulse-uzay-tr-v5.mp4` and `ScreenPulse-space-en-v1.mp4` (86 s each,
+same cut; the English one from the owner's English recordings). They go to YouTube and the
+store listing's video field (Turkish listing / English listing).

@@ -21,14 +21,21 @@
         android:paddingEnd="16dp"
         android:paddingBottom="14dp">
 
-        <ImageView
-            android:id="@+id/widget_visual"
+        <!-- The swaying 3D phone (widget_phone_dark/light is added in), in a box of its
+             shape, centred in the room above the texts. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="6dp"
-            android:scaleType="fitCenter" />
+            android:layout_marginBottom="6dp">
+
+            <FrameLayout
+                android:id="@+id/widget_visual"
+                android:layout_width="89dp"
+                android:layout_height="170dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/widget_device"
@@ -41,13 +48,17 @@
             android:textStyle="bold"
             android:maxLines="1" />
 
-        <!-- Screen-on ring with the sun, where the battery % used to be big. -->
-        <ImageView
-            android:id="@+id/widget_ring"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+        <!-- Screen time; the ring with the sun is on the phone's screen. -->
+        <TextView
+            android:id="@+id/widget_sot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:scaleType="fitCenter" />
+            android:text="@string/label_screen_on"
+            android:textColor="#7EA2FF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_battery"

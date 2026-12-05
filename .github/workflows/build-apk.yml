@@ -2,14 +2,16 @@ name: Build Debug APK
 
 on:
   push:
+    # The build outputs' own branches (see "Publish" below) aren't builds to make.
+    branches-ignore:
+      - 'apk-**'
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# One build per branch at a time: a newer push cancels the older run. Two runs finishing
-# together both tried to commit dist/app-debug.apk back and the second hit a merge
-# conflict on the binary APK; only the latest APK matters anyway.
+# One build per branch at a time: a newer push cancels the older run; only the latest
+# APK matters anyway.
 concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
@@ -52,11 +54,25 @@ jobs:
         with:
           gradle-version: 9.3.1
 
-      - name: Create placeholder .env (Gemini key not used by this app)
-        run: echo "GEMINI_API_KEY=unused" > .env
-
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace > build_log.txt 2>&1 || echo "BUILD_FAILED=1" >> $GITHUB_ENV
+
+      # The Play upload (.aab), signed with the upload key. The key is committed only encrypted
+      # (signing/upload-key.jks.enc); the secret UPLOAD_KEY_PASSWORD opens it and is also the
+      # key's own password. Skipped while that secret isn't set.
+      - name: Build release bundle for Google Play
+        if: env.BUILD_FAILED != '1'
+        env:
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$UPLOAD_KEY_PASSWORD" ]; then echo "No UPLOAD_KEY_PASSWORD secret, skipping"; exit 0; fi
+          KEY="$RUNNER_TEMP/upload-key.jks"
+          printf %s "$UPLOAD_KEY_PASSWORD" > "$RUNNER_TEMP/key-pass"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signing/upload-key.jks.enc -out "$KEY" -pass file:"$RUNNER_TEMP/key-pass"
+          rm "$RUNNER_TEMP/key-pass"
+          KEYSTORE_PATH="$KEY" STORE_PASSWORD="$UPLOAD_KEY_PASSWORD" KEY_PASSWORD="$UPLOAD_KEY_PASSWORD" \
+            gradle bundleRelease --stacktrace > release_log.txt 2>&1 || echo "RELEASE_FAILED=1" >> $GITHUB_ENV
+          rm -f "$KEY"
 
       # Every screen and widget in every app language, to spot text that doesn't fit, and
       # every screen at phone, foldable and tablet sizes (dist/devices).
@@ -65,40 +81,49 @@ jobs:
         if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[screens]')
         run: |
           gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
-          rm -rf dist/screens dist/devices && mkdir -p dist/screens dist/devices
-          cp -r app/build/locale-screens/* dist/screens/ 2>/dev/null || true
-          cp -r app/build/device-screens/* dist/devices/ 2>/dev/null || true
-          tail -n 120 screens_log.txt > dist/screens/log.txt
-          git add -A dist/screens dist/devices
+          echo "SCREENS_TAKEN=1" >> $GITHUB_ENV
 
-      - name: Commit build log and APK back to repo (for diagnostics/retrieval)
-        # Not on cancellation: a cancelled run would commit a half-written build log.
+      # The build's outputs go to their own branch, apk-<branch>, as a single commit that each
+      # build replaces (force push). Committed to the source branch, every APK and screenshot
+      # set stayed in the history for good and the repository grew to ~1 GB.
+      - name: Publish build log, APK and screenshots to apk-<branch>
+        # Not on cancellation: a cancelled run would publish a half-written build log.
         if: success() || failure()
         run: |
+          OUT_BRANCH="apk-${GITHUB_REF_NAME}"
+          OUT=$(mktemp -d)
+          mkdir -p "$OUT/dist"
+          cp build_log.txt "$OUT/"
+          [ -f release_log.txt ] && cp release_log.txt "$OUT/"
+          if ls app/build/outputs/apk/debug/*.apk 1> /dev/null 2>&1; then
+            cp app/build/outputs/apk/debug/*.apk "$OUT/dist/app-debug.apk"
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "$OUT/dist/app-release.aab"
+          fi
+          if [ "$SCREENS_TAKEN" = "1" ]; then
+            mkdir -p "$OUT/dist/screens"
+            cp -r app/build/locale-screens/* "$OUT/dist/screens/" 2>/dev/null || true
+            mkdir -p "$OUT/dist/devices"
+            cp -r app/build/device-screens/* "$OUT/dist/devices/" 2>/dev/null || true
+            tail -n 120 screens_log.txt > "$OUT/dist/screens/log.txt"
+          elif git fetch --depth=1 origin "$OUT_BRANCH" 2>/dev/null; then
+            # No new screenshots: keep the last ones.
+            git archive FETCH_HEAD dist/screens 2>/dev/null | tar -x -C "$OUT" || true
+            git archive FETCH_HEAD dist/devices 2>/dev/null | tar -x -C "$OUT" || true
+          fi
+          cd "$OUT"
+          git init -q -b "$OUT_BRANCH"
           git config user.email "ci@screenpulse.local"
           git config user.name "ScreenPulse CI"
-          git add build_log.txt
-          mkdir -p dist
-          if ls app/build/outputs/apk/debug/*.apk 1> /dev/null 2>&1; then
-            cp app/build/outputs/apk/debug/*.apk dist/app-debug.apk
-            git add dist/app-debug.apk
-          fi
-          git commit -m "CI build log + APK [skip ci]" || echo "Nothing new to commit"
-          for i in 1 2 3 4 5; do
-            if git push; then
-              echo "Push succeeded on attempt $i"
-              exit 0
-            fi
-            echo "Push failed on attempt $i, pulling and rebasing before retry..."
-            # -X theirs: on a clash in build_log.txt / the APK, this run's (newer) files win.
-            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || true
-            sleep 3
-          done
-          echo "::error::Failed to push CI build results after 5 attempts"
-          exit 1
+          git add -A
+          git commit -q -m "Build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$OUT_BRANCH"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fail job if build failed
-        if: env.BUILD_FAILED == '1'
+        if: env.BUILD_FAILED == '1' || env.RELEASE_FAILED == '1'
         run: exit 1
 
       - name: Upload APK artifact

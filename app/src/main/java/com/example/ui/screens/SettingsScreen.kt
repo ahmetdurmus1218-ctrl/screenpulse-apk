@@ -2,13 +2,19 @@ package com.example.ui.screens
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.Bolt
+import com.example.ui.icons.ChevronRight
+import com.example.ui.icons.Language
+import com.example.ui.icons.MusicNote
+import com.example.ui.icons.NotificationsOff
+import com.example.ui.icons.Schedule
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,6 +44,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val notificationMode by viewModel.lockScreenNotificationMode.collectAsState()
+    val notificationStyle by viewModel.notificationStyle.collectAsState()
 
     val pendingNotificationMode = remember { mutableStateOf("off") }
 
@@ -70,6 +77,8 @@ fun SettingsScreen(
     SettingsContent(
         notificationMode = notificationMode,
         onSetNotificationMode = onSetNotificationMode,
+        notificationStyle = notificationStyle,
+        onSetNotificationStyle = { style -> viewModel.setNotificationStyle(context, style) },
         onBack = onBack,
         modifier = modifier
     )
@@ -81,7 +90,9 @@ fun SettingsContent(
     notificationMode: String,
     onSetNotificationMode: (String) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    notificationStyle: String = com.example.notification.NotificationHelper.Style.DEFAULT,
+    onSetNotificationStyle: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     var choosingLanguage by remember { mutableStateOf(false) }
@@ -115,7 +126,9 @@ fun SettingsContent(
         item {
             LockScreenNotificationCard(
                 currentMode = notificationMode,
-                onSelectMode = onSetNotificationMode
+                onSelectMode = onSetNotificationMode,
+                currentStyle = notificationStyle,
+                onSelectStyle = onSetNotificationStyle
             )
         }
         item { BackgroundMediaAccessCard() }
@@ -291,7 +304,9 @@ private fun BackgroundMediaAccessCard() {
 @Composable
 private fun LockScreenNotificationCard(
     currentMode: String,
-    onSelectMode: (String) -> Unit
+    onSelectMode: (String) -> Unit,
+    currentStyle: String,
+    onSelectStyle: (String) -> Unit
 ) {
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
@@ -334,6 +349,112 @@ private fun LockScreenNotificationCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        Text(
+            stringResource(R.string.notif_style_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        NotificationStylePicker(selected = currentStyle, onSelect = onSelectStyle)
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            stringResource(R.string.notif_style_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** The notification's looks side by side, each as a small sketch of the notification. */
+@Composable
+private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit) {
+    val styles = com.example.notification.NotificationHelper.Style
+    val options = listOf(
+        styles.PLAIN to R.string.notif_style_plain,
+        styles.RING to R.string.notif_style_ring,
+        styles.WIDE to R.string.notif_style_wide,
+        styles.PHONE to R.string.notif_style_phone,
+        styles.LARGE to R.string.notif_style_large
+    )
+    // All five side by side, sharing the card's width.
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { (style, label) ->
+            val on = style == selected
+            val accent = MaterialTheme.colorScheme.primary
+            val shape = RoundedCornerShape(12.dp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .clickable { onSelect(style) }
+                    .padding(bottom = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(if (on) 2.dp else 1.dp, if (on) accent else MaterialTheme.colorScheme.outline, shape)
+                ) {
+                    StyleSketch(style, Modifier.fillMaxSize().padding(7.dp))
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    stringResource(label),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    color = if (on) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2
+                )
+            }
+        }
+    }
+}
+
+/** A tiny drawing of one look: text lines, the ring, the phone where that look has them. */
+@Composable
+private fun StyleSketch(style: String, modifier: Modifier) {
+    val styles = com.example.notification.NotificationHelper.Style
+    val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    val strong = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+    val ringOn = com.example.ui.theme.PulseBlue
+    val ringOff = com.example.ui.theme.PulsePeriwinkle.copy(alpha = 0.5f)
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val u = h / 10f
+        fun bar(x: Float, y: Float, len: Float, thick: Float = u * 1.1f, c: Color = line) =
+            drawRoundRect(c, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(len, thick), androidx.compose.ui.geometry.CornerRadius(thick / 2))
+        fun ring(cx: Float, cy: Float, r: Float) {
+            val st = androidx.compose.ui.graphics.drawscope.Stroke(width = r * 0.32f)
+            drawCircle(ringOff, r, androidx.compose.ui.geometry.Offset(cx, cy), style = st)
+            drawArc(ringOn, -90f, 100f, false, androidx.compose.ui.geometry.Offset(cx - r, cy - r), androidx.compose.ui.geometry.Size(2 * r, 2 * r), style = st)
+        }
+        fun phone(x: Float, y: Float, ph: Float) {
+            val pw = ph * 0.52f
+            drawRoundRect(Color(0xFF1B2232), androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(pw, ph), androidx.compose.ui.geometry.CornerRadius(pw * 0.2f))
+            drawRoundRect(Color(0xFF223A78), androidx.compose.ui.geometry.Offset(x + pw * 0.1f, y + ph * 0.06f), androidx.compose.ui.geometry.Size(pw * 0.8f, ph * 0.88f), androidx.compose.ui.geometry.CornerRadius(pw * 0.14f))
+            ring(x + pw / 2, y + ph / 2, pw * 0.24f)
+        }
+        // The system's header row every look shares.
+        drawCircle(ringOn, u * 0.8f, androidx.compose.ui.geometry.Offset(u * 0.8f, u * 0.8f))
+        bar(u * 2.2f, u * 0.3f, w * 0.4f, u)
+        when (style) {
+            styles.PLAIN -> { bar(0f, u * 3.6f, w * 0.45f, c = strong); bar(0f, u * 6.4f, w * 0.8f) }
+            styles.RING -> { bar(0f, u * 3.6f, w * 0.5f, c = strong); bar(0f, u * 6.4f, w * 0.6f); ring(w - u * 2.4f, u * 5.6f, u * 1.9f) }
+            styles.WIDE -> { ring(u * 2.2f, u * 6f, u * 1.9f); bar(u * 5.2f, u * 3.9f, w * 0.3f, c = strong); bar(u * 5.2f, u * 6.8f, w - u * 5.2f) }
+            styles.PHONE -> { phone(0f, u * 2.4f, u * 7.6f); bar(u * 5.2f, u * 4f, w * 0.26f, c = strong); bar(u * 5.2f, u * 6.6f, w * 0.38f); ring(w - u * 2f, u * 6f, u * 1.6f) }
+            else -> { bar(0f, u * 2.3f, w * 0.5f, u * 0.8f); phone(0f, u * 3.6f, u * 6.4f); bar(u * 4.4f, u * 5f, w * 0.26f, c = strong); bar(u * 4.4f, u * 7.4f, w * 0.3f); ring(w - u * 2.3f, u * 6.6f, u * 2.1f) }
         }
     }
 }

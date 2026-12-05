@@ -27,6 +27,7 @@ sealed interface MainUiState {
         val appUsageList: List<AppUsageItem>,
         val usageHistory: List<UsageHistoryEntity>,
         val batteryLogs: List<BatteryLogEntity>,
+        val weekBatteryLogs: List<BatteryLogEntity> = emptyList(), // the last 7 days (the battery detail's "7 gün")
         val hourlyBuckets: List<Long> = List(6) { 0L }, // real screen-on ms for each 4h block of today (00-04, 04-08, ... 20-24)
         val unlockCount: Int = 0,
         val chargePeriods: List<com.example.data.model.ChargePeriod> = emptyList(), // newest first
@@ -53,6 +54,18 @@ class ScreenPulseViewModel(
 
     val lockScreenNotificationMode: StateFlow<String> = settingsManager.lockScreenNotificationMode
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, "off")
+
+    val notificationStyle: StateFlow<String> = settingsManager.notificationStyle
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, com.example.notification.NotificationHelper.Style.DEFAULT)
+
+    /** Saves the notification's look and, if it's on, shows it in the new look right away. */
+    fun setNotificationStyle(context: android.content.Context, style: String) {
+        viewModelScope.launch {
+            settingsManager.setNotificationStyle(style)
+            val mode = lockScreenNotificationMode.value
+            if (mode != "off") com.example.notification.LockScreenNotificationController.applyMode(context, mode)
+        }
+    }
 
     /** Persists the choice and immediately starts/stops the underlying service/worker. */
     fun setLockScreenNotificationMode(context: android.content.Context, mode: String) {
@@ -241,7 +254,9 @@ class ScreenPulseViewModel(
 
                 // Query DB logs
                 val history = repository.getAllUsageHistory().first()
-                val batteryLogs = repository.getBatteryLogs(now - 24 * 3600 * 1000L).first()
+                // A week is all that's kept (deleteOldBatteryLogs); the last 24h are a part of it.
+                val weekBatteryLogs = repository.getBatteryLogs(now - 7 * 24 * 3600 * 1000L).first()
+                val batteryLogs = weekBatteryLogs.filter { it.timestamp >= now - 24 * 3600 * 1000L }
 
                 // Calendar-day boundary (midnight), independent of charge cycles.
                 val todayStart = Calendar.getInstance().apply {
@@ -313,6 +328,7 @@ class ScreenPulseViewModel(
                     appUsageList = appUsages,
                     usageHistory = history.sortedBy { it.date },
                     batteryLogs = batteryLogs,
+                    weekBatteryLogs = weekBatteryLogs,
                     hourlyBuckets = hourlyBuckets,
                     unlockCount = unlockCount,
                     chargePeriods = chargePeriods,

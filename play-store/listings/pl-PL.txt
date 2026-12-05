@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Ekran i bateria
+
+KISA AÇIKLAMA:
+Czas ekranu, bateria i użycie aplikacji od ostatniego ładowania. Bez reklam.
+
+TAM AÇIKLAMA:
+ScreenPulse pokazuje w skrócie, jak korzystałeś z telefonu od ostatniego ładowania.
+
+• Ekran włączony i wyłączony: jak długo ekran był włączony, a jak długo telefon spał od ostatniego ładowania.
+• Bateria: poziom naładowania, historia ładowania i wykres rozładowania.
+• Użycie aplikacji: z których aplikacji korzystałeś najczęściej i jak długo.
+• Multimedia w tle: mierzy też aplikacje odtwarzające muzykę lub wideo przy wyłączonym ekranie (opcjonalnie).
+• Karta telefonu 3D: wszystko na unoszącym się telefonie 3D, który jednym dotknięciem otwiera szczegóły.
+• Wykresy: dzienne użycie, czas ekranu i bateria.
+• Widżety na ekran główny: siedem rozmiarów, jasne i ciemne.
+• Powiadomienie na ekranie blokady: czas ekranu na ekranie blokady, w pięciu stylach.
+• 18 języków, jasny i ciemny motyw.
+
+Twoja prywatność na pierwszym miejscu:
+• Brak uprawnienia do internetu: żadne dane nie opuszczają telefonu.
+• Bez reklam, bez śledzenia, bez konta.
+• Wszystko jest przechowywane tylko na Twoim telefonie.
+
+Uwaga: aby pokazywać użycie aplikacji, Android wymaga uprawnienia „Dostęp do danych o użyciu”. Możesz je włączyć w aplikacji jednym dotknięciem i w każdej chwili cofnąć.

@@ -1,0 +1,7 @@
+node_modules/
+frames/
+parcalar_*/
+*.mp4
+music.flac
+music.wav
+package-lock.json

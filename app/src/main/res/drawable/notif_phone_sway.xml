@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock-screen notification's 3D phone floating like on the home card, as on a slow wave:
+     25 frames of the showcase's phone (Showcase.snapshot) played there and back. Played by a
+     ProgressBar's indeterminate animation, the one thing a notification animates by itself,
+     so it moves without re-posting. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/notif_phone_00" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_01" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_02" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_03" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_04" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_05" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_06" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_07" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_08" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_09" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_10" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_11" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_12" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_13" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_14" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_15" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_16" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_17" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_18" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_19" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_20" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_21" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_22" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_23" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_24" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_23" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_22" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_21" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_20" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_19" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_18" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_17" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_16" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_15" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_14" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_13" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_12" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_11" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_10" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_09" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_08" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_07" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_06" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_05" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_04" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_03" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_02" android:duration="120" />
+    <item android:drawable="@drawable/notif_phone_01" android:duration="120" />
+</animation-list>

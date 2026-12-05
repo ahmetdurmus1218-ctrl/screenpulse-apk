@@ -8,7 +8,12 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.app.PendingIntent
+import android.content.res.Configuration
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import com.example.widget.ScreenPulseWidgetProvider
+import com.example.data.model.DeviceIdentity
 import com.example.MainActivity
 import com.example.R
 import com.example.data.model.BatteryInfo
@@ -17,13 +22,12 @@ import kotlin.math.roundToLong
 
 /**
  * Builds the compact battery + screen-time notification used for the lock-screen /
- * AOD display feature. Deliberately uses NotificationCompat's standard collapsed
- * layout (title + text), NOT a custom RemoteViews content view — after the widget
- * white-screen saga, a custom RemoteViews layout here would carry the exact same
- * risk class of bugs (layout/resource mismatches, launcher-specific quirks) for a
- * surface we have even less control over than a home-screen widget. The standard
- * layout is guaranteed compact (never expands to fill the lock screen) and renders
- * identically on every OEM skin.
+ * AOD display feature. The content is a small custom view in the system's own frame
+ * (DecoratedCustomViewStyle): the 3D phone floating as on a slow wave (frames of the showcase's phone,
+ * played by the system itself: see notif_phone_sway) with the ring on its screen, the
+ * screen-on time big, battery under it. Kept to plain views and the system's notification
+ * text styles; the standard title + text stay set under it, so anything that can't show
+ * the custom view (or a failure building it) still gets the old compact notification.
  */
 object NotificationHelper {
 
@@ -82,11 +86,25 @@ object NotificationHelper {
             .build()
     }
 
+    /** The looks the person can choose in Settings (SettingsManager.notificationStyle). */
+    object Style {
+        const val PLAIN = "plain"   // the system's title + text
+        const val RING = "ring"     // the same, with the ring as its picture
+        const val WIDE = "wide"     // like the 4x1 widget: ring, screen time, battery
+        const val PHONE = "phone"   // the 3D phone with the ring, screen time, battery
+        const val LARGE = "large"   // like the 4x2 widget: the phone's name over the phone
+        const val DEFAULT = PHONE
+        val ALL = listOf(PLAIN, RING, WIDE, PHONE, LARGE)
+    }
+
     fun buildNotification(
         context: Context,
         batteryInfo: BatteryInfo,
         screenOnMs: Long,
-        ongoing: Boolean
+        ongoing: Boolean,
+        screenOffMs: Long = 0L,
+        sinceChargeMs: Long = -1L,
+        style: String = Style.DEFAULT
     ): android.app.Notification {
         ensureChannel(context)
 
@@ -103,7 +121,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_widget_pulse)
             .setContentTitle("ScreenPulse")
             .setContentText(contentText)
@@ -113,6 +131,102 @@ object NotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .build()
+        try {
+            if (style == Style.RING) {
+                val battery = Fmt.percent(context, batteryInfo.percentage) + chargeStr
+                builder.setContentTitle(L10n.s(context, R.string.label_screen_on) + " " + screenOnStr + "  •  " + battery)
+                if (sinceChargeMs >= 0) builder.setContentText(L10n.s(context, R.string.w_since_x, Fmt.duration(context, sinceChargeMs)))
+                builder.setLargeIcon(ScreenPulseWidgetProvider().drawSunRing(context, 64, screenOnMs, screenOffMs, null, isNight(context)))
+            } else {
+                contentViews(context, batteryInfo, screenOnMs, screenOffMs, sinceChargeMs, style)?.let { (collapsed, expanded) ->
+                    builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                        .setCustomContentView(collapsed)
+                        .setCustomBigContentView(expanded)
+                }
+            }
+        } catch (_: Throwable) {
+            // The plain title + text above stay.
+        }
+        return builder.build()
+    }
+
+    /** One line next to a [phoneWidthDp] wide phone, shrunk (13 → 10sp) to stay on one line:
+     *  wrapped, "…bu yana 4sa" / "0dk" looked broken. The room is the screen's width less
+     *  the notification's frame (~110dp on the lock screen and in the shade) and the phone. */
+    private fun fitLine(context: Context, views: RemoteViews, id: Int, text: String, phoneWidthDp: Int) {
+        views.setTextViewText(id, text)
+        val metrics = context.resources.displayMetrics
+        val roomDp = context.resources.configuration.screenWidthDp - 110f - phoneWidthDp - 20f
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        var sp = 13f
+        while (sp > 10f) {
+            paint.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            if (paint.measureText(text) <= roomDp * metrics.density) break
+            sp -= 0.5f
+        }
+        views.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+    }
+
+    private fun isNight(context: Context) =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** The custom content for [style]: collapsed (short, Android limits its height) and
+     *  expanded; null for the looks that use the system's own layout. */
+    internal fun contentViews(
+        context: Context,
+        batteryInfo: BatteryInfo,
+        screenOnMs: Long,
+        screenOffMs: Long,
+        sinceChargeMs: Long,
+        style: String = Style.DEFAULT
+    ): Pair<RemoteViews, RemoteViews>? {
+        if (style == Style.PLAIN || style == Style.RING) return null
+        val night = isNight(context)
+        val provider = ScreenPulseWidgetProvider()
+        val battery = Fmt.percent(context, batteryInfo.percentage) + if (batteryInfo.isCharging) " ⚡" else ""
+        val sot = Fmt.duration(context, screenOnMs)
+        val since = if (sinceChargeMs >= 0) Fmt.duration(context, sinceChargeMs) else null
+        // The screen-on time is the big text; "Ekran açık" and the battery go under it.
+        val label = L10n.s(context, R.string.label_screen_on)
+        val sinceLine = since?.let { L10n.s(context, R.string.w_since_x, it) }
+        val screenLine = "$label · $battery"
+        val oneLine = listOfNotNull(label, battery, sinceLine).joinToString(" · ")
+
+        // Like the 4x1 widget: the ring first, then the screen-on time and the one line.
+        fun wide(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_wide).apply {
+            setImageViewBitmap(R.id.notif_ring, provider.drawSunRing(context, 44, screenOnMs, screenOffMs, null, night))
+            setTextViewText(R.id.notif_battery, sot)
+            setTextViewText(R.id.notif_metric, "· $label")
+            setTextViewText(R.id.notif_line, listOfNotNull(battery, sinceLine).joinToString(" · "))
+        }
+
+        fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
+            setTextViewText(R.id.notif_battery, sot)
+            setTextViewText(R.id.notif_line, oneLine)
+            // The ring turning with the phone on its screen (too small here for the texts).
+            ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 25, 48, screenOnMs, screenOffMs)
+        }
+
+        return when (style) {
+            Style.WIDE -> wide() to wide()
+            Style.LARGE -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_large).apply {
+                val identity = DeviceIdentity.resolve(context)
+                // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
+                setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
+                setTextViewText(R.id.notif_battery, sot)
+                fitLine(context, this, R.id.notif_line1, screenLine, 74)
+                if (sinceLine != null) fitLine(context, this, R.id.notif_line2, sinceLine, 74) else setViewVisibility(R.id.notif_line2, View.GONE)
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 74, 142, screenOnMs, screenOffMs)
+                // The phone's screen is dark whatever the system's theme.
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 74, screenOnMs, screenOffMs, sot, true))
+            }
+            else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
+                setTextViewText(R.id.notif_battery, sot)
+                fitLine(context, this, R.id.notif_line1, screenLine, 78)
+                if (sinceLine != null) fitLine(context, this, R.id.notif_line2, sinceLine, 78) else setViewVisibility(R.id.notif_line2, View.GONE)
+                ScreenPulseWidgetProvider.addRingLayer(context, this, R.id.notif_ring_box, 78, 150, screenOnMs, screenOffMs)
+                setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 78, screenOnMs, screenOffMs, sot, true))
+            }
+        }
     }
 }

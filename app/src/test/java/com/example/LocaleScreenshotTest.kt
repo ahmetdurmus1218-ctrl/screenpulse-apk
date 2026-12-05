@@ -8,12 +8,18 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.BatteryLogEntity
 import com.example.data.database.UsageHistoryEntity
@@ -24,6 +30,10 @@ import com.example.data.model.DeviceIdentity
 import com.example.i18n.AppLanguage
 import com.example.i18n.L10n
 import com.example.ui.screens.AnalyticsChartsContent
+import com.example.ui.screens.ChartDetailController
+import com.example.ui.screens.ChartDetailHost
+import com.example.ui.screens.ChartKind
+import androidx.compose.ui.geometry.Rect
 import com.example.ui.screens.AppUsageContent
 import com.example.ui.screens.DashboardContent
 import com.example.ui.screens.SettingsContent
@@ -32,6 +42,7 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import com.example.widget.ScreenPulseWidgetProvider
+import com.example.notification.NotificationHelper
 import com.example.widget.WidgetMetric
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
@@ -86,7 +97,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 Box(Modifier.fillMaxSize()) {
                     when (screen) {
                         0 -> DashboardContent(state = state, onRefresh = {})
-                        1 -> AnalyticsChartsContent(uiState = state, loadRangeApps = { _, _ -> state.appUsageList })
+                        1 -> AnalyticsChartsContent(uiState = state, detail = remember { ChartDetailController() })
                         2 -> AppUsageContent(
                             uiState = state,
                             searchQuery = "",
@@ -97,15 +108,27 @@ class LocaleScreenshotTest(private val lang: String) {
                         )
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                         4 -> WidgetsContent(state = state, isDark = true, onBack = {})
+                        else -> {
+                            // The charts' detail views, opened from a card-sized spot.
+                            val detail = remember(screen) { ChartDetailController() }
+                            LaunchedEffect(screen) {
+                                detail.open(ChartKind.entries[screen - 5], Rect(180f, 300f, 400f, 420f), Rect(190f, 310f, 390f, 390f))
+                            }
+                            // A phone-sized screen (the window here is very tall, for the long pages).
+                            Box(Modifier.size(400.dp, 860.dp).testTag("chartDetail")) {
+                                ChartDetailHost(detail, state, loadRangeApps = { _, _ -> state.appUsageList }, onOpenApps = {})
+                            }
+                        }
                     }
                 }
             }
         }
-        for ((i, name) in listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets").withIndex()) {
+        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio")
+        for ((i, name) in names.withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
-            compose.onRoot().captureRoboImage("$out/$name.png")
+            (if (i >= 5) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
         }
     }
 
@@ -113,6 +136,11 @@ class LocaleScreenshotTest(private val lang: String) {
     fun widgets() {
         val provider = ScreenPulseWidgetProvider()
         val state = sampleState()
+        // The phone still the 3D showcase saves (Showcase.snapshot), as on a phone that has
+        // opened the app once: the large widgets and the notification show it.
+        javaClass.classLoader!!.getResourceAsStream("phone_snapshot.png")!!.use { input ->
+            ScreenPulseWidgetProvider.phoneImageFile(context, light = false).outputStream().use { input.copyTo(it) }
+        }
         val metrics = listOf(
             WidgetMetric(L10n.s(context, R.string.metric_est_cycles), L10n.s(context, R.string.wm_cycles_short), "~214"),
             WidgetMetric(L10n.s(context, R.string.wm_plugs), L10n.s(context, R.string.wm_plugs_short), "388")
@@ -151,6 +179,27 @@ class LocaleScreenshotTest(private val lang: String) {
             host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
             bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}.png")
+        }
+
+        // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
+        val looks = listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
+            val (collapsed, expanded) = NotificationHelper.contentViews(
+                context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+            )!!
+            listOf("notification_${style}_collapsed" to collapsed, "notification_${style}_expanded" to expanded)
+        }
+        for ((name, views) in looks) {
+            val host = FrameLayout(context).apply {
+                setBackgroundColor(0xFFF3F3F7.toInt())
+                setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+            }
+            host.addView(views.apply(context, host), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            val w = (360 * density).toInt()
+            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            host.layout(0, 0, w, host.measuredHeight)
+            val bitmap = Bitmap.createBitmap(w, host.measuredHeight, Bitmap.Config.ARGB_8888)
+            host.draw(Canvas(bitmap))
+            bitmap.captureRoboImage("$out/widgets/$name.png")
         }
     }
 

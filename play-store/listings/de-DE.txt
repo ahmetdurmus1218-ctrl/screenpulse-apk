@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Bildschirm & Akku
+
+KISA AÇIKLAMA:
+Bildschirmzeit, Akku und App-Nutzung seit dem letzten Laden. Widgets, werbefrei.
+
+TAM AÇIKLAMA:
+ScreenPulse zeigt auf einen Blick, wie du dein Handy seit dem letzten Laden genutzt hast.
+
+• Bildschirm an und aus: wie lange der Bildschirm seit dem letzten Laden an war und wie lange das Handy geschlafen hat.
+• Akku: Ladestand, Ladeverlauf und ein Diagramm, wie sich der Akku entladen hat.
+• App-Nutzung: welche Apps du am meisten genutzt hast und wie lange.
+• Medien im Hintergrund: misst auch Apps, die bei ausgeschaltetem Bildschirm Musik oder Videos abspielen (optional).
+• 3D-Handykarte: alles auf einem schwebenden 3D-Handy, das sich mit einem Tippen in die Details öffnet.
+• Diagramme: tägliche Nutzung, Bildschirmzeit und Akku.
+• Startbildschirm-Widgets: sieben Größen, hell und dunkel.
+• Sperrbildschirm-Benachrichtigung: deine Bildschirmzeit auf dem Sperrbildschirm, in fünf Designs.
+• 18 Sprachen, helles und dunkles Design.
+
+Deine Privatsphäre zuerst:
+• Keine Internetberechtigung: Keine Daten verlassen dein Handy.
+• Keine Werbung, kein Tracking, kein Konto.
+• Alles wird nur auf deinem Handy gespeichert.
+
+Hinweis: Um die App-Nutzung anzuzeigen, braucht Android die Berechtigung „Zugriff auf Nutzungsdaten“. Du kannst sie in der App mit einem Tippen aktivieren und jederzeit widerrufen.

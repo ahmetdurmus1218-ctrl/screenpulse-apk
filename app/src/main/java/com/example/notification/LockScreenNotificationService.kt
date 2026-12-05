@@ -112,10 +112,12 @@ class LockScreenNotificationService : Service() {
             } else {
                 rawLastUnplugged
             }
-            val (screenOnMs, _) = repository.getScreenOnOffFromEvents(lastUnplugged, now)
+            val (screenOnMs, screenOffMs) = repository.getScreenOnOffFromEvents(lastUnplugged, now)
 
             val notification = NotificationHelper.buildNotification(
-                this, batteryInfo, screenOnMs, ongoing = true
+                this, batteryInfo, screenOnMs, ongoing = true,
+                screenOffMs = screenOffMs, sinceChargeMs = if (lastUnplugged == rawLastUnplugged) now - lastUnplugged else -1L,
+                style = settingsManager.notificationStyle.first()
             )
             NotificationManagerCompat.from(this).notify(NotificationHelper.NOTIFICATION_ID, notification)
 

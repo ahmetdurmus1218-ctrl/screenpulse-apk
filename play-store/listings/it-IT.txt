@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Uso e Batteria
+
+KISA AÇIKLAMA:
+Tempo schermo, batteria e uso delle app dall'ultima ricarica. Senza pubblicità.
+
+TAM AÇIKLAMA:
+ScreenPulse mostra a colpo d'occhio come hai usato il telefono dall'ultima ricarica.
+
+• Schermo acceso e spento: per quanto tempo lo schermo è rimasto acceso e quanto ha dormito il telefono dall'ultima ricarica.
+• Batteria: livello, cronologia di ricarica e un grafico di come si è scaricata.
+• Uso delle app: quali app hai usato di più e per quanto tempo.
+• Media in background: misura anche le app che riproducono musica o video a schermo spento (facoltativo).
+• Scheda telefono 3D: tutto su un telefono 3D fluttuante che si apre nei dettagli con un tocco.
+• Grafici: uso giornaliero, tempo di schermo e batteria.
+• Widget per la schermata Home: sette dimensioni, chiari e scuri.
+• Notifica sulla schermata di blocco: il tuo tempo di schermo sulla schermata di blocco, in cinque stili.
+• 18 lingue, tema chiaro e scuro.
+
+La tua privacy prima di tutto:
+• Nessun permesso Internet: nessun dato lascia il tuo telefono.
+• Niente pubblicità, niente tracciamento, nessun account.
+• Tutto è salvato solo sul tuo telefono.
+
+Nota: per mostrare l'uso delle app, Android richiede il permesso «Accesso ai dati di utilizzo». Puoi attivarlo dall'app con un tocco e revocarlo in qualsiasi momento.

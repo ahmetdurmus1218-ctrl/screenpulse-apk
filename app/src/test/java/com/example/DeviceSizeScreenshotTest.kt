@@ -121,7 +121,7 @@ class DeviceSizeScreenshotTest(
                     Box(Modifier.requiredSize(widthDp.dp, (if (full == 1) FULL_H else heightDp).dp).testTag("device")) {
                         when (screen) {
                             0 -> DashboardContent(state = state, onRefresh = {})
-                            1 -> AnalyticsChartsContent(uiState = state, loadRangeApps = { _, _ -> state.appUsageList })
+                            1 -> AnalyticsChartsContent(uiState = state, detail = androidx.compose.runtime.remember { com.example.ui.screens.ChartDetailController() })
                             2 -> AppUsageContent(
                                 uiState = state,
                                 searchQuery = "",

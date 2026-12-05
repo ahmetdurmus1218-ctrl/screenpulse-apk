@@ -17,6 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.BatteryChargingFull
+import com.example.ui.icons.DarkMode
+import com.example.ui.icons.ErrorOutline
+import com.example.ui.icons.LightMode
+import com.example.ui.icons.LockOpen
+import com.example.ui.icons.OpenInNew
+import com.example.ui.icons.VisibilityOff
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -24,6 +31,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
@@ -704,8 +712,26 @@ private fun CompactStatRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The label gives way (two lines) so the value never breaks into pieces.
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+        // The label gives way (two lines) so the value never breaks into pieces. A single word
+        // too long for the space ("Temperature") would be cut in the middle: the text gets
+        // smaller until every line ends between words (drawn only once it fits).
+        val base = MaterialTheme.typography.bodySmall
+        var fontSize by remember(label) { mutableStateOf(base.fontSize) }
+        var fits by remember(label) { mutableStateOf(false) }
+        Text(
+            label,
+            style = base.copy(fontSize = fontSize),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            modifier = Modifier.weight(1f, fill = false).drawWithContent { if (fits) drawContent() },
+            onTextLayout = { r ->
+                val cutsWord = (0 until r.lineCount - 1).any { i ->
+                    val end = r.getLineEnd(i)
+                    end in 1 until label.length && !label[end - 1].isWhitespace() && !label[end].isWhitespace() && label[end - 1] != '-'
+                }
+                if ((cutsWord || r.hasVisualOverflow) && fontSize.value > 8f) fontSize *= 0.92f else fits = true
+            }
+        )
         Spacer(modifier = Modifier.width(8.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
     }

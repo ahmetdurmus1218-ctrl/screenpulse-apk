@@ -1,0 +1,25 @@
+UYGULAMA ADI:
+ScreenPulse: Layar & Baterai
+
+KISA AÇIKLAMA:
+Waktu layar, baterai, dan pemakaian aplikasi sejak cas terakhir. Tanpa iklan.
+
+TAM AÇIKLAMA:
+ScreenPulse menunjukkan sekilas bagaimana Anda memakai ponsel sejak pengisian terakhir.
+
+• Layar menyala dan mati: berapa lama layar menyala dan berapa lama ponsel tidur sejak pengisian terakhir.
+• Baterai: level baterai, riwayat pengisian, dan grafik bagaimana baterai berkurang.
+• Penggunaan aplikasi: aplikasi mana yang paling sering dipakai dan berapa lama.
+• Media di latar belakang: ukur juga aplikasi yang memutar musik atau video saat layar mati (opsional).
+• Kartu ponsel 3D: semuanya di ponsel 3D melayang yang membuka detail dengan sekali ketuk.
+• Grafik: penggunaan harian, waktu layar, dan baterai.
+• Widget layar utama: tujuh ukuran, terang dan gelap.
+• Notifikasi layar kunci: lihat waktu layar di layar kunci, dalam lima tampilan.
+• 18 bahasa, tema terang dan gelap.
+
+Privasi Anda yang utama:
+• Tanpa izin internet: tidak ada data yang keluar dari ponsel Anda.
+• Tanpa iklan, tanpa pelacakan, tanpa akun.
+• Semua hanya disimpan di ponsel Anda.
+
+Catatan: untuk menampilkan penggunaan aplikasi, Android memerlukan izin "Akses penggunaan". Anda bisa mengaktifkannya dari aplikasi dengan sekali ketuk dan mencabutnya kapan saja.

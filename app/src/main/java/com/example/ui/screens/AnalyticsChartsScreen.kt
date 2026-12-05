@@ -1,88 +1,85 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.TrendingUp
-import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.PieChart
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.TouchApp
+import com.example.ui.icons.BarChart
 import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
+import com.example.R
 import com.example.data.database.UsageHistoryEntity
-import com.example.ui.components.AppIcon
+import com.example.i18n.Fmt
+import com.example.ui.components.BatteryCarousel3D
 import com.example.ui.components.BatteryDrainChart
+import com.example.ui.components.Bars3D
+import com.example.ui.components.FitText
 import com.example.ui.components.Adaptive
 import com.example.ui.components.IconTile
 import com.example.ui.components.PulseCard
-import com.example.ui.components.PulseProgressBar
-import com.example.ui.components.SectionHeader
-import com.example.ui.components.SegmentedControl
+import com.example.ui.components.Ring3D
 import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulseCoral
 import com.example.ui.theme.PulseGreen
-import com.example.ui.theme.PulsePeriwinkle
-import com.example.ui.theme.PulseViolet
-import com.example.ui.components.ScreenOnOffRing
-import com.example.ui.components.UsageBarChart
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.example.R
-import com.example.i18n.Fmt
 import java.util.*
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
 fun AnalyticsChartsScreen(
     viewModel: ScreenPulseViewModel,
+    detail: ChartDetailController,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    AnalyticsChartsContent(uiState = uiState, loadRangeApps = viewModel::getAppUsageForRange, modifier = modifier)
+    AnalyticsChartsContent(uiState = uiState, detail = detail, modifier = modifier)
 }
 
 /** Loads the apps used between two timestamps (ScreenPulseViewModel.getAppUsageForRange). */
 typealias RangeAppsLoader = suspend (Long, Long) -> List<com.example.data.model.AppUsageItem>
 
-/** The Analytics screen itself, without the ViewModel (also rendered by the screenshot tests). */
+/**
+ * The Analytics screen itself, without the ViewModel (also rendered by the screenshot tests):
+ * four cards, each with its chart floating in 3D; a tap opens it in [detail] (ChartDetail.kt).
+ */
 @Composable
 fun AnalyticsChartsContent(
     uiState: MainUiState,
-    loadRangeApps: RangeAppsLoader,
+    detail: ChartDetailController,
     modifier: Modifier = Modifier
 ) {
-    var selectedTab by remember { mutableStateOf(0) } // 0 = Hourly, 1 = Daily, 2 = Weekly, 3 = Monthly
-    val tabLabels = listOf(stringResource(R.string.tab_hour), stringResource(R.string.tab_day), stringResource(R.string.tab_week), stringResource(R.string.tab_month))
-    val weekLabel = stringResource(R.string.chart_week_n)
     val ctx = LocalContext.current
-
-    var selectedRange by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    var selectedRangeApps by remember { mutableStateOf<List<com.example.data.model.AppUsageItem>>(emptyList()) }
-    var isLoadingRangeApps by remember { mutableStateOf(false) }
-    val coroutineScope = rememberCoroutineScope()
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -117,6 +114,7 @@ fun AnalyticsChartsContent(
                         )
                     }
                 } else {
+                    val open = { kind: ChartKind -> { stage: Rect, obj: Rect -> detail.open(kind, stage, obj) } }
                     // Title
                     val titleBlock: @Composable () -> Unit = {
                         Column(modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
@@ -132,282 +130,76 @@ fun AnalyticsChartsContent(
                             )
                         }
                     }
-                    // Usage Period Tabs & Bar Chart
-                    val patternsCard: @Composable () -> Unit = {
-                        PulseCard(modifier = Modifier.fillMaxWidth()) {
-                            SectionHeader(
-                                icon = Icons.Outlined.Timer,
-                                title = stringResource(R.string.analytics_patterns)
-                            )
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // Segmented pill control with a filled selected state
-                            SegmentedControl(
-                                options = tabLabels,
-                                selectedIndex = selectedTab,
-                                onSelect = { index -> selectedTab = index }
-                            )
-
-                            Spacer(modifier = Modifier.height(24.dp))
-
-                            // Get filtered chart items based on tab
-                            val filteredHistory = remember(selectedTab, state.usageHistory, state.hourlyBuckets) {
-                                getChartDataForPeriod(selectedTab, state.usageHistory, state.hourlyBuckets, weekLabel)
-                            }
-                            // Which bar is "now": for "Saat" the 4-hour block we're in (the
-                            // later blocks of today haven't happened yet), otherwise the last.
-                            val currentHourBlock = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) / 4
-
-                            UsageBarChart(
-                                history = filteredHistory,
-                                currentIndex = if (selectedTab == 0) currentHourBlock else filteredHistory.lastIndex,
-                                hideAfterCurrent = selectedTab == 0,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(200.dp)
-                            )
+                    // Screen time: today's 4-hour blocks as bars on a floor.
+                    val screenCard: @Composable () -> Unit = {
+                        val bars = rememberScreenBars(state, 0)
+                        ChartCard3D(
+                            title = stringResource(R.string.analytics_patterns),
+                            caption = listOf(R.string.tab_hour, R.string.tab_day, R.string.tab_week, R.string.tab_month).map { stringResource(it) }.joinToString(" · "),
+                            value = Fmt.duration(ctx, state.hourlyBuckets.sum()),
+                            valueColor = MaterialTheme.colorScheme.primary,
+                            hidden = detail.kind == ChartKind.SCREEN,
+                            phase = 0f,
+                            onOpen = open(ChartKind.SCREEN)
+                        ) { m ->
+                            Bars3D(values = bars.values, selected = bars.current, modifier = m, labelAlpha = 0f)
                         }
                     }
-                    // Battery Drain Chart
-                    val drainCard: @Composable () -> Unit = {
-                        PulseCard(modifier = Modifier.fillMaxWidth()) {
-                            SectionHeader(
-                                icon = Icons.Outlined.BatteryAlert,
-                                title = stringResource(R.string.analytics_battery_curve),
-                                accent = PulseGreen
-                            )
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            BatteryDrainChart(
-                                logs = state.batteryLogs,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(180.dp),
-                                onRangeSelected = { start, end ->
-                                    selectedRange = start to end
-                                    isLoadingRangeApps = true
-                                    coroutineScope.launch {
-                                        selectedRangeApps = loadRangeApps(start, end)
-                                        isLoadingRangeApps = false
-                                    }
-                                },
-                                onSelectionCleared = {
-                                    selectedRange = null
-                                    selectedRangeApps = emptyList()
-                                }
-                            )
-
-                            if (selectedRange == null) {
-                                Row(
-                                    modifier = Modifier
-                                        .padding(top = 12.dp)
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.TouchApp,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(R.string.analytics_range_tip),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            } else {
-                                val range = selectedRange!!
-                                val rangeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-                                // Real measured battery % drop within this exact window — linearly
-                                // interpolated between the surrounding log points (not snapped to
-                                // "nearest point before", which could return 0% for narrow windows
-                                // that fall entirely between two sparse data points).
-                                val logsInOrder = state.batteryLogs.sortedBy { it.timestamp }
-                                fun batteryAt(t: Long): Int? {
-                                    if (logsInOrder.isEmpty()) return null
-                                    val before = logsInOrder.lastOrNull { it.timestamp <= t }
-                                    val after = logsInOrder.firstOrNull { it.timestamp >= t }
-                                    return when {
-                                        before != null && after != null && before.timestamp != after.timestamp -> {
-                                            val frac = (t - before.timestamp).toFloat() / (after.timestamp - before.timestamp)
-                                            (before.batteryLevel + ((after.batteryLevel - before.batteryLevel) * frac)).toInt()
-                                        }
-                                        before != null -> before.batteryLevel
-                                        after != null -> after.batteryLevel
-                                        else -> null
-                                    }
-                                }
-                                val batteryAtStart = batteryAt(range.first)
-                                val batteryAtEnd = batteryAt(range.second)
-                                val realDropPct = if (batteryAtStart != null && batteryAtEnd != null) {
-                                    (batteryAtStart - batteryAtEnd).coerceAtLeast(0)
-                                } else null
-                                val totalActiveMs = selectedRangeApps.sumOf { it.foregroundTimeMs + it.backgroundTimeMs }
-
-                                Spacer(modifier = Modifier.height(14.dp))
-                                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-                                Spacer(modifier = Modifier.height(14.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.analytics_range_title, rangeFormat.format(Date(range.first)), rangeFormat.format(Date(range.second))),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(R.string.clear),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                                            .clickable {
-                                                selectedRange = null
-                                                selectedRangeApps = emptyList()
-                                            }
-                                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
-                                }
-                                if (realDropPct != null) {
-                                    Text(
-                                        text = stringResource(R.string.analytics_range_drop, Fmt.percent(ctx, realDropPct)),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                if (isLoadingRangeApps) {
-                                    Text(
-                                        text = stringResource(R.string.loading),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else if (selectedRangeApps.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.analytics_range_empty),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        selectedRangeApps.take(5).forEach { app ->
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                AppIcon(
-                                                    icon = app.icon,
-                                                    contentDescription = null,
-                                                    size = 32.dp,
-                                                    imageSize = 24.dp,
-                                                    corner = 10.dp
-                                                )
-                                                Spacer(modifier = Modifier.width(10.dp))
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = app.appName,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                    if (realDropPct != null && realDropPct > 0 && totalActiveMs > 0) {
-                                                        val appActiveMs = app.foregroundTimeMs + app.backgroundTimeMs
-                                                        val estPct = (realDropPct * (appActiveMs.toDouble() / totalActiveMs))
-                                                        Text(
-                                                            text = stringResource(R.string.analytics_battery_share, estPct),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = PulseCoral
-                                                        )
-                                                    }
-                                                }
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                val label = Fmt.duration(ctx, app.foregroundTimeMs + app.backgroundTimeMs)
-                                                Text(
-                                                    text = label,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
+                    // The battery curve, floating free (no card of its own).
+                    val batteryCard: @Composable () -> Unit = {
+                        val logs = state.batteryLogs
+                        val hours = if (logs.size >= 2) (logs.last().timestamp - logs.first().timestamp) / 3_600_000.0 else 0.0
+                        val rate = if (hours > 0) (logs.first().batteryLevel - logs.last().batteryLevel).coerceAtLeast(0) / hours else 0.0
+                        ChartCard3D(
+                            title = stringResource(R.string.analytics_battery_curve),
+                            caption = stringResource(R.string.chart3d_rate, stringResource(R.string.fmt_percent_decimal, rate)),
+                            value = if (logs.size >= 2) Fmt.percent(ctx, logs.first().batteryLevel) + " → " + Fmt.percent(ctx, logs.last().batteryLevel) else "—",
+                            valueColor = PulseGreen,
+                            hidden = detail.kind == ChartKind.BATTERY,
+                            phase = 1.3f,
+                            onOpen = open(ChartKind.BATTERY)
+                        ) { m ->
+                            val density = LocalDensity.current.density
+                            Box(m.graphicsLayer { rotationY = -18f; rotationX = 12f; cameraDistance = 16f * density }) {
+                                BatteryDrainChart(logs = logs, modifier = Modifier.fillMaxSize(), interactive = false, labelAlpha = 0f)
                             }
                         }
                     }
-                    // Charge-to-charge periods
-                    val historyCard: @Composable () -> Unit = {
-                        ChargeHistoryCard(periods = state.chargePeriods, loadApps = loadRangeApps)
+                    // Charge periods: batteries standing in a ring.
+                    val chargesCard: @Composable () -> Unit = {
+                        val finished = state.chargePeriods.filter { !it.isOngoing && it.durationMs >= 3600_000L }
+                        val latest = state.chargePeriods.firstOrNull()
+                        ChartCard3D(
+                            title = stringResource(R.string.history_title),
+                            caption = if (finished.isEmpty()) stringResource(R.string.history_caption)
+                            else stringResource(R.string.chart3d_avg, Fmt.duration(ctx, finished.map { it.durationMs }.average().toLong())),
+                            value = latest?.let { Fmt.percent(ctx, it.usedPct) + " " + stringResource(R.string.history_used) } ?: "—",
+                            valueColor = PulseCoral,
+                            hidden = detail.kind == ChartKind.CHARGES,
+                            phase = 2.6f,
+                            onOpen = open(ChartKind.CHARGES)
+                        ) { m ->
+                            BatteryCarousel3D(items = rememberChargeBatteries(state.chargePeriods), front = 0f, modifier = m, labelAlpha = 0f)
+                        }
                     }
-                    // Screen balance donut
+                    // Screen on vs off: a thick ring.
                     val ratioCard: @Composable () -> Unit = {
-                        PulseCard(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                ScreenOnOffRing(
-                                    screenOnMs = state.screenOnTimeMs,
-                                    screenOffMs = state.screenOffTimeMs,
-                                    modifier = Modifier.size(110.dp)
-                                )
-
-                                Spacer(modifier = Modifier.width(20.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        IconTile(
-                                            icon = Icons.Outlined.PieChart,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            size = 32.dp,
-                                            iconSize = 17.dp,
-                                            corner = 10.dp
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            text = stringResource(R.string.analytics_usage_ratio),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.height(14.dp))
-
-                                    val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
-                                    val onPct = if (total > 0) (state.screenOnTimeMs / total) * 100 else 0f
-                                    val offPct = if (total > 0) (state.screenOffTimeMs / total) * 100 else 0f
-
-                                    RatioLegendRow(
-                                        color = PulseBlue,
-                                        text = stringResource(R.string.analytics_screen_on_pct, onPct)
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    RatioLegendRow(
-                                        color = PulsePeriwinkle.copy(alpha = 0.7f),
-                                        text = stringResource(R.string.analytics_screen_off_pct, offPct)
-                                    )
-                                }
-                            }
+                        val total = (state.screenOnTimeMs + state.screenOffTimeMs).toFloat()
+                        val onPct = if (total > 0) state.screenOnTimeMs / total * 100f else 0f
+                        val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                        ChartCard3D(
+                            title = stringResource(R.string.analytics_usage_ratio),
+                            caption = stringResource(R.string.chart3d_screen_on),
+                            value = stringResource(R.string.fmt_percent_decimal, onPct),
+                            valueColor = PulseBlue,
+                            hidden = detail.kind == ChartKind.RATIO,
+                            phase = 3.9f,
+                            onOpen = open(ChartKind.RATIO)
+                        ) { m ->
+                            Ring3D(segments = ratioSegments(state, hours = false, liftOn = 1f, liftOff = 0f, heightScale = 1f, dark = dark), modifier = m)
                         }
                     }
-                    // Phones: one column. Tablets and landscape: two columns, centred.
+                    // Phones: one column. Tablets and landscape: the cards two by two, centred.
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val twoColumns = Adaptive.twoColumns(maxWidth)
                     val max = if (twoColumns) Adaptive.MAX_WIDE else Adaptive.MAX_SINGLE
@@ -415,27 +207,21 @@ fun AnalyticsChartsContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = Adaptive.listSides(maxWidth, max).first),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = Adaptive.contentPadding(maxWidth, max, top = 20.dp, bottom = 32.dp)
                     ) {
                         item { titleBlock() }
                         if (twoColumns) {
-                            item {
-                                Row(horizontalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
-                                        patternsCard()
-                                        ratioCard()
-                                    }
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Adaptive.GAP)) {
-                                        drainCard()
-                                        historyCard()
-                                    }
+                            for ((a, b) in listOf(screenCard to batteryCard, chargesCard to ratioCard)) item {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Box(modifier = Modifier.weight(1f)) { a() }
+                                    Box(modifier = Modifier.weight(1f)) { b() }
                                 }
                             }
                         } else {
-                            item { patternsCard() }
-                            item { drainCard() }
-                            item { historyCard() }
+                            item { screenCard() }
+                            item { batteryCard() }
+                            item { chargesCard() }
                             item { ratioCard() }
                         }
                     }
@@ -446,21 +232,115 @@ fun AnalyticsChartsContent(
     }
 }
 
+/**
+ * One Analytics card: title, caption and value on the left; on the right the chart floating
+ * over a small dark stage (the same stage the detail view grows from), and "Tap for details".
+ */
 @Composable
-private fun RatioLegendRow(color: Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+private fun ChartCard3D(
+    title: String,
+    caption: String,
+    value: String,
+    valueColor: Color,
+    hidden: Boolean,
+    phase: Float,
+    onOpen: (stage: Rect, obj: Rect) -> Unit,
+    chart: @Composable (Modifier) -> Unit
+) {
+    var stage by remember { mutableStateOf(Rect.Zero) }
+    var obj by remember { mutableStateOf(Rect.Zero) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val density = LocalDensity.current
+    val float by rememberInfiniteTransition(label = "cardFloat").animateFloat(
+        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Restart), label = "float"
+    )
+    PulseCard(
+        modifier = Modifier.fillMaxWidth().height(172.dp),
+        contentPadding = PaddingValues(0.dp),
+        onClick = { onOpen(stage, obj) }
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .weight(0.42f)
+                    .fillMaxHeight()
+                    .padding(start = 18.dp, top = 18.dp, end = 6.dp, bottom = 16.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = caption,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                FitText(
+                    text = value,
+                    color = valueColor,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    minScale = 0.55f
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(0.58f)
+                    .fillMaxHeight()
+                    .onGloballyPositioned { stage = it.boundsInRoot() }
+                    .drawBehind {
+                        val stops = if (dark) listOf(Color(0xFF0E1B3A), Color(0xFF070B16)) else listOf(Color(0xFFD9E4FF), Color(0xFFEEF2FB))
+                        drawRect(Brush.radialGradient(stops, Offset(size.width * 0.7f, size.height * 0.4f), size.maxDimension))
+                    }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = 10.dp, top = 12.dp, end = 10.dp, bottom = 34.dp)
+                        .onGloballyPositioned { obj = it.boundsInRoot() }
+                        .graphicsLayer {
+                            // Hidden while it's out in the detail view; floats gently otherwise.
+                            alpha = if (hidden) 0f else 1f
+                            translationY = sin(float + phase) * with(density) { 3.dp.toPx() }
+                        }
+                ) {
+                    chart(Modifier.fillMaxSize())
+                }
+                TapHint(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 9.dp))
+            }
+        }
+    }
+}
+
+/** "Tap for details ›", like the pill under the home screen's phone. */
+@Composable
+private fun TapHint(modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = modifier
+            .background(accent.copy(alpha = 0.16f), shape)
+            .border(1.dp, accent.copy(alpha = 0.5f), shape)
+            .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.size(6.dp).background(accent, CircleShape))
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            text = stringResource(R.string.showcase_tap_hint) + " ›",
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
