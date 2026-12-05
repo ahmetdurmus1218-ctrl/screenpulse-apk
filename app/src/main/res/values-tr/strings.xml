@@ -15,7 +15,9 @@
     <string name="loading">Yükleniyor…</string>
     <string name="device_name_edit">Cihaz adını düzenle</string>
     <string name="device_name_title">Telefonunuz</string>
+    <string name="device_name_title_tablet">Tabletiniz</string>
     <string name="device_name_hint">Telefonunuzun adı doğru değilse markasını ve modelini bildiğiniz gibi yazın. Ana sayfada ve widget\'larda bu ad kullanılır.</string>
+    <string name="device_name_hint_tablet">Tabletinizin adı doğru değilse markasını ve modelini bildiğiniz gibi yazın. Ana sayfada ve widget\'larda bu ad kullanılır.</string>
     <string name="device_name_brand">Marka</string>
     <string name="device_name_model">Model</string>
     <string name="device_name_auto">Otomatik</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Ort. %1$s · ekran %2$s · saatte %3$s</string>
     <string name="history_title">Şarj Geçmişi</string>
     <string name="history_empty">Henüz kayıtlı şarj dönemi yok. Telefonu fişten çektiğiniz andan itibaren burada görünecek.</string>
+    <string name="history_empty_tablet">Henüz kayıtlı şarj dönemi yok. Tableti fişten çektiğiniz andan itibaren burada görünecek.</string>
     <string name="show_less">Daha az göster</string>
     <string name="show_all_n">Tümünü göster (%1$d)</string>
     <string name="history_ongoing">Devam ediyor</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Tahmini döngü</string>
     <string name="metric_hw_cycles">Donanım döngüsü</string>
     <string name="metric_from_phone">telefonun verdiği</string>
+    <string name="metric_from_tablet">tabletin verdiği</string>
     <string name="metric_not_supported">desteklenmiyor</string>
     <string name="metric_plug_ins">Fişe takma sayısı</string>
     <string name="widgets_title">Widget\'lar</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">İzin verildi — takip aktif</string>
     <string name="lock_title">Kilit Ekranı Bildirimi</string>
     <string name="lock_body">Pil yüzdesini ve ekran açık süresini bildirim olarak gösterir. Cihazınızın bildirim ayarlarından kilit ekranı/AOD\'de görünmesini açabilirsiniz.</string>
+    <string name="lock_body_tablet">Pil yüzdesini ve ekran açık süresini bildirim olarak gösterir. Tabletinizin bildirim ayarlarından kilit ekranı/AOD\'de görünmesini açabilirsiniz.</string>
     <string name="lock_off">Kapalı</string>
     <string name="lock_continuous">Sürekli Açık</string>
     <string name="lock_periodic">Periyodik</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D telefon</string>
     <string name="notif_style_large">Büyük</string>
     <string name="notif_style_hint">Bazı telefonlar kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
+    <string name="notif_style_hint_tablet">Bazı tabletler kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
 </resources>

@@ -365,11 +365,11 @@ private fun DeviceNameDialog(
     var model by remember { mutableStateOf(current.model) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.device_name_title)) },
+        title = { Text(com.example.ui.components.deviceString(R.string.device_name_title, R.string.device_name_title_tablet)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    stringResource(R.string.device_name_hint),
+                    com.example.ui.components.deviceString(R.string.device_name_hint, R.string.device_name_hint_tablet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -635,7 +635,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 MetricTile(
                     label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
-                    caption = stringResource(if (info.hardwareCycleCount >= 0) R.string.metric_from_phone else R.string.metric_not_supported),
+                    caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet) else stringResource(R.string.metric_not_supported),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }

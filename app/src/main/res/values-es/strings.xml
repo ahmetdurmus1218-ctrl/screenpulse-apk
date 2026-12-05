@@ -15,7 +15,9 @@
     <string name="loading">Cargando…</string>
     <string name="device_name_edit">Editar nombre del dispositivo</string>
     <string name="device_name_title">Tu teléfono</string>
+    <string name="device_name_title_tablet">Tu tableta</string>
     <string name="device_name_hint">Si el nombre de tu teléfono no es correcto, escribe su marca y modelo. Se usa en la pantalla de inicio y en los widgets.</string>
+    <string name="device_name_hint_tablet">Si el nombre de tu tableta no es correcto, escribe su marca y modelo. Se usa en la pantalla de inicio y en los widgets.</string>
     <string name="device_name_brand">Marca</string>
     <string name="device_name_model">Modelo</string>
     <string name="device_name_auto">Automático</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Media %1$s · pantalla %2$s · %3$s por hora</string>
     <string name="history_title">Historial de carga</string>
     <string name="history_empty">Aún no hay periodos de carga. Aparecerán aquí desde que desconectes el teléfono.</string>
+    <string name="history_empty_tablet">Aún no hay periodos de carga. Aparecerán aquí desde que desconectes la tableta.</string>
     <string name="show_less">Ver menos</string>
     <string name="show_all_n">Ver todo (%1$d)</string>
     <string name="history_ongoing">En curso</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Ciclos estimados</string>
     <string name="metric_hw_cycles">Ciclos de hardware</string>
     <string name="metric_from_phone">según el teléfono</string>
+    <string name="metric_from_tablet">según la tableta</string>
     <string name="metric_not_supported">no compatible</string>
     <string name="metric_plug_ins">Veces conectado</string>
     <string name="widgets_title">Widgets</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Permitido — seguimiento activo</string>
     <string name="lock_title">Notificación en pantalla de bloqueo</string>
     <string name="lock_body">Muestra el porcentaje de batería y el tiempo de pantalla como notificación. Puedes mostrarla en la pantalla de bloqueo/AOD desde los ajustes de notificaciones del teléfono.</string>
+    <string name="lock_body_tablet">Muestra el porcentaje de batería y el tiempo de pantalla como notificación. Puedes mostrarla en la pantalla de bloqueo/AOD desde los ajustes de notificaciones de la tableta.</string>
     <string name="lock_off">Desactivada</string>
     <string name="lock_continuous">Siempre activa</string>
     <string name="lock_periodic">Periódica</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">Móvil 3D</string>
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Algunos móviles la muestran reducida en la pantalla de bloqueo; deslízala hacia abajo para verla entera.</string>
+    <string name="notif_style_hint_tablet">Algunas tabletas la muestran reducida en la pantalla de bloqueo; deslízala hacia abajo para verla entera.</string>
 </resources>

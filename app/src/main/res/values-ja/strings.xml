@@ -15,7 +15,9 @@
     <string name="loading">読み込み中…</string>
     <string name="device_name_edit">デバイス名を編集</string>
     <string name="device_name_title">あなたのスマホ</string>
+    <string name="device_name_title_tablet">あなたのタブレット</string>
     <string name="device_name_hint">スマホの名前が正しくない場合は、ご存じのメーカー名とモデル名を入力してください。ホーム画面とウィジェットで使われます。</string>
+    <string name="device_name_hint_tablet">タブレットの名前が正しくない場合は、ご存じのメーカー名とモデル名を入力してください。ホーム画面とウィジェットで使われます。</string>
     <string name="device_name_brand">メーカー</string>
     <string name="device_name_model">モデル</string>
     <string name="device_name_auto">自動</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">平均 %1$s · 画面 %2$s · 1時間あたり %3$s</string>
     <string name="history_title">充電履歴</string>
     <string name="history_empty">まだ充電期間が記録されていません。充電器を外した時点からここに表示されます。</string>
+    <string name="history_empty_tablet">まだ充電期間が記録されていません。充電器を外した時点からここに表示されます。</string>
     <string name="show_less">閉じる</string>
     <string name="show_all_n">すべて表示（%1$d）</string>
     <string name="history_ongoing">進行中</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">推定サイクル数</string>
     <string name="metric_hw_cycles">ハードウェアのサイクル数</string>
     <string name="metric_from_phone">スマホが報告</string>
+    <string name="metric_from_tablet">タブレットが報告</string>
     <string name="metric_not_supported">非対応</string>
     <string name="metric_plug_ins">充電回数</string>
     <string name="widgets_title">ウィジェット</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">許可済み — 記録中</string>
     <string name="lock_title">ロック画面の通知</string>
     <string name="lock_body">バッテリー残量と画面オン時間を通知として表示します。スマホの通知設定でロック画面/AOD に表示できます。</string>
+    <string name="lock_body_tablet">バッテリー残量と画面オン時間を通知として表示します。タブレットの通知設定でロック画面/AOD に表示できます。</string>
     <string name="lock_off">オフ</string>
     <string name="lock_continuous">常に表示</string>
     <string name="lock_periodic">定期的</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3Dスマホ</string>
     <string name="notif_style_large">大</string>
     <string name="notif_style_hint">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
+    <string name="notif_style_hint_tablet">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
 </resources>

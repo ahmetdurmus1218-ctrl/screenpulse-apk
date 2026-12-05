@@ -15,7 +15,9 @@
     <string name="loading">Laden…</string>
     <string name="device_name_edit">Apparaatnaam bewerken</string>
     <string name="device_name_title">Je telefoon</string>
+    <string name="device_name_title_tablet">Je tablet</string>
     <string name="device_name_hint">Klopt de naam van je telefoon niet? Typ dan het merk en model zoals jij ze kent. Deze naam wordt op het startscherm en in widgets gebruikt.</string>
+    <string name="device_name_hint_tablet">Klopt de naam van je tablet niet? Typ dan het merk en model zoals jij ze kent. Deze naam wordt op het startscherm en in widgets gebruikt.</string>
     <string name="device_name_brand">Merk</string>
     <string name="device_name_model">Model</string>
     <string name="device_name_auto">Automatisch</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Gem. %1$s · scherm %2$s · %3$s per uur</string>
     <string name="history_title">Laadgeschiedenis</string>
     <string name="history_empty">Nog geen laadperiodes geregistreerd. Ze verschijnen hier zodra je je telefoon loskoppelt.</string>
+    <string name="history_empty_tablet">Nog geen laadperiodes geregistreerd. Ze verschijnen hier zodra je je tablet loskoppelt.</string>
     <string name="show_less">Minder tonen</string>
     <string name="show_all_n">Alles tonen (%1$d)</string>
     <string name="history_ongoing">Bezig</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Geschatte cycli</string>
     <string name="metric_hw_cycles">Hardwarecycli</string>
     <string name="metric_from_phone">gemeld door telefoon</string>
+    <string name="metric_from_tablet">gemeld door tablet</string>
     <string name="metric_not_supported">niet ondersteund</string>
     <string name="metric_plug_ins">Keer aangesloten</string>
     <string name="widgets_title">Widgets</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Toegestaan — bijhouden is actief</string>
     <string name="lock_title">Melding op vergrendelscherm</string>
     <string name="lock_body">Toont batterijniveau en schermtijd als melding. Je kunt deze op het vergrendelscherm/AOD tonen via de meldingsinstellingen van je telefoon.</string>
+    <string name="lock_body_tablet">Toont batterijniveau en schermtijd als melding. Je kunt deze op het vergrendelscherm/AOD tonen via de meldingsinstellingen van je tablet.</string>
     <string name="lock_off">Uit</string>
     <string name="lock_continuous">Altijd aan</string>
     <string name="lock_periodic">Periodiek</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D-telefoon</string>
     <string name="notif_style_large">Groot</string>
     <string name="notif_style_hint">Sommige telefoons tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
+    <string name="notif_style_hint_tablet">Sommige tablets tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
 </resources>

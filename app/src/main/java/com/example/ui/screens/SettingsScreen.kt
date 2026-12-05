@@ -316,7 +316,7 @@ private fun LockScreenNotificationCard(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            stringResource(R.string.lock_body),
+            com.example.ui.components.deviceString(R.string.lock_body, R.string.lock_body_tablet),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -362,7 +362,7 @@ private fun LockScreenNotificationCard(
         NotificationStylePicker(selected = currentStyle, onSelect = onSelectStyle)
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            stringResource(R.string.notif_style_hint),
+            com.example.ui.components.deviceString(R.string.notif_style_hint, R.string.notif_style_hint_tablet),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

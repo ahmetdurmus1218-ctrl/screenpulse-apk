@@ -80,6 +80,8 @@ class DeviceSizeScreenshotTest(
             arrayOf<Any>("tablet10_ar", 800, 1280, "ar", 1f),
             arrayOf<Any>("tablet10_land", 1280, 800, "en", 1f),
             arrayOf<Any>("tablet10_land_de", 1280, 800, "de", 1f),
+            arrayOf<Any>("tablet11", 834, 1194, "en", 1f),
+            arrayOf<Any>("tablet11_land", 1194, 834, "en", 1f),
             arrayOf<Any>("tablet13_land", 1440, 960, "en", 1f)
         )
 

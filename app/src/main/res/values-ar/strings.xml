@@ -15,7 +15,9 @@
     <string name="loading">جارٍ التحميل…</string>
     <string name="device_name_edit">تعديل اسم الجهاز</string>
     <string name="device_name_title">هاتفك</string>
+    <string name="device_name_title_tablet">جهازك اللوحي</string>
     <string name="device_name_hint">إذا كان اسم هاتفك غير صحيح، فاكتب العلامة التجارية والطراز كما تعرفهما. يُستخدم الاسم في الشاشة الرئيسية وفي الأدوات.</string>
+    <string name="device_name_hint_tablet">إذا كان اسم جهازك اللوحي غير صحيح، فاكتب العلامة التجارية والطراز كما تعرفهما. يُستخدم الاسم في الشاشة الرئيسية وفي الأدوات.</string>
     <string name="device_name_brand">العلامة التجارية</string>
     <string name="device_name_model">الطراز</string>
     <string name="device_name_auto">تلقائي</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">المتوسط %1$s · الشاشة %2$s · %3$s في الساعة</string>
     <string name="history_title">سجل الشحن</string>
     <string name="history_empty">لا توجد فترات شحن مسجّلة بعد. ستظهر هنا بدءًا من لحظة فصل هاتفك عن الشاحن.</string>
+    <string name="history_empty_tablet">لا توجد فترات شحن مسجّلة بعد. ستظهر هنا بدءًا من لحظة فصل جهازك اللوحي عن الشاحن.</string>
     <string name="show_less">عرض أقل</string>
     <string name="show_all_n">عرض الكل (%1$d)</string>
     <string name="history_ongoing">جارية</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">الدورات التقديرية</string>
     <string name="metric_hw_cycles">دورات العتاد</string>
     <string name="metric_from_phone">حسب الهاتف</string>
+    <string name="metric_from_tablet">حسب الجهاز اللوحي</string>
     <string name="metric_not_supported">غير مدعوم</string>
     <string name="metric_plug_ins">مرات التوصيل</string>
     <string name="widgets_title">الأدوات</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">تم السماح — التتبّع مفعّل</string>
     <string name="lock_title">إشعار شاشة القفل</string>
     <string name="lock_body">يعرض نسبة البطارية ومدة الشاشة في إشعار. يمكنك إظهاره على شاشة القفل/العرض الدائم من إعدادات الإشعارات في هاتفك.</string>
+    <string name="lock_body_tablet">يعرض نسبة البطارية ومدة الشاشة في إشعار. يمكنك إظهاره على شاشة القفل/العرض الدائم من إعدادات الإشعارات في جهازك اللوحي.</string>
     <string name="lock_off">إيقاف</string>
     <string name="lock_continuous">دائمًا</string>
     <string name="lock_periodic">دوري</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">هاتف ثلاثي الأبعاد</string>
     <string name="notif_style_large">كبير</string>
     <string name="notif_style_hint">بعض الهواتف تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
+    <string name="notif_style_hint_tablet">بعض الأجهزة اللوحية تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
 </resources>

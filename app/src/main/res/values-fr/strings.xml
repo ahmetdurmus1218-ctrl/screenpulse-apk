@@ -15,7 +15,9 @@
     <string name="loading">Chargement…</string>
     <string name="device_name_edit">Modifier le nom de l’appareil</string>
     <string name="device_name_title">Votre téléphone</string>
+    <string name="device_name_title_tablet">Votre tablette</string>
     <string name="device_name_hint">Si le nom de votre téléphone n’est pas correct, saisissez sa marque et son modèle. Il est utilisé sur l’écran d’accueil et dans les widgets.</string>
+    <string name="device_name_hint_tablet">Si le nom de votre tablette n’est pas correct, saisissez sa marque et son modèle. Il est utilisé sur l’écran d’accueil et dans les widgets.</string>
     <string name="device_name_brand">Marque</string>
     <string name="device_name_model">Modèle</string>
     <string name="device_name_auto">Automatique</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Moy. %1$s · écran %2$s · %3$s par heure</string>
     <string name="history_title">Historique de charge</string>
     <string name="history_empty">Aucune période de charge enregistrée. Elles apparaîtront ici dès que vous débrancherez votre téléphone.</string>
+    <string name="history_empty_tablet">Aucune période de charge enregistrée. Elles apparaîtront ici dès que vous débrancherez votre tablette.</string>
     <string name="show_less">Voir moins</string>
     <string name="show_all_n">Tout voir (%1$d)</string>
     <string name="history_ongoing">En cours</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Cycles estimés</string>
     <string name="metric_hw_cycles">Cycles matériels</string>
     <string name="metric_from_phone">indiqués par le téléphone</string>
+    <string name="metric_from_tablet">indiqués par la tablette</string>
     <string name="metric_not_supported">non pris en charge</string>
     <string name="metric_plug_ins">Branchements</string>
     <string name="widgets_title">Widgets</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Autorisé — suivi actif</string>
     <string name="lock_title">Notification sur l’écran de verrouillage</string>
     <string name="lock_body">Affiche le niveau de batterie et le temps d’écran dans une notification. Vous pouvez l’afficher sur l’écran de verrouillage/AOD dans les réglages de notification du téléphone.</string>
+    <string name="lock_body_tablet">Affiche le niveau de batterie et le temps d’écran dans une notification. Vous pouvez l’afficher sur l’écran de verrouillage/AOD dans les réglages de notification de la tablette.</string>
     <string name="lock_off">Désactivé</string>
     <string name="lock_continuous">Toujours actif</string>
     <string name="lock_periodic">Périodique</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">Téléphone 3D</string>
     <string name="notif_style_large">Grand</string>
     <string name="notif_style_hint">Certains téléphones l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
+    <string name="notif_style_hint_tablet">Certaines tablettes l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
 </resources>

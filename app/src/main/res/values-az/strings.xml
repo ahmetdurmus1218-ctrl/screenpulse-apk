@@ -15,7 +15,9 @@
     <string name="loading">Yüklənir…</string>
     <string name="device_name_edit">Cihaz adını dəyiş</string>
     <string name="device_name_title">Telefonunuz</string>
+    <string name="device_name_title_tablet">Planşetiniz</string>
     <string name="device_name_hint">Telefonunuzun adı düzgün deyilsə, bildiyiniz markanı və modeli yazın. Ad əsas ekranda və vidcetlərdə istifadə olunur.</string>
+    <string name="device_name_hint_tablet">Planşetinizin adı düzgün deyilsə, bildiyiniz markanı və modeli yazın. Ad əsas ekranda və vidcetlərdə istifadə olunur.</string>
     <string name="device_name_brand">Marka</string>
     <string name="device_name_model">Model</string>
     <string name="device_name_auto">Avtomatik</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Orta %1$s · ekran %2$s · saatda %3$s</string>
     <string name="history_title">Şarj tarixçəsi</string>
     <string name="history_empty">Hələ şarj dövrü qeydə alınmayıb. Telefonu şarjdan çıxardığınız andan burada görünəcək.</string>
+    <string name="history_empty_tablet">Hələ şarj dövrü qeydə alınmayıb. Planşeti şarjdan çıxardığınız andan burada görünəcək.</string>
     <string name="show_less">Daha az göstər</string>
     <string name="show_all_n">Hamısını göstər (%1$d)</string>
     <string name="history_ongoing">Davam edir</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Təxmini dövrlər</string>
     <string name="metric_hw_cycles">Aparat dövrləri</string>
     <string name="metric_from_phone">telefon bildirir</string>
+    <string name="metric_from_tablet">planşet bildirir</string>
     <string name="metric_not_supported">dəstəklənmir</string>
     <string name="metric_plug_ins">Şarja taxılma sayı</string>
     <string name="widgets_title">Vidjetlər</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">İcazə verilib — izləmə aktivdir</string>
     <string name="lock_title">Kilid ekranı bildirişi</string>
     <string name="lock_body">Batareya faizini və ekranın açıq vaxtını bildiriş kimi göstərir. Telefonun bildiriş ayarlarından onu kilid ekranında/AOD-da göstərə bilərsiniz.</string>
+    <string name="lock_body_tablet">Batareya faizini və ekranın açıq vaxtını bildiriş kimi göstərir. Planşetin bildiriş ayarlarından onu kilid ekranında/AOD-da göstərə bilərsiniz.</string>
     <string name="lock_off">Bağlı</string>
     <string name="lock_continuous">Həmişə açıq</string>
     <string name="lock_periodic">Dövri</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D telefon</string>
     <string name="notif_style_large">Böyük</string>
     <string name="notif_style_hint">Bəzi telefonlar kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
+    <string name="notif_style_hint_tablet">Bəzi planşetlər kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
 </resources>

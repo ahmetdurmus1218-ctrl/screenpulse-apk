@@ -15,7 +15,9 @@
     <string name="loading">Загрузка…</string>
     <string name="device_name_edit">Изменить название устройства</string>
     <string name="device_name_title">Ваш телефон</string>
+    <string name="device_name_title_tablet">Ваш планшет</string>
     <string name="device_name_hint">Если название телефона определено неверно, введите его марку и модель. Оно используется на главном экране и в виджетах.</string>
+    <string name="device_name_hint_tablet">Если название планшета определено неверно, введите его марку и модель. Оно используется на главном экране и в виджетах.</string>
     <string name="device_name_brand">Марка</string>
     <string name="device_name_model">Модель</string>
     <string name="device_name_auto">Автоматически</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">В ср. %1$s · экран %2$s · %3$s в час</string>
     <string name="history_title">История зарядки</string>
     <string name="history_empty">Периодов зарядки пока нет. Они появятся здесь с момента, когда вы отключите телефон от зарядки.</string>
+    <string name="history_empty_tablet">Периодов зарядки пока нет. Они появятся здесь с момента, когда вы отключите планшет от зарядки.</string>
     <string name="show_less">Свернуть</string>
     <string name="show_all_n">Показать все (%1$d)</string>
     <string name="history_ongoing">Идёт сейчас</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Циклы (оценка)</string>
     <string name="metric_hw_cycles">Аппаратные циклы</string>
     <string name="metric_from_phone">по данным телефона</string>
+    <string name="metric_from_tablet">по данным планшета</string>
     <string name="metric_not_supported">не поддерживается</string>
     <string name="metric_plug_ins">Подключений</string>
     <string name="widgets_title">Виджеты</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Разрешено — отслеживание включено</string>
     <string name="lock_title">Уведомление на экране блокировки</string>
     <string name="lock_body">Показывает заряд батареи и время экрана в уведомлении. Показ на экране блокировки/AOD можно включить в настройках уведомлений телефона.</string>
+    <string name="lock_body_tablet">Показывает заряд батареи и время экрана в уведомлении. Показ на экране блокировки/AOD можно включить в настройках уведомлений планшета.</string>
     <string name="lock_off">Выкл.</string>
     <string name="lock_continuous">Всегда</string>
     <string name="lock_periodic">Периодически</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D-телефон</string>
     <string name="notif_style_large">Большой</string>
     <string name="notif_style_hint">Некоторые телефоны показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
+    <string name="notif_style_hint_tablet">Некоторые планшеты показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
 </resources>

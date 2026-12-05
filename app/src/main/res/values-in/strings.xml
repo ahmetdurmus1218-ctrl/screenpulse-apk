@@ -15,7 +15,9 @@
     <string name="loading">Memuat…</string>
     <string name="device_name_edit">Ubah nama perangkat</string>
     <string name="device_name_title">Ponsel Anda</string>
+    <string name="device_name_title_tablet">Tablet Anda</string>
     <string name="device_name_hint">Jika nama ponsel Anda salah, ketik merek dan modelnya sesuai yang Anda ketahui. Nama ini dipakai di layar utama dan di widget.</string>
+    <string name="device_name_hint_tablet">Jika nama tablet Anda salah, ketik merek dan modelnya sesuai yang Anda ketahui. Nama ini dipakai di layar utama dan di widget.</string>
     <string name="device_name_brand">Merek</string>
     <string name="device_name_model">Model</string>
     <string name="device_name_auto">Otomatis</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Rata-rata %1$s · layar %2$s · %3$s per jam</string>
     <string name="history_title">Riwayat pengisian</string>
     <string name="history_empty">Belum ada periode pengisian yang tercatat. Periode akan muncul di sini sejak Anda mencabut pengisi daya.</string>
+    <string name="history_empty_tablet">Belum ada periode pengisian yang tercatat. Periode akan muncul di sini sejak Anda mencabut pengisi daya.</string>
     <string name="show_less">Tampilkan lebih sedikit</string>
     <string name="show_all_n">Tampilkan semua (%1$d)</string>
     <string name="history_ongoing">Berlangsung</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Perkiraan siklus</string>
     <string name="metric_hw_cycles">Siklus perangkat keras</string>
     <string name="metric_from_phone">dilaporkan ponsel</string>
+    <string name="metric_from_tablet">dilaporkan tablet</string>
     <string name="metric_not_supported">tidak didukung</string>
     <string name="metric_plug_ins">Jumlah dicolokkan</string>
     <string name="widgets_title">Widget</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Diberikan — pelacakan aktif</string>
     <string name="lock_title">Notifikasi layar kunci</string>
     <string name="lock_body">Menampilkan persentase baterai dan waktu layar menyala sebagai notifikasi. Anda bisa menampilkannya di layar kunci/AOD dari pengaturan notifikasi ponsel.</string>
+    <string name="lock_body_tablet">Menampilkan persentase baterai dan waktu layar menyala sebagai notifikasi. Anda bisa menampilkannya di layar kunci/AOD dari pengaturan notifikasi tablet.</string>
     <string name="lock_off">Mati</string>
     <string name="lock_continuous">Selalu aktif</string>
     <string name="lock_periodic">Berkala</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">Ponsel 3D</string>
     <string name="notif_style_large">Besar</string>
     <string name="notif_style_hint">Beberapa ponsel menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
+    <string name="notif_style_hint_tablet">Beberapa tablet menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
 </resources>

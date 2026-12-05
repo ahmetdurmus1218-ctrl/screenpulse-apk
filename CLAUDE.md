@@ -81,7 +81,11 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
 - Phones must stay pixel-identical: compare `dist/devices/phone*` before/after a change.
 - Not done yet, ask the owner: in Arabic (RTL) the Compose texts move right but the 3D
   view stays on the right (also on phones); widgets don't grow their text on big tablet
-  cells; texts that say "phone" ("reported by phone", "Your phone") also show on tablets.
+  cells.
+- Texts that name the device have a `_tablet` twin in all 18 languages ("Your tablet",
+  "reported by tablet"…), picked with `deviceString(phone, tablet)` (`isTabletDevice`).
+  A new text that says "phone" needs one too. The notification look "3D phone" keeps its
+  name: the notification shows a phone on tablets as well.
 
 ## Moving phone in the notification and widgets
 Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate animation is

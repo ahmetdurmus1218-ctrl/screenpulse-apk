@@ -15,7 +15,9 @@
     <string name="loading">正在加载…</string>
     <string name="device_name_edit">编辑设备名称</string>
     <string name="device_name_title">你的手机</string>
+    <string name="device_name_title_tablet">你的平板</string>
     <string name="device_name_hint">如果手机名称不正确，请按你所知输入品牌和型号。该名称会显示在主屏幕和小组件中。</string>
+    <string name="device_name_hint_tablet">如果平板名称不正确，请按你所知输入品牌和型号。该名称会显示在主屏幕和小组件中。</string>
     <string name="device_name_brand">品牌</string>
     <string name="device_name_model">型号</string>
     <string name="device_name_auto">自动</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">平均 %1$s · 亮屏 %2$s · 每小时 %3$s</string>
     <string name="history_title">充电记录</string>
     <string name="history_empty">尚未记录任何充电周期。从你拔下充电器的那一刻起，记录会显示在这里。</string>
+    <string name="history_empty_tablet">尚未记录任何充电周期。从你拔下充电器的那一刻起，记录会显示在这里。</string>
     <string name="show_less">收起</string>
     <string name="show_all_n">显示全部（%1$d）</string>
     <string name="history_ongoing">进行中</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">估计循环次数</string>
     <string name="metric_hw_cycles">硬件循环次数</string>
     <string name="metric_from_phone">由手机报告</string>
+    <string name="metric_from_tablet">由平板报告</string>
     <string name="metric_not_supported">不支持</string>
     <string name="metric_plug_ins">充电次数</string>
     <string name="widgets_title">小部件</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">已授予 — 跟踪已开启</string>
     <string name="lock_title">锁屏通知</string>
     <string name="lock_body">以通知形式显示电池百分比和亮屏时间。你可以在手机的通知设置中让它显示在锁屏/息屏显示上。</string>
+    <string name="lock_body_tablet">以通知形式显示电池百分比和亮屏时间。你可以在平板的通知设置中让它显示在锁屏/息屏显示上。</string>
     <string name="lock_off">关闭</string>
     <string name="lock_continuous">始终显示</string>
     <string name="lock_periodic">定期</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D 手机</string>
     <string name="notif_style_large">大号</string>
     <string name="notif_style_hint">部分手机在锁屏上会折叠显示；向下拉即可查看全部。</string>
+    <string name="notif_style_hint_tablet">部分平板在锁屏上会折叠显示；向下拉即可查看全部。</string>
 </resources>

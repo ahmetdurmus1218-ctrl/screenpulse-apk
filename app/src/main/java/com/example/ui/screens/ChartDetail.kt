@@ -761,7 +761,7 @@ private fun BoxScope.ChargesDetail(g: DetailGeometry, state: MainUiState.Success
     if (period == null) {
         eyebrow = stringResource(R.string.history_title)
         value = "—"
-        text = stringResource(R.string.history_empty)
+        text = com.example.ui.components.deviceString(R.string.history_empty, R.string.history_empty_tablet)
     } else {
         val dur = Fmt.duration(ctx, period.durationMs)
         val hours = period.durationMs / 3_600_000.0

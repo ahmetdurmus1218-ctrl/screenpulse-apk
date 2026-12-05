@@ -15,7 +15,9 @@
     <string name="loading">लोड हो रहा है…</string>
     <string name="device_name_edit">डिवाइस का नाम बदलें</string>
     <string name="device_name_title">आपका फ़ोन</string>
+    <string name="device_name_title_tablet">आपका टैबलेट</string>
     <string name="device_name_hint">अगर आपके फ़ोन का नाम सही नहीं है, तो उसका ब्रांड और मॉडल लिखें। यह नाम होम स्क्रीन और विजेट में दिखेगा।</string>
+    <string name="device_name_hint_tablet">अगर आपके टैबलेट का नाम सही नहीं है, तो उसका ब्रांड और मॉडल लिखें। यह नाम होम स्क्रीन और विजेट में दिखेगा।</string>
     <string name="device_name_brand">ब्रांड</string>
     <string name="device_name_model">मॉडल</string>
     <string name="device_name_auto">अपने आप</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">औसत %1$s · स्क्रीन %2$s · %3$s प्रति घंटा</string>
     <string name="history_title">चार्ज इतिहास</string>
     <string name="history_empty">अभी कोई चार्ज अवधि दर्ज नहीं है। फ़ोन से चार्जर हटाते ही यहाँ दिखने लगेगी।</string>
+    <string name="history_empty_tablet">अभी कोई चार्ज अवधि दर्ज नहीं है। टैबलेट से चार्जर हटाते ही यहाँ दिखने लगेगी।</string>
     <string name="show_less">कम दिखाएँ</string>
     <string name="show_all_n">सभी दिखाएँ (%1$d)</string>
     <string name="history_ongoing">जारी</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">अनुमानित साइकल</string>
     <string name="metric_hw_cycles">हार्डवेयर साइकल</string>
     <string name="metric_from_phone">फ़ोन के अनुसार</string>
+    <string name="metric_from_tablet">टैबलेट के अनुसार</string>
     <string name="metric_not_supported">समर्थित नहीं</string>
     <string name="metric_plug_ins">चार्जर लगाने की संख्या</string>
     <string name="widgets_title">विजेट</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">अनुमति मिली — ट्रैकिंग चालू</string>
     <string name="lock_title">लॉक स्क्रीन सूचना</string>
     <string name="lock_body">बैटरी स्तर और स्क्रीन-ऑन समय को सूचना के रूप में दिखाता है। फ़ोन की सूचना सेटिंग में इसे लॉक स्क्रीन/AOD पर दिखा सकते हैं।</string>
+    <string name="lock_body_tablet">बैटरी स्तर और स्क्रीन-ऑन समय को सूचना के रूप में दिखाता है। टैबलेट की सूचना सेटिंग में इसे लॉक स्क्रीन/AOD पर दिखा सकते हैं।</string>
     <string name="lock_off">बंद</string>
     <string name="lock_continuous">हमेशा चालू</string>
     <string name="lock_periodic">समय-समय पर</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">3D फ़ोन</string>
     <string name="notif_style_large">बड़ा</string>
     <string name="notif_style_hint">कुछ फ़ोन लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
+    <string name="notif_style_hint_tablet">कुछ टैबलेट लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
 </resources>

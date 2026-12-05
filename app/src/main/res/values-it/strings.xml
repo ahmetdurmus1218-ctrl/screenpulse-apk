@@ -15,7 +15,9 @@
     <string name="loading">Caricamento…</string>
     <string name="device_name_edit">Modifica nome dispositivo</string>
     <string name="device_name_title">Il tuo telefono</string>
+    <string name="device_name_title_tablet">Il tuo tablet</string>
     <string name="device_name_hint">Se il nome del telefono non è corretto, scrivi marca e modello. Viene usato nella schermata principale e nei widget.</string>
+    <string name="device_name_hint_tablet">Se il nome del tablet non è corretto, scrivi marca e modello. Viene usato nella schermata principale e nei widget.</string>
     <string name="device_name_brand">Marca</string>
     <string name="device_name_model">Modello</string>
     <string name="device_name_auto">Automatico</string>
@@ -93,6 +95,7 @@
     <string name="history_averages">Media %1$s · schermo %2$s · %3$s all’ora</string>
     <string name="history_title">Cronologia ricariche</string>
     <string name="history_empty">Nessun periodo di ricarica registrato. Compariranno qui da quando stacchi il telefono.</string>
+    <string name="history_empty_tablet">Nessun periodo di ricarica registrato. Compariranno qui da quando stacchi il tablet.</string>
     <string name="show_less">Mostra meno</string>
     <string name="show_all_n">Mostra tutto (%1$d)</string>
     <string name="history_ongoing">In corso</string>
@@ -127,6 +130,7 @@
     <string name="metric_est_cycles">Cicli stimati</string>
     <string name="metric_hw_cycles">Cicli hardware</string>
     <string name="metric_from_phone">dal telefono</string>
+    <string name="metric_from_tablet">dal tablet</string>
     <string name="metric_not_supported">non supportato</string>
     <string name="metric_plug_ins">Collegamenti</string>
     <string name="widgets_title">Widget</string>
@@ -146,6 +150,7 @@
     <string name="media_granted">Consentito — monitoraggio attivo</string>
     <string name="lock_title">Notifica schermata di blocco</string>
     <string name="lock_body">Mostra la percentuale di batteria e tempo di schermo come notifica. Puoi mostrarla sulla schermata di blocco/AOD dalle impostazioni notifiche del telefono.</string>
+    <string name="lock_body_tablet">Mostra la percentuale di batteria e tempo di schermo come notifica. Puoi mostrarla sulla schermata di blocco/AOD dalle impostazioni notifiche del tablet.</string>
     <string name="lock_off">Disattivata</string>
     <string name="lock_continuous">Sempre attiva</string>
     <string name="lock_periodic">Periodica</string>
@@ -197,4 +202,5 @@
     <string name="notif_style_phone">Telefono 3D</string>
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Alcuni telefoni la mostrano ridotta sulla schermata di blocco; trascinala in giù per vederla tutta.</string>
+    <string name="notif_style_hint_tablet">Alcuni tablet la mostrano ridotta sulla schermata di blocco; trascinala in giù per vederla tutta.</string>
 </resources>

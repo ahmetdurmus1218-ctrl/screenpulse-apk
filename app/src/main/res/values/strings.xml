@@ -16,7 +16,9 @@
     <string name="loading">Loading…</string>
     <string name="device_name_edit">Edit device name</string>
     <string name="device_name_title">Your phone</string>
+    <string name="device_name_title_tablet">Your tablet</string>
     <string name="device_name_hint">If your phone\'s name isn\'t right, type its brand and model as you know it. It\'s used on the home screen and in widgets.</string>
+    <string name="device_name_hint_tablet">If your tablet\'s name isn\'t right, type its brand and model as you know it. It\'s used on the home screen and in widgets.</string>
     <string name="device_name_brand">Brand</string>
     <string name="device_name_model">Model</string>
     <string name="device_name_auto">Automatic</string>
@@ -94,6 +96,7 @@
     <string name="history_averages">Avg. %1$s · screen %2$s · %3$s per hour</string>
     <string name="history_title">Charge history</string>
     <string name="history_empty">No charge periods recorded yet. They\'ll appear here from the moment you unplug your phone.</string>
+    <string name="history_empty_tablet">No charge periods recorded yet. They\'ll appear here from the moment you unplug your tablet.</string>
     <string name="show_less">Show less</string>
     <string name="show_all_n">Show all (%1$d)</string>
     <string name="history_ongoing">Ongoing</string>
@@ -128,6 +131,7 @@
     <string name="metric_est_cycles">Estimated cycles</string>
     <string name="metric_hw_cycles">Hardware cycles</string>
     <string name="metric_from_phone">reported by phone</string>
+    <string name="metric_from_tablet">reported by tablet</string>
     <string name="metric_not_supported">not supported</string>
     <string name="metric_plug_ins">Times plugged in</string>
     <string name="widgets_title">Widgets</string>
@@ -147,6 +151,7 @@
     <string name="media_granted">Granted — tracking is on</string>
     <string name="lock_title">Lock screen notification</string>
     <string name="lock_body">Shows battery percentage and screen-on time as a notification. You can show it on the lock screen/AOD from your phone\'s notification settings.</string>
+    <string name="lock_body_tablet">Shows battery percentage and screen-on time as a notification. You can show it on the lock screen/AOD from your tablet\'s notification settings.</string>
     <string name="lock_off">Off</string>
     <string name="lock_continuous">Always on</string>
     <string name="lock_periodic">Periodic</string>
@@ -198,4 +203,5 @@
     <string name="notif_style_phone">3D phone</string>
     <string name="notif_style_large">Large</string>
     <string name="notif_style_hint">Some phones show it collapsed on the lock screen; pull it down to see all of it.</string>
+    <string name="notif_style_hint_tablet">Some tablets show it collapsed on the lock screen; pull it down to see all of it.</string>
 </resources>

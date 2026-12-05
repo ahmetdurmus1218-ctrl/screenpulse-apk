@@ -599,6 +599,18 @@ private fun rememberDeviceTilt(): TiltState {
 @androidx.annotation.VisibleForTesting
 object TabletOverride { var value: Boolean? = null }
 
+/** True on a tablet ([isTabletDevice]), for texts that name the device ("Your tablet"). */
+@Composable
+fun rememberIsTablet(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { isTabletDevice(context) }
+}
+
+/** [phone] on phones and foldables, [tablet] on tablets: texts that name the device. */
+@Composable
+fun deviceString(phone: Int, tablet: Int): String =
+    androidx.compose.ui.res.stringResource(if (rememberIsTablet()) tablet else phone)
+
 /**
  * A tablet, not a phone: the showcase then shows a tablet. Android's own line between
  * them (smallest width 600dp); an unfolded foldable is that wide too but stays a phone
