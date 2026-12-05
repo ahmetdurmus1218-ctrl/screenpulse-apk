@@ -54,6 +54,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.boundsInWindow
@@ -222,6 +223,8 @@ fun DeviceShowcase(
                     val b = c.boundsInParent()
                     host?.placeCardText(b.right, b.bottom)
                 }
+                // Large fonts: the whole block gets smaller instead of running off the card.
+                .shrinkToFitHeight(bottomGap = 16.dp)
                 .graphicsLayer {
                     val p = scrollProgress()
                     alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
@@ -364,6 +367,21 @@ private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
 /** How long the card waits for the 3D phone before showing the drawn one instead. */
 private const val STANDIN_AFTER_MS = 2500L
+
+/** Scales the content down (from its top-left corner) when it's taller than the space it has. */
+private fun Modifier.shrinkToFitHeight(bottomGap: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
+    val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    val avail = (constraints.maxHeight - bottomGap.roundToPx()).coerceAtLeast(1)
+    val s = if (constraints.hasBoundedHeight && p.height > avail) avail.toFloat() / p.height else 1f
+    layout(p.width, kotlin.math.round(p.height * s).toInt()) {
+        if (s == 1f) p.place(0, 0)
+        else p.placeWithLayer(0, 0) {
+            scaleX = s
+            scaleY = s
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+        }
+    }
+}
 
 @Composable
 private fun formatShowcaseTime(ms: Long): String = Fmt.duration(LocalContext.current, ms)
