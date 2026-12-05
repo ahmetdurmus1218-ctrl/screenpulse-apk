@@ -1,0 +1,10 @@
+<tr-TR>
+• Tablet ve katlanabilir telefon desteği: tüm sayfalar geniş ekrana ve yatay kullanıma uyum sağlar; tablette ana kartta tablet görünür.
+• Ana kartta cihaz adı ve yazılar telefon görseliyle çakışmaz (uzun model adları, büyük yazı tipi).
+• Küçük düzeltmeler.
+</tr-TR>
+<en-US>
+• Tablet and foldable support: every page adapts to large screens and landscape; tablets show a tablet in the home card.
+• The device name and texts in the home card no longer run into the device (long model names, large fonts).
+• Small fixes.
+</en-US>

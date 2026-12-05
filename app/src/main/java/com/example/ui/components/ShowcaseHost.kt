@@ -54,6 +54,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private var card: Rect? = null       // window px, the whole showcase card
     private var visible: Rect? = null    // window px, the part of the card on screen
     private var lastPart = ""
+    private var textRight = 0f            // card px: the right and bottom edge of the card's
+    private var textBottom = 0f           // texts, kept clear by the "Tap for details" pill
 
     fun attach() {
         (view.parent as? ViewGroup)?.removeView(view)
@@ -64,6 +66,13 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     }
 
     /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
+    /** Where the card's texts end (px from the card's left / top edge). */
+    fun placeCardText(right: Float, bottom: Float) {
+        textRight = right
+        textBottom = bottom
+        if (phase == Phase.Closed) layoutInCard()
+    }
+
     fun placeCard(card: Rect, visible: Rect) {
         this.card = Rect(card)
         this.visible = Rect(visible)
@@ -155,10 +164,13 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         }
         view.clipBounds = clip
         view.visibility = View.VISIBLE
-        val part = "%.1f,%.1f,%.1f".format(java.util.Locale.US, fw / d, h / d, ox / d)
+        // The texts' edge in the page (whole dp, so it isn't sent again for a pixel).
+        val tx = kotlin.math.round((c.left + textRight - left) / d)
+        val ty = kotlin.math.round(textBottom / d)
+        val part = "%.1f,%.1f,%.1f,%.0f,%.0f".format(java.util.Locale.US, fw / d, h / d, ox / d, tx, ty)
         if (part != lastPart) {
             lastPart = part
-            view.setCardPart(fw / d, h / d, ox / d)
+            view.setCardPart(fw / d, h / d, ox / d, tx, ty)
         }
     }
 

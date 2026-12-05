@@ -24,6 +24,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -52,6 +53,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.boundsInWindow
@@ -213,7 +215,13 @@ fun DeviceShowcase(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(start = 22.dp, top = 30.dp)
-                .fillMaxWidth(0.5f)
+                // Ends before the phone (its left edge is at ~48% of a phone's card), and
+                // the "Tap for details" pill keeps clear of it (placeCardText).
+                .fillMaxWidth(0.42f)
+                .onGloballyPositioned { c ->
+                    val b = c.boundsInParent()
+                    host?.placeCardText(b.right, b.bottom)
+                }
                 .graphicsLayer {
                     val p = scrollProgress()
                     alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
@@ -238,22 +246,20 @@ fun DeviceShowcase(
             Column(
                 modifier = if (onEditName != null) Modifier.clickable(onClick = onEditName) else Modifier
             ) {
-                Text(
+                FitText(
                     text = identity.brand,
                     fontSize = nameSize,
-                    lineHeight = nameSize * 1.05f,
+                    style = LocalTextStyle.current.copy(lineHeight = nameSize * 1.05f, letterSpacing = (-0.02).em),
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.02).em,
                     color = textMain,
                     maxLines = 1
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    FitText(
                         text = identity.model,
                         fontSize = nameSize,
-                        lineHeight = nameSize * 1.05f,
+                        style = LocalTextStyle.current.copy(lineHeight = nameSize * 1.05f, letterSpacing = (-0.02).em),
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.02).em,
                         color = textMain,
                         maxLines = 2,
                         modifier = Modifier.weight(1f, fill = false)
@@ -270,15 +276,18 @@ fun DeviceShowcase(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            FitText(
                 text = identity.androidVersion,
                 fontSize = 12.5.sp,
-                color = textDim
+                color = textDim,
+                minScale = 0.8f
             )
-            Text(
+            FitText(
                 text = stringResource(com.example.R.string.showcase_health, health, temperatureC),
                 fontSize = 12.5.sp,
-                color = textDim
+                color = textDim,
+                maxLines = 2,
+                minScale = 0.8f
             )
             Spacer(modifier = Modifier.height(24.dp))
             ShowcaseFact(value = Fmt.percent(LocalContext.current, batteryPct), label = stringResource(com.example.R.string.label_battery_level), main = textMain, dim = textDim)
@@ -344,7 +353,7 @@ fun DeviceShowcase(
 @Composable
 private fun ShowcaseFact(value: String, label: String, main: Color, dim: Color) {
     FitText(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = main)
-    Text(text = label, fontSize = 11.5.sp, color = dim, maxLines = 2)
+    FitText(text = label, fontSize = 11.5.sp, color = dim, maxLines = 2, minScale = 0.8f)
 }
 
 /** 3D phone finish on the light stage (see FINISHES in showcase/src/scene.js): a dark
@@ -699,8 +708,9 @@ class Showcase3DView(context: Context) : WebView(context) {
     var interactive = false
 
     /** Card size and the x offset of the part this view covers, in CSS px (ShowcaseHost). */
-    fun setCardPart(cw: Float, ch: Float, ox: Float) {
-        val js = "Showcase.setCardPart(%.1f,%.1f,%.1f)".format(java.util.Locale.US, cw, ch, ox)
+    /** The card's part (see ShowcaseHost); (tx, ty): where the card's texts end, in the page. */
+    fun setCardPart(cw: Float, ch: Float, ox: Float, tx: Float = -1f, ty: Float = 0f) {
+        val js = "Showcase.setCardPart(%.1f,%.1f,%.1f,%.0f,%.0f)".format(java.util.Locale.US, cw, ch, ox, tx, ty)
         if (ready) evaluateJavascript(js, null) else pendingCardPart = js
     }
     private var pendingCardPart: String? = null
