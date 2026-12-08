@@ -200,7 +200,14 @@ object NotificationHelper {
             setTextViewText(R.id.notif_line, listOfNotNull(battery, sinceLine).joinToString(" · "))
         }
 
+        // Honor / Huawei: the phone and the waves still (see ScreenPulseWidgetProvider.framesPlay).
+        fun stills(views: RemoteViews, wavesDp: Int) {
+            ScreenPulseWidgetProvider.useStill(views, R.id.notif_phone, R.id.notif_phone_still)
+            ScreenPulseWidgetProvider.useStillWaves(context, views, R.id.notif_waves, R.id.notif_waves_still, wavesDp)
+        }
+
         fun phoneRow(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_collapsed).apply {
+            stills(this, 28)
             setTextViewText(R.id.notif_battery, sot)
             setTextViewText(R.id.notif_line, oneLine)
             // The ring turning with the phone on its screen (too small here for the texts).
@@ -210,6 +217,7 @@ object NotificationHelper {
         return when (style) {
             Style.WIDE -> wide() to wide()
             Style.LARGE -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_large).apply {
+                stills(this, 64)
                 val identity = DeviceIdentity.resolve(context)
                 // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
                 setTextViewText(R.id.notif_device, "${identity.brand} ${identity.model}".trim().uppercase(Locale.ROOT))
@@ -221,6 +229,7 @@ object NotificationHelper {
                 setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider.ringText(context, 74, screenOnMs, screenOffMs, sot, true))
             }
             else -> phoneRow() to RemoteViews(context.packageName, R.layout.notification_expanded).apply {
+                stills(this, 64)
                 setTextViewText(R.id.notif_battery, sot)
                 fitLine(context, this, R.id.notif_line1, screenLine, 78)
                 if (sinceLine != null) fitLine(context, this, R.id.notif_line2, sinceLine, 78) else setViewVisibility(R.id.notif_line2, View.GONE)

@@ -201,6 +201,7 @@ open class ScreenPulseWidgetProvider(
         // [boxWdp] x [boxHdp]: the widget_visual box.
         fun phone(boxWdp: Int, boxHdp: Int) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
+            useStill(phone, R.id.widget_phone_anim, R.id.widget_phone_still)
             addRingLayer(context, phone, R.id.phone_ring_box, boxWdp, boxHdp, screenOnMs, screenOffMs)
             // The light finish has a light screen.
             phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
@@ -438,7 +439,7 @@ open class ScreenPulseWidgetProvider(
     }
 
     /** Thin flowing blue lines, brightest in the middle, like the showcase's wave field. */
-    private fun waveBitmap(context: Context, heightDp: Int): Bitmap {
+    internal fun waveBitmap(context: Context, heightDp: Int): Bitmap {
         wavesCache[heightDp]?.let { return it }
         val density = context.resources.displayMetrics.density.coerceAtMost(2f)
         val w = (360 * density).toInt()
@@ -512,12 +513,48 @@ open class ScreenPulseWidgetProvider(
 
         /** Puts the ring that turns with the phone into [boxId] (a FrameLayout over the phone in
          *  a [boxWdp] x [boxHdp] box): the layer nearest today's share, padded to its place. */
+        /** Test hook: null = decide from the device. */
+        @androidx.annotation.VisibleForTesting
+        var framesPlayOverride: Boolean? = null
+
+        /**
+         * Whether notifications and widgets play the frames (a ProgressBar's indeterminate
+         * drawable). Honor and Huawei draw their own loading spinner (a ring of dots) in its
+         * place, so there the phone, its ring and the waves are shown still (frame [STILL_FRAME]).
+         */
+        fun framesPlay(): Boolean = framesPlayOverride
+            ?: (android.os.Build.MANUFACTURER.lowercase(Locale.ROOT) !in setOf("honor", "huawei"))
+
+        /** The frame shown still: the phone facing front. */
+        const val STILL_FRAME = 12
+
+        /** Where frames don't play: hides the animation [animId], shows its still [stillId]. */
+        internal fun useStill(views: RemoteViews, animId: Int, stillId: Int) {
+            if (framesPlay()) return
+            views.setViewVisibility(animId, android.view.View.GONE)
+            views.setViewVisibility(stillId, android.view.View.VISIBLE)
+        }
+
+        /** The waves under a notification's phone, still where frames don't play. */
+        internal fun useStillWaves(context: Context, views: RemoteViews, animId: Int, stillId: Int, heightDp: Int) {
+            if (framesPlay()) return
+            useStill(views, animId, stillId)
+            views.setImageViewBitmap(stillId, ScreenPulseWidgetProvider().waveBitmap(context, heightDp))
+        }
+
         internal fun addRingLayer(context: Context, views: RemoteViews, boxId: Int, boxWdp: Int, boxHdp: Int, screenOnMs: Long, screenOffMs: Long) {
             val total = (screenOnMs + screenOffMs).toFloat()
             val frac = if (total > 0) (screenOnMs / total).coerceIn(0f, 1f) else 0f
-            val layer = RING_LAYERS[Math.round(frac * (RING_LAYERS.size - 1))]
+            val step = Math.round(frac * (RING_LAYERS.size - 1))
             views.removeAllViews(boxId)
-            views.addView(boxId, RemoteViews(context.packageName, layer))
+            if (framesPlay()) {
+                views.addView(boxId, RemoteViews(context.packageName, RING_LAYERS[step]))
+            } else {
+                val still = RemoteViews(context.packageName, R.layout.ring_still)
+                val res = context.resources.getIdentifier("ring_%02d_%02d".format(Locale.ROOT, step, STILL_FRAME), "drawable", context.packageName)
+                if (res != 0) still.setImageViewResource(R.id.ring_still, res)
+                views.addView(boxId, still)
+            }
             val d = context.resources.displayMetrics.density
             val w = boxWdp * d
             val h = boxHdp * d

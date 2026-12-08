@@ -22,6 +22,17 @@
         android:minHeight="0dp"
         android:minWidth="0dp" />
 
+    <!-- Still version for devices that draw their own spinner in place of the
+         frames (Honor, Huawei): see ScreenPulseWidgetProvider.framesPlay. -->
+    <ImageView
+        android:id="@+id/notif_waves_still"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -64,6 +75,17 @@
                     android:maxWidth="74dp"
                     android:minHeight="142dp"
                     android:minWidth="74dp" />
+
+                <!-- Still version for devices that draw their own spinner in place of the
+                     frames (Honor, Huawei): see ScreenPulseWidgetProvider.framesPlay. -->
+                <ImageView
+                    android:id="@+id/notif_phone_still"
+                    android:layout_width="74dp"
+                    android:layout_height="142dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/notif_phone_12"
+                    android:visibility="gone" />
 
                 <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
                 <FrameLayout

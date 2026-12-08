@@ -182,11 +182,20 @@ class LocaleScreenshotTest(private val lang: String) {
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
-        val looks = listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
-            val (collapsed, expanded) = NotificationHelper.contentViews(
-                context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
-            )!!
-            listOf("notification_${style}_collapsed" to collapsed, "notification_${style}_expanded" to expanded)
+        // "_still": as on Honor / Huawei, where the frames don't play (framesPlay).
+        val looks = listOf(true, false).flatMap { play ->
+            com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = play
+            try {
+                listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
+                    val (collapsed, expanded) = NotificationHelper.contentViews(
+                        context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+                    )!!
+                    val tag = if (play) "" else "_still"
+                    listOf("notification_${style}_collapsed$tag" to collapsed, "notification_${style}_expanded$tag" to expanded)
+                }
+            } finally {
+                com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = null
+            }
         }
         for ((name, views) in looks) {
             val host = FrameLayout(context).apply {

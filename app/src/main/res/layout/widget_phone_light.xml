@@ -7,6 +7,7 @@
     android:layout_height="match_parent">
 
     <ProgressBar
+        android:id="@+id/widget_phone_anim"
         style="@android:style/Widget.ProgressBar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -18,6 +19,17 @@
         android:maxWidth="1000dp"
         android:minHeight="0dp"
         android:minWidth="0dp" />
+
+    <!-- Still version for devices that draw their own spinner in place of the
+         frames (Honor, Huawei): see ScreenPulseWidgetProvider.framesPlay. -->
+    <ImageView
+        android:id="@+id/widget_phone_still"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_phone_light_12"
+        android:visibility="gone" />
 
     <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
     <FrameLayout
