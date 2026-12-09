@@ -37,7 +37,11 @@ object NotificationHelper {
     // channel ID is required here: Android does not let app code change the importance
     // of a channel that already exists, so bumping the constant alone would do nothing
     // for anyone who already had the old "screenpulse_lockscreen" channel created.
-    const val CHANNEL_ID = "screenpulse_lockscreen_v2"
+    // v3: the channel says outright that the notification shows on the lock screen
+    // (lockscreenVisibility PUBLIC). Without it some skins (Honor's MagicOS) kept it off
+    // the lock screen although the person had allowed lock-screen notifications. That
+    // can only be set when a channel is created, hence the new ID.
+    const val CHANNEL_ID = "screenpulse_lockscreen_v3"
     const val NOTIFICATION_ID = 4201
 
     fun ensureChannel(context: Context) {
@@ -45,9 +49,13 @@ object NotificationHelper {
         // Clean up the orphaned pre-v2 channel — it's dead weight in system notification
         // settings for anyone who had the app before the importance-level fix. Safe no-op
         // if it was never created.
-        try {
-            manager.deleteNotificationChannel("screenpulse_lockscreen")
-        } catch (_: Throwable) {
+        // (Refused while a foreground service still shows its notification there: then
+        // it goes on a later call, once the notification is on the new channel.)
+        for (old in listOf("screenpulse_lockscreen", "screenpulse_lockscreen_v2")) {
+            try {
+                manager.deleteNotificationChannel(old)
+            } catch (_: Throwable) {
+            }
         }
         // Created every time on purpose: re-creating an existing channel only updates its
         // name/description, which keeps them in the app's current language.
@@ -62,6 +70,7 @@ object NotificationHelper {
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
     }

@@ -75,6 +75,9 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
   the scene as `index.html#tablet` (`isTabletDevice`: smallest display width ≥ 600dp and no
   hinge sensor, so unfolded foldables stay phones). The drawn stand-in, the detail view and
   the widgets' device still are tablets too.
+- A tablet's back camera follows the brand (`tabletBack` in scene.js, like the phones'
+  `buildBack`): Galaxy Tab S / Tab A & S FE, Honor Pad & Huawei MatePad, Xiaomi Pad / Redmi
+  Pad, OnePlus Pad / OPPO & realme Pad, vivo & iQOO Pad, Pixel Tablet, others one lens.
 - Home: from 700dp the stats sit in two columns under the device card; from 1000dp
   (tablet landscape) the card is on the left beside the battery card. Analytics: two
   columns from 700dp. Apps, Settings, Widgets: centred, at most 720dp wide.
@@ -100,6 +103,12 @@ The ring turns with it: `ring_sway_00..20` (0–100% in 5% steps) are the showca
 magenta), added over the phone as `ring_layer_*` and padded to `RING_RECT`; the time and
 "Ekran açık" are drawn flat in its middle by the app. A ProgressBar stretches its frames, so
 every phone box keeps the phone's shape (~0.521). If the sway changes, remake all of it.
+Honor and Huawei draw their own loading spinner (a ring of dots) instead of a ProgressBar's
+frames: there (`ScreenPulseWidgetProvider.framesPlay`) the phone, its ring and the waves are
+still images (frame `STILL_FRAME` = 12, `ring_still`, `waveBitmap`). Test screenshots:
+`notification_*_still*.png` and `*_night.png` in `dist/screens/<lang>/widgets/`.
+The notification channel is `screenpulse_lockscreen_v3` (lockscreenVisibility PUBLIC, for
+MagicOS's lock screen); older channel IDs are deleted.
 The phone notifications also have the home card's wave lines behind the phone
 (`notif_waves_flow*`: an animated vector of StageBackground's waves, one path per line morphing
 between two of its shapes and back, eased; written by `tools/notif_waves.py`, don't edit by

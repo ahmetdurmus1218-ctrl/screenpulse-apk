@@ -334,17 +334,73 @@ function roundedIsland(cx, cy, w, h, r) {
 
 // Coordinates: seen from the back, camera usually sits top-left → x < 0 here.
 const TOP = H / 2;
+
+// A tablet's camera, like the brand's current tablets (held upright, seen from the back).
+// The model name picks a line where one brand has two looks (Galaxy Tab S / Tab A, Xiaomi
+// Pad / Redmi Pad, OnePlus Pad / OPPO Pad).
+function tabletBack(family, L) {
+  const id = `${state.data.brand || ''} ${state.data.model || ''}`.toLowerCase();
+  const x = L + 0.14, y = TOP - 0.14;
+  switch (family) {
+    case 'SAMSUNG':
+      if (/\btab a|\ba\d|\bfe\b/.test(id)) {
+        // Galaxy Tab A and Tab S FE: one lens in the corner, no flash.
+        backGroup.add(lens(x - 0.02, y + 0.02, 0.038));
+      } else {
+        // Galaxy Tab S: two lenses one above the other, the flash beside them.
+        backGroup.add(lens(L + 0.12, TOP - 0.12, 0.042));
+        backGroup.add(lens(L + 0.12, TOP - 0.23, 0.036));
+        backGroup.add(cylinder(0.014, 0.012, flashMat, L + 0.21, TOP - 0.12));
+      }
+      break;
+    case 'HONOR':
+      // Honor Pad / Huawei MatePad: a round island in the corner, one lens and the flash.
+      backGroup.add(cylinder(0.095, 0.012, islandMat, x, y));
+      backGroup.add(lens(x - 0.022, y + 0.022, 0.042, 0.012));
+      backGroup.add(cylinder(0.013, 0.012, flashMat, x + 0.045, y - 0.045, 0.012));
+      break;
+    case 'XIAOMI':
+      if (id.includes('redmi')) {
+        // Redmi Pad: one lens in the corner.
+        backGroup.add(lens(x - 0.02, y + 0.02, 0.04));
+      } else {
+        // Xiaomi Pad: a rounded square island, a big lens and the flash.
+        backGroup.add(roundedIsland(x, y, 0.2, 0.2, 0.06));
+        backGroup.add(lens(x - 0.02, y + 0.02, 0.05, 0.018));
+        backGroup.add(cylinder(0.013, 0.012, flashMat, x + 0.055, y - 0.055, 0.018));
+      }
+      break;
+    case 'OPPO':
+      if (id.includes('oneplus')) {
+        // OnePlus Pad: a large round island in the middle of the top.
+        backGroup.add(cylinder(0.1, 0.014, islandMat, 0, TOP - 0.16));
+        backGroup.add(lens(0, TOP - 0.16, 0.05, 0.014));
+      } else {
+        // OPPO / realme Pad: one lens in the corner.
+        backGroup.add(lens(x - 0.02, y + 0.02, 0.04));
+      }
+      break;
+    case 'VIVO':
+      // vivo / iQOO Pad: a rounded island across the top middle, two lenses and the flash.
+      backGroup.add(roundedIsland(0, TOP - 0.15, 0.34, 0.15, 0.06));
+      backGroup.add(lens(-0.08, TOP - 0.15, 0.045, 0.018));
+      backGroup.add(lens(0.04, TOP - 0.15, 0.038, 0.018));
+      backGroup.add(cylinder(0.012, 0.012, flashMat, 0.11, TOP - 0.15, 0.018));
+      break;
+    case 'PIXEL':
+      // Pixel Tablet: one lens in the middle of the top, nothing else.
+      backGroup.add(lens(0, TOP - 0.1, 0.034));
+      break;
+    default:
+      // Lenovo and the rest: one lens in the corner.
+      backGroup.add(lens(x - 0.02, y + 0.02, 0.04));
+  }
+}
 function buildBack(family) {
   backGroup.clear();
   const L = -W / 2;
-  // Tablets of every brand: a small camera (two lenses) and flash in the top corner.
-  if (TABLET) family = 'TABLET';
-  switch (family) {
-    case 'TABLET':
-      backGroup.add(lens(L + 0.12, TOP - 0.12, 0.042));
-      backGroup.add(lens(L + 0.12, TOP - 0.23, 0.036));
-      backGroup.add(cylinder(0.014, 0.012, flashMat, L + 0.21, TOP - 0.12));
-      break;
+  if (TABLET) tabletBack(family, L);
+  else switch (family) {
     case 'VIVO': {
       // X200 / X300 style: a large round black island in the middle near the top with a
       // polished metal rim, the lenses around the ZEISS mark, the flash outside it.

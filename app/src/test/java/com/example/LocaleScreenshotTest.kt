@@ -182,34 +182,39 @@ class LocaleScreenshotTest(private val lang: String) {
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
-        // "_still": as on Honor / Huawei, where the frames don't play (framesPlay).
-        val looks = listOf(true, false).flatMap { play ->
-            com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = play
-            try {
-                listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
-                    val (collapsed, expanded) = NotificationHelper.contentViews(
-                        context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
-                    )!!
-                    val tag = if (play) "" else "_still"
-                    listOf("notification_${style}_collapsed$tag" to collapsed, "notification_${style}_expanded$tag" to expanded)
+        // "_still": as on Honor / Huawei, where the frames don't play (framesPlay);
+        // "_night": with the system in dark theme, on a dark notification card.
+        for (night in listOf(false, true)) {
+            RuntimeEnvironment.setQualifiers(if (night) "+night" else "+notnight")
+            val looks = listOf(true, false).flatMap { play ->
+                com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = play
+                try {
+                    listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
+                        val (collapsed, expanded) = NotificationHelper.contentViews(
+                            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+                        )!!
+                        val tag = (if (play) "" else "_still") + (if (night) "_night" else "")
+                        listOf("notification_${style}_collapsed$tag" to collapsed, "notification_${style}_expanded$tag" to expanded)
+                    }
+                } finally {
+                    com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = null
                 }
-            } finally {
-                com.example.widget.ScreenPulseWidgetProvider.framesPlayOverride = null
+            }
+            for ((name, views) in looks) {
+                val host = FrameLayout(context).apply {
+                    setBackgroundColor(if (night) 0xFF2A2B30.toInt() else 0xFFF3F3F7.toInt())
+                    setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+                }
+                host.addView(views.apply(context, host), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                val w = (360 * density).toInt()
+                host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                host.layout(0, 0, w, host.measuredHeight)
+                val bitmap = Bitmap.createBitmap(w, host.measuredHeight, Bitmap.Config.ARGB_8888)
+                host.draw(Canvas(bitmap))
+                bitmap.captureRoboImage("$out/widgets/$name.png")
             }
         }
-        for ((name, views) in looks) {
-            val host = FrameLayout(context).apply {
-                setBackgroundColor(0xFFF3F3F7.toInt())
-                setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
-            }
-            host.addView(views.apply(context, host), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            val w = (360 * density).toInt()
-            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            host.layout(0, 0, w, host.measuredHeight)
-            val bitmap = Bitmap.createBitmap(w, host.measuredHeight, Bitmap.Config.ARGB_8888)
-            host.draw(Canvas(bitmap))
-            bitmap.captureRoboImage("$out/widgets/$name.png")
-        }
+        RuntimeEnvironment.setQualifiers("+notnight")
     }
 
     private fun sampleState() = SampleData.state(context)
