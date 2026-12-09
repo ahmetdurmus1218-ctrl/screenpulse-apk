@@ -1,0 +1,12 @@
+<tr-TR>
+• Tablette bildirimde ve widget'larda artık tablet görünür.
+• Tablet arka kameraları markaya ve modele göre doğru gösterilir (Samsung, Honor, Huawei, Xiaomi, OnePlus, OPPO, vivo, Pixel…).
+• Kilit ekranı bildirimi düzeltildi; Honor ve Huawei cihazlarda bildirim görüntüsü düzgün çıkar.
+• Küçük düzeltmeler.
+</tr-TR>
+<en-US>
+• Tablets now show a tablet in the notification and widgets.
+• Tablet back cameras match the brand and model (Samsung, Honor, Huawei, Xiaomi, OnePlus, OPPO, vivo, Pixel…).
+• Lock-screen notification fixed; the notification looks right on Honor and Huawei devices.
+• Small fixes.
+</en-US>

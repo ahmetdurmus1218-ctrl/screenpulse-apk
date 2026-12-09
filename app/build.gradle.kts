@@ -15,7 +15,7 @@ android {
     targetSdk = 36
     // Play needs a higher versionCode on every upload: CI's run number always grows.
     versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2
-    versionName = "2.1"
+    versionName = "2.2"
     // Which commit this APK was built from (CI sets GITHUB_SHA), shown under the home
     // screen so it's clear whether the newest build is installed.
     buildConfigField("String", "BUILD_ID", "\"${(System.getenv("GITHUB_SHA") ?: "local").take(7)}\"")
