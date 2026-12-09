@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Anneau</string>
     <string name="notif_style_wide">Large</string>
     <string name="notif_style_phone">Téléphone 3D</string>
+    <string name="notif_style_tablet">Tablette 3D</string>
     <string name="notif_style_large">Grand</string>
     <string name="notif_style_hint">Certains téléphones l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
     <string name="notif_style_hint_tablet">Certaines tablettes l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>

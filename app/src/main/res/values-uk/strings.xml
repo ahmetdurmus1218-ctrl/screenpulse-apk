@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Кільце</string>
     <string name="notif_style_wide">Широкий</string>
     <string name="notif_style_phone">3D-телефон</string>
+    <string name="notif_style_tablet">3D-планшет</string>
     <string name="notif_style_large">Великий</string>
     <string name="notif_style_hint">Деякі телефони показують його згорнутим на екрані блокування; потягніть униз, щоб побачити все.</string>
     <string name="notif_style_hint_tablet">Деякі планшети показують його згорнутим на екрані блокування; потягніть униз, щоб побачити все.</string>

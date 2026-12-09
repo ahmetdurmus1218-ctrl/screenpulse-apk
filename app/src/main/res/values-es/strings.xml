@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Anillo</string>
     <string name="notif_style_wide">Ancho</string>
     <string name="notif_style_phone">Móvil 3D</string>
+    <string name="notif_style_tablet">Tableta 3D</string>
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Algunos móviles la muestran reducida en la pantalla de bloqueo; deslízala hacia abajo para verla entera.</string>
     <string name="notif_style_hint_tablet">Algunas tabletas la muestran reducida en la pantalla de bloqueo; deslízala hacia abajo para verla entera.</string>

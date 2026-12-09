@@ -377,7 +377,7 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
         styles.PLAIN to R.string.notif_style_plain,
         styles.RING to R.string.notif_style_ring,
         styles.WIDE to R.string.notif_style_wide,
-        styles.PHONE to R.string.notif_style_phone,
+        styles.PHONE to if (com.example.ui.components.rememberIsTablet()) R.string.notif_style_tablet else R.string.notif_style_phone,
         styles.LARGE to R.string.notif_style_large
     )
     // All five side by side, sharing the card's width.

@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Anel</string>
     <string name="notif_style_wide">Largo</string>
     <string name="notif_style_phone">Celular 3D</string>
+    <string name="notif_style_tablet">Tablet 3D</string>
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Alguns celulares a mostram recolhida na tela de bloqueio; puxe para baixo para ver tudo.</string>
     <string name="notif_style_hint_tablet">Alguns tablets a mostram recolhida na tela de bloqueio; puxe para baixo para ver tudo.</string>

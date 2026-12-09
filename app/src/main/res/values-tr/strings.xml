@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Halka</string>
     <string name="notif_style_wide">Geniş</string>
     <string name="notif_style_phone">3D telefon</string>
+    <string name="notif_style_tablet">3D tablet</string>
     <string name="notif_style_large">Büyük</string>
     <string name="notif_style_hint">Bazı telefonlar kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
     <string name="notif_style_hint_tablet">Bazı tabletler kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>

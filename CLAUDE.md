@@ -87,8 +87,12 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
   cells.
 - Texts that name the device have a `_tablet` twin in all 18 languages ("Your tablet",
   "reported by tablet"…), picked with `deviceString(phone, tablet)` (`isTabletDevice`).
-  A new text that says "phone" needs one too. The notification look "3D phone" keeps its
-  name: the notification shows a phone on tablets as well.
+  A new text that says "phone" needs one too ("3D phone" look → "3D tablet").
+- The notification and the large widgets show a floating **tablet** on tablets: frames
+  `notif_tablet_*`, `widget_tablet_{dark,light}_*`, rings `ring_t_<ff>_<kk>` (cropped to
+  `RING_RECT_T`, texts `RING_TEXT_T`), all made by `node tools/device_frames.js <out> tablet`
+  (SCALE=1.11) from the showcase's `Showcase.poseShot`, in the phone's box; the layouts hold
+  both devices and `showDevice` picks one. Phones keep their own frames (not remade).
 
 ## Moving phone in the notification and widgets
 Notifications and widgets can't redraw themselves; a ProgressBar's indeterminate animation is

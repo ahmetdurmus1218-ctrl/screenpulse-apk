@@ -201,6 +201,7 @@
     <string name="notif_style_ring">Ring</string>
     <string name="notif_style_wide">Wide</string>
     <string name="notif_style_phone">3D phone</string>
+    <string name="notif_style_tablet">3D tablet</string>
     <string name="notif_style_large">Large</string>
     <string name="notif_style_hint">Some phones show it collapsed on the lock screen; pull it down to see all of it.</string>
     <string name="notif_style_hint_tablet">Some tablets show it collapsed on the lock screen; pull it down to see all of it.</string>

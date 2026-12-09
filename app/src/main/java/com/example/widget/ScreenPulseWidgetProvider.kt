@@ -201,7 +201,7 @@ open class ScreenPulseWidgetProvider(
         // [boxWdp] x [boxHdp]: the widget_visual box.
         fun phone(boxWdp: Int, boxHdp: Int) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
-            useStill(phone, R.id.widget_phone_anim, R.id.widget_phone_still)
+            showDevice(context, phone, R.id.widget_phone_anim, R.id.widget_phone_still, R.id.widget_tablet_anim, R.id.widget_tablet_still)
             addRingLayer(context, phone, R.id.phone_ring_box, boxWdp, boxHdp, screenOnMs, screenOffMs)
             // The light finish has a light screen.
             phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
@@ -511,6 +511,36 @@ open class ScreenPulseWidgetProvider(
         /** The texts in the ring's middle: a square of this part of the phone box's width. */
         private const val RING_TEXT = 0.72f
 
+        // Tablets (isTabletDevice) get a tablet: frames by tools/device_frames.js in the same
+        // box (its ring layers ring_t_*, cropped to this part of the box, and its smaller ring).
+        private val RING_RECT_T = floatArrayOf(0.1781f, 0.3262f, 0.8311f, 0.6714f)
+        private val RING_T_LAYERS = intArrayOf(
+            R.layout.ring_t_layer_00,
+            R.layout.ring_t_layer_01,
+            R.layout.ring_t_layer_02,
+            R.layout.ring_t_layer_03,
+            R.layout.ring_t_layer_04,
+            R.layout.ring_t_layer_05,
+            R.layout.ring_t_layer_06,
+            R.layout.ring_t_layer_07,
+            R.layout.ring_t_layer_08,
+            R.layout.ring_t_layer_09,
+            R.layout.ring_t_layer_10,
+            R.layout.ring_t_layer_11,
+            R.layout.ring_t_layer_12,
+            R.layout.ring_t_layer_13,
+            R.layout.ring_t_layer_14,
+            R.layout.ring_t_layer_15,
+            R.layout.ring_t_layer_16,
+            R.layout.ring_t_layer_17,
+            R.layout.ring_t_layer_18,
+            R.layout.ring_t_layer_19,
+            R.layout.ring_t_layer_20
+        )
+        private const val RING_TEXT_T = 0.71f
+
+        internal fun isTablet(context: Context) = com.example.ui.components.isTabletDevice(context)
+
         /** Puts the ring that turns with the phone into [boxId] (a FrameLayout over the phone in
          *  a [boxWdp] x [boxHdp] box): the layer nearest today's share, padded to its place. */
         /** Test hook: null = decide from the device. */
@@ -528,47 +558,56 @@ open class ScreenPulseWidgetProvider(
         /** The frame shown still: the phone facing front. */
         const val STILL_FRAME = 12
 
-        /** Where frames don't play: hides the animation [animId], shows its still [stillId]. */
-        internal fun useStill(views: RemoteViews, animId: Int, stillId: Int) {
+        private fun vis(show: Boolean) = if (show) android.view.View.VISIBLE else android.view.View.GONE
+
+        /** Shows the device that suits this one: a phone or a tablet, floating or still. */
+        internal fun showDevice(context: Context, views: RemoteViews, phoneAnim: Int, phoneStill: Int, tabletAnim: Int, tabletStill: Int) {
+            val tablet = isTablet(context)
+            val play = framesPlay()
+            views.setViewVisibility(phoneAnim, vis(!tablet && play))
+            views.setViewVisibility(phoneStill, vis(!tablet && !play))
+            views.setViewVisibility(tabletAnim, vis(tablet && play))
+            views.setViewVisibility(tabletStill, vis(tablet && !play))
+        }
+
+        /** The waves under a notification's device, still where frames don't play. */
+        internal fun useStillWaves(context: Context, views: RemoteViews, animId: Int, stillId: Int, heightDp: Int) {
             if (framesPlay()) return
             views.setViewVisibility(animId, android.view.View.GONE)
             views.setViewVisibility(stillId, android.view.View.VISIBLE)
-        }
-
-        /** The waves under a notification's phone, still where frames don't play. */
-        internal fun useStillWaves(context: Context, views: RemoteViews, animId: Int, stillId: Int, heightDp: Int) {
-            if (framesPlay()) return
-            useStill(views, animId, stillId)
             views.setImageViewBitmap(stillId, ScreenPulseWidgetProvider().waveBitmap(context, heightDp))
         }
 
         internal fun addRingLayer(context: Context, views: RemoteViews, boxId: Int, boxWdp: Int, boxHdp: Int, screenOnMs: Long, screenOffMs: Long) {
             val total = (screenOnMs + screenOffMs).toFloat()
             val frac = if (total > 0) (screenOnMs / total).coerceIn(0f, 1f) else 0f
+            val tablet = isTablet(context)
             val step = Math.round(frac * (RING_LAYERS.size - 1))
             views.removeAllViews(boxId)
             if (framesPlay()) {
-                views.addView(boxId, RemoteViews(context.packageName, RING_LAYERS[step]))
+                views.addView(boxId, RemoteViews(context.packageName, (if (tablet) RING_T_LAYERS else RING_LAYERS)[step]))
             } else {
                 val still = RemoteViews(context.packageName, R.layout.ring_still)
-                val res = context.resources.getIdentifier("ring_%02d_%02d".format(Locale.ROOT, step, STILL_FRAME), "drawable", context.packageName)
+                val name = if (tablet) "ring_t_%02d_%02d" else "ring_%02d_%02d"
+                val res = context.resources.getIdentifier(name.format(Locale.ROOT, step, STILL_FRAME), "drawable", context.packageName)
                 if (res != 0) still.setImageViewResource(R.id.ring_still, res)
                 views.addView(boxId, still)
             }
             val d = context.resources.displayMetrics.density
             val w = boxWdp * d
             val h = boxHdp * d
+            val rect = if (tablet) RING_RECT_T else RING_RECT
             views.setViewPadding(
                 boxId,
-                (RING_RECT[0] * w).toInt(), (RING_RECT[1] * h).toInt(),
-                ((1 - RING_RECT[2]) * w).toInt(), ((1 - RING_RECT[3]) * h).toInt()
+                (rect[0] * w).toInt(), (rect[1] * h).toInt(),
+                ((1 - rect[2]) * w).toInt(), ((1 - rect[3]) * h).toInt()
             )
         }
 
         /** The screen time and "Ekran açık", flat in the middle of that ring. */
         internal fun ringText(context: Context, boxWdp: Int, screenOnMs: Long, screenOffMs: Long, text: String, darkScreen: Boolean): Bitmap =
             ScreenPulseWidgetProvider().drawSunRing(
-                context, (boxWdp * RING_TEXT).toInt(), screenOnMs, screenOffMs, text, darkScreen, onScreen = true, textOnly = true
+                context, (boxWdp * (if (isTablet(context)) RING_TEXT_T else RING_TEXT)).toInt(), screenOnMs, screenOffMs, text, darkScreen, onScreen = true, textOnly = true
             )
 
         /** The single still of earlier versions, whichever theme it was taken in. */

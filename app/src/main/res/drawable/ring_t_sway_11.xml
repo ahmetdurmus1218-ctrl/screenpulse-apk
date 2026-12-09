@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen-on ring 55% full on the tablet's screen as it floats (with *_tablet_sway).
+     Frames made by tools/device_frames.js, played there and back like notif_phone_sway. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/ring_t_11_00" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_01" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_02" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_03" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_04" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_05" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_06" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_07" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_08" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_09" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_10" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_11" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_12" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_13" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_14" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_15" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_16" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_17" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_18" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_19" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_20" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_21" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_22" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_23" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_24" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_23" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_22" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_21" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_20" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_19" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_18" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_17" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_16" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_15" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_14" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_13" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_12" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_11" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_10" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_09" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_08" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_07" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_06" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_05" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_04" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_03" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_02" android:duration="120" />
+    <item android:drawable="@drawable/ring_t_11_01" android:duration="120" />
+</animation-list>

@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Pierścień</string>
     <string name="notif_style_wide">Szeroki</string>
     <string name="notif_style_phone">Telefon 3D</string>
+    <string name="notif_style_tablet">Tablet 3D</string>
     <string name="notif_style_large">Duży</string>
     <string name="notif_style_hint">Niektóre telefony pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
     <string name="notif_style_hint_tablet">Niektóre tablety pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>

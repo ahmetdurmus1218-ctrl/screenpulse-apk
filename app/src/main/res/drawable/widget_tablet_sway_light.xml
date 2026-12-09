@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The large widgets' 3D tablet floating, light finish.
+     Frames made by tools/device_frames.js, played there and back like notif_phone_sway. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/widget_tablet_light_00" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_01" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_02" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_03" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_04" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_05" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_06" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_07" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_08" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_09" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_10" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_11" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_12" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_13" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_14" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_15" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_16" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_17" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_18" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_19" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_20" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_21" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_22" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_23" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_24" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_23" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_22" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_21" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_20" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_19" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_18" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_17" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_16" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_15" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_14" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_13" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_12" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_11" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_10" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_09" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_08" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_07" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_06" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_05" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_04" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_03" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_02" android:duration="120" />
+    <item android:drawable="@drawable/widget_tablet_light_01" android:duration="120" />
+</animation-list>

@@ -200,6 +200,7 @@
     <string name="notif_style_ring">रिंग</string>
     <string name="notif_style_wide">चौड़ा</string>
     <string name="notif_style_phone">3D फ़ोन</string>
+    <string name="notif_style_tablet">3D टैबलेट</string>
     <string name="notif_style_large">बड़ा</string>
     <string name="notif_style_hint">कुछ फ़ोन लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
     <string name="notif_style_hint_tablet">कुछ टैबलेट लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>

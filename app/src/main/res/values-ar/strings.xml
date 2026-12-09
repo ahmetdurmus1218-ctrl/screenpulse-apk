@@ -200,6 +200,7 @@
     <string name="notif_style_ring">حلقة</string>
     <string name="notif_style_wide">عريض</string>
     <string name="notif_style_phone">هاتف ثلاثي الأبعاد</string>
+    <string name="notif_style_tablet">جهاز لوحي ثلاثي الأبعاد</string>
     <string name="notif_style_large">كبير</string>
     <string name="notif_style_hint">بعض الهواتف تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
     <string name="notif_style_hint_tablet">بعض الأجهزة اللوحية تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>

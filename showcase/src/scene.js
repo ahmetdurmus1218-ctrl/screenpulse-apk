@@ -1109,6 +1109,77 @@ window.Showcase = {
     drawScreen();
     return url;
   },
+  // Dev tool (tools/device_frames.js): one frame of the notification / widget float, the
+  // device turned to (rx, ry, rz) and scaled by s, its screen's centre kept at the image's
+  // centre. part: 'device' (wallpaper on the screen) or 'ring' (only the screen-on ring,
+  // [frac] full, centred on the screen, everything else transparent). PNG data URL.
+  poseShot({ w, h, rx, ry, rz, s = 1, part = 'device', frac = 0 }) {
+    const pose = { p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(), sc: phone.scale.clone(), fov: camera.fov };
+    waveGroup.visible = false; particles.visible = false;
+    const hidden = [];
+    if (part === 'ring') {
+      phone.traverse((o) => { if (o.isMesh && o !== screen && o.visible) { o.visible = false; hidden.push(o); } });
+      const c = document.createElement('canvas');
+      c.width = screenCanvas.width; c.height = screenCanvas.height;
+      const [g, cw, ch] = screenContext(c);
+      const cx = cw / 2, cy = ch / 2, r = cw * 0.34, sw = cw * 0.06;
+      const start = -Math.PI / 2, end = start + frac * Math.PI * 2;
+      g.lineWidth = sw; g.lineCap = 'butt';
+      g.strokeStyle = '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(169,188,255,0.55)'; g.beginPath(); g.arc(cx, cy, r, end, start + Math.PI * 2); g.stroke();
+      if (frac > 0) {
+        const cg = g.createConicGradient(start, cx, cy);
+        cg.addColorStop(0, '#5b8cff'); cg.addColorStop(Math.max(frac, 0.001), '#3ce3d3');
+        g.strokeStyle = cg; g.beginPath(); g.arc(cx, cy, r, start, end); g.stroke();
+      }
+      const sx = cx + r * Math.cos(end), sy = cy + r * Math.sin(end);
+      g.fillStyle = 'rgba(255,213,79,0.22)'; g.beginPath(); g.arc(sx, sy, sw * 0.95, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(sx, sy, sw * 0.36, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ffd54f'; g.lineWidth = 4; g.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        g.beginPath();
+        g.moveTo(sx + Math.cos(a) * sw * 0.5, sy + Math.sin(a) * sw * 0.5);
+        g.lineTo(sx + Math.cos(a) * sw * 0.72, sy + Math.sin(a) * sw * 0.72);
+        g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      screen.material.map = tex; screen.material.transparent = true; screen.material.needsUpdate = true;
+    } else {
+      drawWallpaper();
+    }
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, h, false);
+    renderer.setClearColor(0x000000, 0);
+    camera.clearViewOffset();
+    camera.aspect = w / h; camera.fov = 26; camera.updateProjectionMatrix();
+    camera.position.set(0, 0, 5.3); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+    phone.rotation.set(rx, ry, rz);
+    phone.scale.setScalar(s);
+    // Keep the screen's centre at the middle of the image (the app draws the ring's texts
+    // flat there).
+    phone.position.set(0, 0, 0);
+    const p = new THREE.Vector3();
+    for (let i = 0; i < 4; i++) {
+      phone.updateMatrixWorld(true);
+      screen.localToWorld(p.set(0, 0, 0)).project(camera);
+      const dist = camera.position.z - phone.position.z;
+      const halfH = Math.tan((camera.fov * DEG) / 2) * dist, halfW = halfH * camera.aspect;
+      phone.position.x -= p.x * halfW; phone.position.y -= p.y * halfH;
+    }
+    renderer.render(scene, camera);
+    const url = renderer.domElement.toDataURL('image/png');
+    hidden.forEach((o) => { o.visible = true; });
+    if (part === 'ring') { screen.material.map = screenTex; screen.material.transparent = false; screen.material.needsUpdate = true; }
+    waveGroup.visible = true; particles.visible = true;
+    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c); phone.scale.copy(pose.sc);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    camera.fov = pose.fov;
+    resize();
+    drawScreen();
+    return url;
+  },
   // Detail view. The app first makes the WebView full screen (vw x vh CSS px), then calls
   // this with where the card was; the animation starts once the page has that size.
   // items: the four screens ([{kind, color, ...}], see drawItem).

@@ -200,6 +200,7 @@
     <string name="notif_style_ring">圆环</string>
     <string name="notif_style_wide">宽版</string>
     <string name="notif_style_phone">3D 手机</string>
+    <string name="notif_style_tablet">3D 平板</string>
     <string name="notif_style_large">大号</string>
     <string name="notif_style_hint">部分手机在锁屏上会折叠显示；向下拉即可查看全部。</string>
     <string name="notif_style_hint_tablet">部分平板在锁屏上会折叠显示；向下拉即可查看全部。</string>

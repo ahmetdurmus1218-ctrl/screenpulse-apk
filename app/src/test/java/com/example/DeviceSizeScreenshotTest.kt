@@ -195,5 +195,37 @@ class DeviceSizeScreenshotTest(
             val name = context.resources.getResourceEntryName(layout)
             bitmap.captureRoboImage("build/device-screens/widgets/$cellName/$name.png")
         }
+        // The lock-screen notification on a tablet (a tablet in it), day and night, floating
+        // and still (Honor / Huawei).
+        for (night in listOf(false, true)) {
+            RuntimeEnvironment.setQualifiers(if (night) "+night" else "+notnight")
+            for (play in listOf(true, false)) {
+                ScreenPulseWidgetProvider.framesPlayOverride = play
+                try {
+                    for (style in listOf(com.example.notification.NotificationHelper.Style.PHONE, com.example.notification.NotificationHelper.Style.LARGE)) {
+                        val (collapsed, expanded) = com.example.notification.NotificationHelper.contentViews(
+                            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+                        )!!
+                        for ((part, views) in listOf("collapsed" to collapsed, "expanded" to expanded)) {
+                            val host = FrameLayout(context).apply {
+                                setBackgroundColor(if (night) 0xFF2A2B30.toInt() else 0xFFF3F3F7.toInt())
+                                setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+                            }
+                            host.addView(views.apply(context, host), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                            val w = (360 * density).toInt()
+                            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                            host.layout(0, 0, w, host.measuredHeight)
+                            val bitmap = Bitmap.createBitmap(w, host.measuredHeight, Bitmap.Config.ARGB_8888)
+                            host.draw(Canvas(bitmap))
+                            val tag = (if (play) "" else "_still") + (if (night) "_night" else "")
+                            bitmap.captureRoboImage("build/device-screens/widgets/notification/${style}_$part$tag.png")
+                        }
+                    }
+                } finally {
+                    ScreenPulseWidgetProvider.framesPlayOverride = null
+                }
+            }
+        }
+        RuntimeEnvironment.setQualifiers("+notnight")
     }
 }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's 3D tablet floating (tablets get it instead of the phone).
+     Frames made by tools/device_frames.js, played there and back like notif_phone_sway. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
+    <item android:drawable="@drawable/notif_tablet_00" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_01" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_02" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_03" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_04" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_05" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_06" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_07" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_08" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_09" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_10" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_11" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_12" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_13" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_14" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_15" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_16" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_17" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_18" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_19" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_20" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_21" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_22" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_23" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_24" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_23" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_22" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_21" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_20" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_19" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_18" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_17" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_16" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_15" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_14" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_13" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_12" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_11" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_10" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_09" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_08" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_07" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_06" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_05" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_04" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_03" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_02" android:duration="120" />
+    <item android:drawable="@drawable/notif_tablet_01" android:duration="120" />
+</animation-list>

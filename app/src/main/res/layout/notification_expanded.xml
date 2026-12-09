@@ -69,6 +69,31 @@
                 android:src="@drawable/notif_phone_12"
                 android:visibility="gone" />
 
+            <!-- The same for tablets (isTabletDevice): a tablet instead of the phone. -->
+            <ProgressBar
+                android:id="@+id/notif_tablet"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="78dp"
+                android:layout_height="150dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:visibility="gone"
+                android:indeterminateDrawable="@drawable/notif_tablet_sway"
+                android:indeterminateOnly="true"
+                android:maxHeight="150dp"
+                android:maxWidth="78dp"
+                android:minHeight="150dp"
+                android:minWidth="78dp" />
+
+            <ImageView
+                android:id="@+id/notif_tablet_still"
+                android:layout_width="78dp"
+                android:layout_height="150dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/notif_tablet_12"
+                android:visibility="gone" />
+
             <!-- The ring turning with the phone (a ring_layer_* added in, padded to its place). -->
             <FrameLayout
                 android:id="@+id/notif_ring_box"

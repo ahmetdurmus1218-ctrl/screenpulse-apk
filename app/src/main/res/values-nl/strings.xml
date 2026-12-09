@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Ring</string>
     <string name="notif_style_wide">Breed</string>
     <string name="notif_style_phone">3D-telefoon</string>
+    <string name="notif_style_tablet">3D-tablet</string>
     <string name="notif_style_large">Groot</string>
     <string name="notif_style_hint">Sommige telefoons tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
     <string name="notif_style_hint_tablet">Sommige tablets tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>

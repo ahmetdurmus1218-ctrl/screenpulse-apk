@@ -200,6 +200,7 @@
     <string name="notif_style_ring">Cincin</string>
     <string name="notif_style_wide">Lebar</string>
     <string name="notif_style_phone">Ponsel 3D</string>
+    <string name="notif_style_tablet">Tablet 3D</string>
     <string name="notif_style_large">Besar</string>
     <string name="notif_style_hint">Beberapa ponsel menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
     <string name="notif_style_hint_tablet">Beberapa tablet menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>

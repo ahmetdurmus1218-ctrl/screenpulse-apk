@@ -209,9 +209,10 @@ object NotificationHelper {
             setTextViewText(R.id.notif_line, listOfNotNull(battery, sinceLine).joinToString(" · "))
         }
 
-        // Honor / Huawei: the phone and the waves still (see ScreenPulseWidgetProvider.framesPlay).
+        // A tablet on tablets; on Honor / Huawei the device and the waves still
+        // (see ScreenPulseWidgetProvider.framesPlay).
         fun stills(views: RemoteViews, wavesDp: Int) {
-            ScreenPulseWidgetProvider.useStill(views, R.id.notif_phone, R.id.notif_phone_still)
+            ScreenPulseWidgetProvider.showDevice(context, views, R.id.notif_phone, R.id.notif_phone_still, R.id.notif_tablet, R.id.notif_tablet_still)
             ScreenPulseWidgetProvider.useStillWaves(context, views, R.id.notif_waves, R.id.notif_waves_still, wavesDp)
         }
 
