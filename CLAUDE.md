@@ -155,3 +155,14 @@ real features; don't say "Reklam yok" (ads may come later), don't name competito
 Latest versions sent: `ScreenPulse-uzay-tr-v5.mp4` and `ScreenPulse-space-en-v1.mp4` (86 s each,
 same cut; the English one from the owner's English recordings). They go to YouTube and the
 store listing's video field (Turkish listing / English listing).
+
+## Open items (2026-12)
+- Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) was promoted
+  to production; the source already says versionName 2.2 for the next build.
+- Before 2027-02-15 (Play's DEX rule): the release DEX is ~22 MB with `isMinifyEnabled = false`.
+  Turn on R8 (keep rules for the WebView `@JavascriptInterface` in `DeviceShowcase.kt` and any
+  reflection in `DeviceIdentity.kt`; resources are looked up with `getIdentifier`, so don't
+  turn on resource shrinking), upload the mapping file, and have the owner test the Play build.
+- CI only runs while this repository is public (the account's Actions billing fails for private
+  repos). If a job fails in seconds with the billing message, ask the owner to make it public.
+- Long sessions load slowly in the app: tell the owner when it's time to start a new session.
