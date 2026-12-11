@@ -157,7 +157,7 @@ same cut; the English one from the owner's English recordings). They go to YouTu
 store listing's video field (Turkish listing / English listing).
 
 ## Open items (2026-12)
-- Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) was promoted
+- Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
   to production; the source already says versionName 2.2 for the next build.
 - Before 2027-02-15 (Play's DEX rule): the release DEX is ~22 MB with `isMinifyEnabled = false`.
   Turn on R8 (keep rules for the WebView `@JavascriptInterface` in `DeviceShowcase.kt` and any
