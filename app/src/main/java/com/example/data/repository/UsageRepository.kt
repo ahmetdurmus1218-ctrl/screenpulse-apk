@@ -24,6 +24,26 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.*
 
+internal fun readHardwareBatteryCycles(
+    battery: Intent?,
+    sdk: Int = Build.VERSION.SDK_INT,
+    manufacturer: String = Build.MANUFACTURER
+): Int {
+    if (battery == null) return -1
+    if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val standard = battery.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)
+        if (standard in 1 until Int.MAX_VALUE) return standard
+    }
+    // Some Samsung firmware sends a separate integer in the same public
+    // battery broadcast. This is an optional OEM field, not a stable API.
+    if (manufacturer.equals("samsung", ignoreCase = true)) {
+        val samsung = battery.getIntExtra("cycle_count", -1)
+        if (samsung in 1 until Int.MAX_VALUE) return samsung
+    }
+    // Zero, missing data and sentinels cannot establish a real count.
+    return -1
+}
+
 class UsageRepository(
     val context: Context,
     private val usageDao: UsageDao,
@@ -115,16 +135,7 @@ class UsageRepository(
         val cycleCountIsEstimate = true
         val cycleProgressPct = (cumulative % 100f).toInt()
 
-        // Android publishes the hardware count in the existing battery broadcast,
-        // not as BatteryManager property 6 (that property is charging status).
-        // Some devices send 0 when the hardware counter is unavailable. Do not
-        // display that ambiguous value, a missing field, or a sentinel as real.
-        val hardwareCycleCount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val reported = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1) ?: -1
-            if (reported in 1 until Int.MAX_VALUE) reported else -1
-        } else {
-            -1
-        }
+        val hardwareCycleCount = readHardwareBatteryCycles(batteryStatusIntent)
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
