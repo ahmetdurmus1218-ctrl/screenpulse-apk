@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <application android:label="ScreenPulse Tek Okuma Testi" tools:replace="android:label">
+        <activity android:name=".MainActivity" android:label="ScreenPulse Tek Okuma Testi"
+            tools:replace="android:label" />
         <activity android:name=".diagnostic.CycleDiagnosticActivity"
             android:exported="false" android:process=":cycleDiagnostic"
             android:label="ScreenPulse Tek Okuma Testi" android:excludeFromRecents="true" />
