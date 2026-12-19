@@ -58,6 +58,9 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      // Test build only (don't merge to main): installs next to the Play app.
+      applicationIdSuffix = ".cycletest"
+      versionNameSuffix = "-cycle-test-3"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
