@@ -1,12 +1,12 @@
 name: ScreenPulse isolated cycle-test APK
 on:
   push:
-    branches: [test/battery-cycle-reading]
-  workflow_dispatch:
+    branches: [test/battery-cycle-shizuku]
 permissions:
   contents: read
 jobs:
   test-apk:
+    if: github.ref == 'refs/heads/test/battery-cycle-shizuku'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -29,10 +29,23 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$BT" dump badging "$APK" | tee badging.txt
           grep -F "package: name='com.teknoweb.screenpulse.cycletest'" badging.txt
-          "$(dirname "$BT")/apksigner" verify --verbose "$APK"
-          cp "$APK" ScreenPulse-Dongu-Testi.apk
+          grep -F "versionCode='204'" badging.txt
+          grep -F "versionName='2.2-cycle-test-4'" badging.txt
+          ACTUAL=$("$(dirname "$BT")/apksigner" verify --verbose --print-certs "$APK" | tee signer.txt | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          EXPECTED=$(keytool -exportcert -keystore debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          test -n "$ACTUAL" && test "$ACTUAL" = "$EXPECTED"
+          sha256sum "$APK"
+          cp "$APK" ScreenPulse-Dongu-Testi-4.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: screenpulse-cycle-test
-          path: ScreenPulse-Dongu-Testi.apk
+          name: screenpulse-cycle-test-4
+          path: ScreenPulse-Dongu-Testi-4.apk
+          retention-days: 3
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenpulse-test-4-unit-reports
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore
+          retention-days: 3
