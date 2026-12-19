@@ -115,20 +115,13 @@ class UsageRepository(
         val cycleCountIsEstimate = true
         val cycleProgressPct = (cumulative % 100f).toInt()
 
-        // Separately, try to read the device's own hardware cycle-count property
-        // (BATTERY_PROPERTY_CYCLE_COUNT, raw value 6, API 34+). Kept entirely apart from
-        // our own estimate above — on several OEM ROMs this either isn't implemented or
-        // reports a number that doesn't reflect reality, so it's shown as its own
-        // distinct metric (or "Desteklenmiyor") rather than ever being blended into or
-        // substituted for our estimate.
+        // Android publishes the hardware count in the existing battery broadcast,
+        // not as BatteryManager property 6 (that property is charging status).
+        // Some devices send 0 when the hardware counter is unavailable. Do not
+        // display that ambiguous value, a missing field, or a sentinel as real.
         val hardwareCycleCount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            try {
-                val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-                val cycles = batteryManager.getIntProperty(6)
-                if (cycles >= 0) cycles else -1
-            } catch (e: Exception) {
-                -1
-            }
+            val reported = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1) ?: -1
+            if (reported in 1 until Int.MAX_VALUE) reported else -1
         } else {
             -1
         }
