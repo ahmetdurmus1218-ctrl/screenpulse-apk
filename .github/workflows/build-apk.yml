@@ -1,133 +1,38 @@
-name: Build Debug APK
-
+name: ScreenPulse isolated cycle-test APK
 on:
   push:
-    # The build outputs' own branches (see "Publish" below) aren't builds to make.
-    branches-ignore:
-      - 'apk-**'
+    branches: [test/battery-cycle-reading]
   workflow_dispatch:
-
 permissions:
-  contents: write
-
-# One build per branch at a time: a newer push cancels the older run; only the latest
-# APK matters anyway.
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
-
+  contents: read
 jobs:
-  build:
+  test-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Extract project zip (if the project was uploaded as a .zip via GitHub's web UI)
-        run: |
-          ZIPFILE=$(find . -maxdepth 1 -iname "*.zip" | head -n1)
-          if [ -n "$ZIPFILE" ]; then
-            echo "Found $ZIPFILE, extracting..."
-            unzip -o "$ZIPFILE" -d .
-          else
-            echo "No zip found at repo root, assuming project files were pushed directly."
-          fi
-
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
         with:
-          # The action's default list is "tools platform-tools", but the legacy
-          # "tools" package no longer exists in current SDK repositories, so
-          # sdkmanager exits 1 before the build even starts. platform-tools is
-          # all this build needs; AGP fetches the platform/build-tools itself.
           packages: 'platform-tools'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
-
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace > build_log.txt 2>&1 || echo "BUILD_FAILED=1" >> $GITHUB_ENV
-
-      # The Play upload (.aab), signed with the upload key. The key is committed only encrypted
-      # (signing/upload-key.jks.enc); the secret UPLOAD_KEY_PASSWORD opens it and is also the
-      # key's own password. Skipped while that secret isn't set.
-      - name: Build release bundle for Google Play
-        if: env.BUILD_FAILED != '1'
-        env:
-          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+      - name: Compile and run unit tests
+        run: gradle assembleDebug testDebugUnitTest --stacktrace
+      - name: Inspect the independently installable test APK
         run: |
-          if [ -z "$UPLOAD_KEY_PASSWORD" ]; then echo "No UPLOAD_KEY_PASSWORD secret, skipping"; exit 0; fi
-          KEY="$RUNNER_TEMP/upload-key.jks"
-          printf %s "$UPLOAD_KEY_PASSWORD" > "$RUNNER_TEMP/key-pass"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signing/upload-key.jks.enc -out "$KEY" -pass file:"$RUNNER_TEMP/key-pass"
-          rm "$RUNNER_TEMP/key-pass"
-          KEYSTORE_PATH="$KEY" STORE_PASSWORD="$UPLOAD_KEY_PASSWORD" KEY_PASSWORD="$UPLOAD_KEY_PASSWORD" \
-            gradle bundleRelease --stacktrace > release_log.txt 2>&1 || echo "RELEASE_FAILED=1" >> $GITHUB_ENV
-          rm -f "$KEY"
-
-      # Every screen and widget in every app language, to spot text that doesn't fit, and
-      # every screen at phone, foldable and tablet sizes (dist/devices).
-      # Only when the commit message asks for it ("[screens]"): the images are large.
-      - name: Locale and device-size screenshots
-        if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[screens]')
-        run: |
-          gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
-          echo "SCREENS_TAKEN=1" >> $GITHUB_ENV
-
-      # The build's outputs go to their own branch, apk-<branch>, as a single commit that each
-      # build replaces (force push). Committed to the source branch, every APK and screenshot
-      # set stayed in the history for good and the repository grew to ~1 GB.
-      - name: Publish build log, APK and screenshots to apk-<branch>
-        # Not on cancellation: a cancelled run would publish a half-written build log.
-        if: success() || failure()
-        run: |
-          OUT_BRANCH="apk-${GITHUB_REF_NAME}"
-          OUT=$(mktemp -d)
-          mkdir -p "$OUT/dist"
-          cp build_log.txt "$OUT/"
-          [ -f release_log.txt ] && cp release_log.txt "$OUT/"
-          if ls app/build/outputs/apk/debug/*.apk 1> /dev/null 2>&1; then
-            cp app/build/outputs/apk/debug/*.apk "$OUT/dist/app-debug.apk"
-          fi
-          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
-            cp app/build/outputs/bundle/release/app-release.aab "$OUT/dist/app-release.aab"
-          fi
-          if [ "$SCREENS_TAKEN" = "1" ]; then
-            mkdir -p "$OUT/dist/screens"
-            cp -r app/build/locale-screens/* "$OUT/dist/screens/" 2>/dev/null || true
-            mkdir -p "$OUT/dist/devices"
-            cp -r app/build/device-screens/* "$OUT/dist/devices/" 2>/dev/null || true
-            tail -n 120 screens_log.txt > "$OUT/dist/screens/log.txt"
-          elif git fetch --depth=1 origin "$OUT_BRANCH" 2>/dev/null; then
-            # No new screenshots: keep the last ones.
-            git archive FETCH_HEAD dist/screens 2>/dev/null | tar -x -C "$OUT" || true
-            git archive FETCH_HEAD dist/devices 2>/dev/null | tar -x -C "$OUT" || true
-          fi
-          cd "$OUT"
-          git init -q -b "$OUT_BRANCH"
-          git config user.email "ci@screenpulse.local"
-          git config user.name "ScreenPulse CI"
-          git add -A
-          git commit -q -m "Build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$OUT_BRANCH"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Fail job if build failed
-        if: env.BUILD_FAILED == '1' || env.RELEASE_FAILED == '1'
-        run: exit 1
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+          BT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$BT" dump badging "$APK" | tee badging.txt
+          grep -F "package: name='com.teknoweb.screenpulse.cycletest'" badging.txt
+          "$(dirname "$BT")/apksigner" verify --verbose "$APK"
+          cp "$APK" ScreenPulse-Dongu-Testi.apk
+      - uses: actions/upload-artifact@v4
         with:
-          name: screenpulse-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: screenpulse-cycle-test
+          path: ScreenPulse-Dongu-Testi.apk
+          if-no-files-found: error
