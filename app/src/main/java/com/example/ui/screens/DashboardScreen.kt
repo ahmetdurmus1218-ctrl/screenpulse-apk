@@ -639,6 +639,9 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
+            if (com.example.BuildConfig.DEBUG && com.example.cycle.SamsungEquivalentStore.isSamsung()) {
+                SamsungEquivalentTile()
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -873,5 +876,41 @@ private fun WidgetDiagnosticBanner() {
                 fontSize = 11.sp
             )
         }
+    }
+}
+
+@Composable
+private fun SamsungEquivalentTile() {
+    val context = LocalContext.current
+    var saved by androidx.compose.runtime.remember(context) {
+        androidx.compose.runtime.mutableStateOf(com.example.cycle.SamsungEquivalentStore.read(context))
+    }
+    androidx.compose.runtime.DisposableEffect(context) {
+        val prefs = com.example.cycle.SamsungEquivalentStore.preferences(context)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            saved = com.example.cycle.SamsungEquivalentStore.read(context)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        saved = com.example.cycle.SamsungEquivalentStore.read(context)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text("Samsung eşdeğer döngüsü", style = MaterialTheme.typography.labelLarge)
+        val item = saved
+        if (item == null) {
+            Text("Henüz okunmadı.", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text("≈${item.valueLabel()}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Kayıtlı son okuma: ${item.timeLabel()}", style = MaterialTheme.typography.bodySmall)
+        }
+        Text("Pil kullanımından hesaplanır; donanım sayacı değildir.", style = MaterialTheme.typography.bodySmall)
+        androidx.compose.material3.OutlinedButton(onClick = {
+            context.startActivity(android.content.Intent().setClassName(context, "com.example.cycle.CycleTestActivity"))
+        }) { Text(if (item == null) "Shizuku ile okumayı aç" else "Yeniden okumayı aç") }
     }
 }

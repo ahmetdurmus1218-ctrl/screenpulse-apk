@@ -1,7 +1,6 @@
 package com.example.cycle
 
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
@@ -34,6 +33,7 @@ class CycleTestActivity : ComponentActivity() {
     private var running by mutableStateOf(false)
     private var exact by mutableStateOf<Int?>(null)
     private var estimate by mutableStateOf<String?>(null)
+    private var saved by mutableStateOf<SamsungEquivalent?>(null)
     private var permissionReply: Channel<Int>? = null
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { request, result ->
         if (request == PERMISSION_REQUEST) permissionReply?.trySend(result)
@@ -42,6 +42,7 @@ class CycleTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Shizuku.addRequestPermissionResultListener(permissionListener)
+        saved = SamsungEquivalentStore.read(this)
         setContent {
             MaterialTheme {
                 Surface {
@@ -50,7 +51,7 @@ class CycleTestActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()).padding(22.dp),
                         verticalArrangement = Arrangement.spacedBy(13.dp),
                     ) {
-                        Text("Pil döngüsü tanısı · Test 4", style = MaterialTheme.typography.headlineSmall)
+                        Text("Pil döngüsü tanısı · Test 5", style = MaterialTheme.typography.headlineSmall)
                         Text("Önce izin istemeyen yöntemler denenir. Shizuku yalnızca siz seçerseniz ve ilk yöntemler sayı vermezse kullanılır. Veri cihazdan çıkmaz.")
                         Text("1. Android: ${report?.android ?: SKIP}")
                         Text("2. Samsung pil bildirimi: ${report?.samsung ?: SKIP}")
@@ -58,7 +59,8 @@ class CycleTestActivity : ComponentActivity() {
                         Text("4. Shizuku: $shizuku")
                         val count = report?.value ?: exact
                         Text("Cihazın bildirdiği döngü: ${count ?: "—"}")
-                        estimate?.let { Text("Samsung pil kullanımından tahmin: ≈$it eşdeğer döngü. Gerçek sayaç değildir.") }
+                        estimate?.let { Text("Bu okumada: ≈$it eşdeğer döngü. Gerçek sayaç değildir.") }
+                        saved?.let { Text("Ana ekranda kayıtlı son başarılı okuma: ≈${it.valueLabel()} · ${it.timeLabel()}") }
                         Button(enabled = !running, onClick = ::refresh) { Text("İzin istemeden yeniden kontrol et") }
                         if (report != null && report?.value == null) {
                             OutlinedButton(enabled = !running, onClick = ::optIn) { Text("Shizuku ile bir kez dene") }
@@ -143,7 +145,14 @@ class CycleTestActivity : ComponentActivity() {
                 if (status.startsWith("DATA:")) {
                     val fields = status.split(':', limit = 3)
                     exact = positiveCount(fields.getOrNull(1))
-                    estimate = positiveCount(fields.getOrNull(2))?.let { val tr = java.util.Locale.forLanguageTag("tr-TR"); String.format(tr, "%.2f", it / 100.0) }
+                    val raw = positiveCount(fields.getOrNull(2))
+                    val value = withContext(Dispatchers.IO) {
+                        SamsungEquivalentStore.save(this@CycleTestActivity, raw, System.currentTimeMillis())
+                    }
+                    if (value != null) {
+                        saved = value
+                        estimate = value.valueLabel()
+                    }
                     shizuku = if (exact != null) "Var (dumpsys battery: $exact)"
                         else if (estimate != null) "Gerçek sayaç yok; yalnızca tahmin kaynağı var."
                         else "Yok / geçerli sayaç gelmedi"
@@ -163,7 +172,7 @@ class CycleTestActivity : ComponentActivity() {
 
     private suspend fun readFromService(): String = withTimeout(15_000) {
         val args = Shizuku.UserServiceArgs(ComponentName(this@CycleTestActivity, CycleUserService::class.java))
-            .daemon(false).processNameSuffix("cycle_probe").version(204)
+            .daemon(false).processNameSuffix("cycle_probe").version(205)
         val remote = CompletableDeferred<ICycleService>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
