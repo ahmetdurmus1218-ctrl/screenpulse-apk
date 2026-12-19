@@ -30,12 +30,13 @@ import java.util.Date
 import java.util.concurrent.TimeUnit
 
 /**
- * Non-exported debug Activity in its own process. No background service, discovery,
+ * Non-exported debug Activity in its own process. No background service,
  * remote target, arbitrary commands, or persistent pairing credentials.
  */
 class CycleDiagnosticActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var busy = false
+    private var discovery: LocalNsd? = null
     @Volatile private var stage = Stage.PAIR
     private lateinit var result: TextView
     private lateinit var cancel: Button
@@ -56,8 +57,8 @@ class CycleDiagnosticActivity : Activity() {
                 value.summary() + "\nEşdeğer döngü, Samsung’un birikmiş pil kullanımından hesaplanır."
             }
             is Diagnostic.Failed -> if (outcome.denied) "Android erişime izin vermedi." else when (outcome.at) {
-                Stage.PAIR -> "Android’in eşleştirme penceresi açık kalmalı. Geçici kod ve eşleştirme portu burada gösterilir."
-                Stage.CONNECT -> "Eşleştirme tamamlandı. Ana ekrandaki bağlantı portuna ulaşılamadı."
+                Stage.PAIR -> "Android’in eşleştirme penceresi açık kalmalı. Geçici kodu oradan al."
+                Stage.CONNECT -> "Eşleştirme tamamlandı. Telefonun yerel bağlantısı doğrulanamadı veya artık erişilebilir değil."
                 Stage.READ -> "Okuma tamamlanamadı. Eksik bir yanıt sayaç olarak gösterilmez."
             }
             Diagnostic.NoData -> "Android geçerli bir donanım sayacı veya Samsung kullanım değeri bildirmedi."
@@ -91,17 +92,16 @@ class CycleDiagnosticActivity : Activity() {
         scroll.addView(body)
         setContentView(scroll)
         fun label(text: String) = TextView(this).also { it.text = text; body.addView(it) }
-        val heading = label("Samsung pil tanısı · Test 6")
+        val heading = label("Samsung pil tanısı · Test 7")
         heading.setTypeface(heading.typeface, android.graphics.Typeface.BOLD)
         heading.textSize = 23f
         label(
             "\nBu seçenek pil bilgisini yalnız bu telefondan bir kez okur. " +
             "Kullanmak için telefon sahibi Kablosuz hata ayıklamayı açıp açıkça onaylamalıdır. " +
             "Eşleştirme Android hata ayıklama yetkisi verir. ScreenPulse yalnızca pil tanısını okur. Kod ve ham yanıt saklanmaz. Sonuç yalnız açık oturumda görünür.\n\n" +
-            "1. Wi-Fi açıkken bu ekranı Ayarlar ile bölünmüş ekranda aç. Geliştirici seçenekleri › Kablosuz hata ayıklama ekranındaki IP ve bağlantı noktası " +
-            "satırının sonundaki bağlantı portunu not et. IP adresini bu uygulamaya girme.\n" +
-            "2. Aynı ekranda Eşleştirme koduyla cihaz eşleştir’i seç. Açılan penceredeki " +
-            "eşleştirme portu ve 6 haneli kodu buraya gir. Pencereyi kapatma. Kodu kimseyle paylaşma.\n"
+            "1. Wi-Fi açıkken bu ekranı Android Ayarları ile bölünmüş ekranda aç. Kablosuz hata ayıklamayı aç.\n" +
+            "2. Aşağıdaki onayı işaretleyip Telefonda ara’ya dokun. Ardından Ayarlar’da Eşleştirme koduyla cihaz eşleştir’i aç.\n" +
+            "3. Yalnızca 6 haneli kodu yaz; kod penceresini açık tut. Kodu kimseyle paylaşma.\n"
         )
         fun digits(hintText: String, max: Int, secret: Boolean = false) =
             EditText(this).also {
@@ -114,14 +114,13 @@ class CycleDiagnosticActivity : Activity() {
                 it.filters = arrayOf(InputFilter.LengthFilter(max))
                 body.addView(it)
             }
-        val connectPort = digits("Bağlantı portu", 5)
-        val pairPort = digits("Eşleştirme portu", 5)
         val pin = digits("6 haneli eşleştirme kodu", 6, true)
         val consent = CheckBox(this).also {
             it.text = "Bu telefonda bir kez salt okunur pil tanısına izin veriyorum."
             it.isSaveEnabled = false
             body.addView(it)
         }
+        val search = Button(this).also { it.text = "Telefonda ara"; body.addView(it) }
         val run = Button(this).also { it.text = "Eşleştir ve pili oku"; body.addView(it) }
         cancel = Button(this).also { it.text = "Kapat"; body.addView(it) }
         result = label("")
@@ -131,30 +130,45 @@ class CycleDiagnosticActivity : Activity() {
         cancel.setOnClickListener {
             if (busy) abort("Pil tanısı iptal edildi.") else finish()
         }
+        search.setOnClickListener {
+            if (!consent.isChecked || busy) {
+                result.text = "Önce izin kutusunu işaretle."
+                return@setOnClickListener
+            }
+            discovery?.stop()
+            pin.text.clear()
+            val session = LocalNsd(this, handler) {
+                if (!busy && !isFinishing) result.text = "Telefonun yerel duyuruları doğrulanamadı. Kablosuz hata ayıklamayı kontrol edip yeniden ara."
+            }
+            discovery = session
+            result.text = if (session.start()) "Şimdi Android’de kod penceresini aç. 90 saniye içinde kodu gir; pencereyi açık tut."
+                else "Wi-Fi veya yerel keşif hazır değil. Bu adımda bağlantı kurulmadı."
+        }
         run.setOnClickListener {
-            val a = pairPort.text.toString().toIntOrNull()
-            val b = connectPort.text.toString().toIntOrNull()
             val code = pin.text.toString()
-            if (!consent.isChecked || a == null || b == null ||
-                a !in 1024..65535 || b !in 1024..65535 || a == b ||
-                !code.matches(Regex("[0-9]{6}")) || busy) {
-                result.text = "İki farklı portu, 6 haneli kodu ve onay kutusunu kontrol et."
+            if (!consent.isChecked || !code.matches(Regex("[0-9]{6}")) || busy) {
+                result.text = "6 haneli kodu ve izin kutusunu kontrol et."
                 result.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
+                return@setOnClickListener
+            }
+            val session = discovery
+            val ports = session?.select()
+            if (session == null || ports == null) {
+                result.text = "Telefonun iki yerel duyurusu henüz tekil ve güncel değil. Birkaç saniye sonra tekrar dene; gerekirse aramayı yenile. Bağlantı kurulmadı."
                 return@setOnClickListener
             }
             busy = true
             run.isEnabled = false
             pin.text.clear()
-            pairPort.text.clear()
-            connectPort.text.clear()
-            listOf(pairPort, connectPort, pin, consent).forEach { it.isEnabled = false }
+            listOf(search, pin, consent).forEach { it.isEnabled = false }
             window.decorView.clearFocus()
             window.insetsController?.hide(android.view.WindowInsets.Type.ime())
             render()
             handler.postDelayed(deadline, 30_000)
             Thread({
                 val outcome = try {
-                    readBattery(a, b, code)
+                    check(session.select() == ports)
+                    readBattery(ports.pair, ports.connect, code) { session.connectStillValid(ports.connect) }
                 } catch (_: java.net.SocketTimeoutException) {
                     Diagnostic.Failed(stage, timeout = true)
                 } catch (_: SecurityException) {
@@ -166,6 +180,7 @@ class CycleDiagnosticActivity : Activity() {
                     if (isFinishing || !busy) return@post
                     handler.removeCallbacks(deadline)
                     busy = false
+                    discovery?.stop()
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     render(outcome)
                 }
@@ -181,10 +196,12 @@ class CycleDiagnosticActivity : Activity() {
     override fun onStop() {
         super.onStop()
         if (busy) abort("Pil tanısı durduruldu.")
+        discovery?.stop()
     }
 
     private fun abort(message: String) {
         handler.removeCallbacks(deadline)
+        discovery?.stop()
         Toast.makeText(applicationContext,
             "$message Kablosuz hata ayıklamayı kapatıp eşleşmeyi unut.", Toast.LENGTH_LONG).show()
         finish()
@@ -194,14 +211,16 @@ class CycleDiagnosticActivity : Activity() {
 
     override fun onDestroy() {
         handler.removeCallbacks(deadline)
+        discovery?.stop()
         if (busy) Process.killProcess(Process.myPid())
         super.onDestroy()
     }
 
-    private fun readBattery(pairPort: Int, connectPort: Int, code: String): Diagnostic {
+    private fun readBattery(pairPort: Int, connectPort: Int, code: String, connectAllowed: () -> Boolean): Diagnostic {
         LocalBatteryConnection().use { adb ->
             check(adb.pair(pairPort, code))
             advance(Stage.CONNECT)
+            check(connectAllowed())
             check(adb.connect(connectPort))
             advance(Stage.READ)
             adb.openStream("shell:dumpsys battery").use { stream ->

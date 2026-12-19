@@ -152,7 +152,7 @@ fun SettingsContent(
                     com.example.diagnostic.BatterySession.latest.value = null
                     batteryLauncher?.launch(android.content.Intent()
                         .setClassName(context, "com.example.diagnostic.CycleDiagnosticActivity"))
-                }) { Text("Samsung pil tanısı (Test 6)") }
+                }) { Text("Samsung pil tanısı (Test 7)") }
             }
         }
     }

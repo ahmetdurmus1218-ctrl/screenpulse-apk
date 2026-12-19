@@ -56,7 +56,7 @@ class DiagnosticEntryTest {
             }
         }
         compose.onNodeWithContentDescription(app.getString(R.string.settings_title)).performClick()
-        val label = "Samsung pil tanısı (Test 6)"
+        val label = "Samsung pil tanısı (Test 7)"
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
         compose.onNodeWithText(label).performClick()
         compose.waitForIdle()
@@ -69,12 +69,13 @@ class DiagnosticEntryTest {
         val activity = controller.get()
         val views = activity.window.decorView.tree()
         val inputs = views.filterIsInstance<EditText>()
-        assertEquals(3, inputs.size)
+        assertEquals(1, inputs.size)
+        assertEquals("6 haneli eşleştirme kodu", inputs.single().hint.toString())
         assertTrue(inputs.all { it.text.isEmpty() && !it.isSaveEnabled })
         assertFalse(views.filterIsInstance<CheckBox>().single().isChecked)
         val buttons = views.filterIsInstance<Button>()
         buttons.single { it.text == "Eşleştir ve pili oku" }.performClick()
-        assertTrue(views.filterIsInstance<TextView>().any { it.text.contains("onay kutusunu") })
+        assertTrue(views.filterIsInstance<TextView>().any { it.text.contains("izin kutusunu") })
         assertNull(BatterySession.latest.value)
         buttons.single { it.text == "Kapat" }.performClick()
         assertTrue(activity.isFinishing)
