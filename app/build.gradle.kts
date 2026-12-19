@@ -59,7 +59,7 @@ android {
     }
     debug {
       applicationIdSuffix = ".cycletest"
-      versionNameSuffix = "-cycle-test-2"
+      versionNameSuffix = "-cycle-test-4"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -71,14 +71,21 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+    aidl = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
 
+androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+  variant.outputs.forEach { it.versionCode.set(204) }
+}
+
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
+  debugImplementation("dev.rikka.shizuku:api:13.1.5")
+  debugImplementation("dev.rikka.shizuku:provider:13.1.5")
   implementation("androidx.core:core-splashscreen:1.0.1")
   implementation("androidx.work:work-runtime-ktx:2.9.1")
   implementation(platform(libs.androidx.compose.bom))

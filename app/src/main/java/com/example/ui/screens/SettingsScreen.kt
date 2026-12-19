@@ -131,6 +131,11 @@ fun SettingsContent(
                 onSelectStyle = onSetNotificationStyle
             )
         }
+        if (com.example.BuildConfig.DEBUG) item {
+            androidx.compose.material3.OutlinedButton(onClick = {
+                context.startActivity(Intent().setClassName(context, "com.example.cycle.CycleTestActivity"))
+            }) { Text("Pil döngüsü tanısı (test)") }
+        }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
     }

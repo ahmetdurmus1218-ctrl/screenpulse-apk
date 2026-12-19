@@ -135,7 +135,9 @@ class UsageRepository(
         val cycleCountIsEstimate = true
         val cycleProgressPct = (cumulative % 100f).toInt()
 
-        val hardwareCycleCount = readHardwareBatteryCycles(batteryStatusIntent)
+        val hardwareCycleCount = readHardwareBatteryCycles(batteryStatusIntent).let { count ->
+            if (count < 0 && com.example.BuildConfig.DEBUG) com.example.cycle.LocalCycle.read().value ?: count else count
+        }
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
