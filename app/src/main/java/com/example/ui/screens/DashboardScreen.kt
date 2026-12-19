@@ -632,11 +632,23 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     progress = info.cycleProgressPct / 100f,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
+                // Test build only: with no counter, a tap opens the one-time Wireless debugging
+                // setup (debug source set) that lets ScreenPulse read Samsung's real count.
+                val context = LocalContext.current
+                val canSetUp = com.example.BuildConfig.DEBUG && info.hardwareCycleCount < 0 &&
+                    android.os.Build.VERSION.SDK_INT >= 30
                 MetricTile(
                     label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
-                    caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet) else stringResource(R.string.metric_not_supported),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet)
+                        else if (canSetUp) "dokun: gerçek sayıyı al (test)" else stringResource(R.string.metric_not_supported),
+                    modifier = Modifier.weight(1f).fillMaxHeight().let { m ->
+                        if (!canSetUp) m else m.clip(RoundedCornerShape(16.dp)).clickable {
+                            runCatching {
+                                context.startActivity(Intent().setClassName(context.packageName, "com.example.diagnostic.CycleGrantActivity"))
+                            }
+                        }
+                    }
                 )
             }
             Row(
