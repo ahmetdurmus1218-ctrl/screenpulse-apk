@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.i18n.Fmt
@@ -603,6 +604,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
         // Equal tiles: short label on top, big value below — nothing wraps onto a second
         // line (the old icon + long-label rows wrapped and left the grid uneven).
         val info = state.batteryInfo
+        val context = LocalContext.current
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
@@ -626,12 +628,28 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Tap to type the count the phone itself shows (e.g. Samsung's Battery
+                // information page); the estimate then continues from that number.
+                var editCycles by remember { mutableStateOf(false) }
                 MetricTile(
                     label = stringResource(R.string.metric_est_cycles),
                     value = "~${info.cycleCount}",
                     progress = info.cycleProgressPct / 100f,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    caption = if (info.cycleFromUserBase) stringResource(R.string.metric_cycles_your_number)
+                        else if (info.hardwareCycleCount < 0) stringResource(R.string.metric_cycles_tap_to_set) else null,
+                    modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
+                        .clickable { editCycles = true }
                 )
+                if (editCycles) {
+                    CycleBaseDialog(
+                        current = if (info.cycleFromUserBase) info.cycleCount else null,
+                        onSave = { count ->
+                            editCycles = false
+                            setCycleBase(context, count, onRefresh)
+                        },
+                        onDismiss = { editCycles = false }
+                    )
+                }
                 MetricTile(
                     label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
@@ -662,6 +680,54 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
             }
         }
     }
+}
+
+/** Saves (or clears, with null) the cycle count typed from the phone's own battery page. */
+private fun setCycleBase(context: android.content.Context, count: Int?, onDone: () -> Unit) {
+    val app = context.applicationContext as? com.example.ScreenPulseApplication ?: return
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        app.settingsManager.setCycleBase(count)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() }
+    }
+}
+
+@Composable
+private fun CycleBaseDialog(current: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(current?.toString() ?: "") }
+    val typed = com.example.data.battery.BatteryCycles.parseTyped(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(com.example.ui.components.deviceString(R.string.cycle_base_title, R.string.cycle_base_title_tablet)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    com.example.ui.components.deviceString(R.string.cycle_base_hint, R.string.cycle_base_hint_tablet),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { v -> text = v.filter(Char::isDigit).take(5) },
+                    label = { Text(stringResource(R.string.cycle_base_field)) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(typed) }, enabled = typed != null) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            Row {
+                if (current != null) {
+                    TextButton(onClick = { onSave(null) }) { Text(stringResource(R.string.cycle_base_clear)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
+    )
 }
 
 @Composable

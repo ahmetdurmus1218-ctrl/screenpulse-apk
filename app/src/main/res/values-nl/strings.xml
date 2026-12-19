@@ -204,4 +204,12 @@
     <string name="notif_style_large">Groot</string>
     <string name="notif_style_hint">Sommige telefoons tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
     <string name="notif_style_hint_tablet">Sommige tablets tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
+    <string name="cycle_base_title">Laadcycli van je telefoon</string>
+    <string name="cycle_base_title_tablet">Laadcycli van je tablet</string>
+    <string name="cycle_base_hint">Als je telefoon het aantal laadcycli toont (Samsung: Instellingen › Batterij › Batterij-informatie, op modellen die dat hebben), vul het hier in. ScreenPulse telt het laden dat het vanaf nu ziet erbij op.</string>
+    <string name="cycle_base_hint_tablet">Als je tablet het aantal laadcycli toont (Samsung: Instellingen › Batterij › Batterij-informatie, op modellen die dat hebben), vul het hier in. ScreenPulse telt het laden dat het vanaf nu ziet erbij op.</string>
+    <string name="cycle_base_field">Aantal cycli</string>
+    <string name="cycle_base_clear">Verwijderen</string>
+    <string name="metric_cycles_your_number">vanaf jouw getal</string>
+    <string name="metric_cycles_tap_to_set">tik om in te vullen</string>
 </resources>

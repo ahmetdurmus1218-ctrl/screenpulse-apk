@@ -204,4 +204,12 @@
     <string name="notif_style_large">Большой</string>
     <string name="notif_style_hint">Некоторые телефоны показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
     <string name="notif_style_hint_tablet">Некоторые планшеты показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
+    <string name="cycle_base_title">Циклы зарядки телефона</string>
+    <string name="cycle_base_title_tablet">Циклы зарядки планшета</string>
+    <string name="cycle_base_hint">Если телефон показывает число циклов зарядки (Samsung: Настройки › Батарея › Сведения о батарее, на моделях, где это есть), введите его здесь. ScreenPulse будет прибавлять зарядки, которые увидит с этого момента.</string>
+    <string name="cycle_base_hint_tablet">Если планшет показывает число циклов зарядки (Samsung: Настройки › Батарея › Сведения о батарее, на моделях, где это есть), введите его здесь. ScreenPulse будет прибавлять зарядки, которые увидит с этого момента.</string>
+    <string name="cycle_base_field">Число циклов</string>
+    <string name="cycle_base_clear">Удалить</string>
+    <string name="metric_cycles_your_number">от вашего числа</string>
+    <string name="metric_cycles_tap_to_set">нажмите, чтобы ввести</string>
 </resources>

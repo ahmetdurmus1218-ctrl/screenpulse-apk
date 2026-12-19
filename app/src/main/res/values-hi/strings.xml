@@ -204,4 +204,12 @@
     <string name="notif_style_large">बड़ा</string>
     <string name="notif_style_hint">कुछ फ़ोन लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
     <string name="notif_style_hint_tablet">कुछ टैबलेट लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
+    <string name="cycle_base_title">आपके फ़ोन के चार्ज साइकल</string>
+    <string name="cycle_base_title_tablet">आपके टैबलेट के चार्ज साइकल</string>
+    <string name="cycle_base_hint">अगर आपका फ़ोन चार्ज साइकल की संख्या दिखाता है (Samsung: सेटिंग्स › बैटरी › बैटरी जानकारी, जिन मॉडल में यह है), तो उसे यहाँ लिखें। ScreenPulse अब से देखी गई चार्जिंग उसमें जोड़ेगा।</string>
+    <string name="cycle_base_hint_tablet">अगर आपका टैबलेट चार्ज साइकल की संख्या दिखाता है (Samsung: सेटिंग्स › बैटरी › बैटरी जानकारी, जिन मॉडल में यह है), तो उसे यहाँ लिखें। ScreenPulse अब से देखी गई चार्जिंग उसमें जोड़ेगा।</string>
+    <string name="cycle_base_field">साइकल संख्या</string>
+    <string name="cycle_base_clear">हटाएँ</string>
+    <string name="metric_cycles_your_number">आपकी संख्या से</string>
+    <string name="metric_cycles_tap_to_set">अपनी संख्या डालने के लिए टैप करें</string>
 </resources>

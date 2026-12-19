@@ -204,4 +204,12 @@
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Alguns celulares a mostram recolhida na tela de bloqueio; puxe para baixo para ver tudo.</string>
     <string name="notif_style_hint_tablet">Alguns tablets a mostram recolhida na tela de bloqueio; puxe para baixo para ver tudo.</string>
+    <string name="cycle_base_title">Ciclos do seu telefone</string>
+    <string name="cycle_base_title_tablet">Ciclos do seu tablet</string>
+    <string name="cycle_base_hint">Se o seu telefone mostra o número de ciclos de carga (Samsung: Configurações › Bateria › Informações da bateria, nos modelos que têm), digite-o aqui. O ScreenPulse soma as cargas que vir a partir de agora.</string>
+    <string name="cycle_base_hint_tablet">Se o seu tablet mostra o número de ciclos de carga (Samsung: Configurações › Bateria › Informações da bateria, nos modelos que têm), digite-o aqui. O ScreenPulse soma as cargas que vir a partir de agora.</string>
+    <string name="cycle_base_field">Número de ciclos</string>
+    <string name="cycle_base_clear">Remover</string>
+    <string name="metric_cycles_your_number">a partir do seu número</string>
+    <string name="metric_cycles_tap_to_set">toque para digitar o seu</string>
 </resources>

@@ -204,4 +204,12 @@
     <string name="notif_style_large">大</string>
     <string name="notif_style_hint">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
     <string name="notif_style_hint_tablet">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
+    <string name="cycle_base_title">スマートフォンの充電サイクル数</string>
+    <string name="cycle_base_title_tablet">タブレットの充電サイクル数</string>
+    <string name="cycle_base_hint">スマートフォンに充電サイクル数が表示される場合（Samsung：設定 › バッテリー › バッテリー情報、対応機種のみ）、ここに入力してください。ScreenPulse は今後の充電をその数に加えます。</string>
+    <string name="cycle_base_hint_tablet">タブレットに充電サイクル数が表示される場合（Samsung：設定 › バッテリー › バッテリー情報、対応機種のみ）、ここに入力してください。ScreenPulse は今後の充電をその数に加えます。</string>
+    <string name="cycle_base_field">サイクル数</string>
+    <string name="cycle_base_clear">削除</string>
+    <string name="metric_cycles_your_number">入力した数から</string>
+    <string name="metric_cycles_tap_to_set">タップして入力</string>
 </resources>

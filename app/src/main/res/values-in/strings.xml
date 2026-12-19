@@ -204,4 +204,12 @@
     <string name="notif_style_large">Besar</string>
     <string name="notif_style_hint">Beberapa ponsel menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
     <string name="notif_style_hint_tablet">Beberapa tablet menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
+    <string name="cycle_base_title">Siklus ponsel Anda</string>
+    <string name="cycle_base_title_tablet">Siklus tablet Anda</string>
+    <string name="cycle_base_hint">Jika ponsel Anda menampilkan jumlah siklus pengisian (Samsung: Pengaturan › Baterai › Informasi baterai, pada model yang memilikinya), ketik di sini. ScreenPulse menambahkan pengisian yang dilihatnya mulai sekarang.</string>
+    <string name="cycle_base_hint_tablet">Jika tablet Anda menampilkan jumlah siklus pengisian (Samsung: Pengaturan › Baterai › Informasi baterai, pada model yang memilikinya), ketik di sini. ScreenPulse menambahkan pengisian yang dilihatnya mulai sekarang.</string>
+    <string name="cycle_base_field">Jumlah siklus</string>
+    <string name="cycle_base_clear">Hapus</string>
+    <string name="metric_cycles_your_number">dari angka Anda</string>
+    <string name="metric_cycles_tap_to_set">ketuk untuk mengisi</string>
 </resources>

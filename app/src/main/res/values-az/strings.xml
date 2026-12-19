@@ -204,4 +204,12 @@
     <string name="notif_style_large">Böyük</string>
     <string name="notif_style_hint">Bəzi telefonlar kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
     <string name="notif_style_hint_tablet">Bəzi planşetlər kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
+    <string name="cycle_base_title">Telefonunun dövr sayı</string>
+    <string name="cycle_base_title_tablet">Planşetinin dövr sayı</string>
+    <string name="cycle_base_hint">Telefonun şarj dövrlərinin sayını göstərirsə (Samsung: Parametrlər › Batareya › Batareya məlumatı, bu səhifəsi olan modellərdə), onu bura yaz. ScreenPulse bundan sonra gördüyü şarjı üstünə əlavə edir.</string>
+    <string name="cycle_base_hint_tablet">Planşetin şarj dövrlərinin sayını göstərirsə (Samsung: Parametrlər › Batareya › Batareya məlumatı, bu səhifəsi olan modellərdə), onu bura yaz. ScreenPulse bundan sonra gördüyü şarjı üstünə əlavə edir.</string>
+    <string name="cycle_base_field">Dövr sayı</string>
+    <string name="cycle_base_clear">Sil</string>
+    <string name="metric_cycles_your_number">yazdığın saydan</string>
+    <string name="metric_cycles_tap_to_set">toxun, öz sayını yaz</string>
 </resources>

@@ -204,4 +204,12 @@
     <string name="notif_style_large">Groß</string>
     <string name="notif_style_hint">Manche Handys zeigen sie auf dem Sperrbildschirm verkleinert; zum Aufklappen nach unten ziehen.</string>
     <string name="notif_style_hint_tablet">Manche Tablets zeigen sie auf dem Sperrbildschirm verkleinert; zum Aufklappen nach unten ziehen.</string>
+    <string name="cycle_base_title">Ladezyklen deines Handys</string>
+    <string name="cycle_base_title_tablet">Ladezyklen deines Tablets</string>
+    <string name="cycle_base_hint">Wenn dein Handy seine Ladezyklen anzeigt (Samsung: Einstellungen › Akku › Akkuinformationen, bei Modellen mit dieser Seite), gib die Zahl hier ein. ScreenPulse zählt das Laden ab jetzt dazu.</string>
+    <string name="cycle_base_hint_tablet">Wenn dein Tablet seine Ladezyklen anzeigt (Samsung: Einstellungen › Akku › Akkuinformationen, bei Modellen mit dieser Seite), gib die Zahl hier ein. ScreenPulse zählt das Laden ab jetzt dazu.</string>
+    <string name="cycle_base_field">Ladezyklen</string>
+    <string name="cycle_base_clear">Entfernen</string>
+    <string name="metric_cycles_your_number">ab deiner Zahl</string>
+    <string name="metric_cycles_tap_to_set">tippen, um sie einzugeben</string>
 </resources>

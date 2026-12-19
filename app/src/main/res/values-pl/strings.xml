@@ -204,4 +204,12 @@
     <string name="notif_style_large">Duży</string>
     <string name="notif_style_hint">Niektóre telefony pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
     <string name="notif_style_hint_tablet">Niektóre tablety pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
+    <string name="cycle_base_title">Cykle ładowania telefonu</string>
+    <string name="cycle_base_title_tablet">Cykle ładowania tabletu</string>
+    <string name="cycle_base_hint">Jeśli telefon pokazuje liczbę cykli ładowania (Samsung: Ustawienia › Bateria › Informacje o baterii, w modelach, które to mają), wpisz ją tutaj. ScreenPulse doda ładowania, które zobaczy od teraz.</string>
+    <string name="cycle_base_hint_tablet">Jeśli tablet pokazuje liczbę cykli ładowania (Samsung: Ustawienia › Bateria › Informacje o baterii, w modelach, które to mają), wpisz ją tutaj. ScreenPulse doda ładowania, które zobaczy od teraz.</string>
+    <string name="cycle_base_field">Liczba cykli</string>
+    <string name="cycle_base_clear">Usuń</string>
+    <string name="metric_cycles_your_number">od Twojej liczby</string>
+    <string name="metric_cycles_tap_to_set">dotknij, aby wpisać</string>
 </resources>

@@ -23,6 +23,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.*
+import com.example.data.battery.BatteryCycles
+
+/** A tiny sysfs file's text, or null when it's missing or the system denies it (the usual case). */
+internal fun readSmallFile(path: String): String? = try {
+    java.io.File(path).takeIf { it.canRead() }?.bufferedReader()?.use { r ->
+        val buf = CharArray(32)
+        val n = r.read(buf)
+        if (n in 1..31) String(buf, 0, n) else null
+    }
+} catch (_: Exception) {
+    null
+}
 
 class UsageRepository(
     val context: Context,
@@ -103,35 +115,27 @@ class UsageRepository(
             else -> L10n.s(context, R.string.health_good) // Default to good if unknown but percentage is fine
         }
 
-        // Our own health-based estimate, computed purely from real charging sessions this
-        // app has observed (same method apps like AccuBattery use): every time a charge
-        // session ends with a higher battery % than it started, we add the gained
-        // percentage to a running total; every 100 accumulated points = one full
-        // equivalent cycle. This starts counting from whenever the app was installed,
-        // so it will read low at first no matter what, but it's fully transparent and
-        // predictable — unlike the OEM hardware value below.
-        val cumulative = settingsManager.cumulativeChargePercent.first()
-        val finalCycleCount = if (cumulative > 0f) (cumulative / 100f).toInt() else 0
+        // Our own estimate from real charging sessions this app has observed (same method
+        // as AccuBattery): % points gained per session add up, 100 points = one cycle. If the
+        // person typed the count their phone shows (Samsung's Battery information page),
+        // only charging after that is added on top of it. See BatteryCycles.
+        val estimate = BatteryCycles.estimate(
+            cumulativePercent = settingsManager.cumulativeChargePercent.first(),
+            baseCount = settingsManager.cycleBaseCount.first(),
+            baseCumulative = settingsManager.cycleBaseCumulative.first()
+        )
+        val finalCycleCount = estimate.count
         val cycleCountIsEstimate = true
-        val cycleProgressPct = (cumulative % 100f).toInt()
+        val cycleProgressPct = estimate.progressPct
 
-        // Separately, try to read the device's own hardware cycle-count property
-        // (BATTERY_PROPERTY_CYCLE_COUNT, raw value 6, API 34+). Kept entirely apart from
-        // our own estimate above — on several OEM ROMs this either isn't implemented or
-        // reports a number that doesn't reflect reality, so it's shown as its own
-        // distinct metric (or "Desteklenmiyor") rather than ever being blended into or
-        // substituted for our estimate.
-        val hardwareCycleCount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            try {
-                val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-                val cycles = batteryManager.getIntProperty(6)
-                if (cycles >= 0) cycles else -1
-            } catch (e: Exception) {
-                -1
-            }
-        } else {
-            -1
-        }
+        // The phone's own counter, kept apart from the estimate: Android 14+ battery
+        // broadcast (EXTRA_CYCLE_COUNT), then the driver's cycle_count file where readable.
+        // (Build 2.1 read getIntProperty(6) here: that is the charging status, not cycles.)
+        val hardwareCycleCount = BatteryCycles.hardware(
+            sdk = Build.VERSION.SDK_INT,
+            extra = { key -> batteryStatusIntent?.getIntExtra(key, -1) ?: -1 },
+            readFile = ::readSmallFile
+        )
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
@@ -158,6 +162,7 @@ class UsageRepository(
             cycleCountIsEstimate = cycleCountIsEstimate,
             cycleProgressPct = cycleProgressPct,
             hardwareCycleCount = hardwareCycleCount,
+            cycleFromUserBase = estimate.fromUserBase,
             plugInCount = plugInCount,
             batteryUsedSinceCharge = batteryUsedSinceCharge,
             lastChargeTimeMs = lastChargeTime,

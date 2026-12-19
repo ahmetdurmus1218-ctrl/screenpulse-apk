@@ -204,4 +204,12 @@
     <string name="notif_style_large">كبير</string>
     <string name="notif_style_hint">بعض الهواتف تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
     <string name="notif_style_hint_tablet">بعض الأجهزة اللوحية تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
+    <string name="cycle_base_title">عدد دورات شحن هاتفك</string>
+    <string name="cycle_base_title_tablet">عدد دورات شحن جهازك اللوحي</string>
+    <string name="cycle_base_hint">إذا كان هاتفك يعرض عدد دورات الشحن (Samsung: الإعدادات › البطارية › معلومات البطارية، في الطرازات التي تتضمنها)، فاكتبه هنا. يضيف ScreenPulse الشحن الذي يراه من الآن.</string>
+    <string name="cycle_base_hint_tablet">إذا كان جهازك اللوحي يعرض عدد دورات الشحن (Samsung: الإعدادات › البطارية › معلومات البطارية، في الطرازات التي تتضمنها)، فاكتبه هنا. يضيف ScreenPulse الشحن الذي يراه من الآن.</string>
+    <string name="cycle_base_field">عدد الدورات</string>
+    <string name="cycle_base_clear">إزالة</string>
+    <string name="metric_cycles_your_number">من رقمك</string>
+    <string name="metric_cycles_tap_to_set">انقر لإدخال رقمك</string>
 </resources>

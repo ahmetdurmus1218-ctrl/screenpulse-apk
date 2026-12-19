@@ -205,4 +205,12 @@
     <string name="notif_style_large">Large</string>
     <string name="notif_style_hint">Some phones show it collapsed on the lock screen; pull it down to see all of it.</string>
     <string name="notif_style_hint_tablet">Some tablets show it collapsed on the lock screen; pull it down to see all of it.</string>
+    <string name="cycle_base_title">Your phone\'s cycle count</string>
+    <string name="cycle_base_title_tablet">Your tablet\'s cycle count</string>
+    <string name="cycle_base_hint">If your phone shows its charge cycle count (Samsung: Settings › Battery › Battery information, on models that have it), type it here. ScreenPulse adds the charging it sees from now on.</string>
+    <string name="cycle_base_hint_tablet">If your tablet shows its charge cycle count (Samsung: Settings › Battery › Battery information, on models that have it), type it here. ScreenPulse adds the charging it sees from now on.</string>
+    <string name="cycle_base_field">Cycle count</string>
+    <string name="cycle_base_clear">Remove</string>
+    <string name="metric_cycles_your_number">from your number</string>
+    <string name="metric_cycles_tap_to_set">tap to enter yours</string>
 </resources>

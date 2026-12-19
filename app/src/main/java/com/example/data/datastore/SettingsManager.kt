@@ -20,6 +20,8 @@ class SettingsManager(private val context: Context) {
         private val KEY_CHARGE_SESSION_START_LEVEL = intPreferencesKey("charge_session_start_level")
         private val KEY_CUMULATIVE_CHARGE_PERCENT = floatPreferencesKey("cumulative_charge_percent")
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
+        private val KEY_CYCLE_BASE_COUNT = intPreferencesKey("cycle_base_count")
+        private val KEY_CYCLE_BASE_CUMULATIVE = floatPreferencesKey("cycle_base_cumulative")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
         private val KEY_LOCK_SCREEN_NOTIFICATION_MODE = stringPreferencesKey("lock_screen_notification_mode")
         private val KEY_NOTIFICATION_STYLE = stringPreferencesKey("notification_style")
@@ -99,6 +101,25 @@ class SettingsManager(private val context: Context) {
     suspend fun setDischargeBackfillVersion(version: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_DISCHARGE_BACKFILL_VERSION] = version
+        }
+    }
+
+    /** Cycle count the person typed from their phone's own battery page (null = none). */
+    val cycleBaseCount: Flow<Int?> = context.dataStore.data.map { it[KEY_CYCLE_BASE_COUNT] }
+
+    /** The running charge total at the moment that number was typed. */
+    val cycleBaseCumulative: Flow<Float> = context.dataStore.data.map { it[KEY_CYCLE_BASE_CUMULATIVE] ?: 0f }
+
+    /** Saves [count] as the starting point (only charging after now is added); null clears it. */
+    suspend fun setCycleBase(count: Int?) {
+        context.dataStore.edit { preferences ->
+            if (count == null) {
+                preferences.remove(KEY_CYCLE_BASE_COUNT)
+                preferences.remove(KEY_CYCLE_BASE_CUMULATIVE)
+            } else {
+                preferences[KEY_CYCLE_BASE_COUNT] = count
+                preferences[KEY_CYCLE_BASE_CUMULATIVE] = preferences[KEY_CUMULATIVE_CHARGE_PERCENT] ?: 0f
+            }
         }
     }
 

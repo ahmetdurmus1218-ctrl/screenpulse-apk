@@ -204,4 +204,12 @@
     <string name="notif_style_large">Büyük</string>
     <string name="notif_style_hint">Bazı telefonlar kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
     <string name="notif_style_hint_tablet">Bazı tabletler kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
+    <string name="cycle_base_title">Telefonunun döngü sayısı</string>
+    <string name="cycle_base_title_tablet">Tabletinin döngü sayısı</string>
+    <string name="cycle_base_hint">Telefonun şarj döngüsü sayısını gösteriyorsa (Samsung: Ayarlar › Pil › Pil bilgileri, bu sayfası olan modellerde) buraya yaz. ScreenPulse bundan sonra gördüğü şarjı üstüne ekler.</string>
+    <string name="cycle_base_hint_tablet">Tabletin şarj döngüsü sayısını gösteriyorsa (Samsung: Ayarlar › Pil › Pil bilgileri, bu sayfası olan modellerde) buraya yaz. ScreenPulse bundan sonra gördüğü şarjı üstüne ekler.</string>
+    <string name="cycle_base_field">Döngü sayısı</string>
+    <string name="cycle_base_clear">Kaldır</string>
+    <string name="metric_cycles_your_number">girdiğin sayıdan</string>
+    <string name="metric_cycles_tap_to_set">dokun, kendininkini gir</string>
 </resources>

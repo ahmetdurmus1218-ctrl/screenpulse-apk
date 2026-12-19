@@ -204,4 +204,12 @@
     <string name="notif_style_large">Grande</string>
     <string name="notif_style_hint">Alcuni telefoni la mostrano ridotta sulla schermata di blocco; trascinala in giù per vederla tutta.</string>
     <string name="notif_style_hint_tablet">Alcuni tablet la mostrano ridotta sulla schermata di blocco; trascinala in giù per vederla tutta.</string>
+    <string name="cycle_base_title">Cicli del tuo telefono</string>
+    <string name="cycle_base_title_tablet">Cicli del tuo tablet</string>
+    <string name="cycle_base_hint">Se il telefono mostra il numero di cicli di carica (Samsung: Impostazioni › Batteria › Informazioni batteria, sui modelli che la hanno), scrivilo qui. ScreenPulse aggiunge le ricariche che vede da ora in poi.</string>
+    <string name="cycle_base_hint_tablet">Se il tablet mostra il numero di cicli di carica (Samsung: Impostazioni › Batteria › Informazioni batteria, sui modelli che la hanno), scrivilo qui. ScreenPulse aggiunge le ricariche che vede da ora in poi.</string>
+    <string name="cycle_base_field">Numero di cicli</string>
+    <string name="cycle_base_clear">Rimuovi</string>
+    <string name="metric_cycles_your_number">dal tuo numero</string>
+    <string name="metric_cycles_tap_to_set">tocca per inserirlo</string>
 </resources>
