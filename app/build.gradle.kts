@@ -60,7 +60,7 @@ android {
     debug {
       // Test build only (don't merge to main): installs next to the Play app.
       applicationIdSuffix = ".cycletest"
-      versionNameSuffix = "-cycle-test-7"
+      versionNameSuffix = "-cycle-test-8"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -129,9 +129,6 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
-  // Test build only: on-phone Wireless debugging pairing (same pins as the Test 6 build).
-  debugImplementation("com.github.MuntashirAkon:libadb-android:5c080029a41c35f6f8cde67b9f27e00a503c6959")
-  debugImplementation("org.bouncycastle:bcpkix-jdk15to18:1.87")
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)

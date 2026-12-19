@@ -632,21 +632,23 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     progress = info.cycleProgressPct / 100f,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
-                // Test build only: with no counter, a tap opens the one-time Wireless debugging
-                // setup (debug source set) that lets ScreenPulse read Samsung's real count.
+                // Test build only, Samsung: a tap opens the reader for Samsung's own *#9900#
+                // diagnostic report (debug source set), which holds the real cycle count.
                 val context = LocalContext.current
-                val canSetUp = com.example.BuildConfig.DEBUG && info.hardwareCycleCount < 0 &&
-                    android.os.Build.VERSION.SDK_INT >= 30
+                val canSetUp = com.example.BuildConfig.DEBUG &&
+                    android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true) &&
+                    (info.hardwareCycleCount < 0 || info.hardwareCycleSource == "SAVED")
                 MetricTile(
                     label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
-                    caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet)
-                        else if (canSetUp) "dokun: gerçek sayıyı al (test)" else stringResource(R.string.metric_not_supported),
+                    caption = if (canSetUp) "dokun: Samsung raporundan oku (test)"
+                        else if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet)
+                        else stringResource(R.string.metric_not_supported),
                     source = if (com.example.BuildConfig.DEBUG) cycleSourceText(info.hardwareCycleSource) else null,
                     modifier = Modifier.weight(1f).fillMaxHeight().let { m ->
                         if (!canSetUp) m else m.clip(RoundedCornerShape(16.dp)).clickable {
                             runCatching {
-                                context.startActivity(Intent().setClassName(context.packageName, "com.example.diagnostic.CycleGrantActivity"))
+                                context.startActivity(Intent().setClassName(context.packageName, "com.example.diagnostic.SamsungLogActivity"))
                             }
                         }
                     }
@@ -726,8 +728,7 @@ private fun MetricTile(
 private fun cycleSourceText(source: String): String? = when (source) {
     "SYSTEM" -> "kaynak: Android sistem sayacı"
     "FILE" -> "kaynak: pil sürücüsü dosyası"
-    "DUMP" -> "kaynak: pil raporu (kablosuz hata ayıklama izni)"
-    "SAVED" -> "kaynak: kurulumda okunan sayı"
+    "SAVED" -> "kaynak: Samsung tanı raporu (*#9900#)"
     "OLD_ANDROID" -> "yok: Android 14 öncesinde sistem sayacı yok"
     "SENT_ZERO" -> "yok: telefon sayaç yerine 0 gönderdi"
     "NOT_SENT" -> "yok: telefon sistem sayacını göndermedi"

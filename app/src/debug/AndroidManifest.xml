@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- Test build only: the pairing talks to the phone's own adb at 127.0.0.1. -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The manifest merger infers legacy permissions for a library without a target SDK. -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <activity android:name="com.example.diagnostic.CycleGrantActivity"
-            android:exported="false" android:process=":cycleGrant"
-            android:label="ScreenPulse döngü izni" android:excludeFromRecents="true" />
+        <!-- Test build only: reads Samsung's *#9900# report from a folder the person picks. -->
+        <activity android:name="com.example.diagnostic.SamsungLogActivity"
+            android:exported="false"
+            android:label="ScreenPulse Samsung döngü raporu" />
     </application>
 </manifest>

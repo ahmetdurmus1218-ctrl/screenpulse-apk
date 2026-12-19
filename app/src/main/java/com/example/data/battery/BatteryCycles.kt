@@ -9,10 +9,9 @@ package com.example.data.battery
  *    battery driver's `cycle_count` node; some makers send nothing or 0 (seen on Samsung).
  *    The Play build 2.1 read `getIntProperty(6)` here, which is BATTERY_PROPERTY_STATUS
  *    (charging / discharging / full), not a cycle count: that is the wrong number it showed.
- * 1b. Samsung keeps its counter in `dumpsys battery` (mSavedBatteryUsage), which apps can
- *    read only with android.permission.DUMP. The test build lets the person give it once on
- *    the phone itself (Wireless debugging pairing, no computer, no Shizuku); after that the
- *    app reads it whenever it needs. The reading made during that setup is also saved.
+ * 1b. Samsung keeps its counter (mSavedBatteryUsage) out of reach of apps, but writes it into
+ *    its own diagnostic report (*#9900# > Run dumpstate/logcat > Copy to sdcard, folder "log").
+ *    The test build reads that report from a folder the person picks once (SamsungLog).
  * 2. The driver's `cycle_count` file. Most phones block it for apps (SELinux); where it is
  *    open it is the same counter, so it is tried quietly.
  * 3. Otherwise nothing: the tile says "not supported".
@@ -33,7 +32,7 @@ object BatteryCycles {
     fun plausible(value: Int?): Int? = value?.takeIf { it in 1..MAX_PLAUSIBLE }
 
     /** Where the hardware number came from, or why there is none. Shown in the test build. */
-    enum class Source { SYSTEM, FILE, DUMP, SAVED, OLD_ANDROID, SENT_ZERO, NOT_SENT }
+    enum class Source { SYSTEM, FILE, SAVED, OLD_ANDROID, SENT_ZERO, NOT_SENT }
 
     data class Reading(val count: Int, val source: Source)
 
@@ -62,26 +61,7 @@ object BatteryCycles {
     fun hardware(sdk: Int, extra: (String) -> Int, readFile: (String) -> String?): Int =
         systemReading(sdk, extra, readFile).count
 
-    private val DUMP_DIRECT = Regex("""(?im)^\s*(?:battery\s+cycle\s+count|cycle\s+count|cycle_count|mBatteryCycleCount)\s*[:=]\s*\[?(\d+)]?\s*$""")
-    private val DUMP_SAMSUNG_USAGE = Regex("""(?im)^\s*mSavedBatteryUsage\s*[:=]\s*\[?(\d+)]?\s*$""")
-
-    /**
-     * Cycle count from `dumpsys battery` text, or -1. Only readable when the person granted
-     * ScreenPulse android.permission.DUMP once with adb (a "development" permission; it stays
-     * until the app is uninstalled). Samsung writes mSavedBatteryUsage there: charge used in
-     * hundredths of a cycle (25206 = 252 cycles). A plain "cycle count" line wins if present.
-     * Not checked on every Samsung: whether this equals the number in Samsung's own Settings.
-     */
-    fun fromDump(dump: String?): Int {
-        if (dump.isNullOrBlank()) return -1
-        if (Regex("(?i)permission denial|requires android\\.permission\\.DUMP").containsMatchIn(dump)) return -1
-        fun single(r: Regex) = r.findAll(dump).mapNotNull { it.groupValues[1].toLongOrNull() }.toSet().singleOrNull()
-        single(DUMP_DIRECT)?.let { v -> plausible(v.takeIf { it <= Int.MAX_VALUE }?.toInt())?.let { return it } }
-        single(DUMP_SAMSUNG_USAGE)?.let { v -> plausible((v / 100).toInt())?.let { return it } }
-        return -1
-    }
-
-    /** The Samsung reading saved by the one-time wireless-debugging setup: "count,millis". */
+    /** The count read from Samsung's *#9900# report, saved as "count,millis". */
     fun formatSaved(count: Int, readAtMillis: Long): String = "$count,$readAtMillis"
 
     /** Count from [formatSaved] text, or -1 when missing or damaged. */

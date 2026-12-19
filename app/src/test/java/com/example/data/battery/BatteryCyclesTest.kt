@@ -43,22 +43,8 @@ class BatteryCyclesTest {
 
 
 
-    @Test fun samsungDumpUsageIsHundredthsOfACycle() {
-        val dump = "Current Battery Service state:\n  AC powered: false\n  mSavedBatteryUsage: [25206]\n  mSavedBatteryAsoc: [99]\n"
-        assertEquals(252, BatteryCycles.fromDump(dump))
-        assertEquals(252, BatteryCycles.fromDump("  mSavedBatteryUsage: 25206\n"))
-    }
 
-    @Test fun plainCycleCountLineWins() {
-        assertEquals(310, BatteryCycles.fromDump("  cycle count: 310\n  mSavedBatteryUsage: [25206]\n"))
-    }
 
-    @Test fun deniedOrEmptyDumpIsNothing() {
-        assertEquals(-1, BatteryCycles.fromDump(null))
-        assertEquals(-1, BatteryCycles.fromDump("Permission Denial: can't dump Battery service from pid=1, uid=10234"))
-        assertEquals(-1, BatteryCycles.fromDump("  mSavedBatteryUsage: [0]\n"))
-        assertEquals(-1, BatteryCycles.fromDump("  mSavedBatteryUsage: [100]\n  mSavedBatteryUsage: [900]\n"))
-    }
 
     @Test fun savedReadingRoundTrip() {
         assertEquals(252, BatteryCycles.parseSaved(BatteryCycles.formatSaved(252, 1_766_000_000_000L)))
@@ -79,8 +65,4 @@ class BatteryCyclesTest {
         assertEquals(BatteryCycles.Source.NOT_SENT, BatteryCycles.systemReading(36, extras(), noFiles).source)
     }
 
-    @Test fun healthHalDumpLineIsRead() {
-        // AOSP health HAL dump format: "cycle count: %d".
-        assertEquals(415, BatteryCycles.fromDump("ac: 0 usb: 1\ncycle count: 415\nFull charge: 4500000\n"))
-    }
 }

@@ -36,48 +36,7 @@ internal fun readSmallFile(path: String): String? = try {
     null
 }
 
-/**
- * Samsung's counter from `dumpsys battery`, or -1. Runs only after the person granted DUMP once
- * (adb shell pm grant com.teknoweb.screenpulse android.permission.DUMP). Kept for 30 minutes so
- * widget refreshes don't start a process each time.
- */
-private object DumpCycles {
-    @Volatile var value = -1
-    @Volatile var readAt = 0L
-}
-
-internal suspend fun dumpCycleCount(context: Context): Int {
-    if (context.checkSelfPermission(android.Manifest.permission.DUMP) != android.content.pm.PackageManager.PERMISSION_GRANTED) return -1
-    val now = System.currentTimeMillis()
-    if (DumpCycles.readAt > 0 && now - DumpCycles.readAt < 30 * 60_000L) return DumpCycles.value
-    val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        var process: Process? = null
-        try {
-            process = ProcessBuilder("/system/bin/dumpsys", "battery").redirectErrorStream(true).start()
-            val stream = process.inputStream
-            // Read on its own thread so a stuck dumpsys can't hold the app: give up after 5 s.
-            val task = java.util.concurrent.FutureTask {
-                stream.bufferedReader().use { r ->
-                    val buf = CharArray(64 * 1024)
-                    var n = 0
-                    while (n < buf.size) { val k = r.read(buf, n, buf.size - n); if (k < 0) break; n += k }
-                    String(buf, 0, n)
-                }
-            }
-            Thread(task, "screenpulse-dumpsys-battery").apply { isDaemon = true; start() }
-            task.get(5, java.util.concurrent.TimeUnit.SECONDS)
-        } catch (_: Exception) {
-            null
-        } finally {
-            process?.destroyForcibly()
-        }
-    }
-    DumpCycles.value = BatteryCycles.fromDump(text)
-    DumpCycles.readAt = now
-    return DumpCycles.value
-}
-
-/** File where the wireless-debugging setup (its own process) saves the Samsung reading. */
+/** File where the Samsung *#9900# report reader (test build) saves the cycle count it read. */
 const val SAVED_CYCLES_FILE = "samsung_cycles.txt"
 
 internal fun savedCycleCount(context: Context): Int =
@@ -177,8 +136,7 @@ class UsageRepository(
 
         // The phone's own counter, kept apart from the estimate above:
         // 1. Android 14+ battery broadcast (EXTRA_CYCLE_COUNT), or the driver's cycle_count file;
-        // 2. Samsung's dumpsys battery, once the person gave ScreenPulse DUMP on the phone
-        //    (Wireless debugging setup in the test build); 3. the reading saved by that setup.
+        // 2. the count read from Samsung's own *#9900# diagnostic report (test build).
         // (Build 2.1 read getIntProperty(6) here: that is the charging status, not cycles.)
         val system = BatteryCycles.systemReading(
             sdk = Build.VERSION.SDK_INT,
@@ -187,8 +145,7 @@ class UsageRepository(
         )
         val hardwareReading = when {
             system.count >= 0 -> system
-            else -> dumpCycleCount(context).takeIf { it >= 0 }?.let { BatteryCycles.Reading(it, BatteryCycles.Source.DUMP) }
-                ?: savedCycleCount(context).takeIf { it >= 0 }?.let { BatteryCycles.Reading(it, BatteryCycles.Source.SAVED) }
+            else -> savedCycleCount(context).takeIf { it >= 0 }?.let { BatteryCycles.Reading(it, BatteryCycles.Source.SAVED) }
                 ?: system
         }
         val hardwareCycleCount = hardwareReading.count
