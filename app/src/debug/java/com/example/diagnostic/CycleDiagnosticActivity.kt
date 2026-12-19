@@ -75,15 +75,24 @@ class CycleDiagnosticActivity : Activity() {
             return
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val unit = resources.displayMetrics.density
+        fun dp(n: Int) = (n * unit).toInt()
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 24, 36, 24)
+            setPadding(dp(20), dp(12), dp(20), dp(24))
         }
         val scroll = ScrollView(this)
+        scroll.setOnApplyWindowInsetsListener { view, insets ->
+            val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or
+                android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime())
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            insets
+        }
         scroll.addView(body)
         setContentView(scroll)
         fun label(text: String) = TextView(this).also { it.text = text; body.addView(it) }
         val heading = label("Samsung pil tanısı · Test 6")
+        heading.setTypeface(heading.typeface, android.graphics.Typeface.BOLD)
         heading.textSize = 23f
         label(
             "\nBu seçenek pil bilgisini yalnız bu telefondan bir kez okur. " +
@@ -117,6 +126,8 @@ class CycleDiagnosticActivity : Activity() {
         cancel = Button(this).also { it.text = "Kapat"; body.addView(it) }
         result = label("")
         result.textSize = 17f
+        result.setPadding(0, dp(12), 0, dp(8))
+        result.accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         cancel.setOnClickListener {
             if (busy) abort("Pil tanısı iptal edildi.") else finish()
         }
@@ -128,6 +139,7 @@ class CycleDiagnosticActivity : Activity() {
                 a !in 1024..65535 || b !in 1024..65535 || a == b ||
                 !code.matches(Regex("[0-9]{6}")) || busy) {
                 result.text = "İki farklı portu, 6 haneli kodu ve onay kutusunu kontrol et."
+                result.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
                 return@setOnClickListener
             }
             busy = true
@@ -137,6 +149,7 @@ class CycleDiagnosticActivity : Activity() {
             connectPort.text.clear()
             listOf(pairPort, connectPort, pin, consent).forEach { it.isEnabled = false }
             window.decorView.clearFocus()
+            window.insetsController?.hide(android.view.WindowInsets.Type.ime())
             render()
             handler.postDelayed(deadline, 30_000)
             Thread({

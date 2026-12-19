@@ -9,7 +9,8 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.example.R
 import com.example.SampleData
@@ -31,7 +32,7 @@ import org.robolectric.shadows.ShadowBuild
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class, qualifiers = "tr-w400dp-h1500dp-port-hdpi")
 class DiagnosticEntryTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun View.tree(): List<View> = buildList {
         add(this@tree)
@@ -78,6 +79,18 @@ class DiagnosticEntryTest {
         buttons.single { it.text == "Kapat" }.performClick()
         assertTrue(activity.isFinishing)
         controller.pause().stop().destroy()
+
+        // A synthetic result exercises UI routing only. No network calls or real device data.
+        val sample = BatteryResult(null, 193.85)
+        compose.runOnIdle {
+            shadowOf(compose.activity).receiveResult(intent, android.app.Activity.RESULT_OK, sample.asIntent())
+        }
+        compose.waitForIdle()
+        assertEquals(sample, BatterySession.latest.value)
+        assertFalse(settings.value)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("≈193,85", substring = true))
+        compose.onNodeWithText("≈193,85", substring = true).assertExists()
+        compose.runOnIdle { BatterySession.latest.value = null }
     }
 
     @Test fun onlyNumbersTravelBackToTheApp() {

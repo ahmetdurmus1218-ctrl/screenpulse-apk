@@ -134,7 +134,8 @@ dependencies {
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
   debugImplementation("com.github.MuntashirAkon:libadb-android:5c080029a41c35f6f8cde67b9f27e00a503c6959")
-  debugImplementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
+  // Use the same published dependency family as the pinned upstream Android library.
+  debugImplementation("org.bouncycastle:bcpkix-jdk15to18:1.87")
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
