@@ -56,7 +56,7 @@ class DiagnosticEntryTest {
             }
         }
         compose.onNodeWithContentDescription(app.getString(R.string.settings_title)).performClick()
-        val label = "Samsung pil tanısı (Test 7)"
+        val label = "Samsung pil tanısı (Tek Okuma Testi)"
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
         compose.onNodeWithText(label).performClick()
         compose.waitForIdle()
@@ -82,7 +82,7 @@ class DiagnosticEntryTest {
         controller.pause().stop().destroy()
 
         // A synthetic result exercises UI routing only. No network calls or real device data.
-        val sample = BatteryResult(null, 193.85)
+        val sample = BatteryResult(null, 193.85, BatterySource.BATTERY, 12345L)
         compose.runOnIdle {
             shadowOf(compose.activity).receiveResult(intent, android.app.Activity.RESULT_OK, sample.asIntent())
         }
@@ -95,11 +95,11 @@ class DiagnosticEntryTest {
     }
 
     @Test fun onlyNumbersTravelBackToTheApp() {
-        val value = BatteryResult(null, 193.85)
+        val value = BatteryResult(null, 193.85, BatterySource.BATTERY, 12345L)
         val data = value.asIntent()
-        assertEquals(setOf("cycle.equivalent"), data.extras?.keySet())
+        assertEquals(setOf("cycle.equivalent", "cycle.source", "cycle.timestamp"), data.extras?.keySet())
         assertEquals(value, BatteryResult.fromIntent(data))
         assertNull(BatteryResult.fromIntent(null))
-        assertNull(BatteryResult.fromIntent(BatteryResult(0, Double.NaN).asIntent()))
+        assertNull(BatteryResult.fromIntent(BatteryResult(0, Double.NaN, BatterySource.BATTERY, 12345L).asIntent()))
     }
 }

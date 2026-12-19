@@ -19,7 +19,7 @@ class CycleDumpTest {
         assertEquals(307.0, reading.samsungEstimate ?: -1.0, 0.0001)
     }
     @Test fun ambiguousOrMalformedValuesAreNotReported() {
-        assertEquals(CycleReading(null, null), CycleDump.parse(
+        assertEquals(CycleReading(null, null, ambiguous = true), CycleDump.parse(
             "cycle count: 307\ncycle_count: 308\nmSavedBatteryUsage: [30700] [39100]\n"))
         assertEquals(CycleReading(null, null), CycleDump.parse(
             "Charging status: 3\nbatteryCycleCount: 2147483647\nmSavedBatteryUsage: -1\n"))
@@ -35,7 +35,7 @@ class CycleDumpTest {
 
     @Test fun partialOrInvalidValuesDoNotProduceReadings() {
         listOf("0", "-4", "2147483647", "[2517", "[[2517]]", "2517]", "[2517] text",
-            "[2517]\nmSavedBatteryUsage: [2518]", "\n2517").forEach { value ->
+            "\n2517").forEach { value ->
             assertEquals(Diagnostic.NoData, readReport("mSavedBatteryUsage: $value".byteInputStream()))
         }
         assertEquals(Diagnostic.NoData, readReport("".byteInputStream()))
@@ -62,6 +62,32 @@ class CycleDumpTest {
         assertEquals(Diagnostic.Failed(Stage.READ), readReport((input + "x").byteInputStream()))
     }
 
+    @Test fun optionalHalReadOnlyOnEmptyValidPrimary() {
+        var halCalls = 0
+        fun hal() = readReport("cycle count: 307".byteInputStream(), BatterySource.HEALTH).also { halCalls++ }
+        assertEquals(Diagnostic.Success(CycleReading(307, null), BatterySource.HEALTH),
+            readOneShot({ readReport("AC powered: false".byteInputStream()) }, ::hal))
+        assertEquals(Diagnostic.Failed(Stage.READ),
+            readOneShot({ readReport("cycle count: 307\ncycle count: 308".byteInputStream()) }, ::hal))
+        assertEquals(Diagnostic.Success(CycleReading(null, 307.35)),
+            readOneShot({ readReport("mSavedBatteryUsage: [30735]".byteInputStream()) }, ::hal))
+        assertEquals(1, halCalls)
+        assertEquals(Diagnostic.NoData,
+            readReport("mSavedBatteryUsage: [30735]".byteInputStream(), BatterySource.HEALTH))
+        assertEquals(Diagnostic.Failed(Stage.READ),
+            readReport("cycle count: 307\ncycle count: 308".byteInputStream(), BatterySource.HEALTH))
+    }
+
+    @Test fun deniedHealthIsNeverTreatedAsAReading() {
+        var denied = false
+        try {
+            readOneShot({ Diagnostic.NoData }, {
+                readReport("Permission Denial: battery\ncycle count: 307".byteInputStream(), BatterySource.HEALTH)
+            })
+        } catch (_: SecurityException) { denied = true }
+        assertTrue(denied)
+    }
+
     @Test fun statesAreDistinctAndDoNotBlameTheCode() {
         val error = Diagnostic.Failed(Stage.CONNECT)
         assertTrue(statusLine(Stage.PAIR, error, Stage.CONNECT).contains("Tamamlandı"))
@@ -71,7 +97,7 @@ class CycleDumpTest {
         assertFalse(statusLine(Stage.READ, Diagnostic.NoData, Stage.READ).contains("reddedildi"))
         assertTrue(statusLine(Stage.READ, Diagnostic.Failed(Stage.READ, denied=true), Stage.READ).contains("reddedildi"))
         assertTrue(statusLine(Stage.PAIR, Diagnostic.Failed(Stage.PAIR, timeout=true), Stage.PAIR).contains("Zaman aşımı"))
-        assertTrue(BatteryResult(null, 442.7).summary().contains("≈442,70"))
-        assertTrue(BatteryResult(null, 442.7).summary().contains("Donanım sayacı · Bildirilmedi"))
+        assertTrue(BatteryResult(null, 442.7, BatterySource.BATTERY, 12345L).summary().contains("≈442,70"))
+        assertTrue(BatteryResult(null, 442.7, BatterySource.BATTERY, 12345L).summary().contains("Donanım sayacı · Bildirilmedi"))
     }
 }

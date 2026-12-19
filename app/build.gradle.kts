@@ -58,8 +58,8 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      applicationIdSuffix = ".cycletest"
-      versionNameSuffix = "-cycle-test-7"
+      applicationIdSuffix = ".oneshotcycletest"
+      versionNameSuffix = "-one-shot-comparison"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -78,7 +78,7 @@ android {
 
 // Keep this standalone diagnostic strictly on the debug application id.
 androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
-  variant.outputs.forEach { it.versionCode.set(207) }
+  variant.outputs.forEach { it.versionCode.set(208) }
 }
 
 // Some unused dependencies are commented out below instead of being removed.

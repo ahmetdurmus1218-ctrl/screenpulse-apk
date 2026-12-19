@@ -647,9 +647,9 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("Samsung pil tanısı · Bu oturum", style = MaterialTheme.typography.labelMedium)
+                        Text("Samsung pil tanısı · Son kayıt", style = MaterialTheme.typography.labelMedium)
                         Text(reading.summary(), style = MaterialTheme.typography.titleMedium)
-                        Text("Kaynak · Android pil tanısı. Eşdeğer döngü birikmiş kullanımdan hesaplanır.",
+                        Text("Eşdeğer döngü birikmiş kullanımdan hesaplanır; donanım sayısı değildir.",
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }

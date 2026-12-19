@@ -101,7 +101,7 @@ fun SettingsContent(
         ) { reply ->
             if (reply.resultCode == android.app.Activity.RESULT_OK) {
                 val value = com.example.diagnostic.BatteryResult.fromIntent(reply.data)
-                com.example.diagnostic.BatterySession.latest.value = value
+                if (value != null) com.example.diagnostic.BatterySession.record(context, value)
                 if (value != null) onBack()
             }
         }
@@ -149,10 +149,9 @@ fun SettingsContent(
         ) {
             item {
                 TextButton(onClick = {
-                    com.example.diagnostic.BatterySession.latest.value = null
                     batteryLauncher?.launch(android.content.Intent()
                         .setClassName(context, "com.example.diagnostic.CycleDiagnosticActivity"))
-                }) { Text("Samsung pil tanısı (Test 7)") }
+                }) { Text("Samsung pil tanısı (Tek Okuma Testi)") }
             }
         }
     }

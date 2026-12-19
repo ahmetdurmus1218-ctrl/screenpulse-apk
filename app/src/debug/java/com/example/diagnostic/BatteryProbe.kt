@@ -8,13 +8,13 @@ internal enum class Stage(val label: String) {
 }
 
 internal sealed interface Diagnostic {
-    data class Success(val reading: CycleReading) : Diagnostic
+    data class Success(val reading: CycleReading, val source: BatterySource = BatterySource.BATTERY) : Diagnostic
     data class Failed(val at: Stage, val denied: Boolean = false, val timeout: Boolean = false) : Diagnostic
     data object NoData : Diagnostic
 }
 
 /** Collect one bounded response. A broken or incomplete stream must never become a measurement. */
-internal fun readReport(input: InputStream): Diagnostic {
+internal fun readReport(input: InputStream, source: BatterySource = BatterySource.BATTERY): Diagnostic {
     val buffer = ByteArray(4096)
     val out = ByteArrayOutputStream()
     while (true) {
@@ -23,9 +23,17 @@ internal fun readReport(input: InputStream): Diagnostic {
         if (n <= 0 || out.size() + n > 65_536) return Diagnostic.Failed(Stage.READ)
         out.write(buffer, 0, n)
     }
-    val result = CycleDump.parse(out.toString("UTF-8"))
+    val parsed = CycleDump.parse(out.toString("UTF-8"))
+    if (parsed.ambiguous) return Diagnostic.Failed(Stage.READ)
+    val result = if (source == BatterySource.HEALTH) CycleReading(parsed.count, null) else parsed
     return if (result.count == null && result.samsungEstimate == null) Diagnostic.NoData
-    else Diagnostic.Success(result)
+    else Diagnostic.Success(result, source)
+}
+
+/** The Health HAL is only considered after an unambiguous but empty primary report. */
+internal fun readOneShot(primary: () -> Diagnostic, health: () -> Diagnostic): Diagnostic {
+    val result = primary()
+    return if (result == Diagnostic.NoData) health() else result
 }
 
 internal fun statusLine(stage: Stage, result: Diagnostic?, active: Stage): String {

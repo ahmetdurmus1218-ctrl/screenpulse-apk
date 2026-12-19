@@ -51,7 +51,7 @@ class CycleDiagnosticActivity : Activity() {
         val lines = Stage.entries.joinToString("\n") { statusLine(it, outcome, stage) }
         val info = when (outcome) {
             is Diagnostic.Success -> {
-                val value = BatteryResult(outcome.reading.count, outcome.reading.samsungEstimate)
+                val value = BatteryResult(outcome.reading.count, outcome.reading.samsungEstimate, outcome.source, System.currentTimeMillis())
                 setResult(RESULT_OK, value.asIntent())
                 cancel.text = "Ana ekrana dön"
                 value.summary() + "\nEşdeğer döngü, Samsung’un birikmiş pil kullanımından hesaplanır."
@@ -92,13 +92,13 @@ class CycleDiagnosticActivity : Activity() {
         scroll.addView(body)
         setContentView(scroll)
         fun label(text: String) = TextView(this).also { it.text = text; body.addView(it) }
-        val heading = label("Samsung pil tanısı · Test 7")
+        val heading = label("Samsung pil tanısı · Tek Okuma Testi")
         heading.setTypeface(heading.typeface, android.graphics.Typeface.BOLD)
         heading.textSize = 23f
         label(
             "\nBu seçenek pil bilgisini yalnız bu telefondan bir kez okur. " +
             "Kullanmak için telefon sahibi Kablosuz hata ayıklamayı açıp açıkça onaylamalıdır. " +
-            "Eşleştirme Android hata ayıklama yetkisi verir. ScreenPulse yalnızca pil tanısını okur. Kod ve ham yanıt saklanmaz. Sonuç yalnız açık oturumda görünür.\n\n" +
+            "Eşleştirme Android hata ayıklama yetkisi verir. ScreenPulse yalnızca pil tanısını okur. Kod ve ham yanıt saklanmaz; yalnız son başarılı sayı, kaynağı ve saati bu telefonda kalır. Uygulamaya kalıcı sistem izni verilmez.\n\n" +
             "1. Wi-Fi açıkken bu ekranı Android Ayarları ile bölünmüş ekranda aç. Kablosuz hata ayıklamayı aç.\n" +
             "2. Aşağıdaki onayı işaretleyip Telefonda ara’ya dokun. Ardından Ayarlar’da Eşleştirme koduyla cihaz eşleştir’i aç.\n" +
             "3. Yalnızca 6 haneli kodu yaz; kod penceresini açık tut. Kodu kimseyle paylaşma.\n"
@@ -223,9 +223,18 @@ class CycleDiagnosticActivity : Activity() {
             check(connectAllowed())
             check(adb.connect(connectPort))
             advance(Stage.READ)
-            adb.openStream("shell:dumpsys battery").use { stream ->
-                return readReport(stream.openInputStream())
-            }
+            return readOneShot(
+                primary = {
+                    adb.openStream("shell:dumpsys battery").use { stream ->
+                        readReport(stream.openInputStream())
+                    }
+                },
+                health = {
+                    adb.openStream("shell:dumpsys android.hardware.health.IHealth/default").use { stream ->
+                        readReport(stream.openInputStream(), BatterySource.HEALTH)
+                    }
+                }
+            )
         }
     }
 }
