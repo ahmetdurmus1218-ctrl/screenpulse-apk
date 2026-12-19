@@ -36,6 +36,47 @@ internal fun readSmallFile(path: String): String? = try {
     null
 }
 
+/**
+ * Samsung's counter from `dumpsys battery`, or -1. Runs only after the person granted DUMP once
+ * (adb shell pm grant com.teknoweb.screenpulse android.permission.DUMP). Kept for 30 minutes so
+ * widget refreshes don't start a process each time.
+ */
+private object DumpCycles {
+    @Volatile var value = -1
+    @Volatile var readAt = 0L
+}
+
+internal suspend fun dumpCycleCount(context: Context): Int {
+    if (context.checkSelfPermission(android.Manifest.permission.DUMP) != android.content.pm.PackageManager.PERMISSION_GRANTED) return -1
+    val now = System.currentTimeMillis()
+    if (DumpCycles.readAt > 0 && now - DumpCycles.readAt < 30 * 60_000L) return DumpCycles.value
+    val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        var process: Process? = null
+        try {
+            process = ProcessBuilder("/system/bin/dumpsys", "battery").redirectErrorStream(true).start()
+            val stream = process.inputStream
+            // Read on its own thread so a stuck dumpsys can't hold the app: give up after 5 s.
+            val task = java.util.concurrent.FutureTask {
+                stream.bufferedReader().use { r ->
+                    val buf = CharArray(64 * 1024)
+                    var n = 0
+                    while (n < buf.size) { val k = r.read(buf, n, buf.size - n); if (k < 0) break; n += k }
+                    String(buf, 0, n)
+                }
+            }
+            Thread(task, "screenpulse-dumpsys-battery").apply { isDaemon = true; start() }
+            task.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (_: Exception) {
+            null
+        } finally {
+            process?.destroyForcibly()
+        }
+    }
+    DumpCycles.value = BatteryCycles.fromDump(text)
+    DumpCycles.readAt = now
+    return DumpCycles.value
+}
+
 class UsageRepository(
     val context: Context,
     private val usageDao: UsageDao,
@@ -135,7 +176,7 @@ class UsageRepository(
             sdk = Build.VERSION.SDK_INT,
             extra = { key -> batteryStatusIntent?.getIntExtra(key, -1) ?: -1 },
             readFile = ::readSmallFile
-        )
+        ).let { if (it >= 0) it else dumpCycleCount(context) }
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
