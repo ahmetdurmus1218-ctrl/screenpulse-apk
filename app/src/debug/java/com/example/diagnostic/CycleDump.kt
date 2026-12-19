@@ -5,14 +5,16 @@ internal data class CycleReading(val count: Int?, val samsungEstimate: Double?)
 
 internal object CycleDump {
     private val exact = Regex(
-        """^\s*(?:cycle count|cycle_count|batteryCycleCount|battery cycle count)\s*[:=]\s*(\d+)\s*$""",
+        """^[ \t]*(?:cycle[ \t]+count|cycle_count|m?batteryCycleCount|battery[ \t]+cycle[ \t]+count)[ \t]*[:=][ \t]*(\d+)[ \t]*$""",
         setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
     )
     private val samsung = Regex(
-        """^\s*mSavedBatteryUsage\s*[:=]\s*(?:\[(\d+)]|(\d+))\s*$""",
+        """^[ \t]*mSavedBatteryUsage[ \t]*[:=][ \t]*(?:\[(\d+)]|(\d+))[ \t]*$""",
         setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
     )
+    private val denied = Regex("permission denial|permission denied|securityexception", RegexOption.IGNORE_CASE)
     fun parse(text: String): CycleReading {
+        if (denied.containsMatchIn(text)) throw SecurityException()
         val count = exact.findAll(text)
             .mapNotNull { it.groupValues[1].toIntOrNull()?.takeIf { v -> v in 1 until Int.MAX_VALUE } }
             .distinct().toList().singleOrNull()

@@ -21,14 +21,12 @@ import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
-import java.io.ByteArrayOutputStream
 import java.math.BigInteger
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
 import java.security.SecureRandom
 import java.security.cert.Certificate
 import java.util.Date
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
@@ -38,7 +36,37 @@ import java.util.concurrent.TimeUnit
 class CycleDiagnosticActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var busy = false
-    private val deadline = Runnable { abort("Pil tanısı zaman aşımına uğradı.") }
+    @Volatile private var stage = Stage.PAIR
+    private lateinit var result: TextView
+    private lateinit var cancel: Button
+    private val deadline = Runnable {
+        if (busy) {
+            // Release a blocking request immediately by stopping only the isolated test process.
+            abort("${stage.label} · Zaman aşımı.")
+        }
+    }
+
+    private fun render(outcome: Diagnostic? = null) {
+        val lines = Stage.entries.joinToString("\n") { statusLine(it, outcome, stage) }
+        val info = when (outcome) {
+            is Diagnostic.Success -> {
+                val value = BatteryResult(outcome.reading.count, outcome.reading.samsungEstimate)
+                setResult(RESULT_OK, value.asIntent())
+                cancel.text = "Ana ekrana dön"
+                value.summary() + "\nEşdeğer döngü, Samsung’un birikmiş pil kullanımından hesaplanır."
+            }
+            is Diagnostic.Failed -> if (outcome.denied) "Android erişime izin vermedi." else when (outcome.at) {
+                Stage.PAIR -> "Android’in eşleştirme penceresi açık kalmalı. Geçici kod ve eşleştirme portu burada gösterilir."
+                Stage.CONNECT -> "Eşleştirme tamamlandı. Ana ekrandaki bağlantı portuna ulaşılamadı."
+                Stage.READ -> "Okuma tamamlanamadı. Eksik bir yanıt sayaç olarak gösterilmez."
+            }
+            Diagnostic.NoData -> "Android geçerli bir donanım sayacı veya Samsung kullanım değeri bildirmedi."
+            null -> "Tanı sürerken bu ekranı açık tut."
+        }
+        result.text = "$lines\n\n$info" + if (outcome == null) "" else
+            "\n\nKablosuz hata ayıklamada ScreenPulse Battery Test eşleşmesini unut ve hata ayıklamayı kapat."
+        result.post { (result.parent?.parent as? ScrollView)?.fullScroll(ScrollView.FOCUS_DOWN) }
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(null)
@@ -55,16 +83,16 @@ class CycleDiagnosticActivity : Activity() {
         scroll.addView(body)
         setContentView(scroll)
         fun label(text: String) = TextView(this).also { it.text = text; body.addView(it) }
-        val heading = label("Samsung pil tanısı • test")
+        val heading = label("Samsung pil tanısı · Test 6")
         heading.textSize = 23f
         label(
             "\nBu seçenek pil bilgisini yalnız bu telefondan bir kez okur. " +
             "Kullanmak için telefon sahibi Kablosuz hata ayıklamayı açıp açıkça onaylamalıdır. " +
-            "Ayrı uygulama veya bilgisayar gerekmez. İstersen Ayarlar ile bu ekranı bölünmüş ekranda aç.\n\n" +
-            "1. Geliştirici seçenekleri › Kablosuz hata ayıklama ekranındaki IP ve bağlantı noktası " +
+            "Eşleştirme Android hata ayıklama yetkisi verir. ScreenPulse yalnızca pil tanısını okur. Kod ve ham yanıt saklanmaz. Sonuç yalnız açık oturumda görünür.\n\n" +
+            "1. Wi-Fi açıkken bu ekranı Ayarlar ile bölünmüş ekranda aç. Geliştirici seçenekleri › Kablosuz hata ayıklama ekranındaki IP ve bağlantı noktası " +
             "satırının sonundaki bağlantı portunu not et. IP adresini bu uygulamaya girme.\n" +
             "2. Aynı ekranda Eşleştirme koduyla cihaz eşleştir’i seç. Açılan penceredeki " +
-            "eşleştirme portu ve 6 haneli kodu buraya gir. Kodu kimseyle paylaşma.\n"
+            "eşleştirme portu ve 6 haneli kodu buraya gir. Pencereyi kapatma. Kodu kimseyle paylaşma.\n"
         )
         fun digits(hintText: String, max: Int, secret: Boolean = false) =
             EditText(this).also {
@@ -86,8 +114,8 @@ class CycleDiagnosticActivity : Activity() {
             body.addView(it)
         }
         val run = Button(this).also { it.text = "Eşleştir ve pili oku"; body.addView(it) }
-        val cancel = Button(this).also { it.text = "Kapat"; body.addView(it) }
-        val result = label("")
+        cancel = Button(this).also { it.text = "Kapat"; body.addView(it) }
+        result = label("")
         result.textSize = 17f
         cancel.setOnClickListener {
             if (busy) abort("Pil tanısı iptal edildi.") else finish()
@@ -105,33 +133,41 @@ class CycleDiagnosticActivity : Activity() {
             busy = true
             run.isEnabled = false
             pin.text.clear()
-            result.text = "Yalnız bu telefondaki pil verisi okunuyor…"
+            pairPort.text.clear()
+            connectPort.text.clear()
+            listOf(pairPort, connectPort, pin, consent).forEach { it.isEnabled = false }
+            window.decorView.clearFocus()
+            render()
             handler.postDelayed(deadline, 30_000)
             Thread({
-                // Do not log the code, raw diagnostics, or transport exceptions.
-                val reading = try { readBattery(a, b, code) } catch (_: Exception) { null }
+                val outcome = try {
+                    readBattery(a, b, code)
+                } catch (_: java.net.SocketTimeoutException) {
+                    Diagnostic.Failed(stage, timeout = true)
+                } catch (_: SecurityException) {
+                    Diagnostic.Failed(stage, denied = true)
+                } catch (_: Exception) {
+                    Diagnostic.Failed(stage)
+                }
                 handler.post {
                     if (isFinishing || !busy) return@post
                     handler.removeCallbacks(deadline)
                     busy = false
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    pairPort.isEnabled = false
-                    connectPort.isEnabled = false
-                    pin.isEnabled = false
-                    consent.isEnabled = false
-                    result.text = if (reading == null) {
-                        "Pil tanısı tamamlanamadı. Kodun süresini ve iki portu kontrol et."
-                    } else {
-                        val exact = reading.count?.toString() ?: "Bildirilmedi"
-                        val approx = reading.samsungEstimate?.let {
-                            String.format(Locale.getDefault(), "%.2f", it)
-                        } ?: "Bildirilmedi"
-                        "Donanım sayacı (Android sistem tanısı): $exact\n" +
-                            "Samsung tüketiminden hesaplanan eşdeğer döngü: $approx"
-                    }.plus("\n\nİşin bitince Kablosuz hata ayıklamayı kapat ve ScreenPulse Battery Test eşleşmesini unut.")
+                    render(outcome)
                 }
             }, "screenpulse-cycle-once").apply { isDaemon = true; start() }
         }
+    }
+
+    private fun advance(next: Stage) {
+        stage = next
+        handler.post { if (busy && !isFinishing) render() }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (busy) abort("Pil tanısı durduruldu.")
     }
 
     private fun abort(message: String) {
@@ -149,21 +185,14 @@ class CycleDiagnosticActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun readBattery(pairPort: Int, connectPort: Int, code: String): CycleReading {
+    private fun readBattery(pairPort: Int, connectPort: Int, code: String): Diagnostic {
         LocalBatteryConnection().use { adb ->
             check(adb.pair(pairPort, code))
+            advance(Stage.CONNECT)
             check(adb.connect(connectPort))
+            advance(Stage.READ)
             adb.openStream("shell:dumpsys battery").use { stream ->
-                val input = stream.openInputStream()
-                val buffer = ByteArray(4096)
-                val out = ByteArrayOutputStream()
-                while (true) {
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    check(out.size() + n <= 65_536)
-                    out.write(buffer, 0, n)
-                }
-                return CycleDump.parse(out.toString("UTF-8"))
+                return readReport(stream.openInputStream())
             }
         }
     }

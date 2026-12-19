@@ -95,6 +95,17 @@ fun SettingsContent(
     onSetNotificationStyle: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val batteryLauncher = if (com.example.BuildConfig.DEBUG) {
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+        ) { reply ->
+            if (reply.resultCode == android.app.Activity.RESULT_OK) {
+                val value = com.example.diagnostic.BatteryResult.fromIntent(reply.data)
+                com.example.diagnostic.BatterySession.latest.value = value
+                if (value != null) onBack()
+            }
+        }
+    } else null
     var choosingLanguage by remember { mutableStateOf(false) }
     if (choosingLanguage) {
         LanguageDialog(
@@ -138,9 +149,10 @@ fun SettingsContent(
         ) {
             item {
                 TextButton(onClick = {
-                    context.startActivity(android.content.Intent()
+                    com.example.diagnostic.BatterySession.latest.value = null
+                    batteryLauncher?.launch(android.content.Intent()
                         .setClassName(context, "com.example.diagnostic.CycleDiagnosticActivity"))
-                }) { Text("Samsung pil tanısı (test)") }
+                }) { Text("Samsung pil tanısı (Test 6)") }
             }
         }
     }

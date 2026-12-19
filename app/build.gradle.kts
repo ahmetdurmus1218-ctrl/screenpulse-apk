@@ -59,7 +59,7 @@ android {
     }
     debug {
       applicationIdSuffix = ".cycletest"
-      versionNameSuffix = "-cycle-test-3"
+      versionNameSuffix = "-cycle-test-6"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -75,6 +75,11 @@ android {
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
+
+// Keep this standalone diagnostic strictly on the debug application id.
+androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+  variant.outputs.forEach { it.versionCode.set(206) }
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
@@ -128,7 +133,7 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
-  debugImplementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+  debugImplementation("com.github.MuntashirAkon:libadb-android:5c080029a41c35f6f8cde67b9f27e00a503c6959")
   debugImplementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)

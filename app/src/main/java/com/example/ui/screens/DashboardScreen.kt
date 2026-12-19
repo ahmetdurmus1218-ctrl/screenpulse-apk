@@ -639,6 +639,21 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
+            if (com.example.BuildConfig.DEBUG) {
+                com.example.diagnostic.BatterySession.latest.value?.let { reading ->
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text("Samsung pil tanısı · Bu oturum", style = MaterialTheme.typography.labelMedium)
+                        Text(reading.summary(), style = MaterialTheme.typography.titleMedium)
+                        Text("Kaynak · Android pil tanısı. Eşdeğer döngü birikmiş kullanımdan hesaplanır.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
