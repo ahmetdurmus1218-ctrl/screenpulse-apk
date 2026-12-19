@@ -32,19 +32,35 @@ object BatteryCycles {
 
     fun plausible(value: Int?): Int? = value?.takeIf { it in 1..MAX_PLAUSIBLE }
 
+    /** Where the hardware number came from, or why there is none. Shown in the test build. */
+    enum class Source { SYSTEM, FILE, DUMP, SAVED, OLD_ANDROID, SENT_ZERO, NOT_SENT }
+
+    data class Reading(val count: Int, val source: Source)
+
     /**
-     * The phone's own counter, or -1.
+     * The phone's own counter from the broadcast or the driver file.
      * [extra] reads an int extra of the battery broadcast (-1 when missing);
      * [readFile] returns a file's text or null (denied, missing).
      * Zero is treated as "not reported": several phones send 0 for a counter they don't fill.
+     * With no count, the source says why: Android older than 14, the phone sent 0, or nothing.
      */
-    fun hardware(sdk: Int, extra: (String) -> Int, readFile: (String) -> String?): Int {
-        if (sdk >= API_34) plausible(extra(EXTRA_CYCLE_COUNT))?.let { return it }
+    fun systemReading(sdk: Int, extra: (String) -> Int, readFile: (String) -> String?): Reading {
+        val raw = if (sdk >= API_34) extra(EXTRA_CYCLE_COUNT) else -1
+        plausible(raw)?.let { return Reading(it, Source.SYSTEM) }
         for (path in SYSFS_PATHS) {
-            plausible(readFile(path)?.trim()?.toIntOrNull())?.let { return it }
+            plausible(readFile(path)?.trim()?.toIntOrNull())?.let { return Reading(it, Source.FILE) }
         }
-        return -1
+        val why = when {
+            sdk < API_34 -> Source.OLD_ANDROID
+            raw == 0 -> Source.SENT_ZERO
+            else -> Source.NOT_SENT
+        }
+        return Reading(-1, why)
     }
+
+    /** Count only, -1 when there is none. */
+    fun hardware(sdk: Int, extra: (String) -> Int, readFile: (String) -> String?): Int =
+        systemReading(sdk, extra, readFile).count
 
     private val DUMP_DIRECT = Regex("""(?im)^\s*(?:battery\s+cycle\s+count|cycle\s+count|cycle_count|mBatteryCycleCount)\s*[:=]\s*\[?(\d+)]?\s*$""")
     private val DUMP_SAMSUNG_USAGE = Regex("""(?im)^\s*mSavedBatteryUsage\s*[:=]\s*\[?(\d+)]?\s*$""")

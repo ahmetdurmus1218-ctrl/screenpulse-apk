@@ -35,8 +35,9 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Test build only. One-time setup with the phone's own Wireless debugging (Android 11+), no
- * computer and no Shizuku: pair with the code Android shows, then run exactly two fixed
- * commands, `pm grant <this app> android.permission.DUMP` and `dumpsys battery`. After that
+ * computer and no Shizuku: pair with the code Android shows, then run only fixed commands:
+ * `pm grant <this app> android.permission.DUMP`, `dumpsys battery`, and if that has no count,
+ * `dumpsys android.hardware.health.IHealth/default`. After that
  * ScreenPulse reads Samsung's counter itself; the reading made here is saved too. Own process,
  * no stored pairing key (a new key each time), no other commands, nothing sent anywhere.
  */
@@ -74,6 +75,7 @@ class CycleGrantActivity : Activity() {
         label("Gerçek döngü sayısı · bir kerelik kurulum").apply {
             setTypeface(typeface, android.graphics.Typeface.BOLD); textSize = 22f
         }
+        label(statusReport()).apply { setPadding(0, px(8), 0, 0) }
         label(
             "\nBilgisayar ve Shizuku gerekmez. ScreenPulse telefonun kendi Kablosuz hata ayıklamasıyla " +
             "kendine pil raporunu okuma izni verir ve döngü sayısını okur. Bu bir kez yapılır.\n\n" +
@@ -131,7 +133,22 @@ class CycleGrantActivity : Activity() {
         }
     }
 
-    private data class Outcome(val granted: Boolean = false, val cycles: Int = -1, val failedAt: Step? = null)
+    private data class Outcome(val granted: Boolean = false, val cycles: Int = -1, val failedAt: Step? = null, val from: String = "")
+
+    /** What this phone gives without any setup, so a report from any phone says where it stands. */
+    private fun statusReport(): String {
+        val battery = registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val raw = if (Build.VERSION.SDK_INT >= 34) battery?.getIntExtra(BatteryCycles.EXTRA_CYCLE_COUNT, -1) ?: -1 else null
+        val dump = checkSelfPermission(android.Manifest.permission.DUMP) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val saved = BatteryCycles.parseSaved(runCatching { File(filesDir, SAVED_CYCLES_FILE).readText() }.getOrNull())
+        return listOf(
+            "Telefon · ${Build.MANUFACTURER} ${Build.MODEL}",
+            "Android · ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            "Sistem sayacı · " + when (raw) { null -> "Android 14 öncesi, yok"; -1 -> "gönderilmedi"; 0 -> "0 gönderildi (geçersiz)"; else -> "$raw" },
+            "Pil raporu izni · " + if (dump) "var" else "yok",
+            "Kayıtlı okuma · " + if (saved > 0) "$saved" else "yok"
+        ).joinToString("\n")
+    }
 
     private fun render(o: Outcome?) {
         val lines = Step.entries.joinToString("\n") { s ->
@@ -148,8 +165,8 @@ class CycleGrantActivity : Activity() {
             o == null -> "Bu ekranı açık tut."
             o.failedAt == Step.PAIR -> "Eşleştirme olmadı. Eşleştirme penceresi açık kalmalı, kod ve port o penceredeki olmalı."
             o.failedAt != null -> "${o.failedAt.label} adımında durdu."
-            o.cycles > 0 -> "Samsung'un döngü sayısı: ${o.cycles}. Ayarlar › Pil › Pil bilgileri'nde sayı varsa karşılaştır."
-            else -> "Telefon pil raporunda döngü sayısı vermedi."
+            o.cycles > 0 -> "Döngü sayısı: ${o.cycles} (${o.from}). Samsung'da Ayarlar › Pil › Pil bilgileri'nde sayı varsa karşılaştır."
+            else -> "Telefon ne pil raporunda ne pil sağlık servisinde döngü sayısı verdi."
         }
         val tail = if (o == null) "" else
             "\n\nKablosuz hata ayıklamayı şimdi kapatabilirsin. Eşleşmiş cihazlarda ScreenPulse'ı unut."
@@ -171,11 +188,22 @@ class CycleGrantActivity : Activity() {
             val granted = grantOut.isBlank()
             advance(Step.READ)
             val dump = adb.openStream("shell:dumpsys battery").use { readAll(it.openInputStream()) }
-            val cycles = BatteryCycles.fromDump(dump)
+            var cycles = BatteryCycles.fromDump(dump)
+            var from = "pil raporu"
+            if (cycles <= 0) {
+                // Phones that don't put it in the battery report may print it in the battery
+                // health service's own report ("cycle count: N").
+                val hal = runCatching {
+                    adb.openStream("shell:dumpsys android.hardware.health.IHealth/default")
+                        .use { readAll(it.openInputStream()) }
+                }.getOrNull()
+                cycles = BatteryCycles.fromDump(hal)
+                from = "pil sağlık servisi"
+            }
             if (cycles > 0) {
                 File(filesDir, SAVED_CYCLES_FILE).writeText(BatteryCycles.formatSaved(cycles, System.currentTimeMillis()))
             }
-            return Outcome(granted = granted, cycles = cycles)
+            return Outcome(granted = granted, cycles = cycles, from = from)
         }
     }
 

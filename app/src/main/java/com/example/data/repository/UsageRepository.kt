@@ -180,12 +180,18 @@ class UsageRepository(
         // 2. Samsung's dumpsys battery, once the person gave ScreenPulse DUMP on the phone
         //    (Wireless debugging setup in the test build); 3. the reading saved by that setup.
         // (Build 2.1 read getIntProperty(6) here: that is the charging status, not cycles.)
-        val hardwareCycleCount = BatteryCycles.hardware(
+        val system = BatteryCycles.systemReading(
             sdk = Build.VERSION.SDK_INT,
             extra = { key -> batteryStatusIntent?.getIntExtra(key, -1) ?: -1 },
             readFile = ::readSmallFile
-        ).let { if (it >= 0) it else dumpCycleCount(context) }
-            .let { if (it >= 0) it else savedCycleCount(context) }
+        )
+        val hardwareReading = when {
+            system.count >= 0 -> system
+            else -> dumpCycleCount(context).takeIf { it >= 0 }?.let { BatteryCycles.Reading(it, BatteryCycles.Source.DUMP) }
+                ?: savedCycleCount(context).takeIf { it >= 0 }?.let { BatteryCycles.Reading(it, BatteryCycles.Source.SAVED) }
+                ?: system
+        }
+        val hardwareCycleCount = hardwareReading.count
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
@@ -212,6 +218,7 @@ class UsageRepository(
             cycleCountIsEstimate = cycleCountIsEstimate,
             cycleProgressPct = cycleProgressPct,
             hardwareCycleCount = hardwareCycleCount,
+            hardwareCycleSource = hardwareReading.source.name,
             plugInCount = plugInCount,
             batteryUsedSinceCharge = batteryUsedSinceCharge,
             lastChargeTimeMs = lastChargeTime,

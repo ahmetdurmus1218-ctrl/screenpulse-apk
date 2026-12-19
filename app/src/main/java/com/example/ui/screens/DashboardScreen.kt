@@ -642,6 +642,7 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
                     caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet)
                         else if (canSetUp) "dokun: gerçek sayıyı al (test)" else stringResource(R.string.metric_not_supported),
+                    source = if (com.example.BuildConfig.DEBUG) cycleSourceText(info.hardwareCycleSource) else null,
                     modifier = Modifier.weight(1f).fillMaxHeight().let { m ->
                         if (!canSetUp) m else m.clip(RoundedCornerShape(16.dp)).clickable {
                             runCatching {
@@ -682,7 +683,8 @@ private fun MetricTile(
     value: String,
     modifier: Modifier = Modifier,
     caption: String? = null,
-    progress: Float? = null
+    progress: Float? = null,
+    source: String? = null
 ) {
     Column(
         modifier = modifier
@@ -714,7 +716,22 @@ private fun MetricTile(
         if (caption != null) {
             FitText(text = caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, minScale = 0.85f)
         }
+        if (source != null) {
+            FitText(text = source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, minScale = 0.85f)
+        }
     }
+}
+
+/** Test builds: where the hardware cycle number came from, or why there is none. */
+private fun cycleSourceText(source: String): String? = when (source) {
+    "SYSTEM" -> "kaynak: Android sistem sayacı"
+    "FILE" -> "kaynak: pil sürücüsü dosyası"
+    "DUMP" -> "kaynak: pil raporu (kablosuz hata ayıklama izni)"
+    "SAVED" -> "kaynak: kurulumda okunan sayı"
+    "OLD_ANDROID" -> "yok: Android 14 öncesinde sistem sayacı yok"
+    "SENT_ZERO" -> "yok: telefon sayaç yerine 0 gönderdi"
+    "NOT_SENT" -> "yok: telefon sistem sayacını göndermedi"
+    else -> null
 }
 
 @Composable

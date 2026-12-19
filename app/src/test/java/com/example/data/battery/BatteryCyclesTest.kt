@@ -67,4 +67,20 @@ class BatteryCyclesTest {
         assertEquals(-1, BatteryCycles.parseSaved("abc,123"))
         assertEquals(-1, BatteryCycles.parseSaved("252,0"))
     }
+
+    @Test fun sourceSaysWhereTheNumberCameFromOrWhyNot() {
+        assertEquals(BatteryCycles.Source.SYSTEM,
+            BatteryCycles.systemReading(34, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 231), noFiles).source)
+        assertEquals(BatteryCycles.Source.FILE,
+            BatteryCycles.systemReading(34, extras(), { "88" }).source)
+        assertEquals(BatteryCycles.Source.OLD_ANDROID, BatteryCycles.systemReading(33, extras(), noFiles).source)
+        assertEquals(BatteryCycles.Source.SENT_ZERO,
+            BatteryCycles.systemReading(35, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 0), noFiles).source)
+        assertEquals(BatteryCycles.Source.NOT_SENT, BatteryCycles.systemReading(36, extras(), noFiles).source)
+    }
+
+    @Test fun healthHalDumpLineIsRead() {
+        // AOSP health HAL dump format: "cycle count: %d".
+        assertEquals(415, BatteryCycles.fromDump("ac: 0 usb: 1\ncycle count: 415\nFull charge: 4500000\n"))
+    }
 }
