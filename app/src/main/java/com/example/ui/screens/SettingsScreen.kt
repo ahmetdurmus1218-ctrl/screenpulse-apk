@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -133,6 +134,7 @@ fun SettingsContent(
         }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
+        if (com.example.BuildConfig.DEBUG) item { ManualCycleBaseCard() }
     }
     }
 }
@@ -456,5 +458,47 @@ private fun StyleSketch(style: String, modifier: Modifier) {
             styles.PHONE -> { phone(0f, u * 2.4f, u * 7.6f); bar(u * 5.2f, u * 4f, w * 0.26f, c = strong); bar(u * 5.2f, u * 6.6f, w * 0.38f); ring(w - u * 2f, u * 6f, u * 1.6f) }
             else -> { bar(0f, u * 2.3f, w * 0.5f, u * 0.8f); phone(0f, u * 3.6f, u * 6.4f); bar(u * 4.4f, u * 5f, w * 0.26f, c = strong); bar(u * 4.4f, u * 7.4f, w * 0.3f); ring(w - u * 2.3f, u * 6.6f, u * 2.1f) }
         }
+    }
+}
+
+@Composable
+private fun ManualCycleBaseCard() {
+    val context = LocalContext.current
+    val manager = remember(context) { com.example.data.datastore.SettingsManager(context.applicationContext) }
+    val saved by manager.manualCycleBase.collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var entry by remember { mutableStateOf("") }
+    PulseCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Tahmini döngü başlangıcı", style = MaterialTheme.typography.titleMedium)
+            Text(saved?.let { "Elle girilen başlangıç: $it" } ?: "Yalnızca uygulamanın gözlediği şarj sayılır.")
+            OutlinedButton(onClick = { entry = saved?.toString().orEmpty(); open = true }) {
+                Text("Başlangıç sayısını düzenle")
+            }
+        }
+    }
+    if (open) {
+        val parsed = entry.toIntOrNull()?.takeIf { it in 0..1_000_000 }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text("Tahmini döngü başlangıcı") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Elle girilen sayı donanım okuması değildir. Yalnızca kaydettiğiniz andan sonraki gözlenen şarj buna eklenir.")
+                    OutlinedTextField(value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(7) },
+                        label = { Text("Başlangıç döngüsü") }, singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    if (saved != null) TextButton(onClick = { scope.launch { manager.setManualCycleBase(null); open = false } }) { Text("Başlangıcı kaldır") }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = parsed != null, onClick = {
+                    val value = parsed ?: return@TextButton
+                    scope.launch { manager.setManualCycleBase(value); open = false }
+                }) { Text("Kaydet") }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text("Vazgeç") } },
+        )
     }
 }

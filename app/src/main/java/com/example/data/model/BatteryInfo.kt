@@ -14,5 +14,7 @@ data class BatteryInfo(
     val plugInCount: Int, // Raw count of "times plugged in to charge" — a different, simpler metric than the health-based cycle estimate; not folded into it.
     val batteryUsedSinceCharge: Int,
     val lastChargeTimeMs: Long, // when the device was last plugged IN (charging started)
-    val lastUnpluggedTimeMs: Long // when the device was last unplugged FROM the charger
+    val lastUnpluggedTimeMs: Long, // when the device was last unplugged FROM the charger
+    val isManualCycleEstimate: Boolean = false,
+    val batterySampleValid: Boolean = true,
 )

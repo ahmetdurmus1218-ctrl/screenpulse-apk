@@ -630,12 +630,13 @@ private fun BatteryInfoCard(state: MainUiState.Success, onRefresh: () -> Unit) {
                     label = stringResource(R.string.metric_est_cycles),
                     value = "~${info.cycleCount}",
                     progress = info.cycleProgressPct / 100f,
+                    caption = if (info.isManualCycleEstimate) "Elle girilen başlangıç" else null,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 MetricTile(
                     label = stringResource(R.string.metric_hw_cycles),
                     value = if (info.hardwareCycleCount >= 0) "${info.hardwareCycleCount}" else "—",
-                    caption = if (info.hardwareCycleCount >= 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet) else stringResource(R.string.metric_not_supported),
+                    caption = if (info.hardwareCycleCount == 0) "Android 0 bildirdi; varsayılan olabilir" else if (info.hardwareCycleCount > 0) com.example.ui.components.deviceString(R.string.metric_from_phone, R.string.metric_from_tablet) else stringResource(R.string.metric_not_supported),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
