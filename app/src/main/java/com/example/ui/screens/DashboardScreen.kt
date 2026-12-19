@@ -894,23 +894,18 @@ private fun SamsungEquivalentTile() {
         saved = com.example.cycle.SamsungEquivalentStore.read(context)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    Column(
+    val item = saved ?: return
+    Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Samsung eşdeğer döngüsü", style = MaterialTheme.typography.labelLarge)
-        val item = saved
-        if (item == null) {
-            Text("Henüz okunmadı.", style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Text("≈${item.valueLabel()}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.weight(1f)) {
+            Text("Samsung eşdeğer döngüsü", style = MaterialTheme.typography.labelMedium)
             Text("Kayıtlı son okuma: ${item.timeLabel()}", style = MaterialTheme.typography.bodySmall)
         }
-        Text("Pil kullanımından hesaplanır; donanım sayacı değildir.", style = MaterialTheme.typography.bodySmall)
-        androidx.compose.material3.OutlinedButton(onClick = {
-            context.startActivity(android.content.Intent().setClassName(context, "com.example.cycle.CycleTestActivity"))
-        }) { Text(if (item == null) "Shizuku ile okumayı aç" else "Yeniden okumayı aç") }
+        Text("≈${item.valueLabel()}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
