@@ -40,10 +40,12 @@ class CycleUserService : ICycleService.Stub() {
 
 internal object BatteryDump {
     private val direct = Regex("""(?im)^\s*(?:battery\s+cycle\s+count|cycle\s+count|cycle_count|mBatteryCycleCount)\s*[:=]\s*(\d+)\s*$""")
-    private val saved = Regex("""(?im)^\s*mSavedBatteryUsage\s*[:=]\s*(\d+)\s*$""")
+    private val saved = Regex("""(?im)^\s*mSavedBatteryUsage\s*[:=]\s*(?:(\d+)|\[(\d+)\])\s*$""")
     fun parse(dump: String): String {
         if (Regex("""(?i)permission denial|permission denied|securityexception""").containsMatchIn(dump)) return "DENIED"
-        fun value(pattern: Regex) = pattern.findAll(dump).mapNotNull { positiveCount(it.groupValues[1]) }.toSet().singleOrNull()
+        fun value(pattern: Regex) = pattern.findAll(dump).mapNotNull { match ->
+            match.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.let(::positiveCount)
+        }.toSet().singleOrNull()
         return "DATA:${value(direct) ?: ""}:${value(saved) ?: ""}"
     }
 }
