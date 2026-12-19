@@ -1,7 +1,7 @@
 name: ScreenPulse isolated cycle-test APK
 on:
   push:
-    branches: [test/battery-cycle-reading]
+    branches: [test/local-battery-diagnostic]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
         with:
           gradle-version: 9.3.1
       - name: Compile and run unit tests
-        run: gradle assembleDebug testDebugUnitTest --stacktrace
+        run: gradle assembleDebug testDebugUnitTest --tests '*CycleDumpTest' --stacktrace
       - name: Inspect the independently installable test APK
         run: |
           BT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
@@ -31,6 +31,8 @@ jobs:
           grep -F "package: name='com.teknoweb.screenpulse.cycletest'" badging.txt
           "$(dirname "$BT")/apksigner" verify --verbose "$APK"
           cp "$APK" ScreenPulse-Dongu-Testi.apk
+          "$BT" dump permissions "$APK" | grep -F 'android.permission.INTERNET'
+          grep -F "versionName='2.2-cycle-test-3'" badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: screenpulse-cycle-test

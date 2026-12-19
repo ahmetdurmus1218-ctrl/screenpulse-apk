@@ -59,7 +59,7 @@ android {
     }
     debug {
       applicationIdSuffix = ".cycletest"
-      versionNameSuffix = "-cycle-test-2"
+      versionNameSuffix = "-cycle-test-3"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -128,6 +128,8 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
+  debugImplementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+  debugImplementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)

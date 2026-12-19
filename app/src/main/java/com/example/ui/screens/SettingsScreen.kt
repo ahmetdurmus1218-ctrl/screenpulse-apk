@@ -133,6 +133,16 @@ fun SettingsContent(
         }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
+        if (com.example.BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= 30 &&
+            android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+        ) {
+            item {
+                TextButton(onClick = {
+                    context.startActivity(android.content.Intent()
+                        .setClassName(context, "com.example.diagnostic.CycleDiagnosticActivity"))
+                }) { Text("Samsung pil tanısı (test)") }
+            }
+        }
     }
     }
 }

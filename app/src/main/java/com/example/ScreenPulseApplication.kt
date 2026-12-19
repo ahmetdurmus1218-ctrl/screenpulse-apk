@@ -17,6 +17,8 @@ class ScreenPulseApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= 28 &&
+            Application.getProcessName().endsWith(":cycleDiagnostic")) return
         com.example.i18n.L10n.init(this)
 
         // Register crash logger FIRST, before anything else can throw. Debug builds only: it
