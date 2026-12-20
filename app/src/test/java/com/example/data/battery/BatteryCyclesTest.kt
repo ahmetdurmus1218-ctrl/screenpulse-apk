@@ -1,0 +1,40 @@
+package com.example.data.battery
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BatteryCyclesTest {
+    private fun extras(vararg pairs: Pair<String, Int>): (String) -> Int = { key -> pairs.toMap()[key] ?: -1 }
+    private val noFiles: (String) -> String? = { null }
+
+    @Test fun android14CounterIsUsed() {
+        assertEquals(231, BatteryCycles.hardware(34, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 231), noFiles))
+    }
+
+    @Test fun counterIgnoredBeforeAndroid14() {
+        assertEquals(-1, BatteryCycles.hardware(33, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 231), noFiles))
+    }
+
+    @Test fun zeroMissingAndGarbageAreNotACount() {
+        assertEquals(-1, BatteryCycles.hardware(35, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 0), noFiles))
+        assertEquals(-1, BatteryCycles.hardware(35, extras(), noFiles))
+        assertEquals(-1, BatteryCycles.hardware(35, extras(BatteryCycles.EXTRA_CYCLE_COUNT to Int.MAX_VALUE), noFiles))
+        assertEquals(-1, BatteryCycles.hardware(35, extras(BatteryCycles.EXTRA_CYCLE_COUNT to -5), noFiles))
+    }
+
+    @Test fun chargingStatusIsNeverShownAsCycles() {
+        // Build 2.1 showed BATTERY_PROPERTY_STATUS (2 = charging, 3 = discharging) as cycles.
+        assertEquals(-1, BatteryCycles.hardware(34, extras("status" to 2), noFiles))
+    }
+
+    @Test fun driverFileWhenBroadcastHasNothing() {
+        val files = mapOf("/sys/class/power_supply/bms/cycle_count" to "412\n")
+        assertEquals(412, BatteryCycles.hardware(34, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 0), { files[it] }))
+        assertEquals(412, BatteryCycles.hardware(29, extras(), { files[it] }))
+    }
+
+    @Test fun broadcastWinsOverFile() {
+        val files = mapOf("/sys/class/power_supply/battery/cycle_count" to "9")
+        assertEquals(231, BatteryCycles.hardware(34, extras(BatteryCycles.EXTRA_CYCLE_COUNT to 231), { files[it] }))
+    }
+}

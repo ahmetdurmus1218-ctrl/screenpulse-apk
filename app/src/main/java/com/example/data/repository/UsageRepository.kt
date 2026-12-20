@@ -23,6 +23,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.*
+import com.example.data.battery.BatteryCycles
+
+/** A tiny sysfs file's text, or null when it's missing or the system denies it (the usual case). */
+internal fun readSmallFile(path: String): String? = try {
+    java.io.File(path).takeIf { it.canRead() }?.bufferedReader()?.use { r ->
+        val buf = CharArray(32)
+        val n = r.read(buf)
+        if (n in 1..31) String(buf, 0, n) else null
+    }
+} catch (_: Exception) {
+    null
+}
 
 class UsageRepository(
     val context: Context,
@@ -115,23 +127,14 @@ class UsageRepository(
         val cycleCountIsEstimate = true
         val cycleProgressPct = (cumulative % 100f).toInt()
 
-        // Separately, try to read the device's own hardware cycle-count property
-        // (BATTERY_PROPERTY_CYCLE_COUNT, raw value 6, API 34+). Kept entirely apart from
-        // our own estimate above — on several OEM ROMs this either isn't implemented or
-        // reports a number that doesn't reflect reality, so it's shown as its own
-        // distinct metric (or "Desteklenmiyor") rather than ever being blended into or
-        // substituted for our estimate.
-        val hardwareCycleCount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            try {
-                val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-                val cycles = batteryManager.getIntProperty(6)
-                if (cycles >= 0) cycles else -1
-            } catch (e: Exception) {
-                -1
-            }
-        } else {
-            -1
-        }
+        // The phone's own counter, kept apart from the estimate above: Android 14+ battery
+        // broadcast (EXTRA_CYCLE_COUNT), then the driver's cycle_count file where readable.
+        // (Build 2.1 read getIntProperty(6) here: that is the charging status, not cycles.)
+        val hardwareCycleCount = BatteryCycles.hardware(
+            sdk = Build.VERSION.SDK_INT,
+            extra = { key -> batteryStatusIntent?.getIntExtra(key, -1) ?: -1 },
+            readFile = ::readSmallFile
+        )
 
         // Raw "how many times plugged in" count — a different, simpler metric again,
         // not folded into either of the two above.
