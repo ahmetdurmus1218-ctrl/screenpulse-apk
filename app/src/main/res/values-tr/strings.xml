@@ -204,4 +204,13 @@
     <string name="notif_style_large">Büyük</string>
     <string name="notif_style_hint">Bazı telefonlar kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
     <string name="notif_style_hint_tablet">Bazı tabletler kilit ekranında bildirimi küçük gösterir; tamamını görmek için aşağı çekin.</string>
+    <string name="cycle_start_title">Tahmini döngü başlangıcı</string>
+    <string name="cycle_start_none">Yalnızca uygulamanın gördüğü şarj sayılır.</string>
+    <string name="cycle_start_saved">Elle girilen başlangıç: %1$d</string>
+    <string name="cycle_start_edit">Başlangıç sayısını düzenle</string>
+    <string name="cycle_start_body">Cihazın kendi döngü sayısını gösteriyorsa (Samsung: Ayarlar › Pil › Pil bilgileri) buraya yazabilirsin. ScreenPulse bundan sonra gördüğü şarjı üstüne ekler.</string>
+    <string name="cycle_start_field">Başlangıç döngüsü</string>
+    <string name="cycle_start_remove">Başlangıcı kaldır</string>
+    <string name="metric_cycles_manual">Elle girilen başlangıç</string>
+    <string name="metric_hw_zero">Android 0 bildirdi; varsayılan olabilir</string>
 </resources>

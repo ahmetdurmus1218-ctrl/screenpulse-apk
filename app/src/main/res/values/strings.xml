@@ -205,4 +205,13 @@
     <string name="notif_style_large">Large</string>
     <string name="notif_style_hint">Some phones show it collapsed on the lock screen; pull it down to see all of it.</string>
     <string name="notif_style_hint_tablet">Some tablets show it collapsed on the lock screen; pull it down to see all of it.</string>
+    <string name="cycle_start_title">Starting cycle count</string>
+    <string name="cycle_start_none">Only charging the app has seen is counted.</string>
+    <string name="cycle_start_saved">Starting count you entered: %1$d</string>
+    <string name="cycle_start_edit">Edit starting count</string>
+    <string name="cycle_start_body">If your device shows its own cycle count (Samsung: Settings › Battery › Battery information), you can type it here. ScreenPulse adds the charging it sees from now on.</string>
+    <string name="cycle_start_field">Starting cycles</string>
+    <string name="cycle_start_remove">Remove starting count</string>
+    <string name="metric_cycles_manual">from the count you entered</string>
+    <string name="metric_hw_zero">Android reported 0; may be a placeholder</string>
 </resources>

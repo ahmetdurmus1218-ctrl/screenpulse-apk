@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.BatteryChargingFull
 import com.example.ui.icons.Bolt
 import com.example.ui.icons.ChevronRight
 import com.example.ui.icons.Language
@@ -133,6 +135,7 @@ fun SettingsContent(
         }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
+        item { ManualCycleBaseCard() }
     }
     }
 }
@@ -456,5 +459,54 @@ private fun StyleSketch(style: String, modifier: Modifier) {
             styles.PHONE -> { phone(0f, u * 2.4f, u * 7.6f); bar(u * 5.2f, u * 4f, w * 0.26f, c = strong); bar(u * 5.2f, u * 6.6f, w * 0.38f); ring(w - u * 2f, u * 6f, u * 1.6f) }
             else -> { bar(0f, u * 2.3f, w * 0.5f, u * 0.8f); phone(0f, u * 3.6f, u * 6.4f); bar(u * 4.4f, u * 5f, w * 0.26f, c = strong); bar(u * 4.4f, u * 7.4f, w * 0.3f); ring(w - u * 2.3f, u * 6.6f, u * 2.1f) }
         }
+    }
+}
+
+@Composable
+private fun ManualCycleBaseCard() {
+    val context = LocalContext.current
+    val manager = remember(context) { com.example.data.datastore.SettingsManager(context.applicationContext) }
+    val saved by manager.manualCycleBase.collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var entry by remember { mutableStateOf("") }
+    // Same look as the language card: icon, title, current value, chevron; a tap opens the dialog.
+    PulseCard(modifier = Modifier.fillMaxWidth(), onClick = { entry = saved?.toString().orEmpty(); open = true }) {
+        SectionHeader(
+            icon = Icons.Outlined.BatteryChargingFull,
+            title = stringResource(R.string.cycle_start_title),
+            caption = saved?.let { stringResource(R.string.cycle_start_saved, it) } ?: stringResource(R.string.cycle_start_none),
+            accent = MaterialTheme.colorScheme.primary,
+            trailing = {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = stringResource(R.string.cycle_start_edit),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        )
+    }
+    if (open) {
+        val parsed = entry.toIntOrNull()?.takeIf { it in 0..1_000_000 }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.cycle_start_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.cycle_start_body))
+                    OutlinedTextField(value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(7) },
+                        label = { Text(stringResource(R.string.cycle_start_field)) }, singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    if (saved != null) TextButton(onClick = { scope.launch { manager.setManualCycleBase(null); open = false } }) { Text(stringResource(R.string.cycle_start_remove)) }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = parsed != null, onClick = {
+                    val value = parsed ?: return@TextButton
+                    scope.launch { manager.setManualCycleBase(value); open = false }
+                }) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 }

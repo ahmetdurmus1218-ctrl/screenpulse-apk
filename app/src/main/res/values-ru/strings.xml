@@ -204,4 +204,13 @@
     <string name="notif_style_large">Большой</string>
     <string name="notif_style_hint">Некоторые телефоны показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
     <string name="notif_style_hint_tablet">Некоторые планшеты показывают его свёрнутым на экране блокировки; потяните вниз, чтобы увидеть всё.</string>
+    <string name="cycle_start_title">Начальное число циклов</string>
+    <string name="cycle_start_none">Учитывается только зарядка, которую видело приложение.</string>
+    <string name="cycle_start_saved">Введённое начальное значение: %1$d</string>
+    <string name="cycle_start_edit">Изменить начальное значение</string>
+    <string name="cycle_start_body">Если устройство показывает число циклов (Samsung: Настройки › Батарея › Сведения о батарее), введите его здесь. ScreenPulse будет прибавлять зарядку, которую увидит дальше.</string>
+    <string name="cycle_start_field">Начальные циклы</string>
+    <string name="cycle_start_remove">Удалить начальное значение</string>
+    <string name="metric_cycles_manual">от вашего значения</string>
+    <string name="metric_hw_zero">Android сообщил 0; возможно, заглушка</string>
 </resources>

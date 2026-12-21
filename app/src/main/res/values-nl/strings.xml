@@ -204,4 +204,13 @@
     <string name="notif_style_large">Groot</string>
     <string name="notif_style_hint">Sommige telefoons tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
     <string name="notif_style_hint_tablet">Sommige tablets tonen hem ingeklapt op het vergrendelscherm; trek omlaag om alles te zien.</string>
+    <string name="cycle_start_title">Start-laadcycli</string>
+    <string name="cycle_start_none">Alleen laden dat de app zag, telt mee.</string>
+    <string name="cycle_start_saved">Ingevulde startwaarde: %1$d</string>
+    <string name="cycle_start_edit">Startwaarde bewerken</string>
+    <string name="cycle_start_body">Als je apparaat zijn laadcycli toont (Samsung: Instellingen › Batterij › Batterij-informatie), vul het getal hier in. ScreenPulse telt het laden vanaf nu erbij op.</string>
+    <string name="cycle_start_field">Startcycli</string>
+    <string name="cycle_start_remove">Startwaarde verwijderen</string>
+    <string name="metric_cycles_manual">vanaf jouw startwaarde</string>
+    <string name="metric_hw_zero">Android meldt 0; mogelijk een standaardwaarde</string>
 </resources>

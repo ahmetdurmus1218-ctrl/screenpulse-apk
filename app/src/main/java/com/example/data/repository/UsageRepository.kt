@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.app.AppOpsManager
+import com.example.data.battery.*
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -65,13 +66,9 @@ class UsageRepository(
     }
 
     suspend fun getBatteryInfo(): BatteryInfo {
-        val batteryStatusIntent = context.registerReceiver(
-            null,
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        )
-        val level = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val percentage = if (level >= 0 && scale > 0) (level * 100f / scale.toFloat()).toInt() else 100
+        val batteryStatusIntent = batteryBroadcast(context)
+        val sample = batteryStatusIntent.toCycleSample()
+        val percentage = sample.level ?: 100 // visual fallback only; never enters cycle math or history
 
         val status = batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         // Plugged in counts as "on the charger" even when the phone has paused charging
@@ -103,40 +100,13 @@ class UsageRepository(
             else -> L10n.s(context, R.string.health_good) // Default to good if unknown but percentage is fine
         }
 
-        // Our own health-based estimate, computed purely from real charging sessions this
-        // app has observed (same method apps like AccuBattery use): every time a charge
-        // session ends with a higher battery % than it started, we add the gained
-        // percentage to a running total; every 100 accumulated points = one full
-        // equivalent cycle. This starts counting from whenever the app was installed,
-        // so it will read low at first no matter what, but it's fully transparent and
-        // predictable — unlike the OEM hardware value below.
-        val cumulative = settingsManager.cumulativeChargePercent.first()
-        val finalCycleCount = if (cumulative > 0f) (cumulative / 100f).toInt() else 0
-        val cycleCountIsEstimate = true
-        val cycleProgressPct = (cumulative % 100f).toInt()
-
-        // Separately, try to read the device's own hardware cycle-count property
-        // (BATTERY_PROPERTY_CYCLE_COUNT, raw value 6, API 34+). Kept entirely apart from
-        // our own estimate above — on several OEM ROMs this either isn't implemented or
-        // reports a number that doesn't reflect reality, so it's shown as its own
-        // distinct metric (or "Desteklenmiyor") rather than ever being blended into or
-        // substituted for our estimate.
-        val hardwareCycleCount = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            try {
-                val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-                val cycles = batteryManager.getIntProperty(6)
-                if (cycles >= 0) cycles else -1
-            } catch (e: Exception) {
-                -1
-            }
-        } else {
-            -1
+        // The estimate uses observed, valid plugged samples only; hardware reporting is independent.
+        val estimate = settingsManager.observeCycle(sample)
+        val hardwareCycleCount = officialCycleCount(Build.VERSION.SDK_INT) {
+            batteryStatusIntent?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1) ?: -1
         }
 
-        // Raw "how many times plugged in" count — a different, simpler metric again,
-        // not folded into either of the two above.
         val plugInCount = settingsManager.plugInCount.first()
-
         val lastUnpluggedBatteryLevel = settingsManager.lastUnpluggedBattery.first()
         val batteryUsedSinceCharge = if (lastUnpluggedBatteryLevel > percentage) {
             lastUnpluggedBatteryLevel - percentage
@@ -154,10 +124,12 @@ class UsageRepository(
             voltage = voltage,
             temperature = temperature,
             health = healthStr,
-            cycleCount = finalCycleCount,
-            cycleCountIsEstimate = cycleCountIsEstimate,
-            cycleProgressPct = cycleProgressPct,
+            cycleCount = estimate.cycles,
+            cycleCountIsEstimate = true,
+            cycleProgressPct = estimate.progress,
             hardwareCycleCount = hardwareCycleCount,
+            isManualCycleEstimate = estimate.manual,
+            batterySampleValid = sample.level != null && sample.plugged != null,
             plugInCount = plugInCount,
             batteryUsedSinceCharge = batteryUsedSinceCharge,
             lastChargeTimeMs = lastChargeTime,
@@ -288,6 +260,7 @@ class UsageRepository(
         // Locked: the worker, the services, the widget and the app can all call this at
         // the same moment, and two of them seeing the same unplug would open two periods.
         val info = getBatteryInfo()
+        if (!info.batterySampleValid) return@withLock
         val now = System.currentTimeMillis()
         val wasCharging = settingsManager.wasCharging.first()
         val isChargingNow = info.isCharging
@@ -302,8 +275,6 @@ class UsageRepository(
             !latestLog.isCharging && info.percentage >= latestLog.batteryLevel + MISSED_CHARGE_MIN_RISE
         if (missedCharge && latestLog != null) {
             settingsManager.saveLastChargeTime(latestLog.timestamp)
-            settingsManager.onChargingSessionStart(latestLog.batteryLevel)
-            settingsManager.onChargingSessionEnd(info.percentage)
             settingsManager.saveUnpluggedState(now, info.percentage)
             usageDao.getOpenDischargeSession()?.let { open ->
                 val end = maxOf(latestLog.timestamp, open.startTime)
@@ -321,7 +292,6 @@ class UsageRepository(
 
         if (wasCharging && !isChargingNow) {
             settingsManager.saveUnpluggedState(now, info.percentage)
-            settingsManager.onChargingSessionEnd(info.percentage)
             val id = usageDao.insertDischargeSession(
                 DischargeSessionEntity(
                     startTime = now, startLevel = info.percentage,
@@ -333,7 +303,7 @@ class UsageRepository(
             usageDao.deleteOtherOpenDischargeSessions(id)
         } else if (!wasCharging && isChargingNow) {
             settingsManager.saveLastChargeTime(now)
-            settingsManager.onChargingSessionStart(info.percentage)
+            settingsManager.recordObservedPlugIn()
             usageDao.getOpenDischargeSession()?.let { open ->
                 val (on, off) = getScreenOnOffFromEvents(open.startTime, now)
                 usageDao.closeDischargeSession(open.id, now, info.percentage, on, off)
@@ -690,6 +660,7 @@ class UsageRepository(
      *  used to write a row each time, ~120 identical rows an hour. */
     suspend fun logCurrentBatteryState(force: Boolean = false) {
         val batteryInfo = getBatteryInfo()
+        if (!batteryInfo.batterySampleValid) return
         val now = System.currentTimeMillis()
         if (!force) {
             val latest = usageDao.getLatestBatteryLog()

@@ -1,6 +1,7 @@
 package com.example.data.datastore
 
 import android.content.Context
+import com.example.data.battery.*
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
@@ -17,7 +18,12 @@ class SettingsManager(private val context: Context) {
         private val KEY_LAST_CHARGE_TIME = longPreferencesKey("last_charge_time")
         private val KEY_DARK_THEME = booleanPreferencesKey("dark_theme")
         private val KEY_WAS_CHARGING = booleanPreferencesKey("was_charging")
-        private val KEY_CHARGE_SESSION_START_LEVEL = intPreferencesKey("charge_session_start_level")
+        private val KEY_OBSERVED_PEAK = intPreferencesKey("cycle_observed_peak_v2")
+        private val KEY_OBSERVED_ELAPSED = longPreferencesKey("cycle_observed_elapsed_v2")
+        private val KEY_OBSERVED_WALL = longPreferencesKey("cycle_observed_wall_v2")
+        private val KEY_MANUAL_COUNT = intPreferencesKey("cycle_base_count")
+        private val KEY_MANUAL_POINTS = floatPreferencesKey("cycle_manual_points_v2")
+        private val KEY_OBSERVED_PLUGGED = booleanPreferencesKey("cycle_observed_plugged_v3")
         private val KEY_CUMULATIVE_CHARGE_PERCENT = floatPreferencesKey("cumulative_charge_percent")
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
@@ -102,22 +108,38 @@ class SettingsManager(private val context: Context) {
         }
     }
 
-    suspend fun onChargingSessionStart(batteryLevel: Int) {
-        context.dataStore.edit { preferences ->
-            preferences[KEY_CHARGE_SESSION_START_LEVEL] = batteryLevel
-            preferences[KEY_PLUG_IN_COUNT] = (preferences[KEY_PLUG_IN_COUNT] ?: 0) + 1
-        }
+    suspend fun recordObservedPlugIn() {
+        context.dataStore.edit { p -> p[KEY_PLUG_IN_COUNT] = (p[KEY_PLUG_IN_COUNT] ?: 0) + 1 }
     }
 
-    suspend fun onChargingSessionEnd(batteryLevelNow: Int) {
-        context.dataStore.edit { preferences ->
-            val startLevel = preferences[KEY_CHARGE_SESSION_START_LEVEL]
-            if (startLevel != null && batteryLevelNow > startLevel) {
-                val gained = (batteryLevelNow - startLevel).toFloat()
-                val current = preferences[KEY_CUMULATIVE_CHARGE_PERCENT] ?: 0f
-                preferences[KEY_CUMULATIVE_CHARGE_PERCENT] = current + gained
-            }
-            preferences.remove(KEY_CHARGE_SESSION_START_LEVEL)
+    private fun estimate(p: Preferences) = CycleEstimate(
+        charged = (p[KEY_CUMULATIVE_CHARGE_PERCENT] ?: 0f).takeIf { it.isFinite() && it >= 0f } ?: 0f,
+        peak = p[KEY_OBSERVED_PEAK], elapsed = p[KEY_OBSERVED_ELAPSED] ?: -1L,
+        wall = p[KEY_OBSERVED_WALL] ?: -1L, base = p[KEY_MANUAL_COUNT]?.takeIf { it in 0..1_000_000 },
+        sinceBase = (p[KEY_MANUAL_POINTS] ?: 0f).takeIf { it.isFinite() && it >= 0f } ?: 0f,
+        wasPlugged = p[KEY_OBSERVED_PLUGGED],
+    )
+
+    private fun MutablePreferences.saveEstimate(value: CycleEstimate) {
+        this[KEY_CUMULATIVE_CHARGE_PERCENT] = value.charged
+        this[KEY_OBSERVED_ELAPSED] = value.elapsed
+        this[KEY_OBSERVED_WALL] = value.wall
+        value.peak?.let { this[KEY_OBSERVED_PEAK] = it } ?: remove(KEY_OBSERVED_PEAK)
+        value.wasPlugged?.let { this[KEY_OBSERVED_PLUGGED] = it } ?: remove(KEY_OBSERVED_PLUGGED)
+        value.base?.let { this[KEY_MANUAL_COUNT] = it } ?: remove(KEY_MANUAL_COUNT)
+        this[KEY_MANUAL_POINTS] = value.sinceBase
+    }
+
+    internal suspend fun observeCycle(sample: ChargeSample): EstimateDisplay =
+        estimate(context.dataStore.edit { p -> p.saveEstimate(estimate(p).observe(sample)) }).display()
+
+    internal val manualCycleBase: Flow<Int?> = context.dataStore.data.map { it[KEY_MANUAL_COUNT] }
+
+    internal suspend fun setManualCycleBase(value: Int?) {
+        require(value == null || value in 0..1_000_000)
+        context.dataStore.edit { p ->
+            val sample = batteryBroadcast(context).toCycleSample()
+            p.saveEstimate(estimate(p).setBase(value, sample))
         }
     }
 

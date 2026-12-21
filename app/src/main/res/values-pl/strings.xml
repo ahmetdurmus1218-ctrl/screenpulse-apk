@@ -204,4 +204,13 @@
     <string name="notif_style_large">Duży</string>
     <string name="notif_style_hint">Niektóre telefony pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
     <string name="notif_style_hint_tablet">Niektóre tablety pokazują je zwinięte na ekranie blokady; przeciągnij w dół, aby zobaczyć całość.</string>
+    <string name="cycle_start_title">Początkowa liczba cykli</string>
+    <string name="cycle_start_none">Liczone jest tylko ładowanie widziane przez aplikację.</string>
+    <string name="cycle_start_saved">Wpisana wartość początkowa: %1$d</string>
+    <string name="cycle_start_edit">Edytuj wartość początkową</string>
+    <string name="cycle_start_body">Jeśli urządzenie pokazuje liczbę cykli (Samsung: Ustawienia › Bateria › Informacje o baterii), wpisz ją tutaj. ScreenPulse doda ładowanie, które zobaczy od teraz.</string>
+    <string name="cycle_start_field">Cykle początkowe</string>
+    <string name="cycle_start_remove">Usuń wartość początkową</string>
+    <string name="metric_cycles_manual">od Twojej wartości</string>
+    <string name="metric_hw_zero">Android podał 0; może to być wartość domyślna</string>
 </resources>

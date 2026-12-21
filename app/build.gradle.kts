@@ -50,12 +50,24 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      // R8: shrinks and optimizes the code (Play's DEX rule from 2027-02-15). Its mapping file
+      // goes inside the .aab, so Play reads crash traces without a separate upload.
+      // Resource shrinking stays off: widgets and the notification look drawables up by name.
+      isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Always the real upload key (KEYSTORE_PATH / STORE_PASSWORD / KEY_PASSWORD): a release
       // build without it fails instead of falling back to the committed debug key, which
       // anyone can use to sign a fake "update".
       signingConfig = signingConfigs.getByName("release")
+    }
+    // The release code (R8) signed with the committed debug key and its own package id, so it
+    // installs next to the Play app to check that R8 broke nothing. Not for Play.
+    create("r8test") {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".r8test"
+      versionNameSuffix = "-r8test"
+      signingConfig = signingConfigs.getByName("debug")
+      matchingFallbacks += listOf("release")
     }
     debug {
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).

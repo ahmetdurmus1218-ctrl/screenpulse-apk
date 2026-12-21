@@ -204,4 +204,13 @@
     <string name="notif_style_large">Besar</string>
     <string name="notif_style_hint">Beberapa ponsel menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
     <string name="notif_style_hint_tablet">Beberapa tablet menampilkannya ringkas di layar kunci; tarik ke bawah untuk melihat semuanya.</string>
+    <string name="cycle_start_title">Siklus awal</string>
+    <string name="cycle_start_none">Hanya pengisian yang dilihat aplikasi yang dihitung.</string>
+    <string name="cycle_start_saved">Nilai awal yang Anda isi: %1$d</string>
+    <string name="cycle_start_edit">Ubah nilai awal</string>
+    <string name="cycle_start_body">Jika perangkat Anda menampilkan jumlah siklus (Samsung: Pengaturan › Baterai › Informasi baterai), ketik di sini. ScreenPulse menambahkan pengisian yang dilihatnya mulai sekarang.</string>
+    <string name="cycle_start_field">Siklus awal</string>
+    <string name="cycle_start_remove">Hapus nilai awal</string>
+    <string name="metric_cycles_manual">dari nilai Anda</string>
+    <string name="metric_hw_zero">Android melaporkan 0; mungkin nilai bawaan</string>
 </resources>

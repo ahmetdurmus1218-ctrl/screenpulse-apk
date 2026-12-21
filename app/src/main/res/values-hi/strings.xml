@@ -204,4 +204,13 @@
     <string name="notif_style_large">बड़ा</string>
     <string name="notif_style_hint">कुछ फ़ोन लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
     <string name="notif_style_hint_tablet">कुछ टैबलेट लॉक स्क्रीन पर इसे छोटा दिखाते हैं; पूरा देखने के लिए नीचे खींचें।</string>
+    <string name="cycle_start_title">शुरुआती साइकल संख्या</string>
+    <string name="cycle_start_none">केवल वही चार्जिंग गिनी जाती है जो ऐप ने देखी।</string>
+    <string name="cycle_start_saved">आपकी डाली गई शुरुआती संख्या: %1$d</string>
+    <string name="cycle_start_edit">शुरुआती संख्या बदलें</string>
+    <string name="cycle_start_body">अगर आपका डिवाइस अपनी साइकल संख्या दिखाता है (Samsung: सेटिंग्स › बैटरी › बैटरी जानकारी), तो उसे यहाँ लिखें। ScreenPulse अब से देखी गई चार्जिंग उसमें जोड़ेगा।</string>
+    <string name="cycle_start_field">शुरुआती साइकल</string>
+    <string name="cycle_start_remove">शुरुआती संख्या हटाएँ</string>
+    <string name="metric_cycles_manual">आपकी संख्या से</string>
+    <string name="metric_hw_zero">Android ने 0 बताया; यह डिफ़ॉल्ट हो सकता है</string>
 </resources>
