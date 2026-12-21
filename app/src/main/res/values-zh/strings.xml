@@ -204,4 +204,13 @@
     <string name="notif_style_large">大号</string>
     <string name="notif_style_hint">部分手机在锁屏上会折叠显示；向下拉即可查看全部。</string>
     <string name="notif_style_hint_tablet">部分平板在锁屏上会折叠显示；向下拉即可查看全部。</string>
+    <string name="cycle_start_title">起始循环次数</string>
+    <string name="cycle_start_none">仅计算应用观察到的充电。</string>
+    <string name="cycle_start_saved">你输入的起始值：%1$d</string>
+    <string name="cycle_start_edit">编辑起始值</string>
+    <string name="cycle_start_body">如果你的设备显示循环次数（三星：设置 › 电池 › 电池信息），可在此输入。ScreenPulse 会在此基础上加上之后看到的充电。</string>
+    <string name="cycle_start_field">起始循环次数</string>
+    <string name="cycle_start_remove">移除起始值</string>
+    <string name="metric_cycles_manual">基于你输入的值</string>
+    <string name="metric_hw_zero">Android 报告为 0，可能是默认值</string>
 </resources>

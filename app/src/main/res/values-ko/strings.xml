@@ -204,4 +204,13 @@
     <string name="notif_style_large">크게</string>
     <string name="notif_style_hint">잠금 화면에서 접힌 상태로 보이는 휴대폰도 있어요. 아래로 당기면 전체가 보여요.</string>
     <string name="notif_style_hint_tablet">잠금 화면에서 접힌 상태로 보이는 태블릿도 있어요. 아래로 당기면 전체가 보여요.</string>
+    <string name="cycle_start_title">시작 사이클 수</string>
+    <string name="cycle_start_none">앱이 확인한 충전만 계산됩니다.</string>
+    <string name="cycle_start_saved">입력한 시작 값: %1$d</string>
+    <string name="cycle_start_edit">시작 값 편집</string>
+    <string name="cycle_start_body">기기에 사이클 수가 표시되면(삼성: 설정 › 배터리 › 배터리 정보) 여기에 입력하세요. ScreenPulse가 지금부터 보이는 충전을 더합니다.</string>
+    <string name="cycle_start_field">시작 사이클</string>
+    <string name="cycle_start_remove">시작 값 삭제</string>
+    <string name="metric_cycles_manual">입력한 값부터</string>
+    <string name="metric_hw_zero">Android가 0을 보고함; 기본값일 수 있음</string>
 </resources>

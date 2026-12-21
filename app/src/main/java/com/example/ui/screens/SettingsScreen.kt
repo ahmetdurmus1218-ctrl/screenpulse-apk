@@ -134,7 +134,7 @@ fun SettingsContent(
         }
         item { BackgroundMediaAccessCard() }
         item { LanguageCard(onClick = { choosingLanguage = true }) }
-        if (com.example.BuildConfig.DEBUG) item { ManualCycleBaseCard() }
+        item { ManualCycleBaseCard() }
     }
     }
 }
@@ -471,10 +471,10 @@ private fun ManualCycleBaseCard() {
     var entry by remember { mutableStateOf("") }
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Tahmini döngü başlangıcı", style = MaterialTheme.typography.titleMedium)
-            Text(saved?.let { "Elle girilen başlangıç: $it" } ?: "Yalnızca uygulamanın gözlediği şarj sayılır.")
+            Text(stringResource(R.string.cycle_start_title), style = MaterialTheme.typography.titleMedium)
+            Text(saved?.let { stringResource(R.string.cycle_start_saved, it) } ?: stringResource(R.string.cycle_start_none))
             OutlinedButton(onClick = { entry = saved?.toString().orEmpty(); open = true }) {
-                Text("Başlangıç sayısını düzenle")
+                Text(stringResource(R.string.cycle_start_edit))
             }
         }
     }
@@ -482,23 +482,23 @@ private fun ManualCycleBaseCard() {
         val parsed = entry.toIntOrNull()?.takeIf { it in 0..1_000_000 }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("Tahmini döngü başlangıcı") },
+            title = { Text(stringResource(R.string.cycle_start_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Elle girilen sayı donanım okuması değildir. Yalnızca kaydettiğiniz andan sonraki gözlenen şarj buna eklenir.")
+                    Text(stringResource(R.string.cycle_start_body))
                     OutlinedTextField(value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(7) },
-                        label = { Text("Başlangıç döngüsü") }, singleLine = true,
+                        label = { Text(stringResource(R.string.cycle_start_field)) }, singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-                    if (saved != null) TextButton(onClick = { scope.launch { manager.setManualCycleBase(null); open = false } }) { Text("Başlangıcı kaldır") }
+                    if (saved != null) TextButton(onClick = { scope.launch { manager.setManualCycleBase(null); open = false } }) { Text(stringResource(R.string.cycle_start_remove)) }
                 }
             },
             confirmButton = {
                 TextButton(enabled = parsed != null, onClick = {
                     val value = parsed ?: return@TextButton
                     scope.launch { manager.setManualCycleBase(value); open = false }
-                }) { Text("Kaydet") }
+                }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Vazgeç") } },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

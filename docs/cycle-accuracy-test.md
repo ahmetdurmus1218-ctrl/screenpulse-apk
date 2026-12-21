@@ -1,7 +1,9 @@
 # ScreenPulse Döngü Testi
 
-Private debug package `com.teknoweb.screenpulse.cycleaccuracytest` (209). It installs separately; Play/Test 7/Tek Okuma remain unchanged. There are no ADB, Shizuku, DUMP, vendor APIs, or filesystem paths for reading a protected counter.
+Private debug package `com.teknoweb.screenpulse.cycleaccuracytest` (210, "-cycle-accuracy-test-2"). It installs over test 209 and keeps its data; Play is unchanged.
 
-Android 14+ hardware data comes only from the public `ACTION_BATTERY_CHANGED` / `BatteryManager.EXTRA_CYCLE_COUNT`. Absent or invalid data stays blank. Zero is an Android-reported value but may be a firmware placeholder; it is not replaced with an estimate.
+Hardware cycles come only from the public `ACTION_BATTERY_CHANGED` / `BatteryManager.EXTRA_CYCLE_COUNT` (Android 14+). Build 2.1 read `getIntProperty(6)` = BATTERY_PROPERTY_STATUS there. Absent stays blank; 0 is shown with a note that it may be a placeholder.
 
-The separate app estimate uses only changes in valid readings while power is connected. Losing continuity (invalid/unknown reading, unplugging, reboot/clock shift or a gap over 30 minutes) never adds an unobserved charge. A high-water mark keeps an observed increase from being lost at a late unplug or counted twice. Like any sampled estimate it may undercount. The existing cumulative observed-progress field is kept. In Settings the optional manual starting count is explicitly an estimate; saving during an active charge resets its own observation anchor without discarding the existing since-installation progress. This separate package starts with its own storage and never overwrites another installation.
+The estimate counts charge the way a battery counter does: every percent charged adds up, 100 = one cycle. Since 210 it also counts charging the app didn't watch (app stopped, phone rebooted): any rise between two samples is at least what was charged in between, so the count stays at or below the real one. While plugged in only new highs count (a battery held at 80 % that wobbles to 79 isn't counted again); a 1–2 point rise between two unplugged samples is noise. Test 209 dropped any gap over 30 minutes, which undercounted on phones that stop the app.
+
+The starting count (Settings, now in every build and all 18 languages) is optional: the person types their phone's own number once and only charging after that is added to it.

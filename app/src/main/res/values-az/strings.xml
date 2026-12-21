@@ -204,4 +204,13 @@
     <string name="notif_style_large">Böyük</string>
     <string name="notif_style_hint">Bəzi telefonlar kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
     <string name="notif_style_hint_tablet">Bəzi planşetlər kilid ekranında bildirişi kiçik göstərir; hamısını görmək üçün aşağı çəkin.</string>
+    <string name="cycle_start_title">Başlanğıc dövr sayı</string>
+    <string name="cycle_start_none">Yalnız tətbiqin gördüyü şarj sayılır.</string>
+    <string name="cycle_start_saved">Daxil etdiyin başlanğıc: %1$d</string>
+    <string name="cycle_start_edit">Başlanğıc sayını dəyiş</string>
+    <string name="cycle_start_body">Cihazın öz dövr sayını göstərirsə (Samsung: Parametrlər › Batareya › Batareya məlumatı), onu bura yaz. ScreenPulse bundan sonra gördüyü şarjı üstünə əlavə edir.</string>
+    <string name="cycle_start_field">Başlanğıc dövrləri</string>
+    <string name="cycle_start_remove">Başlanğıcı sil</string>
+    <string name="metric_cycles_manual">daxil etdiyin saydan</string>
+    <string name="metric_hw_zero">Android 0 bildirdi; standart dəyər ola bilər</string>
 </resources>

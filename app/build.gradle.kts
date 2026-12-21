@@ -59,7 +59,7 @@ android {
     }
     debug {
       applicationIdSuffix = ".cycleaccuracytest"
-      versionNameSuffix = "-cycle-accuracy-test"
+      versionNameSuffix = "-cycle-accuracy-test-2"
       // Uses Android Studio's auto-generated debug keystore (~/.android/debug.keystore).
       // No custom debug signing config needed.
     }
@@ -77,7 +77,7 @@ android {
 
 
 androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
-  variant.outputs.forEach { it.versionCode.set(209) }
+  variant.outputs.forEach { it.versionCode.set(210) }
 }
 
 // Some unused dependencies are commented out below instead of being removed.

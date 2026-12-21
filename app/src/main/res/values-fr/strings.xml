@@ -204,4 +204,13 @@
     <string name="notif_style_large">Grand</string>
     <string name="notif_style_hint">Certains téléphones l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
     <string name="notif_style_hint_tablet">Certaines tablettes l\'affichent réduite sur l\'écran de verrouillage ; tirez-la vers le bas pour tout voir.</string>
+    <string name="cycle_start_title">Cycles de départ</string>
+    <string name="cycle_start_none">Seules les charges vues par l\'app sont comptées.</string>
+    <string name="cycle_start_saved">Valeur de départ saisie : %1$d</string>
+    <string name="cycle_start_edit">Modifier la valeur de départ</string>
+    <string name="cycle_start_body">Si votre appareil affiche son nombre de cycles (Samsung : Paramètres › Batterie › Informations sur la batterie), saisissez-le ici. ScreenPulse y ajoute les charges qu\'il voit à partir de maintenant.</string>
+    <string name="cycle_start_field">Cycles de départ</string>
+    <string name="cycle_start_remove">Supprimer la valeur de départ</string>
+    <string name="metric_cycles_manual">depuis votre valeur</string>
+    <string name="metric_hw_zero">Android indique 0 ; valeur par défaut possible</string>
 </resources>

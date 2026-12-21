@@ -204,4 +204,13 @@
     <string name="notif_style_large">大</string>
     <string name="notif_style_hint">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
     <string name="notif_style_hint_tablet">ロック画面で折りたたんで表示する機種があります。下に引くと全体が見られます。</string>
+    <string name="cycle_start_title">開始サイクル数</string>
+    <string name="cycle_start_none">アプリが確認した充電のみを数えます。</string>
+    <string name="cycle_start_saved">入力した開始値：%1$d</string>
+    <string name="cycle_start_edit">開始値を編集</string>
+    <string name="cycle_start_body">端末にサイクル数が表示される場合（Samsung：設定 › バッテリー › バッテリー情報）、ここに入力してください。ScreenPulse は今後の充電をその数に加えます。</string>
+    <string name="cycle_start_field">開始サイクル</string>
+    <string name="cycle_start_remove">開始値を削除</string>
+    <string name="metric_cycles_manual">入力した数から</string>
+    <string name="metric_hw_zero">Android は 0 を報告；既定値の可能性</string>
 </resources>

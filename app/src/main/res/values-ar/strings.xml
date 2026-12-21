@@ -204,4 +204,13 @@
     <string name="notif_style_large">كبير</string>
     <string name="notif_style_hint">بعض الهواتف تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
     <string name="notif_style_hint_tablet">بعض الأجهزة اللوحية تعرضه مصغرًا على شاشة القفل؛ اسحبه للأسفل لرؤيته كاملًا.</string>
+    <string name="cycle_start_title">عدد الدورات الابتدائي</string>
+    <string name="cycle_start_none">يُحسب فقط الشحن الذي رآه التطبيق.</string>
+    <string name="cycle_start_saved">القيمة الابتدائية المُدخلة: %1$d</string>
+    <string name="cycle_start_edit">تعديل القيمة الابتدائية</string>
+    <string name="cycle_start_body">إذا كان جهازك يعرض عدد الدورات (Samsung: الإعدادات › البطارية › معلومات البطارية)، فاكتبه هنا. يضيف ScreenPulse الشحن الذي يراه من الآن.</string>
+    <string name="cycle_start_field">الدورات الابتدائية</string>
+    <string name="cycle_start_remove">إزالة القيمة الابتدائية</string>
+    <string name="metric_cycles_manual">من قيمتك</string>
+    <string name="metric_hw_zero">أبلغ Android عن 0؛ قد تكون قيمة افتراضية</string>
 </resources>

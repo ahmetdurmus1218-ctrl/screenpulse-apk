@@ -23,7 +23,7 @@ class SettingsManager(private val context: Context) {
         private val KEY_OBSERVED_WALL = longPreferencesKey("cycle_observed_wall_v2")
         private val KEY_MANUAL_COUNT = intPreferencesKey("cycle_base_count")
         private val KEY_MANUAL_POINTS = floatPreferencesKey("cycle_manual_points_v2")
-        private val KEY_MANUAL_PEAK = intPreferencesKey("cycle_manual_peak_v2")
+        private val KEY_OBSERVED_PLUGGED = booleanPreferencesKey("cycle_observed_plugged_v3")
         private val KEY_CUMULATIVE_CHARGE_PERCENT = floatPreferencesKey("cumulative_charge_percent")
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_WIDGET_METRIC_ROTATION = intPreferencesKey("widget_metric_rotation")
@@ -117,7 +117,7 @@ class SettingsManager(private val context: Context) {
         peak = p[KEY_OBSERVED_PEAK], elapsed = p[KEY_OBSERVED_ELAPSED] ?: -1L,
         wall = p[KEY_OBSERVED_WALL] ?: -1L, base = p[KEY_MANUAL_COUNT]?.takeIf { it in 0..1_000_000 },
         sinceBase = (p[KEY_MANUAL_POINTS] ?: 0f).takeIf { it.isFinite() && it >= 0f } ?: 0f,
-        basePeak = p[KEY_MANUAL_PEAK],
+        wasPlugged = p[KEY_OBSERVED_PLUGGED],
     )
 
     private fun MutablePreferences.saveEstimate(value: CycleEstimate) {
@@ -125,7 +125,7 @@ class SettingsManager(private val context: Context) {
         this[KEY_OBSERVED_ELAPSED] = value.elapsed
         this[KEY_OBSERVED_WALL] = value.wall
         value.peak?.let { this[KEY_OBSERVED_PEAK] = it } ?: remove(KEY_OBSERVED_PEAK)
-        value.basePeak?.let { this[KEY_MANUAL_PEAK] = it } ?: remove(KEY_MANUAL_PEAK)
+        value.wasPlugged?.let { this[KEY_OBSERVED_PLUGGED] = it } ?: remove(KEY_OBSERVED_PLUGGED)
         value.base?.let { this[KEY_MANUAL_COUNT] = it } ?: remove(KEY_MANUAL_COUNT)
         this[KEY_MANUAL_POINTS] = value.sinceBase
     }
