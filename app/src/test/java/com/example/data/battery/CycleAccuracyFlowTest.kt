@@ -49,9 +49,9 @@ class CycleAccuracyFlowTest {
                 else DashboardContent(state = view.value, onRefresh = {})
             }
         }
-        val edit = "Başlangıç sayısını düzenle"
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(edit))
-        compose.onNodeWithText(edit).assertExists()
+        val card = "Tahmini döngü başlangıcı"
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(card))
+        compose.onNodeWithText(card).assertExists()
         // The native field/keyboard are a device check; Robolectric cannot idle that dialog.
 
         compose.runOnIdle { settings.value = false }

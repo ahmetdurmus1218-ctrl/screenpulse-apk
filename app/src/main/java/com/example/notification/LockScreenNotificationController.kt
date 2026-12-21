@@ -16,13 +16,26 @@ object LockScreenNotificationController {
     fun applyMode(context: Context, mode: String) {
         val workManager = WorkManager.getInstance(context)
 
-        // Always start from a clean slate, then set up whichever mode is active.
-        context.stopService(Intent(context, LockScreenNotificationService::class.java))
+        // Set up whichever mode is active. The service is only stopped when leaving "continuous":
+        // stopping it and starting it again right away (the app, its view model and the boot
+        // receiver all call this at start) could stop a start that hadn't reached
+        // startForeground() yet, and Android then kills the app with
+        // ForegroundServiceDidNotStartInTimeException (seen in Play, build 2.1).
         workManager.cancelUniqueWork(PERIODIC_WORK_NAME)
+        if (mode != "continuous") {
+            context.stopService(Intent(context, LockScreenNotificationService::class.java))
+        }
 
         when (mode) {
             "continuous" -> {
-                context.startForegroundService(Intent(context, LockScreenNotificationService::class.java))
+                try {
+                    androidx.core.content.ContextCompat.startForegroundService(
+                        context, Intent(context, LockScreenNotificationService::class.java)
+                    )
+                } catch (_: IllegalStateException) {
+                    // Android 12+ refuses a foreground start from the background
+                    // (ForegroundServiceStartNotAllowedException); the next app start retries.
+                }
             }
             "periodic" -> {
                 val request = PeriodicWorkRequestBuilder<LockScreenNotificationWorker>(

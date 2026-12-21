@@ -45,7 +45,7 @@ class LockScreenNotificationService : Service() {
         // previous version fetched real battery data (a suspend DataStore/UsageStats call)
         // BEFORE calling startForeground(), which could easily miss that window and cause
         // the service — and its notification — to silently never appear at all.
-        startForeground(NotificationHelper.NOTIFICATION_ID, NotificationHelper.buildPlaceholderNotification(this))
+        goForeground()
         registerReceivers()
         scope.launch { refresh() }
         startTicker()
@@ -65,7 +65,28 @@ class LockScreenNotificationService : Service() {
         }
     }
 
+    /** The last notification shown, so a repeated start doesn't flash the placeholder. */
+    @Volatile private var lastNotification: android.app.Notification? = null
+
+    /**
+     * Every startForegroundService() call, also one reaching an already running service, has to
+     * be answered with startForeground() within a few seconds, so this runs in onCreate and in
+     * onStartCommand.
+     */
+    private fun goForeground() {
+        try {
+            startForeground(
+                NotificationHelper.NOTIFICATION_ID,
+                lastNotification ?: NotificationHelper.buildPlaceholderNotification(this)
+            )
+        } catch (_: Exception) {
+            // Not allowed now (e.g. started from the background on Android 12+): stop quietly.
+            stopSelf()
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        goForeground()
         scope.launch { refresh() }
         return START_STICKY
     }
@@ -119,6 +140,7 @@ class LockScreenNotificationService : Service() {
                 screenOffMs = screenOffMs, sinceChargeMs = if (lastUnplugged == rawLastUnplugged) now - lastUnplugged else -1L,
                 style = settingsManager.notificationStyle.first()
             )
+            lastNotification = notification
             NotificationManagerCompat.from(this).notify(NotificationHelper.NOTIFICATION_ID, notification)
 
             // Keep home-screen widgets in sync with the same real-time triggers.
