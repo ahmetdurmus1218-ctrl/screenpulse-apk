@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The 3D showcase page calls these methods by name from JavaScript (window.AndroidShowcase).
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes JavascriptInterface
+
+# Readable crash traces in Play (the mapping file turns the names back).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

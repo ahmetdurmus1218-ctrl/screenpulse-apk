@@ -1,6 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <application android:label="ScreenPulse Döngü Testi" tools:replace="android:label">
-        <activity android:name=".MainActivity" android:label="ScreenPulse Döngü Testi" tools:replace="android:label" />
-    </application>
-</manifest>
