@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.example.ui.icons.BatteryChargingFull
 import com.example.ui.icons.Bolt
 import com.example.ui.icons.ChevronRight
 import com.example.ui.icons.Language
@@ -469,14 +470,21 @@ private fun ManualCycleBaseCard() {
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     var entry by remember { mutableStateOf("") }
-    PulseCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.cycle_start_title), style = MaterialTheme.typography.titleMedium)
-            Text(saved?.let { stringResource(R.string.cycle_start_saved, it) } ?: stringResource(R.string.cycle_start_none))
-            OutlinedButton(onClick = { entry = saved?.toString().orEmpty(); open = true }) {
-                Text(stringResource(R.string.cycle_start_edit))
+    // Same look as the language card: icon, title, current value, chevron; a tap opens the dialog.
+    PulseCard(modifier = Modifier.fillMaxWidth(), onClick = { entry = saved?.toString().orEmpty(); open = true }) {
+        SectionHeader(
+            icon = Icons.Outlined.BatteryChargingFull,
+            title = stringResource(R.string.cycle_start_title),
+            caption = saved?.let { stringResource(R.string.cycle_start_saved, it) } ?: stringResource(R.string.cycle_start_none),
+            accent = MaterialTheme.colorScheme.primary,
+            trailing = {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = stringResource(R.string.cycle_start_edit),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        }
+        )
     }
     if (open) {
         val parsed = entry.toIntOrNull()?.takeIf { it in 0..1_000_000 }

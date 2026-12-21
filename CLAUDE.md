@@ -159,10 +159,14 @@ store listing's video field (Turkish listing / English listing).
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
   to production; the source already says versionName 2.2 for the next build.
-- Before 2027-02-15 (Play's DEX rule): the release DEX is ~22 MB with `isMinifyEnabled = false`.
-  Turn on R8 (keep rules for the WebView `@JavascriptInterface` in `DeviceShowcase.kt` and any
-  reflection in `DeviceIdentity.kt`; resources are looked up with `getIdentifier`, so don't
-  turn on resource shrinking), upload the mapping file, and have the owner test the Play build.
+- R8 is on for release (done 2026-12-21; DEX ~22 MB -> 2.8 MB, mapping inside the .aab).
+  `assembleR8test` builds the same minified code signed with the debug key as
+  `com.teknoweb.screenpulse.r8test`, to install next to the Play app and check R8 broke nothing.
+- Charge cycles follow the "Döngü Testi" 209 build the owner confirmed (fix/cycle-count-observed):
+  hardware cycles only from `BatteryManager.EXTRA_CYCLE_COUNT` (Android 14+), the estimate counts
+  unwatched charging, optional starting count in Settings. Don't add other cycle sources
+  (dumpsys/DUMP, Wireless debugging, Shizuku, Samsung extras) without asking the owner.
+- `ExampleRobolectricTest` fails on main too (WorkManager not initialised in Robolectric).
 - CI only runs while this repository is public (the account's Actions billing fails for private
   repos). If a job fails in seconds with the billing message, ask the owner to make it public.
 - Long sessions load slowly in the app: tell the owner when it's time to start a new session.
