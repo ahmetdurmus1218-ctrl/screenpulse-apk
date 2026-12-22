@@ -453,11 +453,11 @@ private fun StyleSketch(style: String, modifier: Modifier) {
         drawCircle(ringOn, u * 0.8f, androidx.compose.ui.geometry.Offset(u * 0.8f, u * 0.8f))
         bar(u * 2.2f, u * 0.3f, w * 0.4f, u)
         when (style) {
-            styles.PLAIN -> { bar(0f, u * 3.6f, w * 0.45f, c = strong); bar(0f, u * 6.4f, w * 0.8f) }
-            styles.RING -> { bar(0f, u * 3.6f, w * 0.5f, c = strong); bar(0f, u * 6.4f, w * 0.6f); ring(w - u * 2.4f, u * 5.6f, u * 1.9f) }
-            styles.WIDE -> { ring(u * 2.2f, u * 6f, u * 1.9f); bar(u * 5.2f, u * 3.9f, w * 0.3f, c = strong); bar(u * 5.2f, u * 6.8f, w - u * 5.2f) }
-            styles.PHONE -> { phone(0f, u * 2.4f, u * 7.6f); bar(u * 5.2f, u * 4f, w * 0.26f, c = strong); bar(u * 5.2f, u * 6.6f, w * 0.38f); ring(w - u * 2f, u * 6f, u * 1.6f) }
-            else -> { bar(0f, u * 2.3f, w * 0.5f, u * 0.8f); phone(0f, u * 3.6f, u * 6.4f); bar(u * 4.4f, u * 5f, w * 0.26f, c = strong); bar(u * 4.4f, u * 7.4f, w * 0.3f); ring(w - u * 2.3f, u * 6.6f, u * 2.1f) }
+            styles.PLAIN -> { bar(0f, u * 3.6f, w * 0.45f, c = strong); bar(0f, u * 6.4f, w * 0.35f) }
+            styles.RING -> { bar(0f, u * 3.6f, w * 0.45f, c = strong); bar(0f, u * 6.4f, w * 0.35f); ring(w - u * 2.4f, u * 5.6f, u * 1.9f) }
+            styles.WIDE -> { ring(u * 2.2f, u * 6f, u * 1.9f); bar(u * 5.2f, u * 4f, w * 0.42f, u * 1.6f, strong); bar(u * 5.2f, u * 7f, w * 0.28f) }
+            styles.PHONE -> { phone(0f, u * 2.4f, u * 7.6f); bar(u * 5.2f, u * 4.2f, w * 0.42f, u * 1.6f, strong); bar(u * 5.2f, u * 7f, w * 0.28f) }
+            else -> { phone(0f, u * 2f, u * 8f); bar(u * 5.4f, u * 2.6f, w * 0.26f, u * 1.8f, strong); bar(u * 5.4f, u * 5.2f, w * 0.4f, u * 1.8f, strong); bar(u * 5.4f, u * 8f, w * 0.28f) }
         }
     }
 }

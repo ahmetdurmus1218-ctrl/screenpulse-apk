@@ -10,121 +10,62 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="46dp"
         android:scaleType="fitXY" />
 
-    <!-- The swaying 3D phone (widget_phone_dark/light is added in), in a box of its shape. -->
+    <!-- The swaying 3D phone (widget_phone_dark/light is added in), the time in the ring on
+         its screen. Its frames are drawn to the box, so the box keeps the phone's shape
+         (about 0.52 : 1). -->
     <FrameLayout
         android:id="@+id/widget_visual"
-        android:layout_width="141dp"
-        android:layout_height="270dp"
+        android:layout_width="150dp"
+        android:layout_height="288dp"
         android:layout_gravity="end|center_vertical"
-        android:layout_marginEnd="8dp" />
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="22dp" />
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:orientation="vertical"
+        android:gravity="center_vertical"
         android:paddingStart="18dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="22dp">
 
         <TextView
-            android:id="@+id/widget_device"
+            android:id="@+id/widget_sot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/showcase_caption"
-            android:letterSpacing="0.14"
-            android:textColor="#7F8AA6"
-            android:textSize="9.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_brand"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="vivo"
-            android:textColor="#F1F4FA"
-            android:textSize="26sp"
+            android:includeFontPadding="false"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textStyle="bold"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/widget_model"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="-6dp"
-            android:text="Y36"
+            android:text="…"
             android:textColor="#F1F4FA"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/widget_battery"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="96"
-            android:textColor="#F1F4FA"
-            android:textSize="30sp"
-            android:textStyle="bold" />
+            android:textSize="48sp" />
 
         <TextView
             android:id="@+id/widget_label1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-4dp"
-            android:text="@string/label_battery_level"
-            android:textColor="#AAB3C8"
-            android:textSize="11sp" />
-
-        <!-- Screen time; the ring with the sun is on the phone's screen. -->
-        <TextView
-            android:id="@+id/widget_sot"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/label_screen_on"
-            android:textColor="#7EA2FF"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
-
-        <!-- Takes the height that is left, so the lines below sit at the bottom (and with a
-             large system font stay on the widget). -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/widget_extra1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/screen_off_time"
             android:textColor="#AAB3C8"
-            android:textSize="11sp"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/widget_extra2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/metric_unplugged"
-            android:textColor="#AAB3C8"
-            android:textSize="11sp"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/widget_extra3"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/metric_est_cycles"
-            android:textColor="#7F8AA6"
-            android:textSize="10.5sp"
-            android:maxLines="1" />
+            android:textSize="16sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_metric"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="16dp"
+        android:maxLines="1"
+        android:text="@string/metric_est_cycles"
+        android:textColor="#AAB3C8"
+        android:textSize="14sp" />
 </FrameLayout>

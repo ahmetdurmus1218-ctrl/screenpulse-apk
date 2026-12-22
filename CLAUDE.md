@@ -133,9 +133,13 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
 - Analytics charts keep the app's own look, float in 3D and open like the phone's detail
   view; the battery curve stays a real curve (alternatives were rejected).
 - `debug.keystore` is committed on purpose (same signature on every build keeps widgets).
+- Widgets and notifications say only the screen-on time and "Ekran açık" (owner's choice,
+  2026-12): the time big at the side and again in the sun ring on the phone's screen. No
+  battery %, device name, temperature, voltage, plug count or "since last charge" there. Only
+  the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`): the phone's own count
+  ("Döngü 231") when it gives one, else the estimate ("Tahmini döngü ~214"); 0 is no count.
 - Lock-screen notification: five looks to pick in Settings (plain, ring, wide, phone, large);
-  the default is "phone". Its big text is the screen-on time (not the battery %); the lines
-  beside the phone stay on one line (`fitLine` shrinks them). Android collapses notifications
+  the default is "phone". Its texts are shrunk to fit beside the phone (`fitText`). Android collapses notifications
   on the lock screen; it can't be forced to stay expanded (told to the owner).
 - The phone in the notification and the large widgets floats slowly like the home card's
   (approved). The screen-on ring sits on the phone's screen and turns with it, drawn like the
@@ -162,6 +166,8 @@ store listing's video field (Turkish listing / English listing).
 - R8 is on for release (done 2026-12-21; DEX ~22 MB -> 2.8 MB, mapping inside the .aab).
   `assembleR8test` builds the same minified code signed with the debug key as
   `com.teknoweb.screenpulse.r8test`, to install next to the Play app and check R8 broke nothing.
+  Put `[test-apk]` in the commit message and CI publishes it as `dist/app-test.apk`, named
+  "ScreenPulse Test": the way to give the owner a test build without touching the installed app.
 - Charge cycles follow the "Döngü Testi" 209 build the owner confirmed (fix/cycle-count-observed):
   hardware cycles only from `BatteryManager.EXTRA_CYCLE_COUNT` (Android 14+), the estimate counts
   unwatched charging, optional starting count in Settings. Don't add other cycle sources

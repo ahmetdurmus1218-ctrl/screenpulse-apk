@@ -12,14 +12,12 @@ import com.example.MainActivity
 import com.example.R
 import com.example.ScreenPulseApplication
 import com.example.data.model.BatteryInfo
-import com.example.data.model.DeviceIdentity
 import com.example.i18n.Fmt
 import com.example.i18n.L10n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.*
 
 open class ScreenPulseWidgetProvider(
@@ -109,30 +107,16 @@ open class ScreenPulseWidgetProvider(
                 } catch (t: Throwable) {
                     true
                 }
-                val identity = DeviceIdentity.resolve(context) // cached inside; honours a custom name
-
-                // Battery-wear figures. Small widgets show one at a time, advancing on every
-                // refresh (as before the redesign); 4x4 shows all of them.
-                val metrics = widgetMetrics(context, batteryInfo)
-                val rotation = try {
-                    settingsManager.advanceAndGetWidgetMetricRotation()
-                } catch (t: Throwable) {
-                    0
-                }
-                val metric = metrics[rotation % metrics.size]
-
                 appWidgetIds.forEach { widgetId ->
                     val views = populateWidgetViews(
                         context = context,
                         targetLayoutResId = layoutResId,
                         batteryInfo = batteryInfo,
-                        identity = identity,
                         screenOnMs = cleanScreenOn,
                         screenOffMs = cleanScreenOff,
-                        timeSinceChargeMs = cleanTimeSinceCharge,
-                        metric = metric,
-                        allMetrics = metrics,
-                        isDark = isDark
+                        isDark = isDark,
+                        widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
+                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -156,25 +140,23 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    internal fun widgetMetrics(context: Context, batteryInfo: BatteryInfo): List<WidgetMetric> = buildList {
-        add(WidgetMetric(t(context, R.string.metric_est_cycles), t(context, R.string.wm_cycles_short), "~${batteryInfo.cycleCount}"))
-        if (batteryInfo.hardwareCycleCount >= 0) {
-            add(WidgetMetric(t(context, R.string.metric_hw_cycles), t(context, R.string.wm_hw_short), "${batteryInfo.hardwareCycleCount}"))
-        }
-        add(WidgetMetric(t(context, R.string.wm_plugs), t(context, R.string.wm_plugs_short), "${batteryInfo.plugInCount}"))
+    /** Resized: the texts are fitted to the widget's width. */
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 
+    /** Fills a widget: the screen-on time, big beside the phone or ring and once more inside
+     *  the ring, with "Ekran açık". Only the large ones (4x4, 4x2, 2x4) add the charge cycles
+     *  (owner's decision; battery, temperature and the rest stay in the app).
+     *  [widthDp]: the widget's width on the launcher, 0 = unknown. */
     internal fun populateWidgetViews(
         context: Context,
         targetLayoutResId: Int,
         batteryInfo: BatteryInfo,
-        identity: DeviceIdentity,
         screenOnMs: Long,
         screenOffMs: Long,
-        timeSinceChargeMs: Long,
-        metric: WidgetMetric,
-        allMetrics: List<WidgetMetric>,
-        isDark: Boolean
+        isDark: Boolean,
+        widthDp: Int = 0
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         views.setInt(
@@ -182,22 +164,35 @@ open class ScreenPulseWidgetProvider(
             "setBackgroundResource",
             if (isDark) R.drawable.widget_background else R.drawable.widget_background_light
         )
-        val battery = Fmt.percent(context, batteryInfo.percentage)
-        val sot = formatWidgetTime(screenOnMs)
-        val since = formatWidgetTime(timeSinceChargeMs)
-        val deviceName = "${identity.brand} ${identity.model}".trim()
-        // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
-        val deviceCaption = deviceName.uppercase(Locale.ROOT)
+        val sot = Fmt.duration(context, screenOnMs)
+        val label = t(context, R.string.label_screen_on)
 
         fun waves(heightDp: Int) = views.setImageViewBitmap(R.id.widget_waves, waveBitmap(context, heightDp))
-        fun ring(sizeDp: Int, withText: Boolean) = views.setImageViewBitmap(
+        fun ring(sizeDp: Int) = views.setImageViewBitmap(
             R.id.widget_ring,
-            drawSunRing(context, sizeDp, screenOnMs, screenOffMs, if (withText) sot else null, isDark)
+            drawSunRing(context, sizeDp, screenOnMs, screenOffMs, sot, isDark)
         )
+        // The rooms below are for the usual 80dp cells; a launcher with more columns has
+        // narrower ones, and a text that doesn't fit would lose its minutes.
+        val usualDp = when (targetLayoutResId) {
+            R.layout.widget_1x4 -> 80
+            R.layout.widget_2x1, R.layout.widget_2x2, R.layout.widget_2x4 -> 160
+            else -> 320
+        }
+        fun room(dp: Float) = if (widthDp in 1 until usualDp) (dp - (usualDp - widthDp)).coerceAtLeast(36f) else dp
+        // The time and its label beside the phone or ring, shrunk to [roomDp] in longer
+        // languages; [stacked]: hours over minutes.
+        fun time(maxSp: Float, labelSp: Float, roomDp: Float, stacked: Boolean = false, labelRoomDp: Float = roomDp) {
+            val lines = if (stacked) Fmt.durationLines(sot) else listOf(sot)
+            views.setTextViewText(R.id.widget_sot, lines.joinToString("\n"))
+            fitTextSize(context, views, R.id.widget_sot, lines.maxByOrNull { it.length } ?: sot, maxSp = maxSp, widthDp = room(roomDp), minSp = 11f)
+            views.setTextViewText(R.id.widget_label1, label)
+            fitTextSize(context, views, R.id.widget_label1, label, maxSp = labelSp, widthDp = room(labelRoomDp), bold = false)
+        }
         // Large widgets: the 3D phone swaying (frames played by a ProgressBar, the one thing
         // a widget animates by itself), in the theme's finish, today's ring on its screen.
         // The ring turns with the phone on its screen (a layer of frames in step with the
-        // phone's), the screen time flat in its middle; the line beside says it too.
+        // phone's), the screen time flat in its middle; the big text beside says it too.
         // [boxWdp] x [boxHdp]: the widget_visual box.
         fun phone(boxWdp: Int, boxHdp: Int) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
@@ -207,118 +202,84 @@ open class ScreenPulseWidgetProvider(
             phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
             views.removeAllViews(R.id.widget_visual)
             views.addView(R.id.widget_visual, phone)
-            views.setTextViewText(R.id.widget_sot, t(context, R.string.label_screen_on) + " " + sot)
+        }
+        fun cycles(maxSp: Float, roomDp: Float) {
+            val (name, count) = cycleLine(context, batteryInfo)
+            views.setTextViewText(R.id.widget_metric, android.text.SpannableString("$name $count").apply {
+                val from = name.length + 1
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), from, length, 0)
+                setSpan(android.text.style.ForegroundColorSpan(Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220")), from, length, 0)
+            })
+            fitTextSize(context, views, R.id.widget_metric, "$name $count", maxSp = maxSp, widthDp = room(roomDp))
         }
 
         when (targetLayoutResId) {
             R.layout.widget_4x2 -> {
                 waves(44)
-                phone(74, 142)
-                views.setTextViewText(R.id.widget_device, deviceCaption)
-                views.setTextViewText(R.id.widget_battery, t(context, R.string.w_battery_since, battery, since))
-                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
+                phone(78, 150)
+                time(40f, 15f, 200f)
+                cycles(12.5f, 200f)
             }
             R.layout.widget_4x4 -> {
                 waves(64)
-                phone(141, 270)
-                views.setTextViewText(R.id.widget_brand, identity.brand)
-                views.setTextViewText(R.id.widget_model, identity.model)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(
-                    R.id.widget_extra1,
-                    t(context, R.string.w_off_temp_volt, formatWidgetTime(screenOffMs), batteryInfo.temperature, batteryInfo.voltage)
-                )
-                views.setTextViewText(R.id.widget_extra3, allMetrics.joinToString(" · ") { "${it.shortLabel} ${it.value}" })
-                val unplugged = batteryInfo.lastUnpluggedTimeMs
-                views.setTextViewText(
-                    R.id.widget_extra2,
-                    if (unplugged > 0) t(context, R.string.w_unplugged_at, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(unplugged)))
-                    else t(context, R.string.w_since_x, since)
-                )
+                phone(150, 288)
+                time(48f, 16f, 140f, stacked = true)
+                cycles(14f, 280f)
             }
             R.layout.widget_2x4 -> {
-                waves(56)
-                phone(89, 170)
-                views.setTextViewText(R.id.widget_device, deviceCaption)
-                views.setTextViewText(R.id.widget_battery, "$battery · $since")
-                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
+                waves(40)
+                phone(104, 199)
+                time(30f, 13f, 140f)
+                cycles(12f, 140f)
             }
             R.layout.widget_1x4 -> {
-                ring(56, withText = false)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_sot, sot)
-                views.setTextViewText(R.id.widget_since, since)
-                views.setTextViewText(R.id.widget_metric, "${metric.shortLabel}\n${metric.value}")
-                // One column wide: "3 godz. 25 min" has to shrink to fit.
-                fitTextSize(context, views, R.id.widget_sot, sot, maxSp = 14f, widthDp = 60f)
-                fitTextSize(context, views, R.id.widget_since, since, maxSp = 14f, widthDp = 60f)
+                ring(74)
+                // One column wide; a long label takes two lines.
+                time(26f, 12f, 62f, stacked = true, labelRoomDp = 96f)
             }
             R.layout.widget_4x1 -> {
                 waves(24)
-                ring(46, withText = false)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_metric, "· ${metric.label} ${metric.value}")
-                val sotLine = t(context, R.string.w_screen_on_since, sot, since)
-                views.setTextViewText(R.id.widget_sot, sotLine)
-                // Next to the ring there's ~230dp: longer languages shrink the line a little
-                // instead of cutting it off.
-                fitTextSize(context, views, R.id.widget_sot, sotLine, maxSp = 11f, widthDp = 230f, minSp = 9f, bold = false)
+                ring(76)
+                time(30f, 13f, 200f)
             }
             R.layout.widget_2x1 -> {
                 waves(24)
-                ring(44, withText = false)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_metric, "${metric.shortLabel} ${metric.value}")
-                views.setTextViewText(R.id.widget_sot, t(context, R.string.w_x_on, sot))
+                ring(58)
+                // "12 h 48 min" in a narrow cell: over each other, or it would be tiny or cut.
+                time(21f, 12f, 74f, stacked = !fits(context, sot, 13f, room(74f)))
             }
-            else -> { // widget_2x2
+            else -> { // widget_2x2: the ring alone, the texts in it
                 waves(40)
-                ring(96, withText = true)
-                views.setTextViewText(R.id.widget_battery, battery)
-                views.setTextViewText(R.id.widget_since, "· $since")
-                views.setTextViewText(R.id.widget_metric, "${metric.label} ${metric.value}")
+                ring(150)
             }
         }
         applyTextColors(views, targetLayoutResId, isDark)
         return views
     }
 
-    private enum class Tone { MAIN, DIM, CAPTION, BLUE }
+    /** The charge-cycle line's name and count: the phone's own counter when it gives one, else
+     *  the app's estimate. 0 isn't a count: Samsung sends it for a counter it doesn't fill. */
+    internal fun cycleLine(context: Context, batteryInfo: BatteryInfo): Pair<String, String> =
+        if (batteryInfo.hardwareCycleCount > 0) t(context, R.string.wm_cycles_short) to "${batteryInfo.hardwareCycleCount}"
+        else t(context, R.string.metric_est_cycles) to (if (batteryInfo.cycleCount >= 0) "~${batteryInfo.cycleCount}" else "—")
 
-    /** Text colours per layout; the XML holds the dark-stage colours, so light needs them all. */
+    /** Text colours; the XML holds the dark-stage colours, so light needs them all. */
     private fun applyTextColors(views: RemoteViews, layout: Int, isDark: Boolean) {
-        val roles: List<Pair<Int, Tone>> = when (layout) {
-            R.layout.widget_4x2, R.layout.widget_2x4 -> listOf(
-                R.id.widget_device to Tone.CAPTION, R.id.widget_sot to Tone.BLUE, R.id.widget_battery to Tone.DIM, R.id.widget_metric to Tone.CAPTION
-            )
-            R.layout.widget_4x4 -> listOf(
-                R.id.widget_device to Tone.CAPTION, R.id.widget_brand to Tone.MAIN, R.id.widget_model to Tone.MAIN,
-                R.id.widget_battery to Tone.MAIN, R.id.widget_label1 to Tone.DIM, R.id.widget_sot to Tone.BLUE, R.id.widget_extra1 to Tone.DIM,
-                R.id.widget_extra2 to Tone.DIM, R.id.widget_extra3 to Tone.CAPTION
-            )
-            R.layout.widget_1x4 -> listOf(
-                R.id.widget_battery to Tone.MAIN, R.id.widget_label1 to Tone.DIM, R.id.widget_sot to Tone.BLUE,
-                R.id.widget_label2 to Tone.DIM, R.id.widget_since to Tone.MAIN, R.id.widget_metric to Tone.DIM
-            )
-            R.layout.widget_4x1 -> listOf(
-                R.id.widget_battery to Tone.MAIN, R.id.widget_metric to Tone.DIM, R.id.widget_sot to Tone.DIM
-            )
-            R.layout.widget_2x1 -> listOf(
-                R.id.widget_battery to Tone.MAIN, R.id.widget_metric to Tone.CAPTION, R.id.widget_sot to Tone.BLUE
-            )
-            else -> listOf( // widget_2x2
-                R.id.widget_battery to Tone.MAIN, R.id.widget_since to Tone.DIM, R.id.widget_metric to Tone.CAPTION
-            )
+        if (layout == R.layout.widget_2x2) return // its texts are drawn in the ring
+        views.setTextColor(R.id.widget_sot, Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220"))
+        val dim = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
+        views.setTextColor(R.id.widget_label1, dim)
+        if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) views.setTextColor(R.id.widget_metric, dim)
+    }
+
+    /** Whether bold [text] at [sp] fits into [widthDp]. */
+    private fun fits(context: Context, text: String, sp: Float, widthDp: Float): Boolean {
+        val metrics = context.resources.displayMetrics
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.DEFAULT_BOLD
+            textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
         }
-        for ((id, tone) in roles) {
-            val color = when (tone) {
-                Tone.MAIN -> if (isDark) "#F1F4FA" else "#0E1220"
-                Tone.DIM -> if (isDark) "#AAB3C8" else "#4E5668"
-                Tone.CAPTION -> if (isDark) "#7F8AA6" else "#7A8499"
-                Tone.BLUE -> if (isDark) "#7EA2FF" else "#2F5BFF"
-            }
-            views.setTextColor(id, Color.parseColor(color))
-        }
+        return paint.measureText(text) <= widthDp * metrics.density
     }
 
     private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
@@ -421,10 +382,10 @@ open class ScreenPulseWidgetProvider(
             val label = t(context, R.string.label_screen_on)
             while (big.measureText(centerText) > hole && big.textSize > size * 0.06f) big.textSize *= 0.94f
             while (small.measureText(label) > hole && small.textSize > size * 0.04f) small.textSize *= 0.94f
-            if (textOnly && small.textSize < 5.5f * density) {
-                // Too small to read on this phone: the time alone, "1sa" over "35dk", so each
-                // part can be twice as big.
-                val parts = centerText.split(' ', limit = 2)
+            if (small.textSize < (if (textOnly) 5.5f else 7.5f) * density || big.textSize < 10.5f * density) {
+                // Too small to read here: the time alone, "1sa" over "35dk", so each part can be
+                // twice as big.
+                val parts = Fmt.durationLines(centerText)
                 big.textSize = size * 0.24f
                 while (parts.any { big.measureText(it) > hole } && big.textSize > size * 0.06f) big.textSize *= 0.94f
                 val lineH = big.descent() - big.ascent()
@@ -644,8 +605,6 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    private fun formatWidgetTime(timeMs: Long): String = Fmt.duration(timeMs)
-
     /** Text in the app's chosen language (the widget host's context doesn't carry it). */
     private fun t(context: Context, id: Int, vararg args: Any): String = L10n.s(context, id, *args)
 }
@@ -659,4 +618,3 @@ class ScreenPulseWidgetProvider4x1 : ScreenPulseWidgetProvider(R.layout.widget_4
 class ScreenPulseWidgetProvider2x1 : ScreenPulseWidgetProvider(R.layout.widget_2x1)
 
 /** A battery-wear figure: long label for wide widgets, short one where space is tight. */
-data class WidgetMetric(val label: String, val shortLabel: String, val value: String)

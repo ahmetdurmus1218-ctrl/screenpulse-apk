@@ -43,7 +43,6 @@ import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import com.example.widget.ScreenPulseWidgetProvider
 import com.example.notification.NotificationHelper
-import com.example.widget.WidgetMetric
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
 import org.junit.Rule
@@ -141,10 +140,6 @@ class LocaleScreenshotTest(private val lang: String) {
         javaClass.classLoader!!.getResourceAsStream("phone_snapshot.png")!!.use { input ->
             ScreenPulseWidgetProvider.phoneImageFile(context, light = false).outputStream().use { input.copyTo(it) }
         }
-        val metrics = listOf(
-            WidgetMetric(L10n.s(context, R.string.metric_est_cycles), L10n.s(context, R.string.wm_cycles_short), "~214"),
-            WidgetMetric(L10n.s(context, R.string.wm_plugs), L10n.s(context, R.string.wm_plugs_short), "388")
-        )
         // Typical launcher cell: ~80 x 92 dp.
         val sizes = listOf(
             R.layout.widget_2x1 to (2 to 1), R.layout.widget_4x1 to (4 to 1), R.layout.widget_2x2 to (2 to 2),
@@ -152,22 +147,25 @@ class LocaleScreenshotTest(private val lang: String) {
             R.layout.widget_4x4 to (4 to 4)
         )
         val density = context.resources.displayMetrics.density
-        for (dark in listOf(true, false)) for ((layout, cells) in sizes) {
+        // "_estimate": on a phone with no counter of its own (Samsung sends 0), after a longer day.
+        val large = setOf(R.layout.widget_4x2, R.layout.widget_2x4, R.layout.widget_4x4)
+        // "_narrow": the cells of a launcher with five columns.
+        for (dark in listOf(true, false)) for (kind in listOf("", "_estimate", "_narrow")) for ((layout, cells) in sizes) {
+            val estimate = kind != ""
+            if (kind == "_estimate" && layout !in large) continue
+            val cellDp = if (kind == "_narrow") 66 else 80
             val views = provider.populateWidgetViews(
                 context = context,
                 targetLayoutResId = layout,
-                batteryInfo = state.batteryInfo,
-                identity = DeviceIdentity.resolve(context),
-                screenOnMs = 3 * 3_600_000L + 25 * 60_000L,
+                batteryInfo = if (estimate) state.batteryInfo.copy(hardwareCycleCount = 0) else state.batteryInfo,
+                screenOnMs = if (estimate) 12 * 3_600_000L + 48 * 60_000L else 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
-                timeSinceChargeMs = 13 * 3_600_000L + 5 * 60_000L,
-                metric = metrics[0],
-                allMetrics = metrics,
-                isDark = dark
+                isDark = dark,
+                widthDp = cells.first * cellDp
             )
             val host = FrameLayout(context)
             val view: View = views.apply(context, host)
-            val w = (cells.first * 80 * density).toInt()
+            val w = (cells.first * cellDp * density).toInt()
             val h = (cells.second * 92 * density).toInt()
             host.addView(view, ViewGroup.LayoutParams(w, h))
             host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
@@ -178,7 +176,7 @@ class LocaleScreenshotTest(private val lang: String) {
             canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
             host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
-            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}.png")
+            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
@@ -191,7 +189,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 try {
                     listOf(NotificationHelper.Style.WIDE, NotificationHelper.Style.PHONE, NotificationHelper.Style.LARGE).flatMap { style ->
                         val (collapsed, expanded) = NotificationHelper.contentViews(
-                            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+                            context, state.screenOnTimeMs, state.screenOffTimeMs, style
                         )!!
                         val tag = (if (play) "" else "_still") + (if (night) "_night" else "")
                         listOf("notification_${style}_collapsed$tag" to collapsed, "notification_${style}_expanded$tag" to expanded)

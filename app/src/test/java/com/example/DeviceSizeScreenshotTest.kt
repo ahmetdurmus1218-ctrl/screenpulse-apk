@@ -31,7 +31,6 @@ import com.example.ui.screens.WidgetsContent
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.ScreenPulseViewModel
 import com.example.widget.ScreenPulseWidgetProvider
-import com.example.widget.WidgetMetric
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Before
 import org.junit.Rule
@@ -156,10 +155,6 @@ class DeviceSizeScreenshotTest(
         if (device != "tablet10") return // the same for every device: drawn once
         val provider = ScreenPulseWidgetProvider()
         val state = SampleData.state(context)
-        val metrics = listOf(
-            WidgetMetric(L10n.s(context, R.string.metric_est_cycles), L10n.s(context, R.string.wm_cycles_short), "~214"),
-            WidgetMetric(L10n.s(context, R.string.wm_plugs), L10n.s(context, R.string.wm_plugs_short), "388")
-        )
         val sizes = listOf(
             R.layout.widget_2x1 to (2 to 1), R.layout.widget_4x1 to (4 to 1), R.layout.widget_2x2 to (2 to 2),
             R.layout.widget_4x2 to (4 to 2), R.layout.widget_1x4 to (1 to 4), R.layout.widget_2x4 to (2 to 4),
@@ -173,12 +168,8 @@ class DeviceSizeScreenshotTest(
                 context = context,
                 targetLayoutResId = layout,
                 batteryInfo = state.batteryInfo,
-                identity = DeviceIdentity.resolve(context),
                 screenOnMs = 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
-                timeSinceChargeMs = 13 * 3_600_000L + 5 * 60_000L,
-                metric = metrics[0],
-                allMetrics = metrics,
                 isDark = true
             )
             val host = FrameLayout(context)
@@ -204,7 +195,7 @@ class DeviceSizeScreenshotTest(
                 try {
                     for (style in listOf(com.example.notification.NotificationHelper.Style.PHONE, com.example.notification.NotificationHelper.Style.LARGE)) {
                         val (collapsed, expanded) = com.example.notification.NotificationHelper.contentViews(
-                            context, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, state.timeSinceLastChargeMs, style
+                            context, state.screenOnTimeMs, state.screenOffTimeMs, style
                         )!!
                         for ((part, views) in listOf("collapsed" to collapsed, "expanded" to expanded)) {
                             val host = FrameLayout(context).apply {

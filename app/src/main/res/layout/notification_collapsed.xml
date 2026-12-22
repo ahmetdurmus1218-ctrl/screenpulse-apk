@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lock-screen notification, collapsed (Android keeps this one short): the swaying 3D
-     phone (a ProgressBar playing notif_phone_sway), battery and screen time, today's ring on its screen. Text styles follow the system's notification colours. -->
+     phone (a ProgressBar playing notif_phone_sway) and the screen-on time, today's ring on its screen. Text styles follow the system's notification colours. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -116,16 +116,16 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/notif_battery"
+                android:id="@+id/notif_time"
                 style="@style/TextAppearance.Compat.Notification.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/notif_line"
+                android:id="@+id/notif_label"
                 style="@style/TextAppearance.Compat.Notification"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
