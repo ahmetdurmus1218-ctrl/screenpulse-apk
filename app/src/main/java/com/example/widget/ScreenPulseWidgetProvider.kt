@@ -114,7 +114,9 @@ open class ScreenPulseWidgetProvider(
                         batteryInfo = batteryInfo,
                         screenOnMs = cleanScreenOn,
                         screenOffMs = cleanScreenOff,
-                        isDark = isDark
+                        isDark = isDark,
+                        widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
+                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -138,16 +140,23 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
+    /** Resized: the texts are fitted to the widget's width. */
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+    }
+
     /** Fills a widget: the screen-on time, big beside the phone or ring and once more inside
      *  the ring, with "Ekran açık". Only the large ones (4x4, 4x2, 2x4) add the charge cycles
-     *  (owner's decision; battery, temperature and the rest stay in the app). */
+     *  (owner's decision; battery, temperature and the rest stay in the app).
+     *  [widthDp]: the widget's width on the launcher, 0 = unknown. */
     internal fun populateWidgetViews(
         context: Context,
         targetLayoutResId: Int,
         batteryInfo: BatteryInfo,
         screenOnMs: Long,
         screenOffMs: Long,
-        isDark: Boolean
+        isDark: Boolean,
+        widthDp: Int = 0
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         views.setInt(
@@ -163,14 +172,22 @@ open class ScreenPulseWidgetProvider(
             R.id.widget_ring,
             drawSunRing(context, sizeDp, screenOnMs, screenOffMs, sot, isDark)
         )
+        // The rooms below are for the usual 80dp cells; a launcher with more columns has
+        // narrower ones, and a text that doesn't fit would lose its minutes.
+        val usualDp = when (targetLayoutResId) {
+            R.layout.widget_1x4 -> 80
+            R.layout.widget_2x1, R.layout.widget_2x2, R.layout.widget_2x4 -> 160
+            else -> 320
+        }
+        fun room(dp: Float) = if (widthDp in 1 until usualDp) (dp - (usualDp - widthDp)).coerceAtLeast(36f) else dp
         // The time and its label beside the phone or ring, shrunk to [widthDp] in longer
         // languages; [stacked]: hours over minutes.
-        fun time(maxSp: Float, labelSp: Float, widthDp: Float, stacked: Boolean = false, labelWidthDp: Float = widthDp) {
+        fun time(maxSp: Float, labelSp: Float, roomDp: Float, stacked: Boolean = false, labelRoomDp: Float = roomDp) {
             val lines = if (stacked) Fmt.durationLines(sot) else listOf(sot)
             views.setTextViewText(R.id.widget_sot, lines.joinToString("\n"))
-            fitTextSize(context, views, R.id.widget_sot, lines.maxByOrNull { it.length } ?: sot, maxSp = maxSp, widthDp = widthDp, minSp = 11f)
+            fitTextSize(context, views, R.id.widget_sot, lines.maxByOrNull { it.length } ?: sot, maxSp = maxSp, widthDp = room(roomDp), minSp = 11f)
             views.setTextViewText(R.id.widget_label1, label)
-            fitTextSize(context, views, R.id.widget_label1, label, maxSp = labelSp, widthDp = labelWidthDp, bold = false)
+            fitTextSize(context, views, R.id.widget_label1, label, maxSp = labelSp, widthDp = room(labelRoomDp), bold = false)
         }
         // Large widgets: the 3D phone swaying (frames played by a ProgressBar, the one thing
         // a widget animates by itself), in the theme's finish, today's ring on its screen.
@@ -186,14 +203,14 @@ open class ScreenPulseWidgetProvider(
             views.removeAllViews(R.id.widget_visual)
             views.addView(R.id.widget_visual, phone)
         }
-        fun cycles(maxSp: Float, widthDp: Float) {
+        fun cycles(maxSp: Float, roomDp: Float) {
             val (name, count) = cycleLine(context, batteryInfo)
             views.setTextViewText(R.id.widget_metric, android.text.SpannableString("$name $count").apply {
                 val from = name.length + 1
                 setSpan(android.text.style.StyleSpan(Typeface.BOLD), from, length, 0)
                 setSpan(android.text.style.ForegroundColorSpan(Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220")), from, length, 0)
             })
-            fitTextSize(context, views, R.id.widget_metric, "$name $count", maxSp = maxSp, widthDp = widthDp)
+            fitTextSize(context, views, R.id.widget_metric, "$name $count", maxSp = maxSp, widthDp = room(roomDp))
         }
 
         when (targetLayoutResId) {
@@ -218,7 +235,7 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_1x4 -> {
                 ring(74)
                 // One column wide; a long label takes two lines.
-                time(26f, 12f, 62f, stacked = true, labelWidthDp = 96f)
+                time(26f, 12f, 62f, stacked = true, labelRoomDp = 96f)
             }
             R.layout.widget_4x1 -> {
                 waves(24)
@@ -227,8 +244,8 @@ open class ScreenPulseWidgetProvider(
             }
             R.layout.widget_2x1 -> {
                 waves(24)
-                ring(62)
-                time(21f, 12f, 88f)
+                ring(58)
+                time(21f, 12f, 74f)
             }
             else -> { // widget_2x2: the ring alone, the texts in it
                 waves(40)
@@ -354,7 +371,7 @@ open class ScreenPulseWidgetProvider(
             val label = t(context, R.string.label_screen_on)
             while (big.measureText(centerText) > hole && big.textSize > size * 0.06f) big.textSize *= 0.94f
             while (small.measureText(label) > hole && small.textSize > size * 0.04f) small.textSize *= 0.94f
-            if (small.textSize < (if (textOnly) 5.5f else 7.5f) * density || big.textSize < 9.5f * density) {
+            if (small.textSize < (if (textOnly) 5.5f else 7.5f) * density || big.textSize < 10.5f * density) {
                 // Too small to read here: the time alone, "1sa" over "35dk", so each part can be
                 // twice as big.
                 val parts = Fmt.durationLines(centerText)

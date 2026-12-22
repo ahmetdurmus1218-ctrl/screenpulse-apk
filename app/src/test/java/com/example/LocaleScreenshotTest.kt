@@ -149,19 +149,23 @@ class LocaleScreenshotTest(private val lang: String) {
         val density = context.resources.displayMetrics.density
         // "_estimate": on a phone with no counter of its own (Samsung sends 0), after a longer day.
         val large = setOf(R.layout.widget_4x2, R.layout.widget_2x4, R.layout.widget_4x4)
-        for (dark in listOf(true, false)) for (estimate in listOf(false, true)) for ((layout, cells) in sizes) {
-            if (estimate && layout !in large) continue
+        // "_narrow": the cells of a launcher with five columns.
+        for (dark in listOf(true, false)) for (kind in listOf("", "_estimate", "_narrow")) for ((layout, cells) in sizes) {
+            val estimate = kind != ""
+            if (kind == "_estimate" && layout !in large) continue
+            val cellDp = if (kind == "_narrow") 66 else 80
             val views = provider.populateWidgetViews(
                 context = context,
                 targetLayoutResId = layout,
                 batteryInfo = if (estimate) state.batteryInfo.copy(hardwareCycleCount = 0) else state.batteryInfo,
                 screenOnMs = if (estimate) 12 * 3_600_000L + 48 * 60_000L else 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
-                isDark = dark
+                isDark = dark,
+                widthDp = cells.first * cellDp
             )
             val host = FrameLayout(context)
             val view: View = views.apply(context, host)
-            val w = (cells.first * 80 * density).toInt()
+            val w = (cells.first * cellDp * density).toInt()
             val h = (cells.second * 92 * density).toInt()
             host.addView(view, ViewGroup.LayoutParams(w, h))
             host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
@@ -172,7 +176,7 @@ class LocaleScreenshotTest(private val lang: String) {
             canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
             host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
-            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}${if (estimate) "_estimate" else ""}.png")
+            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.
