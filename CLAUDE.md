@@ -166,6 +166,8 @@ store listing's video field (Turkish listing / English listing).
 - R8 is on for release (done 2026-12-21; DEX ~22 MB -> 2.8 MB, mapping inside the .aab).
   `assembleR8test` builds the same minified code signed with the debug key as
   `com.teknoweb.screenpulse.r8test`, to install next to the Play app and check R8 broke nothing.
+  Put `[test-apk]` in the commit message and CI publishes it as `dist/app-test.apk`, named
+  "ScreenPulse Test": the way to give the owner a test build without touching the installed app.
 - Charge cycles follow the "Döngü Testi" 209 build the owner confirmed (fix/cycle-count-observed):
   hardware cycles only from `BatteryManager.EXTRA_CYCLE_COUNT` (Android 14+), the estimate counts
   unwatched charging, optional starting count in Settings. Don't add other cycle sources

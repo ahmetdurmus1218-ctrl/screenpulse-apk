@@ -74,6 +74,12 @@ jobs:
             gradle bundleRelease --stacktrace > release_log.txt 2>&1 || echo "RELEASE_FAILED=1" >> $GITHUB_ENV
           rm -f "$KEY"
 
+      # "ScreenPulse Test": its own package, installs next to the Play app without touching it.
+      # Only when the commit message asks for it ("[test-apk]").
+      - name: Build side-by-side test APK
+        if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[test-apk]')
+        run: gradle assembleR8test --stacktrace > test_apk_log.txt 2>&1 || echo "TEST_APK_FAILED=1" >> $GITHUB_ENV
+
       # Every screen and widget in every app language, to spot text that doesn't fit, and
       # every screen at phone, foldable and tablet sizes (dist/devices).
       # Only when the commit message asks for it ("[screens]"): the images are large.
@@ -97,6 +103,10 @@ jobs:
           [ -f release_log.txt ] && cp release_log.txt "$OUT/"
           if ls app/build/outputs/apk/debug/*.apk 1> /dev/null 2>&1; then
             cp app/build/outputs/apk/debug/*.apk "$OUT/dist/app-debug.apk"
+          fi
+          [ -f test_apk_log.txt ] && cp test_apk_log.txt "$OUT/"
+          if ls app/build/outputs/apk/r8test/*.apk 1> /dev/null 2>&1; then
+            cp app/build/outputs/apk/r8test/*.apk "$OUT/dist/app-test.apk"
           fi
           if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
             cp app/build/outputs/bundle/release/app-release.aab "$OUT/dist/app-release.aab"
@@ -123,7 +133,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fail job if build failed
-        if: env.BUILD_FAILED == '1' || env.RELEASE_FAILED == '1'
+        if: env.BUILD_FAILED == '1' || env.RELEASE_FAILED == '1' || env.TEST_APK_FAILED == '1'
         run: exit 1
 
       - name: Upload APK artifact
