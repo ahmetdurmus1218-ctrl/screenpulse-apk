@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.data.model.DeviceIdentity
 import com.example.i18n.Fmt
 import com.example.ui.components.FitText
 import com.example.ui.components.PulseCard
@@ -175,9 +174,6 @@ fun WidgetsStrip(state: MainUiState.Success, isDark: Boolean, onClick: () -> Uni
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
     val context = LocalContext.current
-    val identity by produceState(remember { DeviceIdentity.quick() }) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
-    }
     val pager = rememberPagerState(initialPage = widgetSizes.indexOfFirst { it.label == "4x2" }) { widgetSizes.size }
     val scope = rememberCoroutineScope()
     val primary = MaterialTheme.colorScheme.primary
@@ -224,7 +220,7 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
             modifier = Modifier.fillMaxWidth().height(PREVIEW_H)
         ) { page ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                WidgetPreview(widgetSizes[page], state, isDark, identity, maxWidth, maxHeight)
+                WidgetPreview(widgetSizes[page], state, isDark, maxWidth, maxHeight)
             }
         }
 
@@ -289,25 +285,19 @@ private fun WidgetPreview(
     size: WidgetSize,
     state: MainUiState.Success,
     isDark: Boolean,
-    identity: DeviceIdentity,
     maxWidth: Dp,
     maxHeight: Dp
 ) {
     val context = LocalContext.current
-    val views = remember(size, state, isDark, identity) {
+    val views = remember(size, state, isDark) {
         val provider = ScreenPulseWidgetProvider()
-        val metrics = provider.widgetMetrics(context, state.batteryInfo)
         runCatching {
             provider.populateWidgetViews(
                 context = context,
                 targetLayoutResId = size.layout,
                 batteryInfo = state.batteryInfo,
-                identity = identity,
                 screenOnMs = state.screenOnTimeMs,
                 screenOffMs = state.screenOffTimeMs,
-                timeSinceChargeMs = state.timeSinceLastChargeMs,
-                metric = metrics.first(),
-                allMetrics = metrics,
                 isDark = isDark
             )
         }.getOrNull()

@@ -125,7 +125,6 @@ class LockScreenNotificationService : Service() {
             val settingsManager = app.settingsManager
 
             repository.checkAndUpdateChargeTransition()
-            val batteryInfo = repository.getBatteryInfo()
             val now = System.currentTimeMillis()
             val rawLastUnplugged = settingsManager.lastUnpluggedTime.first()
             val lastUnplugged = if (rawLastUnplugged <= 0L || rawLastUnplugged > now) {
@@ -136,8 +135,8 @@ class LockScreenNotificationService : Service() {
             val (screenOnMs, screenOffMs) = repository.getScreenOnOffFromEvents(lastUnplugged, now)
 
             val notification = NotificationHelper.buildNotification(
-                this, batteryInfo, screenOnMs, ongoing = true,
-                screenOffMs = screenOffMs, sinceChargeMs = if (lastUnplugged == rawLastUnplugged) now - lastUnplugged else -1L,
+                this, screenOnMs, ongoing = true,
+                screenOffMs = screenOffMs,
                 style = settingsManager.notificationStyle.first()
             )
             lastNotification = notification

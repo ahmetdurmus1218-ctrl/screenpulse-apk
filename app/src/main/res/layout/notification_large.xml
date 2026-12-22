@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lock-screen notification, "large" look expanded (like the 4x2 widget): the phone's
-     name, the swaying 3D phone (a ProgressBar playing notif_phone_sway), battery, two
-     lines; today's ring on the phone's screen. -->
+<!-- Lock-screen notification, "large" look expanded (like the 4x4 widget): the swaying 3D
+     phone (a ProgressBar playing notif_phone_sway) bigger, the screen-on time in the ring on
+     its screen and beside it, hours over minutes. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -40,48 +40,36 @@
         android:paddingTop="2dp"
         android:paddingBottom="4dp">
 
-        <TextView
-            android:id="@+id/notif_device"
-            style="@style/TextAppearance.Compat.Notification.Info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:letterSpacing="0.15"
-            android:maxLines="1"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="74dp"
-                android:layout_height="142dp">
+                android:layout_width="94dp"
+                android:layout_height="180dp">
 
                 <ProgressBar
                     android:id="@+id/notif_phone"
                     style="@android:style/Widget.ProgressBar"
-                    android:layout_width="74dp"
-                    android:layout_height="142dp"
+                    android:layout_width="94dp"
+                    android:layout_height="180dp"
                     android:importantForAccessibility="no"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/notif_phone_sway"
                     android:indeterminateOnly="true"
-                    android:maxHeight="142dp"
-                    android:maxWidth="74dp"
-                    android:minHeight="142dp"
-                    android:minWidth="74dp" />
+                    android:maxHeight="180dp"
+                    android:maxWidth="94dp"
+                    android:minHeight="180dp"
+                    android:minWidth="94dp" />
 
                 <!-- Still version for devices that draw their own spinner in place of the
                      frames (Honor, Huawei): see ScreenPulseWidgetProvider.framesPlay. -->
                 <ImageView
                     android:id="@+id/notif_phone_still"
-                    android:layout_width="74dp"
-                    android:layout_height="142dp"
+                    android:layout_width="94dp"
+                    android:layout_height="180dp"
                     android:importantForAccessibility="no"
                     android:scaleType="fitXY"
                     android:src="@drawable/notif_phone_12"
@@ -91,22 +79,22 @@
                 <ProgressBar
                     android:id="@+id/notif_tablet"
                     style="@android:style/Widget.ProgressBar"
-                    android:layout_width="74dp"
-                    android:layout_height="142dp"
+                    android:layout_width="94dp"
+                    android:layout_height="180dp"
                     android:importantForAccessibility="no"
                     android:indeterminate="true"
                     android:visibility="gone"
                     android:indeterminateDrawable="@drawable/notif_tablet_sway"
                     android:indeterminateOnly="true"
-                    android:maxHeight="142dp"
-                    android:maxWidth="74dp"
-                    android:minHeight="142dp"
-                    android:minWidth="74dp" />
+                    android:maxHeight="180dp"
+                    android:maxWidth="94dp"
+                    android:minHeight="180dp"
+                    android:minWidth="94dp" />
 
                 <ImageView
                     android:id="@+id/notif_tablet_still"
-                    android:layout_width="74dp"
-                    android:layout_height="142dp"
+                    android:layout_width="94dp"
+                    android:layout_height="180dp"
                     android:importantForAccessibility="no"
                     android:scaleType="fitXY"
                     android:src="@drawable/notif_tablet_12"
@@ -136,31 +124,23 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/notif_battery"
+                    android:id="@+id/notif_time"
                     style="@style/TextAppearance.Compat.Notification.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:textSize="26sp"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:textSize="44sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/notif_line1"
+                    android:id="@+id/notif_label"
                     style="@style/TextAppearance.Compat.Notification"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/notif_line2"
-                    style="@style/TextAppearance.Compat.Notification"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textSize="13sp" />
+                    android:textSize="17sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

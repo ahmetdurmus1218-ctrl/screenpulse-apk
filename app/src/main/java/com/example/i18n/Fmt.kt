@@ -14,6 +14,15 @@ object Fmt {
         }
     }
 
+    /** "3sa 25dk" as "3sa" and "25dk", to stand over each other; "25dk" alone stays one line.
+     *  Split before the minutes' digits: not every language has a space there ("3時間25分"),
+     *  some have more ("3 godz. 25 min"). */
+    fun durationLines(text: String): List<String> {
+        val m = Regex("^(.*\\P{Nd})(\\p{Nd}+\\P{Nd}*)$").find(text) ?: return listOf(text)
+        val hours = m.groupValues[1].trim()
+        return if (hours.none(Char::isDigit)) listOf(text) else listOf(hours, m.groupValues[2].trim())
+    }
+
     fun duration(ms: Long): String = duration(L10n.appContext(), ms)
 
     fun percent(context: Context, value: Int): String = L10n.s(context, R.string.fmt_percent, value)
