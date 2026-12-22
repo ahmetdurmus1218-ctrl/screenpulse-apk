@@ -180,7 +180,7 @@ open class ScreenPulseWidgetProvider(
             else -> 320
         }
         fun room(dp: Float) = if (widthDp in 1 until usualDp) (dp - (usualDp - widthDp)).coerceAtLeast(36f) else dp
-        // The time and its label beside the phone or ring, shrunk to [widthDp] in longer
+        // The time and its label beside the phone or ring, shrunk to [roomDp] in longer
         // languages; [stacked]: hours over minutes.
         fun time(maxSp: Float, labelSp: Float, roomDp: Float, stacked: Boolean = false, labelRoomDp: Float = roomDp) {
             val lines = if (stacked) Fmt.durationLines(sot) else listOf(sot)
@@ -245,7 +245,8 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_2x1 -> {
                 waves(24)
                 ring(58)
-                time(21f, 12f, 74f)
+                // "12 h 48 min" in a narrow cell: over each other, or it would be tiny or cut.
+                time(21f, 12f, 74f, stacked = !fits(context, sot, 13f, room(74f)))
             }
             else -> { // widget_2x2: the ring alone, the texts in it
                 waves(40)
@@ -269,6 +270,16 @@ open class ScreenPulseWidgetProvider(
         val dim = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
         views.setTextColor(R.id.widget_label1, dim)
         if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) views.setTextColor(R.id.widget_metric, dim)
+    }
+
+    /** Whether bold [text] at [sp] fits into [widthDp]. */
+    private fun fits(context: Context, text: String, sp: Float, widthDp: Float): Boolean {
+        val metrics = context.resources.displayMetrics
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.DEFAULT_BOLD
+            textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+        }
+        return paint.measureText(text) <= widthDp * metrics.density
     }
 
     private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
