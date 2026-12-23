@@ -139,17 +139,17 @@ internal object PowerWidgets {
         views.setInt(R.id.power_bolt, "setColorFilter", accent)
         when (layout) {
             R.layout.widget_power_4x4 -> {
-                title(12f, 118f)
-                value(46f, 134f)
-                text(R.id.power_state, state, 14.5f, 134f, soft(isDark), lines = 2)
+                title(12f, 104f)
+                value(46f, 121f)
+                text(R.id.power_state, state, 14.5f, 121f, soft(isDark), lines = 2)
                 val rows = listOf(
                     Triple(R.id.power_k1, R.id.power_v1, battery to (percent ?: "—")),
                     Triple(R.id.power_k2, R.id.power_v2, L10n.s(context, R.string.voltage) to (volts(r) ?: "—")),
                     Triple(R.id.power_k3, R.id.power_v3, L10n.s(context, R.string.power_current) to amps(r))
                 )
                 for ((k, v, row) in rows) {
-                    text(k, row.first, 13f, 58f, dim(isDark))
-                    text(v, row.second, 13f, 48f, strong(isDark), bold = true)
+                    text(k, row.first, 13f, 68f, dim(isDark))
+                    text(v, row.second, 13f, 50f, strong(isDark), bold = true)
                 }
             }
             R.layout.widget_power_4x2 -> {

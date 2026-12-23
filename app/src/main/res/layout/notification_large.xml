@@ -127,6 +127,7 @@
                 <TextView
                     android:id="@+id/notif_time"
                     style="@style/TextAppearance.Compat.Notification.Title"
+                    android:textAlignment="viewStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
@@ -137,6 +138,7 @@
                 <TextView
                     android:id="@+id/notif_label"
                     style="@style/TextAppearance.Compat.Notification"
+                    android:textAlignment="viewStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"

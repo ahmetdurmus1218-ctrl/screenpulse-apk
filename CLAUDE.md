@@ -35,6 +35,9 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   responding" on the 3D home page with old builds too (software graphics).
 - If a CI job fails within seconds with no steps run, it's GitHub Actions itself
   (billing/limits), not the code.
+- The same tests list every text that is cut, ends in "…" or breaks inside a word, per language:
+  `dist/screens/<lang>/cut_{screens,time,watt}.txt` (empty = all fit). Check all 18 after a UI change.
+  The Android 15 and 16 emulators open the real app in every language (`lang_<tag>_*.png`).
 - `[screens]` also renders every screen at phone, foldable and tablet sizes (portrait and
   landscape) into `dist/devices/<device>/` (`DeviceSizeScreenshotTest`; `<screen>.png` is
   one screenful, `<screen>_full.png` the whole page) and widgets at tablet launcher cells.

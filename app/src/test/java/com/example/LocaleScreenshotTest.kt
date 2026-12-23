@@ -39,6 +39,7 @@ import com.example.ui.screens.AppUsageContent
 import com.example.ui.screens.DashboardContent
 import com.example.ui.screens.SettingsContent
 import com.example.ui.screens.WidgetsContent
+import com.example.ui.components.breaksAWord
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
@@ -130,7 +131,24 @@ class LocaleScreenshotTest(private val lang: String) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
+            findCutComposeTexts(name)
             (if (i in 5..8) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
+        }
+        reportCutTexts("cut_screens.txt")
+    }
+
+    /** Every text of the page now shown: cut, shortened with "…" or broken inside a word. */
+    private fun findCutComposeTexts(page: String) {
+        val texts = androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
+        compose.onAllNodes(texts, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+            val found = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(found)
+            val layout = found.firstOrNull() ?: return@forEach
+            val why = mutableListOf<String>()
+            if (layout.hasVisualOverflow) why += "cut"
+            if ((0 until layout.lineCount).any { layout.isLineEllipsized(it) }) why += "ellipsis"
+            if (layout.breaksAWord()) why += "word broken"
+            if (why.isNotEmpty()) cut += "$page: \"${layout.layoutInput.text.text.replace("\n", " / ")}\" (${why.joinToString()})"
         }
     }
 
@@ -140,8 +158,47 @@ class LocaleScreenshotTest(private val lang: String) {
         PowerReading(PowerReading.State.BATTERY, 2.4f, 0.61f, 3.92f, 75)
     }
 
+    /** Texts that don't fully show in some widget: "<widget>: <text> (why)". */
+    private val cut = mutableListOf<String>()
+
+    private fun findCutTexts(host: ViewGroup, label: String) {
+        fun visit(v: View) {
+            if (v.visibility != View.VISIBLE) return
+            if (v is ViewGroup) for (i in 0 until v.childCount) visit(v.getChildAt(i))
+            if (v !is android.widget.TextView || v.text.isEmpty()) return
+            val layout = v.layout ?: return
+            val shownLines = minOf(layout.lineCount, v.maxLines)
+            val why = mutableListOf<String>()
+            if (layout.getLineEnd(shownLines - 1) < v.text.length) why += "lines missing"
+            if ((0 until shownLines).any { layout.getEllipsisCount(it) > 0 }) why += "ellipsis"
+            // A line ending inside a word (Chinese, Japanese and Korean may break anywhere).
+            if (lang !in setOf("zh", "ja", "ko")) for (i in 0 until shownLines - 1) {
+                val end = layout.getLineEnd(i)
+                if (end in 1 until v.text.length && !v.text[end - 1].isWhitespace() && v.text[end - 1] != '-') why += "word broken"
+            }
+            // The text's own box against every parent's.
+            var top = v.top + v.paddingTop + layout.getLineTop(0)
+            var bottom = v.top + v.paddingTop + layout.getLineBottom(shownLines - 1)
+            var left = v.left
+            var right = v.right
+            var parent = v.parent as? ViewGroup
+            while (parent != null) {
+                if (top < -1 || bottom > parent.height + 1 || left < -1 || right > parent.width + 1) { why += "outside its box"; break }
+                top += parent.top; bottom += parent.top; left += parent.left; right += parent.left
+                parent = parent.parent as? ViewGroup
+            }
+            if (why.isNotEmpty()) cut += "$label: \"${v.text.toString().replace("\n", " / ")}\" (${why.distinct().joinToString()})"
+        }
+        visit(host)
+    }
+
+    private fun reportCutTexts(file: String) {
+        java.io.File("$out/$file").apply { parentFile?.mkdirs() }.writeText(cut.joinToString("\n"))
+        org.junit.Assert.assertTrue("Cut texts in $lang:\n" + cut.joinToString("\n"), cut.isEmpty())
+    }
+
     /** Drawn by hand: a view that was never attached to a window can't be captured. */
-    private fun drawWidget(views: android.widget.RemoteViews, widthDp: Int, heightDp: Int, dark: Boolean, then: android.widget.RemoteViews? = null): Bitmap {
+    private fun drawWidget(views: android.widget.RemoteViews, widthDp: Int, heightDp: Int, dark: Boolean, label: String, then: android.widget.RemoteViews? = null): Bitmap {
         val density = context.resources.displayMetrics.density
         val host = FrameLayout(context)
         val view: View = views.apply(context, host)
@@ -151,6 +208,7 @@ class LocaleScreenshotTest(private val lang: String) {
         host.addView(view, ViewGroup.LayoutParams(w, h))
         host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         host.layout(0, 0, w, h)
+        findCutTexts(host, label)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
@@ -171,7 +229,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 val w = columns * cellW
                 val h = rows * cellH
                 val views = PowerWidgets.views(context, layout, reading, on, off, dark, w, h)
-                drawWidget(views, w, h, dark, then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h) })
+                drawWidget(views, w, h, dark, "${name}_$kind", then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h) })
                     .captureRoboImage("$out/widgets/${name}_$kind.png")
             }
             draw("dark_charging", true, samplePower(true))
@@ -180,7 +238,9 @@ class LocaleScreenshotTest(private val lang: String) {
             draw("light_battery", false, samplePower(false))
             draw("dark_none", true, PowerReading(PowerReading.State.NOT_CHARGING, null, null, 4.2f, 100))
             draw("narrow", true, samplePower(true), cellW = 66, cellH = 74)
+            draw("narrow_battery", true, samplePower(false), cellW = 66, cellH = 74)
         }
+        reportCutTexts("cut_watt.txt")
     }
 
     @Test
@@ -220,7 +280,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 )
             )
             val name = context.resources.getResourceEntryName(layout)
-            drawWidget(views, cells.first * cellDp, cells.second * 92, dark)
+            drawWidget(views, cells.first * cellDp, cells.second * 92, dark, "$name$kind")
                 .captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
         }
 
@@ -258,6 +318,7 @@ class LocaleScreenshotTest(private val lang: String) {
             }
         }
         RuntimeEnvironment.setQualifiers("+notnight")
+        reportCutTexts("cut_time.txt")
     }
 
     private fun sampleState() = SampleData.state(context)

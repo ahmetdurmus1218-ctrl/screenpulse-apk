@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.TextUnit
  * [maxLines], then ellipsizes. For values and labels whose length depends on the language
  * ("9 godz. 40 min", "Pantalla encendida") in places with a fixed size: ring centres,
  * stat tiles, the phone's screen. Frames are not drawn until the size has settled, so
- * there is no visible flicker.
+ * there is no visible flicker. With more lines, a word too long for one ("3D-telefoon")
+ * shrinks too instead of breaking.
  */
 @Composable
 fun FitText(
@@ -54,11 +55,25 @@ fun FitText(
         onTextLayout = { layout ->
             // didOverflowHeight: more lines than maxLines were needed (a single word wider
             // than the space counts too, since it would have to break).
-            if (layout.hasVisualOverflow && scale > minScale) {
+            if ((layout.hasVisualOverflow || layout.breaksAWord()) && scale > minScale) {
                 scale = (scale * 0.92f).coerceAtLeast(minScale)
             } else {
                 settled = true
             }
         }
     )
+}
+
+/** A line ends in the middle of a word (scripts that may break anywhere don't count). */
+internal fun androidx.compose.ui.text.TextLayoutResult.breaksAWord(): Boolean {
+    val text = layoutInput.text.text
+    return (0 until lineCount - 1).any { line ->
+        val end = getLineEnd(line)
+        end in 1 until text.length && spacedLetter(text[end - 1]) && spacedLetter(text[end])
+    }
+}
+
+private fun spacedLetter(c: Char): Boolean = c.isLetterOrDigit() && when (Character.UnicodeScript.of(c.code)) {
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA, Character.UnicodeScript.HANGUL -> false
+    else -> true
 }

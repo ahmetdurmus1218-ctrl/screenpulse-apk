@@ -33,6 +33,7 @@
                 android:src="@drawable/ic_power_bolt" />
             <TextView
                 android:id="@+id/power_title"
+                android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
@@ -47,6 +48,7 @@
         <TextView
             android:id="@+id/power_value"
             android:fallbackLineSpacing="false"
+            android:textAlignment="viewStart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -59,6 +61,7 @@
             android:textSize="35sp" />
         <TextView
             android:id="@+id/power_state"
+            android:textAlignment="viewStart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -73,6 +76,7 @@
             android:layout_weight="1" />
         <TextView
             android:id="@+id/power_extra"
+            android:textAlignment="viewStart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"

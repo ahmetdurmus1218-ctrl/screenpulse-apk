@@ -141,6 +141,14 @@ sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); 
 sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
 sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
 
+# The real app in every language, split over two of the emulators (per-app languages: Android 13+).
+TOUR = {'35': 'tr de fr es it pt ru uk pl', '36': 'nl ar hi in zh ja ko az en'}.get(sh('getprop ro.build.version.sdk'), '').split()
+if TOUR: say('== every language')
+for tag in TOUR:
+    sh(f'am force-stop {P}'); sh(f'cmd locale set-app-locales {P} --user 0 --locales {tag}')
+    launch(P, 8); shot(f'lang_{tag}_home'); sh('input tap 800 700'); time.sleep(5); shot(f'lang_{tag}_detail')
+    sh('input keyevent BACK'); time.sleep(4); shot(f'lang_{tag}_back'); alive(P, tag)
+
 crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
 open(f'{OUT}/crash.txt', 'w').write(crash)
 open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'screenpulse|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])

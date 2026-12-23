@@ -44,7 +44,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     env:
       # avdmanager and the emulator look in different places by default on the runner.
       ANDROID_AVD_HOME: /home/runner/avd
@@ -79,7 +79,7 @@ jobs:
           sleep 15; pgrep -f qemu-system > /dev/null || { cat out/emulator.log; exit 1; }
           timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Try the app
-        run: PATH=$ANDROID_HOME/platform-tools:$PATH timeout 2000 python3 tools/emulator_check.py apks out/api${{ matrix.api }}
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH timeout 2700 python3 tools/emulator_check.py apks out/api${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -74,7 +73,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -254,15 +252,14 @@ private class AppRow(val app: AppUsageItem, val value: String, val frac: Float)
 /** null = still loading. */
 private class AppRows(val rows: List<AppRow>?, val empty: String)
 
-private fun Modifier.placeAt(r: Rect) = this
-    // Absolute: the rects are screen positions (the card's, from boundsInRoot), not mirrored.
-    .absoluteOffset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
-    .layout { measurable, _ ->
-        val w = r.width.roundToInt().coerceAtLeast(0)
-        val h = r.height.roundToInt().coerceAtLeast(0)
-        val placeable = measurable.measure(Constraints.fixed(w, h))
-        layout(w, h) { placeable.place(0, 0) }
-    }
+private fun Modifier.placeAt(r: Rect) = layout { measurable, room ->
+    val w = r.width.roundToInt().coerceAtLeast(0)
+    val h = r.height.roundToInt().coerceAtLeast(0)
+    val placeable = measurable.measure(Constraints.fixed(w, h))
+    // As big as the page, the chart put inside it at a screen position (the card's, from
+    // boundsInRoot). An offset alone starts at the right edge in Arabic, and the chart left the page.
+    layout(room.maxWidth, room.maxHeight) { placeable.place(r.left.roundToInt(), r.top.roundToInt()) }
+}
 
 @Composable
 private fun isDark() = MaterialTheme.colorScheme.background.luminance() < 0.5f

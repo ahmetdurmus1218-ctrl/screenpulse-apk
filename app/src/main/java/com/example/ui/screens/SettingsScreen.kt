@@ -411,7 +411,7 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
                     StyleSketch(style, Modifier.fillMaxSize().padding(7.dp))
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(
+                com.example.ui.components.FitText(
                     stringResource(label),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,

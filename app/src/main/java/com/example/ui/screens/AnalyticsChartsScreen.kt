@@ -266,13 +266,12 @@ private fun ChartCard3D(
                     .fillMaxHeight()
                     .padding(start = 18.dp, top = 18.dp, end = 6.dp, bottom = 16.dp)
             ) {
-                Text(
+                FitText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 3
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(

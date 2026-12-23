@@ -35,6 +35,7 @@
             <TextView
                 android:id="@+id/power_value"
                 android:fallbackLineSpacing="false"
+                android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -46,6 +47,7 @@
                 android:textSize="25sp" />
             <TextView
                 android:id="@+id/power_state"
+                android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -88,6 +90,7 @@
                 <TextView
                     android:id="@+id/widget_sot"
                     android:fallbackLineSpacing="false"
+                    android:textAlignment="viewStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
@@ -98,6 +101,7 @@
                     android:textSize="16sp" />
                 <TextView
                     android:id="@+id/widget_label1"
+                    android:textAlignment="viewStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
