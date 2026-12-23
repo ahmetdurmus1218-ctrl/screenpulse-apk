@@ -26,119 +26,11 @@ open class ScreenPulseWidgetProvider(
 ) : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        // Step 1: Immediate synchronous update using this provider's exact layout
-        appWidgetIds.forEach { widgetId ->
-            try {
-                val initialViews = RemoteViews(context.packageName, layoutResId)
-                val intent = Intent(context, MainActivity::class.java)
-                val pendingIntent = PendingIntent.getActivity(
-                    context,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                initialViews.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-                appWidgetManager.updateAppWidget(widgetId, initialViews)
-            } catch (t: Throwable) {
-                t.printStackTrace()
-            }
-        }
-
+        WidgetTickReceiver.schedule(context.applicationContext)
         val pendingResult = goAsync()
-
-        val app = context.applicationContext as? ScreenPulseApplication
-        if (app == null) {
-            try { pendingResult.finish() } catch (_: Throwable) {}
-            return
-        }
-        val repository = app.repository
-        val settingsManager = app.settingsManager
-
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                try {
-                    repository.checkAndUpdateChargeTransition()
-                } catch (t: Throwable) {
-                    t.printStackTrace()
-                }
-
-                val batteryInfo = try {
-                    repository.getBatteryInfo()
-                } catch (t: Throwable) {
-                    BatteryInfo(
-                        percentage = 50,
-                        isCharging = false,
-                        chargingStatus = t(context, R.string.status_discharging),
-                        voltage = 3.8f,
-                        temperature = 25.0f,
-                        health = t(context, R.string.health_good),
-                        cycleCount = 0,
-                        cycleCountIsEstimate = true,
-                        cycleProgressPct = 0,
-                        hardwareCycleCount = -1,
-                        plugInCount = 0,
-                        batteryUsedSinceCharge = 0,
-                        lastChargeTimeMs = 0L,
-                        lastUnpluggedTimeMs = 0L
-                    )
-                }
-
-                val now = System.currentTimeMillis()
-                val lastUnpluggedTime = try {
-                    val rawLastUnplugged = settingsManager.lastUnpluggedTime.first()
-                    if (rawLastUnplugged <= 0L || rawLastUnplugged > now) (now - 4 * 3600 * 1000L) else rawLastUnplugged
-                } catch (t: Throwable) {
-                    now - 4 * 3600 * 1000L
-                }
-
-                val (realScreenOn, realScreenOff) = try {
-                    repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
-                } catch (t: Throwable) {
-                    (0L to 0L)
-                }
-
-                val timeSinceCharge = now - lastUnpluggedTime
-                val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
-                val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
-                val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
-
-                // Same stage as the home-screen showcase, dark or light with the app theme.
-                val isDark = try {
-                    settingsManager.isDarkTheme.first()
-                } catch (t: Throwable) {
-                    true
-                }
-                val identity = try {
-                    DeviceIdentity.resolve(context) // cached inside; honours a custom name
-                } catch (t: Throwable) {
-                    null
-                }
-                appWidgetIds.forEach { widgetId ->
-                    val views = populateWidgetViews(
-                        context = context,
-                        targetLayoutResId = layoutResId,
-                        batteryInfo = batteryInfo,
-                        screenOnMs = cleanScreenOn,
-                        screenOffMs = cleanScreenOff,
-                        isDark = isDark,
-                        widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
-                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
-                        identity = identity
-                    )
-
-                    val intent = Intent(context, MainActivity::class.java)
-                    val pendingIntent = PendingIntent.getActivity(
-                        context,
-                        0,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-                    appWidgetManager.updateAppWidget(widgetId, views)
-                }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+                draw(context, appWidgetIds.map { it to layoutResId })
             } finally {
                 try {
                     pendingResult.finish()
@@ -147,7 +39,6 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    /** Resized: the texts are fitted to the widget's width. */
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
@@ -605,19 +496,151 @@ open class ScreenPulseWidgetProvider(
 
         private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
 
+        private val sizes = listOf(
+            ScreenPulseWidgetProvider2x2::class.java to R.layout.widget_2x2,
+            ScreenPulseWidgetProvider4x2::class.java to R.layout.widget_4x2,
+            ScreenPulseWidgetProvider4x4::class.java to R.layout.widget_4x4,
+            ScreenPulseWidgetProvider2x4::class.java to R.layout.widget_2x4,
+            ScreenPulseWidgetProvider1x4::class.java to R.layout.widget_1x4,
+            ScreenPulseWidgetProvider4x1::class.java to R.layout.widget_4x1,
+            ScreenPulseWidgetProvider2x1::class.java to R.layout.widget_2x1
+        )
+
+        /** Every placed widget and its layout. */
+        private fun placed(context: Context): List<Pair<Int, Int>> = try {
+            val manager = AppWidgetManager.getInstance(context)
+            sizes.flatMap { (provider, layout) ->
+                manager.getAppWidgetIds(android.content.ComponentName(context, provider)).map { it to layout }
+            }
+        } catch (t: Throwable) {
+            emptyList()
+        }
+
+        fun hasWidgets(context: Context): Boolean = placed(context).isNotEmpty()
+
+        private val refreshLock = kotlinx.coroutines.sync.Mutex()
+        private var lastRefresh = 0L
+
+        /** Redraws every widget right here, without a broadcast (those can wait in a queue), for
+         *  callers whose process stays alive meanwhile. Skipped when the last one is younger than
+         *  [minAgeMs]: several clocks (service, app, alarm) can tick together. */
+        suspend fun refreshAll(context: Context, minAgeMs: Long = 0L) {
+            refreshLock.lock()
+            try {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (minAgeMs > 0 && lastRefresh > 0 && now - lastRefresh < minAgeMs) return
+                val targets = placed(context)
+                if (targets.isEmpty()) return
+                draw(context, targets)
+                lastRefresh = now
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+
+        /** Draws the widgets [targets] (id, layout) with the current figures. What they show stays
+         *  until the new picture is ready: no empty layout in between, it flashed at every refresh. */
+        private suspend fun draw(context: Context, targets: List<Pair<Int, Int>>) {
+            val app = context.applicationContext as? ScreenPulseApplication ?: return
+            val repository = app.repository
+            val settingsManager = app.settingsManager
+            try {
+                try {
+                    repository.checkAndUpdateChargeTransition()
+                } catch (t: Throwable) {
+                    t.printStackTrace()
+                }
+
+                val batteryInfo = try {
+                    repository.getBatteryInfo()
+                } catch (t: Throwable) {
+                    BatteryInfo(
+                        percentage = 50,
+                        isCharging = false,
+                        chargingStatus = L10n.s(context, R.string.status_discharging),
+                        voltage = 3.8f,
+                        temperature = 25.0f,
+                        health = L10n.s(context, R.string.health_good),
+                        cycleCount = 0,
+                        cycleCountIsEstimate = true,
+                        cycleProgressPct = 0,
+                        hardwareCycleCount = -1,
+                        plugInCount = 0,
+                        batteryUsedSinceCharge = 0,
+                        lastChargeTimeMs = 0L,
+                        lastUnpluggedTimeMs = 0L
+                    )
+                }
+
+                val now = System.currentTimeMillis()
+                val lastUnpluggedTime = try {
+                    val rawLastUnplugged = settingsManager.lastUnpluggedTime.first()
+                    if (rawLastUnplugged <= 0L || rawLastUnplugged > now) (now - 4 * 3600 * 1000L) else rawLastUnplugged
+                } catch (t: Throwable) {
+                    now - 4 * 3600 * 1000L
+                }
+
+                val (realScreenOn, realScreenOff) = try {
+                    repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
+                } catch (t: Throwable) {
+                    (0L to 0L)
+                }
+
+                val timeSinceCharge = now - lastUnpluggedTime
+                val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
+                val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
+                val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
+
+                // Same stage as the home-screen showcase, dark or light with the app theme.
+                val isDark = try {
+                    settingsManager.isDarkTheme.first()
+                } catch (t: Throwable) {
+                    true
+                }
+                val identity = try {
+                    DeviceIdentity.resolve(context) // cached inside; honours a custom name
+                } catch (t: Throwable) {
+                    null
+                }
+                val provider = ScreenPulseWidgetProvider()
+                val appWidgetManager = AppWidgetManager.getInstance(context)
+                targets.forEach { (widgetId, layout) ->
+                    try {
+                        val views = provider.populateWidgetViews(
+                            context = context,
+                            targetLayoutResId = layout,
+                            batteryInfo = batteryInfo,
+                            screenOnMs = cleanScreenOn,
+                            screenOffMs = cleanScreenOff,
+                            isDark = isDark,
+                            widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
+                                ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
+                            identity = identity
+                        )
+
+                        val intent = Intent(context, MainActivity::class.java)
+                        val pendingIntent = PendingIntent.getActivity(
+                            context,
+                            0,
+                            intent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                        appWidgetManager.updateAppWidget(widgetId, views)
+                    } catch (t: Throwable) {
+                        t.printStackTrace() // one widget must not keep the others from refreshing
+                    }
+                }
+            } catch (e: Throwable) {
+                e.printStackTrace()
+            }
+        }
+
         fun updateAllWidgets(context: Context) {
             try {
                 val appWidgetManager = AppWidgetManager.getInstance(context)
-                val providers = arrayOf(
-                    ScreenPulseWidgetProvider2x2::class.java,
-                    ScreenPulseWidgetProvider4x2::class.java,
-                    ScreenPulseWidgetProvider4x4::class.java,
-                    ScreenPulseWidgetProvider2x4::class.java,
-                    ScreenPulseWidgetProvider1x4::class.java,
-                    ScreenPulseWidgetProvider4x1::class.java,
-                    ScreenPulseWidgetProvider2x1::class.java
-                )
-                for (providerClass in providers) {
+                for ((providerClass, _) in sizes) {
                     val component = android.content.ComponentName(context, providerClass)
                     val ids = appWidgetManager.getAppWidgetIds(component)
                     if (ids.isNotEmpty()) {

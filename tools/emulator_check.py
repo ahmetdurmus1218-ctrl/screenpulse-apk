@@ -88,6 +88,21 @@ if tap('Widgets', scroll=3):
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher2')
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher3')
+
+say('== widgets without the notification')
+def shown():
+    return sorted({m[0] for m in nodes() if re.fullmatch(r'(\d+h )?\d+m|\d+h|…', m[0])})
+def follow(minutes, every=20):
+    for _ in range(minutes * 60 // every):
+        say(f'  {sh("date +%T")} widgets say {shown()} process {"alive" if sh(f"pidof {P}") else "gone"}'); time.sleep(every)
+launch(P, 6)
+if tap('Settings'): tap('Off', 5); shot('r8_mode_off')
+home(); notif(P); say('  alarm: ' + ' / '.join(l.strip() for l in sh(f'dumpsys alarm | grep -A4 "WidgetTickReceiver"').split('\n')[:6])[:500])
+say('  standby bucket: ' + sh(f'am get-standby-bucket {P}'))
+say('process alive'); follow(3)
+sh(f'am kill {P}'); say('process killed'); follow(3)
+sh('input keyevent 223'); time.sleep(100); before = sh('date +%T'); sh('input keyevent 224'); sh('input keyevent 82'); time.sleep(2)
+say(f'  screen on again at {before}'); follow(1, 10); shot('r8_mode_off_after_screen_on')
 launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
 sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view')

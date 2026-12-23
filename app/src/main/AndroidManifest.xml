@@ -78,6 +78,10 @@
         </receiver>
 
         <receiver
+            android:name=".widget.WidgetTickReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receiver.PowerConnectionReceiver"
             android:exported="true">
             <intent-filter>

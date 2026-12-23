@@ -143,7 +143,7 @@ class LockScreenNotificationService : Service() {
             NotificationManagerCompat.from(this).notify(NotificationHelper.NOTIFICATION_ID, notification)
 
             // Keep home-screen widgets in sync with the same real-time triggers.
-            ScreenPulseWidgetProvider.updateAllWidgets(applicationContext)
+            ScreenPulseWidgetProvider.refreshAll(applicationContext)
         } catch (_: Throwable) {
             // Never let a refresh failure crash the service — just skip this tick.
         }
