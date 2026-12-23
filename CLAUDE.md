@@ -144,6 +144,10 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`): the phone's own count
   ("Döngü 231") when it gives one, else the estimate ("Tahmini döngü ~214"); 0 is no count.
   Those three also show the device's name, small, over the time (owner's choice).
+  The four small ones (2x2, 2x1, 4x1, 1x4) keep the ring only, no phone (owner declined it, 2026-12).
+- Widgets refresh about once a minute while the screen is on and at once when it comes on, also
+  with the notification off (`WidgetTickReceiver`: inexact alarm that never wakes the phone, plus
+  screen-on / TIME_TICK in `ScreenPulseApplication`). Don't push an empty layout before the real one.
 - Lock-screen notification: five looks to pick in Settings (plain, ring, wide, phone, large);
   the default is "phone". Its texts are shrunk to fit beside the phone (`fitText`). Android collapses notifications
   on the lock screen; it can't be forced to stay expanded (told to the owner).
