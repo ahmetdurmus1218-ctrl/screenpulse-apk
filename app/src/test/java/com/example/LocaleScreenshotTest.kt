@@ -191,6 +191,25 @@ class LocaleScreenshotTest(private val lang: String) {
             if (why.isNotEmpty()) cut += "$label: \"${v.text.toString().replace("\n", " / ")}\" (${why.distinct().joinToString()})"
         }
         visit(host)
+        // The lightning in the corner: no text may run into it (its picture has a fifth of air on each side).
+        fun box(v: View): android.graphics.Rect {
+            val r = android.graphics.Rect(0, 0, v.width, v.height)
+            host.offsetDescendantRectToMyCoords(v, r)
+            return r
+        }
+        val neon = host.findViewById<View>(R.id.power_neon_box)?.takeIf { it.visibility == View.VISIBLE }?.let(::box) ?: return
+        neon.inset(neon.width() / 5, neon.height() / 10)
+        for (id in listOf(R.id.power_value, R.id.power_state, R.id.power_extra)) {
+            val v = host.findViewById<android.widget.TextView>(id)?.takeIf { it.visibility == View.VISIBLE } ?: continue
+            val layout = v.layout ?: continue
+            val at = box(v)
+            if ((0 until layout.lineCount).any {
+                android.graphics.Rect(
+                    at.left + v.paddingLeft + layout.getLineLeft(it).toInt(), at.top + layout.getLineTop(it),
+                    at.left + v.paddingLeft + layout.getLineRight(it).toInt(), at.top + layout.getLineBottom(it)
+                ).intersect(neon)
+            }) cut += "$label: \"${v.text}\" (on the lightning)"
+        }
     }
 
     private fun reportCutTexts(file: String) {

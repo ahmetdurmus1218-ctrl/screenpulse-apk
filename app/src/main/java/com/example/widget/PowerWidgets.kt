@@ -272,13 +272,14 @@ internal object PowerWidgets {
         val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
         val bolt = look != PowerLook.BOLT || corner
         views.setViewVisibility(R.id.power_bolt, if (bolt) View.VISIBLE else View.GONE)
-        val stateRoom = if (look == PowerLook.BOLT && corner) 72f else 114f
+        val stateRoom = if (look == PowerLook.BOLT && corner) 70f else 114f
+        if (corner) views.setViewVisibility(R.id.power_state_end, if (look == PowerLook.BOLT) View.VISIBLE else View.GONE)
         val beside = if (look == PowerLook.BOLT) 7f else 0f
         when (layout) {
             R.layout.widget_power_4x4 -> {
                 val short = heightDp in 1..339
                 title(if (short) 11f else 12f, 104f - beside)
-                value(if (short) 28f else 44f, 121f)
+                value(if (short) (if (look == PowerLook.BOLT) 24f else 28f) else 44f, 121f)
                 text(R.id.power_state, state, if (short) 10.5f else 13.5f, 121f, soft(isDark), lines = 2)
                 rows()
             }
@@ -295,7 +296,7 @@ internal object PowerWidgets {
                 extra(12f, 111f, 280)
             }
             R.layout.widget_power_2x2 -> {
-                value(if (heightDp in 1..159) 18f else 24f, 86f - beside)
+                value(if (heightDp in 1..159) (if (look == PowerLook.BOLT) 16f else 18f) else 24f, 86f - beside)
                 text(R.id.power_state, state, if (heightDp in 1..159) 9.5f else 10.5f, 86f - beside, dim(isDark), lines = 2, minSp = 7f)
             }
             R.layout.widget_power_4x1 -> {
