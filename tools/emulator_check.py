@@ -51,7 +51,10 @@ def card_phones(pkg, name):
     say(f'== the card after the detail view, {name}')
     for wait in (2, 4, 6):
         sh(f'am force-stop {pkg}'); launch(pkg, wait); sh('input tap 800 700'); time.sleep(2.5)
-        sh('input keyevent BACK'); time.sleep(6); shot(f'{name}_card_after_{wait}s')
+        sh('input keyevent BACK'); time.sleep(6)
+        # A tap before the scene's first frame opens nothing, and Back leaves the app.
+        if pkg not in sh('dumpsys window | grep mCurrentFocus'): say(f'  {wait}s: the tap opened nothing'); launch(pkg, 6)
+        shot(f'{name}_card_after_{wait}s')
 def watts():
     return [m[0] for m in nodes() if re.search(r'\d[.,]\d W$|^\u2014$|\d V$', m[0])]
 def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
@@ -114,10 +117,10 @@ def to_watts():
         sh('input swipe 900 1500 200 1500 150'); time.sleep(2)
     say('  no Watt widget on the launcher'); return False
 if to_watts():
-    shot('r8_watt_battery'); level = 4100
+    shot('r8_watt_battery'); level = 90
     for state in ('set ac 1', 'set status 2', 'set status 3'):
-        level += 100; battery(state)
-        for _ in range(4): sh(f'dumpsys battery set voltage {level}'); level += 20; time.sleep(5); say(f'  {state}: {sh("date +%T")} {watts()}')
+        battery(state)
+        for _ in range(4): sh(f'dumpsys battery set level {level}'); level -= 1; time.sleep(7); say(f'  level {level + 1}'); say(f'  {state}: {sh("date +%T")} {watts()}')
         shot('r8_watt_' + state.replace(' ', '_'))
     battery('set ac 0', 'set status 3')
     # The looks on the launcher itself: picked in the app, two pictures each to see them move.

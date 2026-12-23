@@ -156,8 +156,8 @@
                         android:src="@drawable/ic_power_bolt" />
                     <FrameLayout
                         android:id="@+id/power_neon_box"
-                        android:layout_width="18dp"
-                        android:layout_height="24dp"
+                        android:layout_width="14dp"
+                        android:layout_height="19dp"
                         android:visibility="gone">
                         <ProgressBar
                             android:id="@+id/power_neon_in"

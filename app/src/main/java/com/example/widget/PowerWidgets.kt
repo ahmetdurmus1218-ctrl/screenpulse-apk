@@ -170,7 +170,8 @@ internal object PowerWidgets {
                     box * when (layout) {
                         R.layout.widget_power_4x2 -> 0.60f
                         R.layout.widget_power_2x4 -> 0.62f
-                        R.layout.widget_power_1x4 -> 0.68f
+                        R.layout.widget_power_1x4 -> 0.75f
+                        R.layout.widget_power_4x4 -> 0.58f
                         else -> 0.48f
                     }
                 )
@@ -271,14 +272,14 @@ internal object PowerWidgets {
         val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
         val bolt = look != PowerLook.BOLT || corner
         views.setViewVisibility(R.id.power_bolt, if (bolt) View.VISIBLE else View.GONE)
-        val stateRoom = if (look == PowerLook.BOLT && corner) 76f else 114f
+        val stateRoom = if (look == PowerLook.BOLT && corner) 72f else 114f
         val beside = if (look == PowerLook.BOLT) 7f else 0f
         when (layout) {
             R.layout.widget_power_4x4 -> {
                 val short = heightDp in 1..339
-                title(12f, 104f)
+                title(if (short) 11f else 12f, 104f - beside)
                 value(if (short) 28f else 44f, 121f)
-                text(R.id.power_state, state, if (short) 11f else 14f, 121f, soft(isDark), lines = 2)
+                text(R.id.power_state, state, if (short) 10.5f else 13.5f, 121f, soft(isDark), lines = 2)
                 rows()
             }
             R.layout.widget_power_4x2 -> {
@@ -294,8 +295,8 @@ internal object PowerWidgets {
                 extra(12f, 111f, 280)
             }
             R.layout.widget_power_2x2 -> {
-                value(if (heightDp in 1..159) 20f else 24f, 86f - beside)
-                text(R.id.power_state, state, 10.5f, 86f - beside, dim(isDark), lines = 2)
+                value(if (heightDp in 1..159) 18f else 24f, 86f - beside)
+                text(R.id.power_state, state, if (heightDp in 1..159) 9.5f else 10.5f, 86f - beside, dim(isDark), lines = 2, minSp = 7f)
             }
             R.layout.widget_power_4x1 -> {
                 value(if (heightDp in 1..79) 20f else 25f, 94f - beside)

@@ -393,7 +393,8 @@ private fun PowerLookPicker(selected: PowerLook, onSelect: (PowerLook) -> Unit) 
                             // The liquid below its surface, as in power_fill_in.xml.
                             Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(Color(0x6AFFB72E), Color(0x28FF7A1F)))))
                         }
-                        else -> androidx.compose.foundation.Image(painter, null, Modifier.fillMaxHeight().padding(vertical = 6.dp))
+                        PowerLook.BOLT -> androidx.compose.foundation.Image(painter, null, Modifier.size(34.dp, 46.dp))
+                        PowerLook.RING -> androidx.compose.foundation.Image(painter, null, Modifier.size(44.dp))
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
