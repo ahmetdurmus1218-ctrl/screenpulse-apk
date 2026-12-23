@@ -28,7 +28,7 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.
-- Put `[emulator]` in the commit message to run the app on Android 11 and 15 emulators
+- Put `[emulator]` in the commit message to run the app on Android 11, 15, 16 and 17 emulators
   (`.github/workflows/emulator-check.yml`, `tools/emulator_check.py`): an update over main's last
   APK, and the R8 build through its screens, notification looks and widgets. Screenshots, steps
   and crashes land in the branch `apk-check-<branch>`. The Android 11 one reports "isn't

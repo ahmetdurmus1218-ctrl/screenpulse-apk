@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 35]
+        api: [30, 35, 36, 37]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -62,7 +62,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          B=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          B=$ANDROID_HOME/cmdline-tools/latest/bin
+          # The newest versions come under names like android-37.0 and google_apis_ps16k.
+          IMGS=$($B/sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-${{ matrix.api }}(\.[0-9]+)?;[a-z0-9_-]+;x86_64' | sort -u)
+          echo "$IMGS"
+          IMG=$(echo "$IMGS" | grep ';google_apis;' | head -1)
+          [ -n "$IMG" ] || IMG=$(echo "$IMGS" | grep ';google_apis_ps16k;' | head -1)
+          [ -n "$IMG" ] || IMG=$(echo "$IMGS" | grep ';google_apis_playstore' | head -1)
+          [ -n "$IMG" ] || { echo "No emulator image for API ${{ matrix.api }}"; exit 1; }
+          echo "Using $IMG"
           yes | $B/sdkmanager --licenses > /dev/null 2>&1 || true
           $B/sdkmanager emulator platform-tools "$IMG" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME" out
