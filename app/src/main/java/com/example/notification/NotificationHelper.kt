@@ -179,7 +179,7 @@ object NotificationHelper {
 
         // Like the 4x1 widget: the ring with the time in it, then the time again.
         fun wide(): RemoteViews = RemoteViews(context.packageName, R.layout.notification_wide).apply {
-            setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider().drawSunRing(context, 52, screenOnMs, screenOffMs, sot, isNight(context)))
+            setImageViewBitmap(R.id.notif_ring, ScreenPulseWidgetProvider().drawSunRing(context, 46, screenOnMs, screenOffMs, sot, isNight(context)))
             setTextViewText(R.id.notif_time, sot)
             setTextViewText(R.id.notif_label, label)
         }

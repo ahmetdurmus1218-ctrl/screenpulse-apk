@@ -1,0 +1,94 @@
+"""Drives the app on a running emulator (see .github/workflows/emulator-check.yml).
+usage: emulator_check.py <dir with old.apk new.apk r8.apk> <out dir>"""
+import os, re, subprocess, sys, time
+APKS, OUT = sys.argv[1], sys.argv[2]
+os.makedirs(OUT, exist_ok=True)
+LOG = open(f'{OUT}/steps.txt', 'w')
+W, H = 1080, 2340
+
+def say(s): print(s, flush=True); LOG.write(s + '\n'); LOG.flush()
+def adb(*a, t=60):
+    try:
+        r = subprocess.run(['adb', *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode('utf8', 'replace').strip()
+    except subprocess.TimeoutExpired: return 'TIMEOUT'
+def sh(c, t=60): return adb('shell', c, t=t)
+n = 0
+def shot(name):
+    global n; n += 1
+    with open(f'{OUT}/{n:02d}_{name}.png', 'wb') as f: subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, timeout=60)
+def nodes():
+    for _ in range(3):
+        sh('rm -f /sdcard/u.xml'); sh('uiautomator dump /sdcard/u.xml', t=40)
+        x = sh('cat /sdcard/u.xml')
+        if '<hierarchy' in x: return re.findall(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+    return []
+def tap(label, wait=3, last=False, scroll=0):
+    for i in range(scroll + 1):
+        hit = [m for m in nodes() if label.lower() in (m[0].lower(), m[1].lower())]
+        if hit:
+            m = hit[-1 if last else 0]; x, y = (int(m[2]) + int(m[4])) // 2, (int(m[3]) + int(m[5])) // 2
+            sh(f'input tap {x} {y}'); time.sleep(wait); say(f'  tap "{label}" at {x},{y}'); return True
+        if i < scroll: sh('input swipe 540 1700 540 700 400'); time.sleep(1.5)
+    say(f'  NOT FOUND "{label}"; on screen: ' + ' | '.join(sorted({m[0] or m[1] for m in nodes()} - {''}))[:600]); return False
+def launch(pkg, wait=14): say('launch: ' + sh(f'am start -W -n {pkg}/com.example.MainActivity').replace('\n', ' ')[-160:]); time.sleep(wait)
+def alive(pkg, where): say(f'{where}: process {"alive" if sh(f"pidof {pkg}") else "NOT RUNNING"}')
+def grant(pkg):
+    sh(f'appops set {pkg} GET_USAGE_STATS allow'); sh(f'pm grant {pkg} android.permission.POST_NOTIFICATIONS')
+def home(): sh('input keyevent HOME'); time.sleep(4)
+def shade(name):
+    sh('cmd statusbar expand-notifications'); time.sleep(4); shot(name); sh('cmd statusbar collapse'); time.sleep(2)
+def notif(pkg):
+    d = sh('dumpsys notification --noredact')
+    say(f'  notification of {pkg}: {"shown" if re.search(r"NotificationRecord[^\n]*pkg=" + re.escape(pkg) + r"\b", d) else "NONE"}')
+def pin(size, name):
+    if tap(size, 2):
+        if tap('Add to home screen', 4, last=True):
+            shot(name); tap('Add to home screen', 3, last=True) or tap('Add automatically', 3)
+def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
+def battery(*steps):
+    for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
+
+for k in ('window_animation_scale', 'transition_animation_scale'): sh(f'settings put global {k} 0')
+sh('settings put system screen_off_timeout 1800000'); sh('input keyevent 82'); adb('logcat', '-c'); adb('logcat', '-b', 'crash', '-c')
+say(sh('getprop ro.build.version.release'))
+
+say('== update over the old build')
+P = 'com.teknoweb.screenpulse'
+say('install old: ' + adb('install', f'{APKS}/old.apk', t=180)[-40:]); grant(P)
+battery('unplug', 'set level 70'); launch(P); shot('old_home')
+if tap('Settings'): shot('old_settings'); tap('Always on', 5); sh('input keyevent BACK'); time.sleep(2)
+if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); pin('4x4', 'old_pin4')
+home(); shot('old_launcher'); shade('old_shade'); notif(P); widgets(P)
+say('update: ' + adb('install', '-r', f'{APKS}/new.apk', t=180)[-40:]); time.sleep(12)
+home(); shot('new_launcher_before_opening'); widgets(P)
+launch(P); shot('new_home'); alive(P, 'after update'); home(); time.sleep(5); shot('new_launcher'); shade('new_shade'); notif(P)
+adb('uninstall', P)
+
+say('== the R8 build')
+P = 'com.teknoweb.screenpulse.r8test'
+say('install: ' + adb('install', f'{APKS}/r8.apk', t=180)[-40:]); grant(P)
+battery('unplug', 'set level 60'); launch(P); shot('r8_home'); alive(P, 'first start')
+battery('set ac 1', 'set level 65', 'set level 100', 'set level 60', 'set level 100', 'unplug', 'set level 96'); time.sleep(5)
+if tap('Settings'):
+    tap('Always on', 6); shot('r8_settings')
+    for look in ('Plain', 'Ring', 'Wide', '3D phone', 'Large'):
+        if tap(look, 5): shade('r8_notif_' + look.replace(' ', '_')); notif(P)
+    sh('input keyevent BACK'); time.sleep(3)
+sh('input swipe 540 1700 540 700 400'); time.sleep(2); shot('r8_home_lower')
+if tap('Widgets', scroll=3):
+    shot('r8_widgets')
+    for s in ('2x1', '4x2', '4x4', '2x4'): pin(s, 'r8_pin_' + s)
+    sh('input keyevent BACK'); time.sleep(2)
+alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
+sh('input swipe 900 1200 100 1200 200'); time.sleep(3); shot('r8_launcher2')
+sh('input swipe 900 1200 100 1200 200'); time.sleep(3); shot('r8_launcher3')
+launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
+if tap('Apps', 6): shot('r8_apps'); tap('Home', 3)
+sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(8); shot('r8_detail'); alive(P, 'detail view')
+sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
+sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
+
+crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
+open(f'{OUT}/crash.txt', 'w').write(crash)
+open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'screenpulse|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])
+say('== crashes: ' + str(len(re.findall(r'FATAL EXCEPTION', crash))) + ' (ours: ' + str(crash.count('Process: com.teknoweb')) + '), ANR: ' + str(len(re.findall(r'ANR in com\.teknoweb', full))))
