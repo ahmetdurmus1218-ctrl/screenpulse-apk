@@ -1,0 +1,101 @@
+name: Emulator check
+
+# Runs the app on real Android (emulators): an update over the last main build with its data,
+# widgets and notification in place, and the R8 build Play gets (as "ScreenPulse Test").
+# Only when the commit message asks for it ("[emulator]"). Results: branch apk-check-<branch>.
+on:
+  push:
+    branches-ignore:
+      - 'apk-**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[emulator]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+      # versionCode is the run number: this workflow's own is lower than the old build's.
+      - run: GITHUB_RUN_NUMBER=90000 gradle assembleDebug assembleR8test
+      - name: Unit tests (not the screenshots)
+        run: gradle testDebugUnitTest --continue --tests 'com.example.data.*' --tests '*DurationLinesTest*' > unit_log.txt 2>&1 || true
+      - name: The build before (last APK of main)
+        run: |
+          git fetch --depth=1 origin apk-main
+          git show FETCH_HEAD:dist/app-debug.apk > old.apk
+          mkdir -p out && cp old.apk unit_log.txt out/
+          cp app/build/outputs/apk/debug/*.apk out/new.apk
+          cp app/build/outputs/apk/r8test/*.apk out/r8.apk
+          mkdir -p out/tests && cp app/build/test-results/testDebugUnitTest/*.xml out/tests/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: out
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # avdmanager and the emulator look in different places by default on the runner.
+      ANDROID_AVD_HOME: /home/runner/avd
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35, 36, 37]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          B=$ANDROID_HOME/cmdline-tools/latest/bin
+          # The newest versions come under names like android-37.0 and google_apis_ps16k.
+          IMGS=$($B/sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-${{ matrix.api }}(\.[0-9]+)?;[a-z0-9_-]+;x86_64' | sort -u)
+          echo "$IMGS"
+          IMG=$(echo "$IMGS" | grep ';google_apis;' | head -1)
+          [ -n "$IMG" ] || IMG=$(echo "$IMGS" | grep ';google_apis_ps16k;' | head -1)
+          [ -n "$IMG" ] || IMG=$(echo "$IMGS" | grep ';google_apis_playstore' | head -1)
+          [ -n "$IMG" ] || { echo "No emulator image for API ${{ matrix.api }}"; exit 1; }
+          echo "Using $IMG"
+          yes | $B/sdkmanager --licenses > /dev/null 2>&1 || true
+          $B/sdkmanager emulator platform-tools "$IMG" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME" out
+          echo no | $B/avdmanager create avd -n t -k "$IMG" -d pixel_5
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > out/emulator.log 2>&1 &
+          sleep 15; pgrep -f qemu-system > /dev/null || { cat out/emulator.log; exit 1; }
+          timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Try the app
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH timeout 1200 python3 tools/emulator_check.py apks out/api${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.api }}
+          path: out
+
+  publish:
+    needs: [build, emulator]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+      - run: |
+          rm -f all/apks/*.apk; cd all; git init -q -b out
+          git config user.email "ci@screenpulse.local"; git config user.name "ScreenPulse CI"
+          git add -A; git commit -q -m "Emulator check of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/apk-check-${GITHUB_REF_NAME}"
