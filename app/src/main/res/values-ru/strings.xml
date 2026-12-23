@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Приложения</string>
     <string name="detail_screen_desc">Сколько экран был включён с момента отключения от зарядки. Выключен: %1$s.</string>
     <string name="detail_cycles_desc">Оценка по истории зарядок. Подключений к зарядке: %1$d.</string>
+    <string name="detail_cycles_desc_device">По данным самого устройства. Подключений к зарядке: %1$d.</string>
+    <string name="detail_cycles_desc_manual">Ваше начальное число и зарядки после него. Подключений к зарядке: %1$d.</string>
     <string name="detail_apps_desc">Больше всего с последней зарядки: %1$s, %2$s.</string>
     <string name="detail_more">Вся аналитика</string>
     <string name="detail_close">Закрыть</string>

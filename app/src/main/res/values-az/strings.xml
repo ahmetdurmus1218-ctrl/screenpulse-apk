@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Tətbiqlər</string>
     <string name="detail_screen_desc">Şarjdan çıxarıldıqdan bəri ekranın açıq qaldığı vaxt. Bağlı: %1$s.</string>
     <string name="detail_cycles_desc">Şarj tarixçəsindən təxmin edilib. İndiyə qədər %1$d dəfə şarja taxılıb.</string>
+    <string name="detail_cycles_desc_device">Cihazın özünün verdiyi say. İndiyə qədər %1$d dəfə şarja taxılıb.</string>
+    <string name="detail_cycles_desc_manual">Daxil etdiyin başlanğıc və ondan sonrakı şarjlar. İndiyə qədər %1$d dəfə şarja taxılıb.</string>
     <string name="detail_apps_desc">Şarjdan bəri ən çox: %1$s, %2$s.</string>
     <string name="detail_more">Tam analitika</string>
     <string name="detail_close">Bağla</string>

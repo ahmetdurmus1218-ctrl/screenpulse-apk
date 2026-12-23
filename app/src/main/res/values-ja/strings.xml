@@ -160,6 +160,8 @@
     <string name="detail_apps_title">アプリ</string>
     <string name="detail_screen_desc">充電器を外してから画面がオンだった時間。オフ %1$s。</string>
     <string name="detail_cycles_desc">充電履歴からの推定。これまでに %1$d 回充電。</string>
+    <string name="detail_cycles_desc_device">端末自体が報告した回数。これまでに %1$d 回充電。</string>
+    <string name="detail_cycles_desc_manual">入力した開始回数に、その後の充電を加えた数。これまでに %1$d 回充電。</string>
     <string name="detail_apps_desc">充電後に最も使ったアプリ: %1$s、%2$s。</string>
     <string name="detail_more">詳しい分析</string>
     <string name="detail_close">閉じる</string>

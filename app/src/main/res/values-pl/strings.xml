@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Aplikacje</string>
     <string name="detail_screen_desc">Jak długo ekran był włączony od odłączenia ładowarki. Wyłączony: %1$s.</string>
     <string name="detail_cycles_desc">Oszacowane na podstawie historii ładowania. Podłączono %1$d razy.</string>
+    <string name="detail_cycles_desc_device">Podane przez samo urządzenie. Podłączono %1$d razy.</string>
+    <string name="detail_cycles_desc_manual">Twoja wartość początkowa i ładowania od tamtej pory. Podłączono %1$d razy.</string>
     <string name="detail_apps_desc">Najczęściej od ładowania: %1$s, %2$s.</string>
     <string name="detail_more">Pełna analiza</string>
     <string name="detail_close">Zamknij</string>

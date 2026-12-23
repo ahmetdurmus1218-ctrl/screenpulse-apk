@@ -141,8 +141,10 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
 - Widgets and notifications say only the screen-on time and "Ekran açık" (owner's choice,
   2026-12): the time big at the side and again in the sun ring on the phone's screen. No
   battery %, temperature, voltage, plug count or "since last charge" there. Only
-  the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`): the phone's own count
-  ("Döngü 231") when it gives one, else the estimate ("Tahmini döngü ~214"); 0 is no count.
+  the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`). The count there and in the
+  phone's detail view (`BatteryInfo.cycleSource`, owner's choice): the phone's own ("Döngü 231"; 0 is
+  no count), else the start typed in Settings plus later charging ("Döngü 307"), else the estimate
+  ("Tahmini döngü ~214").
   Those three also show the device's name, small, over the time (owner's choice).
   The four small ones (2x2, 2x1, 4x1, 1x4) keep the ring only, no phone (owner declined it, 2026-12).
 - Widgets refresh about once a minute while the screen is on and at once when it comes on, also

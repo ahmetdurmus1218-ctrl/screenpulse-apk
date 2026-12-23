@@ -160,6 +160,8 @@
     <string name="detail_apps_title">ऐप्स</string>
     <string name="detail_screen_desc">चार्जर हटाने के बाद से स्क्रीन कितनी देर चालू रही। बंद: %1$s.</string>
     <string name="detail_cycles_desc">आपके चार्जिंग इतिहास से अनुमानित। अब तक %1$d बार चार्ज पर लगाया।</string>
+    <string name="detail_cycles_desc_device">यह संख्या डिवाइस ने खुद बताई है। अब तक %1$d बार चार्ज पर लगाया।</string>
+    <string name="detail_cycles_desc_manual">आपकी डाली हुई शुरुआती संख्या और उसके बाद की चार्जिंग। अब तक %1$d बार चार्ज पर लगाया।</string>
     <string name="detail_apps_desc">चार्ज के बाद सबसे ज़्यादा: %1$s, %2$s.</string>
     <string name="detail_more">पूरा विश्लेषण</string>
     <string name="detail_close">बंद करें</string>

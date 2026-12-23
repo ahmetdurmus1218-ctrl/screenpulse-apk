@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Apps</string>
     <string name="detail_screen_desc">Quanto tempo a tela ficou ligada desde que você desconectou. Desligada: %1$s.</string>
     <string name="detail_cycles_desc">Estimado pelo seu histórico de carga. Conectado %1$d vezes até agora.</string>
+    <string name="detail_cycles_desc_device">Informado pelo próprio aparelho. Conectado %1$d vezes até agora.</string>
+    <string name="detail_cycles_desc_manual">Seu valor inicial mais as cargas registradas desde então. Conectado %1$d vezes até agora.</string>
     <string name="detail_apps_desc">Mais usado desde a carga: %1$s, %2$s.</string>
     <string name="detail_more">Análise completa</string>
     <string name="detail_close">Fechar</string>

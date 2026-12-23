@@ -160,6 +160,8 @@
     <string name="detail_apps_title">应用</string>
     <string name="detail_screen_desc">自上次拔下充电器以来的亮屏时长。息屏 %1$s。</string>
     <string name="detail_cycles_desc">根据充电记录估算。迄今已充电 %1$d 次。</string>
+    <string name="detail_cycles_desc_device">由设备自身提供的次数。迄今已充电 %1$d 次。</string>
+    <string name="detail_cycles_desc_manual">您输入的初始次数加上之后的充电。迄今已充电 %1$d 次。</string>
     <string name="detail_apps_desc">自充电以来用得最多：%1$s，%2$s。</string>
     <string name="detail_more">完整分析</string>
     <string name="detail_close">关闭</string>

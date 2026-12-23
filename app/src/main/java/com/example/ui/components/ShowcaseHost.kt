@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.R
+import com.example.data.model.BatteryInfo.CycleSource
 import com.example.i18n.Fmt
 import com.example.ui.viewmodel.MainUiState
 import kotlinx.coroutines.CoroutineScope
@@ -63,6 +64,14 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view.visibility = View.INVISIBLE
         scope.launch { view.detailEvents.collect { onEvent(it) } }
+        // The card's drawn stand-in shows while the 3D phone can't: never both. The scene's
+        // first frame brings this view in, "blank" / "failed" take it out at once.
+        view.onCardStateChanged = {
+            if (phase == Phase.Closed) {
+                if (view.sceneVisible && awaitingCardFrame) showCardFrame()
+                layoutInCard()
+            }
+        }
     }
 
     /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
@@ -106,6 +115,9 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private var instantCardFrame = false
 
     private fun showCardFrame() {
+        // Nothing drawn at the card's size yet (slow start): the page still holds its last,
+        // full-size frame, and the stand-in may be up. onCardStateChanged comes back here.
+        if (!view.sceneVisible) return
         awaitingCardFrame = false
         view.animate().cancel()
         view.animate().setStartDelay(0)
@@ -275,12 +287,23 @@ fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int):
     val pct = Fmt.percent(context, b.percentage)
     val health = stringResource(R.string.showcase_health, b.health, b.temperature)
     val sinceLine = stringResource(R.string.w_since_x, since)
-    val cycles = if (b.cycleCount >= 0) "~${b.cycleCount}" else "—"
+    // The device's own count, else the typed-in one, else the estimate, as in the widgets.
+    val cycles = b.shownCycles
+    val cyclesName = stringResource(if (b.cycleSource == CycleSource.ESTIMATE) R.string.metric_est_cycles else R.string.wm_cycles_short)
+    val cyclesText = stringResource(
+        when (b.cycleSource) {
+            CycleSource.DEVICE -> R.string.detail_cycles_desc_device
+            CycleSource.MANUAL -> R.string.detail_cycles_desc_manual
+            CycleSource.ESTIMATE -> R.string.detail_cycles_desc
+        },
+        b.plugInCount
+    )
+    // How far into the next cycle; the device's count has no such part: a full ring.
+    val cyclesFrac = if (b.cycleSource == CycleSource.DEVICE) 1.0 else (b.cycleProgressPct.coerceIn(0, 99) / 100.0).coerceAtLeast(0.02)
     val top = state.appUsageList.sortedByDescending { it.screenTimeSinceChargeMs }.take(4)
     val maxApp = (top.firstOrNull()?.screenTimeSinceChargeMs ?: 1L).coerceAtLeast(1L)
     val topName = top.firstOrNull()?.appName ?: "—"
     val topTime = top.firstOrNull()?.let { dur(it.screenTimeSinceChargeMs) } ?: "—"
-    val hw = if (b.hardwareCycleCount >= 0) "${stringResource(R.string.metric_hw_cycles)} ${b.hardwareCycleCount}" else null
     fun item(title: String, value: String, text: String, k: Int, screen: JSONObject) =
         JSONObject().put("title", title).put("value", value).put("text", text).put("color", hex(ITEM_COLORS[k]))
             .put("screen", screen.put("color", hex(ITEM_COLORS[k])))
@@ -290,10 +313,10 @@ fun detailJson(state: MainUiState.Success, topInsetPx: Int, bottomInsetPx: Int):
         .put(item(stringResource(R.string.detail_battery_title), pct, "$health\n$sinceLine", 1,
             JSONObject().put("kind", "big").put("value", pct).put("caption", stringResource(R.string.label_battery_level))
                 .put("frac", b.percentage / 100.0).put("lines", JSONArray().put(health).put(sinceLine))))
-        .put(item(stringResource(R.string.detail_cycles_title), cycles, stringResource(R.string.detail_cycles_desc, b.plugInCount), 2,
-            JSONObject().put("kind", "big").put("value", cycles).put("caption", stringResource(R.string.metric_est_cycles))
-                .put("frac", (b.cycleProgressPct.coerceIn(0, 99) / 100.0).coerceAtLeast(0.02))
-                .put("lines", JSONArray().apply { hw?.let { put(it) }; put("${stringResource(R.string.wm_plugs)} ${b.plugInCount}") })))
+        .put(item(stringResource(R.string.detail_cycles_title), cycles, cyclesText, 2,
+            JSONObject().put("kind", "big").put("value", cycles).put("caption", cyclesName)
+                .put("frac", cyclesFrac)
+                .put("lines", JSONArray().put("${stringResource(R.string.wm_plugs)} ${b.plugInCount}"))))
         .put(item(stringResource(R.string.detail_apps_title), topTime, stringResource(R.string.detail_apps_desc, topName, topTime), 3,
             JSONObject().put("kind", "list").put("title", stringResource(R.string.most_used_apps)).put("rows", JSONArray().apply {
                 top.forEach { a ->

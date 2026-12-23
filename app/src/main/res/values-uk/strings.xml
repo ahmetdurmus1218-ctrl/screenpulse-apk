@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Застосунки</string>
     <string name="detail_screen_desc">Скільки екран був увімкнений від відключення зарядки. Вимкнений: %1$s.</string>
     <string name="detail_cycles_desc">Оцінка за історією заряджань. Підключень до зарядки: %1$d.</string>
+    <string name="detail_cycles_desc_device">За даними самого пристрою. Підключень до зарядки: %1$d.</string>
+    <string name="detail_cycles_desc_manual">Ваше початкове число та заряджання після нього. Підключень до зарядки: %1$d.</string>
     <string name="detail_apps_desc">Найбільше від останнього заряджання: %1$s, %2$s.</string>
     <string name="detail_more">Уся аналітика</string>
     <string name="detail_close">Закрити</string>

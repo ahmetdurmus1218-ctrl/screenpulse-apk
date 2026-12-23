@@ -161,6 +161,8 @@
     <string name="detail_apps_title">Apps</string>
     <string name="detail_screen_desc">How long the screen has been on since you last unplugged. Off for %1$s.</string>
     <string name="detail_cycles_desc">Estimated from your charge history. Plugged in %1$d times so far.</string>
+    <string name="detail_cycles_desc_device">Reported by the device itself. Plugged in %1$d times so far.</string>
+    <string name="detail_cycles_desc_manual">Your starting count plus the charging seen since. Plugged in %1$d times so far.</string>
     <string name="detail_apps_desc">Most used since the last charge: %1$s, %2$s.</string>
     <string name="detail_more">Full analytics</string>
     <string name="detail_close">Close</string>

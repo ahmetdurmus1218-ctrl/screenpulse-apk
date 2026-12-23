@@ -45,6 +45,13 @@ def pin(size, name):
         if tap('Add to home screen', 4, last=True):
             time.sleep(3); shot(name)
             tap('Add automatically', 3) or tap('Add to home screen', 3, last=True)
+def card_phones(pkg, name):
+    # The home card must show one phone. The check that the 3D one is really drawn runs 3-13s after
+    # the start; closing the detail view just then once left the drawn stand-in behind it.
+    say(f'== the card after the detail view, {name}')
+    for wait in (2, 4, 6):
+        sh(f'am force-stop {pkg}'); launch(pkg, wait); sh('input tap 800 700'); time.sleep(2.5)
+        sh('input keyevent BACK'); time.sleep(6); shot(f'{name}_card_after_{wait}s')
 def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
 def battery(*steps):
     for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
@@ -61,6 +68,7 @@ battery('unplug', 'set level 70'); launch(P); shot('old_home')
 if tap('Settings'): shot('old_settings'); tap('Always on', 5); sh('input keyevent BACK'); time.sleep(2)
 if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); home(); launch(P, 5); pin('4x4', 'old_pin4')
 home(); shot('old_launcher'); shade('old_shade'); notif(P); widgets(P)
+card_phones(P, 'old'); home()
 say('update: ' + adb('install', '-r', f'{APKS}/new.apk', t=180)[-40:]); time.sleep(12)
 home(); shot('new_launcher_before_opening'); widgets(P)
 sh('input swipe 900 1500 200 1500 150'); time.sleep(4); shot('new_widget_before_opening'); home(); shade('new_shade_before_opening'); notif(P); say('  version: ' + sh(f'dumpsys package {P} | grep -m1 versionCode'))
@@ -107,8 +115,9 @@ say(f'  screen on again at {before}'); follow(1, 10); shot('r8_mode_off_after_sc
 say('  alarm: ' + sh('dumpsys alarm | grep -A2 "WidgetTickReceiver"').replace('\n', ' ')[:400])
 launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
-sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view')
+sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
 sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
+card_phones(P, 'r8')
 sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
 
 crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)

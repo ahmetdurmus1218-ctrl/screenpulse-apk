@@ -172,7 +172,8 @@ fun DeviceShowcase(
             waitedFor3d -> 1f
             else -> 0f
         },
-        animationSpec = tween(350),
+        // Out quickly: the 3D one, at another size and angle, is fading in.
+        animationSpec = tween(if (use3d && view3d.sceneVisible) 120 else 350),
         label = "drawnPhone"
     )
     LaunchedEffect(identity, screenOnMs, screenOffMs, isDark) {
@@ -367,6 +368,8 @@ private const val LIGHT_FINISH_HAS_LIGHT_SCREEN = true
 private const val INTRO_MS = 1400 // same as INTRO_MS in showcase/src/scene.js
 /** How long the card waits for the 3D phone before showing the drawn one instead. */
 private const val STANDIN_AFTER_MS = 2500L
+/** Flat copies of the card in a row before the 3D phone counts as not drawn (checkActuallyVisible). */
+private const val FLAT_CHECKS = 3
 
 /** Scales the content down (from its top-left corner) when it's taller than the space it has. */
 private fun Modifier.shrinkToFitHeight(bottomGap: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
@@ -710,12 +713,12 @@ class Showcase3DView(context: Context) : WebView(context) {
 
         @JavascriptInterface
         fun onFirstFrame() {
-            post { sceneVisible = true }
+            post { sceneVisible = true; onCardStateChanged() }
         }
 
         @JavascriptInterface
         fun onWebGlFailed() {
-            post { failReason = "webgl"; webGlFailed = true }
+            post { failReason = "webgl"; webGlFailed = true; onCardStateChanged() }
         }
 
         // Detail view (ShowcaseDetail.kt): first frame in it, back at the card's framing,
@@ -761,32 +764,40 @@ class Showcase3DView(context: Context) : WebView(context) {
 
     fun cancelDetail() { if (ready) evaluateJavascript("Showcase.cancelDetail()", null) }
 
+    /** The 3D phone's state in the card changed ([sceneVisible], [cardBlank], [webGlFailed]). */
+    var onCardStateChanged: () -> Unit = {}
+    private var paused = false
+
+    /** Where the phone should be, in the window, if this view is really showing it there now:
+     *  not hidden or faded for a moment (opening or closing the detail view, changing pages,
+     *  waiting for its first frame at the card's size) and not scrolled partly away. */
+    private fun phoneAreaOnScreen(decor: android.view.View): android.graphics.Rect? {
+        if (!sceneVisible || paused || interactive || !isShown || !hasWindowFocus() || alpha < 1f || width < 16 || height < 16) return null
+        val inView = android.graphics.Rect(width * 15 / 100, height * 15 / 100, width * 85 / 100, height * 85 / 100)
+        if (clipBounds?.contains(inView) == false) return null
+        val loc = IntArray(2)
+        getLocationInWindow(loc)
+        inView.offset(loc[0], loc[1])
+        return inView.takeIf { it.left >= 0 && it.top >= 0 && it.right <= decor.width && it.bottom <= decor.height }
+    }
+
     /**
      * Safety net: the scene can run fine yet never reach the screen (a WebView not being
      * composited on some devices). Copy the pixels where the phone should be, from the
-     * window itself; if that area is one flat colour, show the drawn (non-WebGL) phone.
+     * window itself; if that area stays one flat colour, show the drawn (non-WebGL) phone.
+     * One flat copy isn't enough: taken while the view was hidden for a moment (just back from
+     * the detail view) it switched to the drawn phone for good, over the working 3D one.
      */
-    private fun checkActuallyVisible(attempt: Int) {
+    private fun checkActuallyVisible(attempt: Int, flat: Int = 0) {
         if (webGlFailed || cardBlank || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
-        // Judge only once the scene has drawn its first frame: a slow first load (or the
-        // view being in the detail layer) must not switch the 3D off for good.
-        if (!sceneVisible || visibility != VISIBLE || interactive || width < 16 || height < 16) {
-            if (attempt < 5) postDelayed({ checkActuallyVisible(attempt + 1) }, 2_000L)
-            return
+        fun again(delayMs: Long, flatSoFar: Int) {
+            if (attempt < 12) postDelayed({ checkActuallyVisible(attempt + 1, flatSoFar) }, delayMs)
         }
         val activity = findActivity(context) ?: return
-        val loc = IntArray(2)
-        getLocationInWindow(loc)
         val decor = activity.window.decorView
-        // The view covers just the phone's part of the card now.
-        val left = loc[0] + width * 15 / 100
-        val top = loc[1] + height * 15 / 100
-        val rect = android.graphics.Rect(left, top, loc[0] + width * 85 / 100, loc[1] + height * 85 / 100)
-        val onScreen = isAttachedToWindow && width > 0 && height > 0 && rect.width() > 8 && rect.height() > 8 &&
-            rect.left >= 0 && rect.top >= 0 && rect.right <= decor.width && rect.bottom <= decor.height
-        if (!onScreen) {
-            // Scrolled away or not laid out yet: try again a little later (a few times).
-            if (attempt < 5) postDelayed({ checkActuallyVisible(attempt + 1) }, 2_000L)
+        val rect = phoneAreaOnScreen(decor)
+        if (rect == null) {
+            again(2_000L, 0)
             return
         }
         val bitmap = android.graphics.Bitmap.createBitmap(
@@ -794,11 +805,18 @@ class Showcase3DView(context: Context) : WebView(context) {
         )
         try {
             android.view.PixelCopy.request(activity.window, rect, bitmap, { result ->
-                if (result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)) {
-                    failReason = "blank (luma ${lastRange}, ${rect.width()}x${rect.height()} @${rect.left},${rect.top}, try $attempt)"
-                    cardBlank = true
-                }
+                val looksEmpty = result == android.view.PixelCopy.SUCCESS && looksFlat(bitmap)
                 bitmap.recycle()
+                when {
+                    !looksEmpty -> if (result != android.view.PixelCopy.SUCCESS) again(2_000L, flat)
+                    phoneAreaOnScreen(decor) != rect -> again(2_000L, 0) // it moved or hid meanwhile
+                    flat + 1 < FLAT_CHECKS -> again(1_000L, flat + 1)
+                    else -> {
+                        failReason = "blank (luma ${lastRange}, ${rect.width()}x${rect.height()} @${rect.left},${rect.top}, try $attempt)"
+                        cardBlank = true
+                        onCardStateChanged()
+                    }
+                }
             }, android.os.Handler(android.os.Looper.getMainLooper()))
         } catch (_: Throwable) {
             bitmap.recycle()
@@ -953,6 +971,7 @@ class Showcase3DView(context: Context) : WebView(context) {
     }
 
     fun setPaused(paused: Boolean) {
+        this.paused = paused
         if (paused) onPause() else onResume()
         if (ready) evaluateJavascript("Showcase.pause($paused)", null)
     }

@@ -160,6 +160,8 @@
     <string name="detail_apps_title">التطبيقات</string>
     <string name="detail_screen_desc">مدة تشغيل الشاشة منذ فصل الشاحن. مدة الإيقاف %1$s.</string>
     <string name="detail_cycles_desc">تقدير من سجل الشحن. تم توصيل الشاحن %1$d مرة حتى الآن.</string>
+    <string name="detail_cycles_desc_device">العدد الذي يعطيه الجهاز نفسه. تم توصيل الشاحن %1$d مرة حتى الآن.</string>
+    <string name="detail_cycles_desc_manual">العدد الذي أدخلته مع الشحن المسجل بعده. تم توصيل الشاحن %1$d مرة حتى الآن.</string>
     <string name="detail_apps_desc">الأكثر استخدامًا منذ الشحن: %1$s، %2$s.</string>
     <string name="detail_more">التحليلات الكاملة</string>
     <string name="detail_close">إغلاق</string>

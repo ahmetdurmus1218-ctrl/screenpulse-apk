@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Uygulamalar</string>
     <string name="detail_screen_desc">Son şarjdan bu yana ekranın açık kaldığı süre. Kapalı geçen süre %1$s.</string>
     <string name="detail_cycles_desc">Şarj geçmişinden tahmin edildi. Şimdiye kadar %1$d kez şarja takıldı.</string>
+    <string name="detail_cycles_desc_device">Cihazın kendi verdiği sayı. Şimdiye kadar %1$d kez şarja takıldı.</string>
+    <string name="detail_cycles_desc_manual">Girdiğin başlangıç sayısı ve ondan sonraki şarjlar. Şimdiye kadar %1$d kez şarja takıldı.</string>
     <string name="detail_apps_desc">Son şarjdan bu yana en çok kullanılan: %1$s, %2$s.</string>
     <string name="detail_more">Ayrıntılı analiz</string>
     <string name="detail_close">Kapat</string>

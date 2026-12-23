@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Aplikasi</string>
     <string name="detail_screen_desc">Berapa lama layar menyala sejak dicabut. Mati: %1$s.</string>
     <string name="detail_cycles_desc">Diperkirakan dari riwayat pengisian. Sudah dicolokkan %1$d kali.</string>
+    <string name="detail_cycles_desc_device">Dilaporkan oleh perangkat itu sendiri. Sudah dicolokkan %1$d kali.</string>
+    <string name="detail_cycles_desc_manual">Angka awal Anda ditambah pengisian yang tercatat sesudahnya. Sudah dicolokkan %1$d kali.</string>
     <string name="detail_apps_desc">Paling sering sejak diisi: %1$s, %2$s.</string>
     <string name="detail_more">Analitik lengkap</string>
     <string name="detail_close">Tutup</string>

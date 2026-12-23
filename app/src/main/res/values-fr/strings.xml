@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Applis</string>
     <string name="detail_screen_desc">Durée d’écran allumé depuis le débranchement. Éteint : %1$s.</string>
     <string name="detail_cycles_desc">Estimé d’après l’historique de charge. Branché %1$d fois jusqu’ici.</string>
+    <string name="detail_cycles_desc_device">Donné par l’appareil lui-même. Branché %1$d fois jusqu’ici.</string>
+    <string name="detail_cycles_desc_manual">Votre valeur de départ plus les charges vues depuis. Branché %1$d fois jusqu’ici.</string>
     <string name="detail_apps_desc">Le plus utilisé depuis la charge : %1$s, %2$s.</string>
     <string name="detail_more">Analyse complète</string>
     <string name="detail_close">Fermer</string>

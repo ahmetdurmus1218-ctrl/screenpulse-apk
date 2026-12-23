@@ -170,11 +170,12 @@ open class ScreenPulseWidgetProvider(
         return views
     }
 
-    /** The charge-cycle line's name and count: the phone's own counter when it gives one, else
-     *  the app's estimate. 0 isn't a count: Samsung sends it for a counter it doesn't fill. */
+    /** The charge-cycle line's name and count (BatteryInfo.cycleSource). */
     internal fun cycleLine(context: Context, batteryInfo: BatteryInfo): Pair<String, String> =
-        if (batteryInfo.hardwareCycleCount > 0) t(context, R.string.wm_cycles_short) to "${batteryInfo.hardwareCycleCount}"
-        else t(context, R.string.metric_est_cycles) to (if (batteryInfo.cycleCount >= 0) "~${batteryInfo.cycleCount}" else "—")
+        t(
+            context,
+            if (batteryInfo.cycleSource == BatteryInfo.CycleSource.ESTIMATE) R.string.metric_est_cycles else R.string.wm_cycles_short
+        ) to batteryInfo.shownCycles
 
     /** Text colours; the XML holds the dark-stage colours, so light needs them all. */
     private fun applyTextColors(views: RemoteViews, layout: Int, isDark: Boolean) {

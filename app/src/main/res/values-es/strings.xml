@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Apps</string>
     <string name="detail_screen_desc">Tiempo de pantalla encendida desde que desconectaste. Apagada: %1$s.</string>
     <string name="detail_cycles_desc">Estimado a partir de tu historial de carga. Conectado %1$d veces hasta ahora.</string>
+    <string name="detail_cycles_desc_device">Dato del propio dispositivo. Conectado %1$d veces hasta ahora.</string>
+    <string name="detail_cycles_desc_manual">Tu valor inicial más las cargas registradas desde entonces. Conectado %1$d veces hasta ahora.</string>
     <string name="detail_apps_desc">Lo más usado desde la carga: %1$s, %2$s.</string>
     <string name="detail_more">Análisis completo</string>
     <string name="detail_close">Cerrar</string>

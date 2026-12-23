@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Apps</string>
     <string name="detail_screen_desc">Hoe lang het scherm aan was sinds het loskoppelen. Uit: %1$s.</string>
     <string name="detail_cycles_desc">Geschat uit je laadgeschiedenis. Tot nu toe %1$d keer aangesloten.</string>
+    <string name="detail_cycles_desc_device">Door het apparaat zelf gemeld. Tot nu toe %1$d keer aangesloten.</string>
+    <string name="detail_cycles_desc_manual">Je beginwaarde plus het laden dat sindsdien is gezien. Tot nu toe %1$d keer aangesloten.</string>
     <string name="detail_apps_desc">Meest gebruikt sinds het laden: %1$s, %2$s.</string>
     <string name="detail_more">Volledige analyse</string>
     <string name="detail_close">Sluiten</string>

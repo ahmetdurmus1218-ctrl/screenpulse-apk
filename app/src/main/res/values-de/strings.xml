@@ -160,6 +160,8 @@
     <string name="detail_apps_title">Apps</string>
     <string name="detail_screen_desc">Wie lange der Bildschirm seit dem Abstecken an war. Aus: %1$s.</string>
     <string name="detail_cycles_desc">Aus deinem Ladeverlauf geschätzt. Bisher %1$d-mal angesteckt.</string>
+    <string name="detail_cycles_desc_device">Vom Gerät selbst gemeldet. Bisher %1$d-mal angesteckt.</string>
+    <string name="detail_cycles_desc_manual">Dein Startwert plus das seitdem erfasste Laden. Bisher %1$d-mal angesteckt.</string>
     <string name="detail_apps_desc">Seit dem Laden am meisten genutzt: %1$s, %2$s.</string>
     <string name="detail_more">Alle Analysen</string>
     <string name="detail_close">Schließen</string>
