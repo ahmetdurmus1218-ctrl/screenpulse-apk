@@ -12,6 +12,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.ScreenPulseApplication
 import com.example.data.model.BatteryInfo
+import com.example.data.model.DeviceIdentity
 import com.example.i18n.Fmt
 import com.example.i18n.L10n
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +108,11 @@ open class ScreenPulseWidgetProvider(
                 } catch (t: Throwable) {
                     true
                 }
+                val identity = try {
+                    DeviceIdentity.resolve(context) // cached inside; honours a custom name
+                } catch (t: Throwable) {
+                    null
+                }
                 appWidgetIds.forEach { widgetId ->
                     val views = populateWidgetViews(
                         context = context,
@@ -116,7 +122,8 @@ open class ScreenPulseWidgetProvider(
                         screenOffMs = cleanScreenOff,
                         isDark = isDark,
                         widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
-                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
+                        identity = identity
                     )
 
                     val intent = Intent(context, MainActivity::class.java)
@@ -156,7 +163,8 @@ open class ScreenPulseWidgetProvider(
         screenOnMs: Long,
         screenOffMs: Long,
         isDark: Boolean,
-        widthDp: Int = 0
+        widthDp: Int = 0,
+        identity: DeviceIdentity? = null
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         views.setInt(
@@ -213,24 +221,38 @@ open class ScreenPulseWidgetProvider(
             fitTextSize(context, views, R.id.widget_metric, "$name $count", maxSp = maxSp, widthDp = room(roomDp))
         }
 
+        // The device's name over the time; without the brand if both don't fit.
+        fun device(roomDp: Float) {
+            // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
+            val model = identity?.model.orEmpty().trim().uppercase(Locale.ROOT)
+            val full = "${identity?.brand.orEmpty()} $model".trim().uppercase(Locale.ROOT)
+            val name = if (model.isEmpty() || fits(context, full, 9f, room(roomDp), CAPTION_SPACING)) full else model
+            views.setTextViewText(R.id.widget_device, name)
+            views.setViewVisibility(R.id.widget_device, if (name.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
+            fitTextSize(context, views, R.id.widget_device, name, maxSp = 11f, widthDp = room(roomDp), letterSpacing = CAPTION_SPACING)
+        }
+
         when (targetLayoutResId) {
             R.layout.widget_4x2 -> {
                 waves(44)
                 phone(78, 150)
                 time(40f, 15f, 200f)
                 cycles(12.5f, 200f)
+                device(200f)
             }
             R.layout.widget_4x4 -> {
                 waves(64)
                 phone(150, 288)
                 time(48f, 16f, 140f, stacked = true)
                 cycles(14f, 280f)
+                device(140f)
             }
             R.layout.widget_2x4 -> {
                 waves(40)
                 phone(104, 199)
                 time(30f, 13f, 140f)
                 cycles(12f, 140f)
+                device(140f)
             }
             R.layout.widget_1x4 -> {
                 ring(74)
@@ -269,22 +291,26 @@ open class ScreenPulseWidgetProvider(
         views.setTextColor(R.id.widget_sot, Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220"))
         val dim = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
         views.setTextColor(R.id.widget_label1, dim)
-        if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) views.setTextColor(R.id.widget_metric, dim)
+        if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) {
+            views.setTextColor(R.id.widget_metric, dim)
+            views.setTextColor(R.id.widget_device, dim)
+        }
     }
 
     /** Whether bold [text] at [sp] fits into [widthDp]. */
-    private fun fits(context: Context, text: String, sp: Float, widthDp: Float): Boolean {
+    private fun fits(context: Context, text: String, sp: Float, widthDp: Float, letterSpacing: Float = 0f): Boolean {
         val metrics = context.resources.displayMetrics
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.DEFAULT_BOLD
+            this.letterSpacing = letterSpacing
             textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
         }
         return paint.measureText(text) <= widthDp * metrics.density
     }
 
-    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
+    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true, letterSpacing: Float = 0f) {
         val metrics = context.resources.displayMetrics
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; this.letterSpacing = letterSpacing }
         val width = widthDp * metrics.density
         var sp = maxSp
         while (sp > minSp) {
@@ -433,6 +459,9 @@ open class ScreenPulseWidgetProvider(
     }
 
     companion object {
+        /** The device name's letter spacing, as in the widget layouts. */
+        private const val CAPTION_SPACING = 0.1f
+
         /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
         /** One still per theme (the phone's finish follows it), so switching the theme
          *  switches the widgets' phone right away. Saved by the 3D showcase. */

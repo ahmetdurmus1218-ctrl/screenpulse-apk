@@ -32,6 +32,20 @@
         android:paddingBottom="6dp">
 
         <TextView
+            android:id="@+id/widget_device"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:ellipsize="end"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:maxWidth="200dp"
+            android:textColor="#AAB3C8"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/widget_sot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

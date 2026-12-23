@@ -170,7 +170,10 @@ class DeviceSizeScreenshotTest(
                 batteryInfo = state.batteryInfo,
                 screenOnMs = 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
-                isDark = true
+                isDark = true,
+                identity = com.example.data.model.DeviceIdentity(
+                    "vivo", "Pad3 Pro", com.example.data.model.DeviceIdentity.Family.VIVO, "Android 16"
+                )
             )
             val host = FrameLayout(context)
             val view: View = views.apply(context, host)

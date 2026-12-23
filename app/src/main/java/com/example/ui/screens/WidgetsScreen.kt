@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.example.data.model.DeviceIdentity
 import com.example.ui.icons.ChevronRight
 import com.example.ui.icons.Widgets
 import androidx.compose.material.icons.filled.Add
@@ -289,7 +290,10 @@ private fun WidgetPreview(
     maxHeight: Dp
 ) {
     val context = LocalContext.current
-    val views = remember(size, state, isDark) {
+    val identity by produceState(remember { DeviceIdentity.quick() }) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceIdentity.resolve(context) }
+    }
+    val views = remember(size, state, isDark, identity) {
         val provider = ScreenPulseWidgetProvider()
         runCatching {
             provider.populateWidgetViews(
@@ -298,7 +302,8 @@ private fun WidgetPreview(
                 batteryInfo = state.batteryInfo,
                 screenOnMs = state.screenOnTimeMs,
                 screenOffMs = state.screenOffTimeMs,
-                isDark = isDark
+                isDark = isDark,
+                identity = identity
             )
         }.getOrNull()
     }

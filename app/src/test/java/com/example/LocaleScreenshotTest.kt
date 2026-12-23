@@ -161,7 +161,11 @@ class LocaleScreenshotTest(private val lang: String) {
                 screenOnMs = if (estimate) 12 * 3_600_000L + 48 * 60_000L else 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
                 isDark = dark,
-                widthDp = cells.first * cellDp
+                widthDp = cells.first * cellDp,
+                identity = com.example.data.model.DeviceIdentity(
+                    if (estimate) "Samsung" else "vivo", if (estimate) "Galaxy S24 Ultra" else "X300",
+                    com.example.data.model.DeviceIdentity.Family.GENERIC, "Android 16"
+                )
             )
             val host = FrameLayout(context)
             val view: View = views.apply(context, host)
