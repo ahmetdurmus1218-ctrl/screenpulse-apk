@@ -24,7 +24,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
-      - run: gradle assembleDebug assembleR8test
+      # versionCode is the run number: this workflow's own is lower than the old build's.
+      - run: GITHUB_RUN_NUMBER=90000 gradle assembleDebug assembleR8test
       - name: Unit tests (not the screenshots)
         run: gradle testDebugUnitTest --continue --tests 'com.example.data.*' --tests '*DurationLinesTest*' > unit_log.txt 2>&1 || true
       - name: The build before (last APK of main)

@@ -49,6 +49,7 @@ def battery(*steps):
     for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
 
 for k in ('window_animation_scale', 'transition_animation_scale'): sh(f'settings put global {k} 0')
+sh('settings put global hide_error_dialogs 1')  # a slow emulator's "isn't responding" box would block the rest
 sh('settings put system screen_off_timeout 1800000'); sh('input keyevent 82'); adb('logcat', '-c'); adb('logcat', '-b', 'crash', '-c')
 say(sh('getprop ro.build.version.release'))
 
@@ -60,7 +61,7 @@ if tap('Settings'): shot('old_settings'); tap('Always on', 5); sh('input keyeven
 if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); pin('4x4', 'old_pin4')
 home(); shot('old_launcher'); shade('old_shade'); notif(P); widgets(P)
 say('update: ' + adb('install', '-r', f'{APKS}/new.apk', t=180)[-40:]); time.sleep(12)
-home(); shot('new_launcher_before_opening'); widgets(P)
+home(); shot('new_launcher_before_opening'); widgets(P); shade('new_shade_before_opening'); notif(P); say('  version: ' + sh(f'dumpsys package {P} | grep -m1 versionCode'))
 launch(P); shot('new_home'); alive(P, 'after update'); home(); time.sleep(5); shot('new_launcher'); shade('new_shade'); notif(P)
 adb('uninstall', P)
 
@@ -80,11 +81,11 @@ if tap('Widgets', scroll=3):
     for s in ('2x1', '4x2', '4x4', '2x4'): pin(s, 'r8_pin_' + s)
     sh('input keyevent BACK'); time.sleep(2)
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
-sh('input swipe 900 1200 100 1200 200'); time.sleep(3); shot('r8_launcher2')
-sh('input swipe 900 1200 100 1200 200'); time.sleep(3); shot('r8_launcher3')
+sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher2')
+sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher3')
 launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
-if tap('Apps', 6): shot('r8_apps'); tap('Home', 3)
-sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(8); shot('r8_detail'); alive(P, 'detail view')
+if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
+sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view')
 sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
 sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
 
