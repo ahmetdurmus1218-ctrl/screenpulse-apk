@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">開始値を削除</string>
     <string name="metric_cycles_manual">入力した数から</string>
     <string name="metric_hw_zero">Android は 0 を報告；既定値の可能性</string>
+    <string name="power_in">充電電力</string>
+    <string name="power_out">消費電力</string>
+    <string name="power_draining">バッテリー駆動</string>
+    <string name="power_fast">急速充電</string>
+    <string name="power_super_fast">超急速充電</string>
+    <string name="power_current">電流</string>
+    <string name="widgets_kind_time">画面時間</string>
+    <string name="widgets_kind_power">ワット</string>
 </resources>

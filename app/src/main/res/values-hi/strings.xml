@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">शुरुआती संख्या हटाएँ</string>
     <string name="metric_cycles_manual">आपकी संख्या से</string>
     <string name="metric_hw_zero">Android ने 0 बताया; यह डिफ़ॉल्ट हो सकता है</string>
+    <string name="power_in">चार्जिंग पावर</string>
+    <string name="power_out">खपत</string>
+    <string name="power_draining">बैटरी से</string>
+    <string name="power_fast">फ़ास्ट चार्जिंग</string>
+    <string name="power_super_fast">सुपर फ़ास्ट चार्जिंग</string>
+    <string name="power_current">करंट</string>
+    <string name="widgets_kind_time">स्क्रीन समय</string>
+    <string name="widgets_kind_power">वॉट</string>
 </resources>

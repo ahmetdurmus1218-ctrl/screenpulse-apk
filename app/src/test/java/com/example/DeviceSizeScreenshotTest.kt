@@ -163,8 +163,13 @@ class DeviceSizeScreenshotTest(
         // Launcher cell (dp): phone, tablet portrait, tablet landscape (wide, short).
         val cells = listOf("phone" to (80 to 92), "tablet_port" to (124 to 132), "tablet_land" to (160 to 104))
         val density = context.resources.displayMetrics.density
-        for ((cellName, cell) in cells) for ((layout, span) in sizes) {
-            val views = provider.populateWidgetViews(
+        for ((cellName, cell) in cells) for ((layout, span) in sizes + com.example.widget.PowerWidgets.sizes.map { (_, layout) ->
+            layout to context.resources.getResourceEntryName(layout).takeLast(3).split("x").let { it[0].toInt() to it[1].toInt() }
+        }) {
+            val views = if (com.example.widget.PowerWidgets.isPower(layout)) com.example.widget.PowerWidgets.views(
+                context, layout, com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.FAST, 18.1f, 4.2f, 4.31f, 75),
+                3 * 3_600_000L + 25 * 60_000L, 2 * 3_600_000L, true, span.first * cell.first, span.second * cell.second
+            ) else provider.populateWidgetViews(
                 context = context,
                 targetLayoutResId = layout,
                 batteryInfo = state.batteryInfo,

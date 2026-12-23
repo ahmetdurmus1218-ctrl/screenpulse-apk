@@ -54,7 +54,8 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - `ui/screens/WidgetsScreen.kt` — widget gallery: size chips, pager, "Add to home
   screen" (`requestPinAppWidget`). Previews are the real widget `RemoteViews`
   (`ScreenPulseWidgetProvider.populateWidgetViews`) at launcher size, scaled down.
-- `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each).
+- `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each);
+  `widget/PowerWidgets.kt` — the seven Watt ones.
 - `ui/screens/AnalyticsChartsScreen.kt` — four cards, each chart in 3D on a small stage;
   a tap opens `ChartDetail.kt` (full-screen view like the phone's: texts on top, the chart's
   own tabs on the right, apps below). The 3D bars / ring / batteries are drawn in Compose
@@ -147,6 +148,17 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   ("Tahmini döngü ~214").
   Those three also show the device's name, small, over the time (owner's choice).
   The four small ones (2x2, 2x1, 4x1, 1x4) keep the ring only, no phone (owner declined it, 2026-12).
+- "Watt" widgets (owner's choice, 2026-12: look "A", two boxes): the same seven sizes again
+  (`widget/PowerWidgets.kt`, layouts `widget_power_*`), next to the old ones, not instead. One box: the
+  watts going into the battery (yellow, "Hızlı şarj" from 10 W, "Ekstra hızlı şarj" from 25 W) or, off
+  the charger, out of it (blue, "Pilden gidiyor"), with volts where there is room; the other: the sun
+  ring. `PowerReading.kt` reads `CURRENT_NOW` × voltage (battery side, not the charger's watts; µA or mA
+  and the sign differ by phone); nothing readable = "—", never a made-up number. Live: every 5 s
+  (`refreshPower`, texts only) while the screen is on and the always-on notification runs, else about
+  once a minute; every second in the gallery, where "Ekran süresi / Watt" switches the kind.
+- One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
+  (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
+  it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.
 - Widgets refresh about once a minute while the screen is on and at once when it comes on, also
   with the notification off (`WidgetTickReceiver`: inexact alarm that never wakes the phone, plus
   screen-on / TIME_TICK in `ScreenPulseApplication`). Don't push an empty layout before the real one.

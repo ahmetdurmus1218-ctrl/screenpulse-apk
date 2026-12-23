@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">移除起始值</string>
     <string name="metric_cycles_manual">基于你输入的值</string>
     <string name="metric_hw_zero">Android 报告为 0，可能是默认值</string>
+    <string name="power_in">充电功率</string>
+    <string name="power_out">耗电功率</string>
+    <string name="power_draining">电池供电</string>
+    <string name="power_fast">快速充电</string>
+    <string name="power_super_fast">超级快充</string>
+    <string name="power_current">电流</string>
+    <string name="widgets_kind_time">亮屏时间</string>
+    <string name="widgets_kind_power">瓦特</string>
 </resources>

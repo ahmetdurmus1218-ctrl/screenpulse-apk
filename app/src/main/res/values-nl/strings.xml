@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">Startwaarde verwijderen</string>
     <string name="metric_cycles_manual">vanaf jouw startwaarde</string>
     <string name="metric_hw_zero">Android meldt 0; mogelijk een standaardwaarde</string>
+    <string name="power_in">Laadvermogen</string>
+    <string name="power_out">Verbruik</string>
+    <string name="power_draining">Uit de batterij</string>
+    <string name="power_fast">Snelladen</string>
+    <string name="power_super_fast">Supersnel laden</string>
+    <string name="power_current">Stroom</string>
+    <string name="widgets_kind_time">Schermtijd</string>
+    <string name="widgets_kind_power">Watt</string>
 </resources>

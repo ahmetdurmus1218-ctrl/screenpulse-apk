@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">시작 값 삭제</string>
     <string name="metric_cycles_manual">입력한 값부터</string>
     <string name="metric_hw_zero">Android가 0을 보고함; 기본값일 수 있음</string>
+    <string name="power_in">충전 전력</string>
+    <string name="power_out">소비 전력</string>
+    <string name="power_draining">배터리 사용 중</string>
+    <string name="power_fast">고속 충전</string>
+    <string name="power_super_fast">초고속 충전</string>
+    <string name="power_current">전류</string>
+    <string name="widgets_kind_time">화면 시간</string>
+    <string name="widgets_kind_power">와트</string>
 </resources>

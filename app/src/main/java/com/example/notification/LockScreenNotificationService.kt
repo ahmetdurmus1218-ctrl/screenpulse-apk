@@ -33,7 +33,24 @@ class LockScreenNotificationService : Service() {
 
     private val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> setLivePower(true)
+                Intent.ACTION_SCREEN_OFF -> setLivePower(false)
+            }
             scope.launch { refresh() }
+        }
+    }
+
+    private var livePower: Job? = null
+
+    /** The Watt widgets every few seconds, only while the screen is on. */
+    private fun setLivePower(on: Boolean) {
+        livePower?.cancel()
+        livePower = if (!on) null else scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(LIVE_POWER_MS)
+                ScreenPulseWidgetProvider.refreshPower(applicationContext)
+            }
         }
     }
 
@@ -49,6 +66,7 @@ class LockScreenNotificationService : Service() {
         registerReceivers()
         scope.launch { refresh() }
         startTicker()
+        setLivePower((getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true)
     }
 
     /** Guarantees a refresh roughly every 45s regardless of what's happening with the
@@ -156,4 +174,8 @@ class LockScreenNotificationService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private companion object {
+        const val LIVE_POWER_MS = 5_000L
+    }
 }

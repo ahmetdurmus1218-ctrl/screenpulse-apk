@@ -27,6 +27,7 @@ open class ScreenPulseWidgetProvider(
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetTickReceiver.schedule(context.applicationContext)
+        livePower = null
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -37,6 +38,10 @@ open class ScreenPulseWidgetProvider(
                 } catch (_: Throwable) {}
             }
         }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        livePower = null
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
@@ -505,7 +510,7 @@ open class ScreenPulseWidgetProvider(
             ScreenPulseWidgetProvider1x4::class.java to R.layout.widget_1x4,
             ScreenPulseWidgetProvider4x1::class.java to R.layout.widget_4x1,
             ScreenPulseWidgetProvider2x1::class.java to R.layout.widget_2x1
-        )
+        ) + PowerWidgets.sizes
 
         /** Every placed widget and its layout. */
         private fun placed(context: Context): List<Pair<Int, Int>> = try {
@@ -521,6 +526,41 @@ open class ScreenPulseWidgetProvider(
 
         private val refreshLock = kotlinx.coroutines.sync.Mutex()
         private var lastRefresh = 0L
+
+        /** The placed Watt widgets; null: ask again (one was added, removed or resized). */
+        @Volatile private var livePower: List<Pair<Int, Int>>? = null
+        private var shownPower = ""
+
+        /** The Watt widgets' power texts alone, every few seconds while the screen is on and the
+         *  always-on notification keeps the process alive (LockScreenNotificationService). */
+        suspend fun refreshPower(context: Context) {
+            val targets = livePower ?: placed(context).filter { PowerWidgets.isPower(it.second) }.also { livePower = it }
+            if (targets.isEmpty()) return
+            refreshLock.lock()
+            try {
+                val reading = com.example.data.battery.PowerMeter.read(context)
+                val shown = PowerWidgets.shown(reading)
+                if (shown == shownPower) return
+                val isDark = (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.isDarkTheme?.first() ?: true
+                val manager = AppWidgetManager.getInstance(context)
+                for ((id, layout) in targets) {
+                    val (width, height) = cellSize(manager, id)
+                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, isDark, width, height))
+                }
+                shownPower = shown
+            } catch (_: Exception) {
+                // The next tick or the minute's refresh draws them.
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+
+        /** A widget's width and height in dp on an upright phone; 0 = the launcher doesn't say. */
+        private fun cellSize(manager: AppWidgetManager, id: Int): Pair<Int, Int> {
+            val options = manager.getAppWidgetOptions(id)
+            return (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0) to
+                (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0)
+        }
 
         /** Redraws every widget right here, without a broadcast (those can wait in a queue), for
          *  callers whose process stays alive meanwhile. Skipped when the last one is younger than
@@ -605,9 +645,14 @@ open class ScreenPulseWidgetProvider(
                 }
                 val provider = ScreenPulseWidgetProvider()
                 val appWidgetManager = AppWidgetManager.getInstance(context)
+                val power = if (targets.any { PowerWidgets.isPower(it.second) }) com.example.data.battery.PowerMeter.read(context) else null
+                shownPower = "" // whatever the last tick sent, the next one sends again
                 targets.forEach { (widgetId, layout) ->
                     try {
-                        val views = provider.populateWidgetViews(
+                        val views = if (power != null && PowerWidgets.isPower(layout)) {
+                            val (width, height) = cellSize(appWidgetManager, widgetId)
+                            PowerWidgets.views(context, layout, power, cleanScreenOn, cleanScreenOff, isDark, width, height)
+                        } else provider.populateWidgetViews(
                             context = context,
                             targetLayoutResId = layout,
                             batteryInfo = batteryInfo,

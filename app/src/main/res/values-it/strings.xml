@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">Rimuovi valore iniziale</string>
     <string name="metric_cycles_manual">dal tuo valore</string>
     <string name="metric_hw_zero">Android ha indicato 0; forse un segnaposto</string>
+    <string name="power_in">Potenza</string>
+    <string name="power_out">Consumo</string>
+    <string name="power_draining">Dalla batteria</string>
+    <string name="power_fast">Ricarica rapida</string>
+    <string name="power_super_fast">Ricarica ultrarapida</string>
+    <string name="power_current">Corrente</string>
+    <string name="widgets_kind_time">Tempo schermo</string>
+    <string name="widgets_kind_power">Watt</string>
 </resources>

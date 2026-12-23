@@ -28,13 +28,20 @@ object LockScreenNotificationController {
 
         when (mode) {
             "continuous" -> {
+                val service = Intent(context, LockScreenNotificationService::class.java)
                 try {
-                    androidx.core.content.ContextCompat.startForegroundService(
-                        context, Intent(context, LockScreenNotificationService::class.java)
-                    )
+                    // With the app open a plain start is allowed, and has no deadline: the app's
+                    // own start can keep a slow phone busy for longer than startForegroundService()
+                    // waits for startForeground(), and Android then kills the app (seen on slow
+                    // emulators). The service makes itself a foreground one either way.
+                    context.startService(service)
                 } catch (_: IllegalStateException) {
-                    // Android 12+ refuses a foreground start from the background
-                    // (ForegroundServiceStartNotAllowedException); the next app start retries.
+                    try {
+                        androidx.core.content.ContextCompat.startForegroundService(context, service)
+                    } catch (_: IllegalStateException) {
+                        // Android 12+ refuses a foreground start from the background
+                        // (ForegroundServiceStartNotAllowedException); the next app start retries.
+                    }
                 }
             }
             "periodic" -> {

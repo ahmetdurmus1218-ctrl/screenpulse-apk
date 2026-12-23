@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">Удалить начальное значение</string>
     <string name="metric_cycles_manual">от вашего значения</string>
     <string name="metric_hw_zero">Android сообщил 0; возможно, заглушка</string>
+    <string name="power_in">Мощность</string>
+    <string name="power_out">Расход</string>
+    <string name="power_draining">От батареи</string>
+    <string name="power_fast">Быстрая зарядка</string>
+    <string name="power_super_fast">Сверхбыстрая зарядка</string>
+    <string name="power_current">Ток</string>
+    <string name="widgets_kind_time">Время экрана</string>
+    <string name="widgets_kind_power">Ватт</string>
 </resources>

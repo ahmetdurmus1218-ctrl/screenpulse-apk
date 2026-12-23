@@ -189,7 +189,9 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     /** Tap on the phone: open its detail view. [items]/[ui] from [detailJson]. */
     fun open(items: String, ui: String) {
         val c = card ?: return
-        if (phase != Phase.Closed || view.webGlFailed) return
+        // Before the scene's first frame the page ignores openDetail: the view would stay full
+        // size in the corner, over the stand-in, waiting for a detail view that never opens.
+        if (phase != Phase.Closed || view.webGlFailed || !view.sceneVisible) return
         phase = Phase.Opening
         val d = view.resources.displayMetrics.density
         val o = containerOrigin()
@@ -219,6 +221,21 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         phase = Phase.Closing
         view.closeDetail()
         sunk = false
+        expectClosed()
+    }
+
+    /** The page says "closed" when the phone is back in the card. If it doesn't (a page that
+     *  never got to open), go back without it rather than leave the view over the home screen. */
+    private fun expectClosed() {
+        view.removeCallbacks(forceClosed)
+        view.postDelayed(forceClosed, 3_500)
+    }
+
+    private val forceClosed = Runnable {
+        if (phase == Phase.Closing) {
+            view.cancelDetail()
+            onEvent("closed")
+        }
     }
 
     private fun onEvent(e: String) {
@@ -234,10 +251,11 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             "close" -> if (phase == Phase.Open || phase == Phase.Opening) {
                 phase = Phase.Closing
                 sunk = false
+                expectClosed()
             }
             // Back at the card's framing: shrink the view to the card again, hidden until the
             // page has drawn at that size (it briefly showed the full-screen frame squeezed).
-            "closed" -> {
+            "closed" -> if (phase != Phase.Closed) {
                 view.interactive = false
                 view.alpha = 0f
                 phase = Phase.Closed

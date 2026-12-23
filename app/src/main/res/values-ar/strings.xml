@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">إزالة القيمة الابتدائية</string>
     <string name="metric_cycles_manual">من قيمتك</string>
     <string name="metric_hw_zero">أبلغ Android عن 0؛ قد تكون قيمة افتراضية</string>
+    <string name="power_in">قدرة الشحن</string>
+    <string name="power_out">الاستهلاك</string>
+    <string name="power_draining">من البطارية</string>
+    <string name="power_fast">شحن سريع</string>
+    <string name="power_super_fast">شحن فائق السرعة</string>
+    <string name="power_current">التيار</string>
+    <string name="widgets_kind_time">وقت الشاشة</string>
+    <string name="widgets_kind_power">واط</string>
 </resources>

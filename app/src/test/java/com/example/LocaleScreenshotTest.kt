@@ -27,6 +27,7 @@ import com.example.data.model.AppUsageItem
 import com.example.data.model.BatteryInfo
 import com.example.data.model.ChargePeriod
 import com.example.data.model.DeviceIdentity
+import com.example.data.battery.PowerReading
 import com.example.i18n.AppLanguage
 import com.example.i18n.L10n
 import com.example.ui.screens.AnalyticsChartsContent
@@ -41,6 +42,7 @@ import com.example.ui.screens.WidgetsContent
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
+import com.example.widget.PowerWidgets
 import com.example.widget.ScreenPulseWidgetProvider
 import com.example.notification.NotificationHelper
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -107,6 +109,7 @@ class LocaleScreenshotTest(private val lang: String) {
                         )
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                         4 -> WidgetsContent(state = state, isDark = true, onBack = {})
+                        9 -> WidgetsContent(state = state, isDark = true, onBack = {}, startWithPower = true, samplePower = samplePower(true))
                         else -> {
                             // The charts' detail views, opened from a card-sized spot.
                             val detail = remember(screen) { ChartDetailController() }
@@ -122,12 +125,61 @@ class LocaleScreenshotTest(private val lang: String) {
                 }
             }
         }
-        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio")
+        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio", "10_widgets_watt")
         for ((i, name) in names.withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
-            (if (i >= 5) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
+            (if (i in 5..8) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
+        }
+    }
+
+    private fun samplePower(charging: Boolean) = if (charging) {
+        PowerReading(PowerReading.State.SUPER_FAST, 44.3f, 10.28f, 4.31f, 75)
+    } else {
+        PowerReading(PowerReading.State.BATTERY, 2.4f, 0.61f, 3.92f, 75)
+    }
+
+    /** Drawn by hand: a view that was never attached to a window can't be captured. */
+    private fun drawWidget(views: android.widget.RemoteViews, widthDp: Int, heightDp: Int, dark: Boolean, then: android.widget.RemoteViews? = null): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val host = FrameLayout(context)
+        val view: View = views.apply(context, host)
+        then?.reapply(context, view)
+        val w = (widthDp * density).toInt()
+        val h = (heightDp * density).toInt()
+        host.addView(view, ViewGroup.LayoutParams(w, h))
+        host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
+        host.draw(canvas)
+        return bitmap
+    }
+
+    /** The Watt widgets: charging, on battery (sent on top, as between two full refreshes), with
+     *  no reading, and in a launcher's narrow, short cells. */
+    @Test
+    fun powerWidgets() {
+        val on = 3 * 3_600_000L + 25 * 60_000L
+        val off = 2 * 3_600_000L
+        for ((_, layout) in PowerWidgets.sizes) {
+            val name = context.resources.getResourceEntryName(layout)
+            val (columns, rows) = name.takeLast(3).split("x").map { it.toInt() }
+            fun draw(kind: String, dark: Boolean, reading: PowerReading, cellW: Int = 80, cellH: Int = 92, then: PowerReading? = null) {
+                val w = columns * cellW
+                val h = rows * cellH
+                val views = PowerWidgets.views(context, layout, reading, on, off, dark, w, h)
+                drawWidget(views, w, h, dark, then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h) })
+                    .captureRoboImage("$out/widgets/${name}_$kind.png")
+            }
+            draw("dark_charging", true, samplePower(true))
+            draw("dark_battery", true, samplePower(true), then = samplePower(false))
+            draw("light_charging", false, samplePower(true))
+            draw("light_battery", false, samplePower(false))
+            draw("dark_none", true, PowerReading(PowerReading.State.NOT_CHARGING, null, null, 4.2f, 100))
+            draw("narrow", true, samplePower(true), cellW = 66, cellH = 74)
         }
     }
 
@@ -167,20 +219,9 @@ class LocaleScreenshotTest(private val lang: String) {
                     com.example.data.model.DeviceIdentity.Family.GENERIC, "Android 16"
                 )
             )
-            val host = FrameLayout(context)
-            val view: View = views.apply(context, host)
-            val w = (cells.first * cellDp * density).toInt()
-            val h = (cells.second * 92 * density).toInt()
-            host.addView(view, ViewGroup.LayoutParams(w, h))
-            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-            host.layout(0, 0, w, h)
-            // Drawn by hand: a view that was never attached to a window can't be captured.
-            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            canvas.drawColor(if (dark) 0xFF2B3A4F.toInt() else 0xFFB9C7DA.toInt()) // wallpaper
-            host.draw(canvas)
             val name = context.resources.getResourceEntryName(layout)
-            bitmap.captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
+            drawWidget(views, cells.first * cellDp, cells.second * 92, dark)
+                .captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
         }
 
         // The lock-screen notification's content, collapsed and expanded, on a notification-ish card.

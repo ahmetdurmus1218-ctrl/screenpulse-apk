@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import com.example.ui.icons.Widgets
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,7 +40,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.R
+import com.example.data.battery.PowerMeter
+import com.example.data.battery.PowerReading
 import com.example.i18n.Fmt
 import com.example.ui.components.FitText
 import com.example.ui.components.PulseCard
@@ -74,6 +81,17 @@ private val widgetSizes = listOf(
     WidgetSize("1x4", ScreenPulseWidgetProvider1x4::class.java, R.layout.widget_1x4, 1, 4)
 )
 
+/** The same sizes with the watts beside the screen time (PowerWidgets). */
+private val powerWidgetSizes = listOf(
+    WidgetSize("2x1", PowerWidgetProvider2x1::class.java, R.layout.widget_power_2x1, 2, 1),
+    WidgetSize("4x1", PowerWidgetProvider4x1::class.java, R.layout.widget_power_4x1, 4, 1),
+    WidgetSize("2x2", PowerWidgetProvider2x2::class.java, R.layout.widget_power_2x2, 2, 2),
+    WidgetSize("4x2", PowerWidgetProvider4x2::class.java, R.layout.widget_power_4x2, 4, 2),
+    WidgetSize("2x4", PowerWidgetProvider2x4::class.java, R.layout.widget_power_2x4, 2, 4),
+    WidgetSize("4x4", PowerWidgetProvider4x4::class.java, R.layout.widget_power_4x4, 4, 4),
+    WidgetSize("1x4", PowerWidgetProvider1x4::class.java, R.layout.widget_power_1x4, 1, 4)
+)
+
 /** The pager's height: every widget is shrunk to fit its page, keeping its proportions. */
 private val PREVIEW_H = 260.dp
 
@@ -95,7 +113,9 @@ fun WidgetsContent(
     state: MainUiState.Success?,
     isDark: Boolean,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startWithPower: Boolean = false,
+    samplePower: PowerReading? = null // the tests' own figures instead of the battery's
 ) {
     // Tablets and landscape: a readable width, centred; the margins still scroll the page.
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -110,7 +130,7 @@ fun WidgetsContent(
     ) {
         PageHeader(title = stringResource(R.string.widgets_title), onBack = onBack)
         if (state != null) {
-            WidgetGalleryCard(state, isDark)
+            WidgetGalleryCard(state, isDark, startWithPower, samplePower)
         } else {
             Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(strokeWidth = 3.dp)
@@ -173,11 +193,24 @@ fun WidgetsStrip(state: MainUiState.Success, isDark: Boolean, onClick: () -> Uni
 /** Size chips, one widget at a time in a swipeable pager, and the add button. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
+private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean, startWithPower: Boolean, samplePower: PowerReading?) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = widgetSizes.indexOfFirst { it.label == "4x2" }) { widgetSizes.size }
     val scope = rememberCoroutineScope()
     val primary = MaterialTheme.colorScheme.primary
+    var power by rememberSaveable { mutableStateOf(startWithPower) }
+    val sizes = if (power) powerWidgetSizes else widgetSizes
+    // The watts now, every second while they are on the page.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val reading by produceState(samplePower, power) {
+        if (!power || samplePower != null) return@produceState
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PowerMeter.read(context) }
+                kotlinx.coroutines.delay(1_000L)
+            }
+        }
+    }
 
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
@@ -188,11 +221,38 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
         )
         Spacer(modifier = Modifier.height(14.dp))
 
+        // Which widget: the screen time, or the watts beside it. Same sizes, so the page stays.
+        Row(
+            modifier = Modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            for ((kind, name) in listOf(false to R.string.widgets_kind_time, true to R.string.widgets_kind_power)) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(if (power == kind) primary else Color.Transparent)
+                        .clickable { power = kind }
+                        .padding(vertical = 9.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        stringResource(name),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (power == kind) FontWeight.Bold else FontWeight.Medium,
+                        color = if (power == kind) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            widgetSizes.forEachIndexed { index, size ->
+            sizes.forEachIndexed { index, size ->
                 val selected = pager.currentPage == index
                 Box(
                     modifier = Modifier
@@ -221,7 +281,11 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
             modifier = Modifier.fillMaxWidth().height(PREVIEW_H)
         ) { page ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                WidgetPreview(widgetSizes[page], state, isDark, maxWidth, maxHeight)
+                if (power) {
+                    PowerPreview(sizes[page], state, isDark, reading, maxWidth, maxHeight)
+                } else {
+                    WidgetPreview(sizes[page], state, isDark, maxWidth, maxHeight)
+                }
             }
         }
 
@@ -244,7 +308,7 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean) {
         val canPin = remember { canPinWidgets(context) }
         if (canPin) {
             Button(
-                onClick = { pinWidget(context, widgetSizes[pager.currentPage]) },
+                onClick = { pinWidget(context, sizes[pager.currentPage]) },
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = primary),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
@@ -307,17 +371,40 @@ private fun WidgetPreview(
             )
         }.getOrNull()
     }
+    ScaledWidget(size, views, null, maxWidth, maxHeight)
+}
+
+/** A Watt widget, whose power texts follow [reading] the way the launcher gets them. */
+@Composable
+private fun PowerPreview(size: WidgetSize, state: MainUiState.Success, isDark: Boolean, reading: PowerReading?, maxWidth: Dp, maxHeight: Dp) {
+    val context = LocalContext.current
+    val now = reading ?: return // the first one takes a moment
+    val views = remember(size, state, isDark) {
+        runCatching { PowerWidgets.views(context, size.layout, now, state.screenOnTimeMs, state.screenOffTimeMs, isDark) }.getOrNull()
+    }
+    val live = remember(size, isDark, now) { runCatching { PowerWidgets.powerOnly(context, size.layout, now, isDark) }.getOrNull() }
+    ScaledWidget(size, views, live, maxWidth, maxHeight)
+}
+
+/** [views] at the widget's home-screen size, shrunk to fit; [live]: changes sent on top of it. */
+@Composable
+private fun ScaledWidget(size: WidgetSize, views: RemoteViews?, live: RemoteViews?, maxWidth: Dp, maxHeight: Dp) {
+    val context = LocalContext.current
     val scale = minOf(1f, maxWidth / size.width, maxHeight / size.height)
     Box(modifier = Modifier.size(size.width * scale, size.height * scale), contentAlignment = Alignment.Center) {
         AndroidView(
             factory = { FrameLayout(it) },
             update = { host ->
-                host.removeAllViews()
-                if (views != null) {
-                    runCatching { views.apply(context, host) }.getOrNull()?.let {
-                        host.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                if (host.tag !== views || host.childCount == 0) {
+                    host.tag = views
+                    host.removeAllViews()
+                    if (views != null) {
+                        runCatching { views.apply(context, host) }.getOrNull()?.let {
+                            host.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                        }
                     }
                 }
+                if (live != null) host.getChildAt(0)?.let { child -> runCatching { live.reapply(context, child) } }
             },
             modifier = Modifier
                 .requiredSize(size.width, size.height)

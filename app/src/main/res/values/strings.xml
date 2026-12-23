@@ -206,4 +206,12 @@
     <string name="cycle_start_remove">Remove starting count</string>
     <string name="metric_cycles_manual">from the count you entered</string>
     <string name="metric_hw_zero">Android reported 0; may be a placeholder</string>
+    <string name="power_in">Charging power</string>
+    <string name="power_out">Power use</string>
+    <string name="power_draining">From battery</string>
+    <string name="power_fast">Fast charging</string>
+    <string name="power_super_fast">Super fast charging</string>
+    <string name="power_current">Current</string>
+    <string name="widgets_kind_time">Screen time</string>
+    <string name="widgets_kind_power">Watt</string>
 </resources>

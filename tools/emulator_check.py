@@ -52,6 +52,8 @@ def card_phones(pkg, name):
     for wait in (2, 4, 6):
         sh(f'am force-stop {pkg}'); launch(pkg, wait); sh('input tap 800 700'); time.sleep(2.5)
         sh('input keyevent BACK'); time.sleep(6); shot(f'{name}_card_after_{wait}s')
+def watts():
+    return [m[0] for m in nodes() if re.search(r'\d[.,]\d W$|^\u2014$|\d V$', m[0])]
 def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
 def battery(*steps):
     for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
@@ -85,17 +87,37 @@ if tap('Settings'):
     for look in ('Plain', 'Ring', 'Wide', '3D phone', 'Large'):
         if tap(look, 5): shade('r8_notif_' + look.replace(' ', '_')); notif(P)
     sh('input keyevent BACK'); time.sleep(3)
-sh('input swipe 540 1700 540 700 400'); time.sleep(2); shot('r8_home_lower')
+card_phones(P, 'r8')
+launch(P, 5); sh('input swipe 540 1700 540 700 400'); time.sleep(2); shot('r8_home_lower')
 if tap('Widgets', scroll=3):
     shot('r8_widgets')
     # Home after each one: Pixel's launcher on Android 16+ crashes by itself ("Can't find space
     # to add the item") when several wait for it and need more than one new page.
     for s in ('2x1', '4x2', '4x4', '2x4'):
         pin(s, 'r8_pin_' + s); home(); launch(P, 4)
+    if tap('Watt', 4):
+        shot('r8_watt_gallery')
+        for _ in range(4): say(f'  gallery watts {watts()}')
+        pin('4x2', 'r8_pin_watt'); home(); launch(P, 4); pin('2x1', 'r8_pin_watt_2x1'); home(); launch(P, 4)
     sh('input keyevent BACK'); time.sleep(2)
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher2')
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher3')
+
+say('== the Watt widgets, notification on: every few seconds')
+def to_watts():
+    home()
+    for i in range(5):
+        if watts(): return True
+        sh('input swipe 900 1500 200 1500 150'); time.sleep(2)
+    say('  no Watt widget on the launcher'); return False
+if to_watts():
+    shot('r8_watt_battery'); level = 4100
+    for state in ('set ac 1', 'set status 2', 'set status 3'):
+        level += 100; battery(state)
+        for _ in range(4): sh(f'dumpsys battery set voltage {level}'); level += 20; time.sleep(5); say(f'  {state}: {sh("date +%T")} {watts()}')
+        shot('r8_watt_' + state.replace(' ', '_'))
+    battery('set ac 0', 'set status 3')
 
 say('== widgets without the notification')
 def shown():
@@ -113,11 +135,10 @@ sh(f'am kill {P}'); say('process killed'); follow(3)
 sh('input keyevent 223'); time.sleep(100); before = sh('date +%T'); sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(1)
 say(f'  screen on again at {before}'); follow(1, 10); shot('r8_mode_off_after_screen_on')
 say('  alarm: ' + sh('dumpsys alarm | grep -A2 "WidgetTickReceiver"').replace('\n', ' ')[:400])
-launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
+launch(P, 8)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
 sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
 sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
-card_phones(P, 'r8')
 sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
 
 crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)

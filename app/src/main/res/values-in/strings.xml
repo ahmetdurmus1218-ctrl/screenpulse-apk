@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">Hapus nilai awal</string>
     <string name="metric_cycles_manual">dari nilai Anda</string>
     <string name="metric_hw_zero">Android melaporkan 0; mungkin nilai bawaan</string>
+    <string name="power_in">Daya isi</string>
+    <string name="power_out">Pemakaian</string>
+    <string name="power_draining">Dari baterai</string>
+    <string name="power_fast">Pengisian cepat</string>
+    <string name="power_super_fast">Pengisian super cepat</string>
+    <string name="power_current">Arus</string>
+    <string name="widgets_kind_time">Waktu layar</string>
+    <string name="widgets_kind_power">Watt</string>
 </resources>

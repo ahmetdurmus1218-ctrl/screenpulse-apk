@@ -205,4 +205,12 @@
     <string name="cycle_start_remove">Başlanğıcı sil</string>
     <string name="metric_cycles_manual">daxil etdiyin saydan</string>
     <string name="metric_hw_zero">Android 0 bildirdi; standart dəyər ola bilər</string>
+    <string name="power_in">Şarj gücü</string>
+    <string name="power_out">Sərfiyyat</string>
+    <string name="power_draining">Batareyadan gedir</string>
+    <string name="power_fast">Sürətli şarj</string>
+    <string name="power_super_fast">Çox sürətli şarj</string>
+    <string name="power_current">Cərəyan</string>
+    <string name="widgets_kind_time">Ekran vaxtı</string>
+    <string name="widgets_kind_power">Vatt</string>
 </resources>
