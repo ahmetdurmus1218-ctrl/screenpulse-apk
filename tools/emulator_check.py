@@ -61,8 +61,9 @@ if tap('Settings'): shot('old_settings'); tap('Always on', 5); sh('input keyeven
 if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); pin('4x4', 'old_pin4')
 home(); shot('old_launcher'); shade('old_shade'); notif(P); widgets(P)
 say('update: ' + adb('install', '-r', f'{APKS}/new.apk', t=180)[-40:]); time.sleep(12)
-home(); shot('new_launcher_before_opening'); widgets(P); shade('new_shade_before_opening'); notif(P); say('  version: ' + sh(f'dumpsys package {P} | grep -m1 versionCode'))
-launch(P); shot('new_home'); alive(P, 'after update'); home(); time.sleep(5); shot('new_launcher'); shade('new_shade'); notif(P)
+home(); shot('new_launcher_before_opening'); widgets(P)
+sh('input swipe 900 1500 200 1500 150'); time.sleep(4); shot('new_widget_before_opening'); home(); shade('new_shade_before_opening'); notif(P); say('  version: ' + sh(f'dumpsys package {P} | grep -m1 versionCode'))
+launch(P); shot('new_home'); alive(P, 'after update'); home(); time.sleep(5); sh('input swipe 900 1500 200 1500 150'); time.sleep(4); shot('new_launcher'); shade('new_shade'); notif(P)
 adb('uninstall', P)
 
 say('== the R8 build')

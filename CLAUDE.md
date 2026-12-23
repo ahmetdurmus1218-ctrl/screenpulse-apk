@@ -28,6 +28,11 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - Put `[screens]` in the commit message to get Robolectric screenshots of every screen and
   widget in every language in `dist/screens/<lang>/` (`LocaleScreenshotTest`). Look at
   them (tr, de, ru, ar…) to check that texts fit.
+- Put `[emulator]` in the commit message to run the app on Android 11 and 15 emulators
+  (`.github/workflows/emulator-check.yml`, `tools/emulator_check.py`): an update over main's last
+  APK, and the R8 build through its screens, notification looks and widgets. Screenshots, steps
+  and crashes land in the branch `apk-check-<branch>`. The Android 11 one reports "isn't
+  responding" on the 3D home page with old builds too (software graphics).
 - If a CI job fails within seconds with no steps run, it's GitHub Actions itself
   (billing/limits), not the code.
 - `[screens]` also renders every screen at phone, foldable and tablet sizes (portrait and

@@ -195,6 +195,10 @@ class ScreenPulseViewModel(
             }
 
             try {
+                // On the first start this can run (from onResume) before init has saved the
+                // starting time; without it the times counted from 1970 ("499446h").
+                settingsManager.initializeIfNeeded(repository.getBatteryInfo().percentage)
+
                 // Populate history from past days if first run and empty
                 populateHistoryIfEmpty()
 
