@@ -321,6 +321,24 @@ private fun WidgetGalleryCard(
             }
         }
 
+        // Only in the separate test app: what the phone itself says about its battery.
+        if (power && context.packageName.endsWith(".r8test")) {
+            val raw by produceState("") {
+                val start = System.currentTimeMillis()
+                while (true) {
+                    val now = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { PowerMeter.raw(context) }.getOrDefault("—") }
+                    value = "TEST · ${(System.currentTimeMillis() - start) / 1000} sn\n$now"
+                    kotlinx.coroutines.delay(1000)
+                }
+            }
+            Text(
+                raw,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            )
+        }
+
         val canPin = remember { canPinWidgets(context) }
         if (canPin) {
             Button(

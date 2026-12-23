@@ -92,6 +92,10 @@ if tap('Settings'):
         if tap(look, 5): shade('r8_notif_' + look.replace(' ', '_')); notif(P)
     sh('input keyevent BACK'); time.sleep(3)
 card_phones(P, 'r8')
+# Opened from the launcher, left, opened again from a widget: one Back must leave the app.
+sh(f'am force-stop {P}'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(8); home()
+launch(P, 6); sh('input keyevent BACK'); time.sleep(3)
+say('  one Back after a widget tap: ' + ('STILL IN THE APP' if P in sh('dumpsys window | grep mCurrentFocus') else 'left the app'))
 launch(P, 5); sh('input swipe 540 1700 540 700 400'); time.sleep(2); shot('r8_home_lower')
 if tap('Widgets', scroll=3):
     shot('r8_widgets')

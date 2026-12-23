@@ -72,8 +72,10 @@ internal object PowerWidgets {
         val views = RemoteViews(context.packageName, drawn(layout, look))
         views.setInt(R.id.widget_root, "setBackgroundResource", if (isDark) R.drawable.widget_background else R.drawable.widget_background_light)
         val card = if (isDark) R.drawable.widget_card else R.drawable.widget_card_light
-        views.setInt(R.id.power_card, "setBackgroundResource", card)
-        views.setInt(R.id.power_screen_card, "setBackgroundResource", card)
+        // The other widgets' wave lines, unless the look draws something of its own down there.
+        val waves = if (isDark) R.drawable.widget_card_waves else R.drawable.widget_card_waves_light
+        views.setInt(R.id.power_card, "setBackgroundResource", if (look == PowerLook.RING) waves else card)
+        views.setInt(R.id.power_screen_card, "setBackgroundResource", waves)
 
         val sot = Fmt.duration(context, screenOnMs)
         val label = L10n.s(context, R.string.label_screen_on)

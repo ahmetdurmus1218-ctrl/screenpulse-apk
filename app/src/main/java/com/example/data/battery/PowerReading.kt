@@ -56,6 +56,21 @@ object PowerMeter {
     private const val KEY_MICROAMPS = "microamps"
     @Volatile private var microamps: Boolean? = null
 
+    /** The phone's own numbers, untouched, for the test build's line on the Widgets page: watts
+     *  that look wrong on a phone can only be judged from these. max_charging_*: what the charger
+     *  offers, sent with the battery broadcast though not in the public API. */
+    fun raw(context: Context): String {
+        val app = context.applicationContext
+        val b = batteryBroadcast(app)
+        val m = app.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        fun property(id: Int) = runCatching { m.getIntProperty(id) }.getOrDefault(Int.MIN_VALUE).let { if (it == Int.MIN_VALUE) "yok" else "$it" }
+        fun extra(key: String) = b?.getIntExtra(key, -1) ?: -1
+        return "akım ${property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)} · ortalama ${property(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)}\n" +
+            "gerilim ${extra(BatteryManager.EXTRA_VOLTAGE)} · sayaç ${property(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)}\n" +
+            "adaptör ${extra("max_charging_voltage")} / ${extra("max_charging_current")}\n" +
+            "pil %${extra(BatteryManager.EXTRA_LEVEL)} · durum ${extra(BatteryManager.EXTRA_STATUS)} · fiş ${extra(BatteryManager.EXTRA_PLUGGED)}"
+    }
+
     fun read(context: Context): PowerReading {
         val app = context.applicationContext
         val battery = batteryBroadcast(app)

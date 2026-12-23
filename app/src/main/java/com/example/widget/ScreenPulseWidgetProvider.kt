@@ -151,6 +151,7 @@ open class ScreenPulseWidgetProvider(
                 device(140f)
             }
             R.layout.widget_1x4 -> {
+                waves(40)
                 ring(74)
                 // One column wide; a long label takes two lines.
                 time(26f, 12f, 62f, stacked = true, labelRoomDp = 96f)
