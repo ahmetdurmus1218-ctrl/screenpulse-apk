@@ -43,7 +43,8 @@ def notif(pkg):
 def pin(size, name):
     if tap(size, 2):
         if tap('Add to home screen', 4, last=True):
-            shot(name); tap('Add to home screen', 3, last=True) or tap('Add automatically', 3)
+            time.sleep(3); shot(name)
+            tap('Add automatically', 3) or tap('Add to home screen', 3, last=True)
 def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
 def battery(*steps):
     for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
@@ -58,7 +59,7 @@ P = 'com.teknoweb.screenpulse'
 say('install old: ' + adb('install', f'{APKS}/old.apk', t=180)[-40:]); grant(P)
 battery('unplug', 'set level 70'); launch(P); shot('old_home')
 if tap('Settings'): shot('old_settings'); tap('Always on', 5); sh('input keyevent BACK'); time.sleep(2)
-if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); pin('4x4', 'old_pin4')
+if tap('Widgets', scroll=3): pin('4x2', 'old_pin'); home(); launch(P, 5); pin('4x4', 'old_pin4')
 home(); shot('old_launcher'); shade('old_shade'); notif(P); widgets(P)
 say('update: ' + adb('install', '-r', f'{APKS}/new.apk', t=180)[-40:]); time.sleep(12)
 home(); shot('new_launcher_before_opening'); widgets(P)
@@ -79,7 +80,10 @@ if tap('Settings'):
 sh('input swipe 540 1700 540 700 400'); time.sleep(2); shot('r8_home_lower')
 if tap('Widgets', scroll=3):
     shot('r8_widgets')
-    for s in ('2x1', '4x2', '4x4', '2x4'): pin(s, 'r8_pin_' + s)
+    # Home after each one: Pixel's launcher on Android 16+ crashes by itself ("Can't find space
+    # to add the item") when several wait for it and need more than one new page.
+    for s in ('2x1', '4x2', '4x4', '2x4'):
+        pin(s, 'r8_pin_' + s); home(); launch(P, 4)
     sh('input keyevent BACK'); time.sleep(2)
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher2')
