@@ -96,13 +96,15 @@ def follow(minutes, every=20):
     for _ in range(minutes * 60 // every):
         say(f'  {sh("date +%T")} widgets say {shown()} process {"alive" if sh(f"pidof {P}") else "gone"}'); time.sleep(every)
 launch(P, 6)
-if tap('Settings'): tap('Off', 5); shot('r8_mode_off')
+for _ in range(3): sh('input swipe 540 700 540 1900 200'); time.sleep(1)  # the header is at the top
+if tap('Settings'): tap('Off', 5); shot('r8_mode_off'); sh('input keyevent BACK'); time.sleep(2)
 home(); notif(P); say('  alarm: ' + ' / '.join(l.strip() for l in sh(f'dumpsys alarm | grep -A4 "WidgetTickReceiver"').split('\n')[:6])[:500])
 say('  standby bucket: ' + sh(f'am get-standby-bucket {P}'))
 say('process alive'); follow(3)
 sh(f'am kill {P}'); say('process killed'); follow(3)
-sh('input keyevent 223'); time.sleep(100); before = sh('date +%T'); sh('input keyevent 224'); sh('input keyevent 82'); time.sleep(2)
+sh('input keyevent 223'); time.sleep(100); before = sh('date +%T'); sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(1)
 say(f'  screen on again at {before}'); follow(1, 10); shot('r8_mode_off_after_screen_on')
+say('  alarm: ' + sh('dumpsys alarm | grep -A2 "WidgetTickReceiver"').replace('\n', ' ')[:400])
 launch(P, 6); sh('input keyevent BACK'); launch(P, 6)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
 sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view')
