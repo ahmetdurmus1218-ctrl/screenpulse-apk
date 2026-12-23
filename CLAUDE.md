@@ -91,9 +91,9 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
   (tablet landscape) the card is on the left beside the battery card. Analytics: two
   columns from 700dp. Apps, Settings, Widgets: centred, at most 720dp wide.
 - Phones must stay pixel-identical: compare `dist/devices/phone*` before/after a change.
-- Not done yet, ask the owner: in Arabic (RTL) the Compose texts move right but the 3D
-  view stays on the right (also on phones); widgets don't grow their text on big tablet
-  cells.
+- In Arabic (RTL) the card is mirrored, the 3D view too (`ShowcaseHost.mirrored`): phone left,
+  texts right. The view's gravity is LEFT on purpose (the window is RTL then).
+- Not done yet, ask the owner: widgets don't grow their text on big tablet cells.
 - Texts that name the device have a `_tablet` twin in all 18 languages ("Your tablet",
   "reported by tablet"…), picked with `deviceString(phone, tablet)` (`isTabletDevice`).
   A new text that says "phone" needs one too ("3D phone" look → "3D tablet").

@@ -831,17 +831,18 @@ function placeTapHint(introDone, p) {
   phoneBottom.set(0, -H / 2, FRONT_Z);
   phone.localToWorld(phoneBottom).project(camera);
   const vw = window.innerWidth, vh = window.innerHeight;
-  // The card's texts (left of the phone) end at (tx, ty) in the page: where the pill would
-  // reach down beside them, it starts right of them (and wraps if it has to), so a long
-  // label, a big font or a long model name never runs into it.
+  // The card's texts (left of the phone; right of it in Arabic) end at (tx, ty) in the page:
+  // where the pill would reach down beside them, it keeps to its side of them (and wraps if it
+  // has to), so a long label, a big font or a long model name never runs into it.
   const cp = state.cardPart;
   const yAt = (th) => Math.min((1 - phoneBottom.y) / 2 * vh + 10, vh - th - 10);
   const clear = cp.tx > 0 && yAt(tapEl.offsetHeight) < cp.ty + 8;
-  const minLeft = clear ? Math.min(cp.tx + 8, vw - 90) : 6;
-  const maxW = `${Math.round(vw - 6 - minLeft)}px`;
+  const minLeft = clear && !cp.rtl ? Math.min(cp.tx + 8, vw - 90) : 6;
+  const maxRight = clear && cp.rtl ? Math.max(cp.tx - 8, 90) : vw - 6;
+  const maxW = `${Math.round(maxRight - minLeft)}px`;
   if (tapEl.style.maxWidth !== maxW) tapEl.style.maxWidth = maxW;
   const hw = tapEl.offsetWidth / 2, th = tapEl.offsetHeight;
-  const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, minLeft + hw), vw - hw - 6);
+  const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, minLeft + hw), maxRight - hw);
   const y = yAt(th);
   tapEl.style.transform = `translate(${(x - hw).toFixed(1)}px, ${y.toFixed(1)}px)`;
 }
@@ -1201,10 +1202,10 @@ window.Showcase = {
     renderUi();
   },
   // (tx, ty): where the card's texts end, in this page (CSS px; tx <= 0: nothing to avoid).
-  setCardPart(cw, ch, ox, tx = -1, ty = 0) {
+  setCardPart(cw, ch, ox, tx = -1, ty = 0, rtl = false) {
     const cp = state.cardPart;
-    if (cp && cp.cw === cw && cp.ch === ch && cp.ox === ox) { cp.tx = tx; cp.ty = ty; return; }
-    state.cardPart = { cw, ch, ox, tx, ty };
+    if (cp && cp.cw === cw && cp.ch === ch && cp.ox === ox) { cp.tx = tx; cp.ty = ty; cp.rtl = rtl; return; }
+    state.cardPart = { cw, ch, ox, tx, ty, rtl };
     document.body.classList.add('card');
     if (!detail.on) applyCardCamera();
     if (!detail.on && atCardSize()) cardFramePending = true;

@@ -151,6 +151,8 @@ fun DeviceShowcase(
     // The 3D view is a plain view above the app (ShowcaseHost), placed over this card's
     // phone part; tell it where the card is as the page lays out and scrolls.
     val host = LocalShowcaseHost.current
+    val mirrored = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    androidx.compose.runtime.SideEffect { host?.mirrored = mirrored }
     var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     DisposableEffect(host) { onDispose { host?.hideCard() } }
 
@@ -222,7 +224,7 @@ fun DeviceShowcase(
                 .fillMaxWidth(0.42f)
                 .onGloballyPositioned { c ->
                     val b = c.boundsInParent()
-                    host?.placeCardText(b.right, b.bottom)
+                    host?.placeCardText(if (mirrored) b.left else b.right, b.bottom)
                 }
                 // Large fonts: the whole block gets smaller instead of running off the card.
                 .shrinkToFitHeight(bottomGap = 16.dp)
@@ -740,10 +742,10 @@ class Showcase3DView(context: Context) : WebView(context) {
     /** Takes touches only while the detail view (with its buttons) is open. */
     var interactive = false
 
-    /** Card size and the x offset of the part this view covers, in CSS px (ShowcaseHost). */
-    /** The card's part (see ShowcaseHost); (tx, ty): where the card's texts end, in the page. */
-    fun setCardPart(cw: Float, ch: Float, ox: Float, tx: Float = -1f, ty: Float = 0f) {
-        val js = "Showcase.setCardPart(%.1f,%.1f,%.1f,%.0f,%.0f)".format(java.util.Locale.US, cw, ch, ox, tx, ty)
+    /** Card size and the x offset of the part this view covers, in CSS px (ShowcaseHost);
+     *  (tx, ty): where the card's texts end, in the page; [rtl]: they are right of the phone. */
+    fun setCardPart(cw: Float, ch: Float, ox: Float, tx: Float = -1f, ty: Float = 0f, rtl: Boolean = false) {
+        val js = "Showcase.setCardPart(%.1f,%.1f,%.1f,%.0f,%.0f,%b)".format(java.util.Locale.US, cw, ch, ox, tx, ty, rtl)
         if (ready) evaluateJavascript(js, null) else pendingCardPart = js
     }
     private var pendingCardPart: String? = null

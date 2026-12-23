@@ -365,7 +365,7 @@ private fun DeviceNameDialog(
     var model by remember { mutableStateOf(current.model) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(com.example.ui.components.deviceString(R.string.device_name_title, R.string.device_name_title_tablet)) },
+        title = { Text(com.example.ui.components.deviceString(R.string.device_name_title, R.string.device_name_title_tablet), Modifier.fillMaxWidth()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(

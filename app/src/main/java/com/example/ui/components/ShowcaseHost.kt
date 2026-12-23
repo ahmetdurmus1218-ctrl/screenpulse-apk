@@ -55,13 +55,15 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private var card: Rect? = null       // window px, the whole showcase card
     private var visible: Rect? = null    // window px, the part of the card on screen
     private var lastPart = ""
-    private var textRight = 0f            // card px: the right and bottom edge of the card's
+    private var textEdge = 0f             // card px: the inner and bottom edge of the card's
     private var textBottom = 0f           // texts, kept clear by the "Tap for details" pill
 
     fun attach() {
         (view.parent as? ViewGroup)?.removeView(view)
         // Full size until the card places it: a page laid out at 1x1 px picked a zoom it kept.
-        container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Always from the left edge: right to left (Arabic) the window would put it at its right
+        // edge, and the offsets below then took the phone off the screen.
+        container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, android.view.Gravity.TOP or android.view.Gravity.LEFT))
         view.visibility = View.INVISIBLE
         scope.launch { view.detailEvents.collect { onEvent(it) } }
         // The card's drawn stand-in shows while the 3D phone can't: never both. The scene's
@@ -74,14 +76,23 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         }
     }
 
-    /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
-    /** Where the card's texts end (px from the card's left / top edge). */
-    fun placeCardText(right: Float, bottom: Float) {
-        textRight = right
+    /** Right to left the card's texts are on the right and the phone on the left. */
+    var mirrored = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (phase == Phase.Closed) layoutInCard()
+        }
+
+    /** Where the card's texts end: their edge towards the phone and their bottom (px from the
+     *  card's left / top edge). */
+    fun placeCardText(edge: Float, bottom: Float) {
+        textEdge = edge
         textBottom = bottom
         if (phase == Phase.Closed) layoutInCard()
     }
 
+    /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
     fun placeCard(card: Rect, visible: Rect) {
         this.card = Rect(card)
         this.visible = Rect(visible)
@@ -149,8 +160,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         val d = view.resources.displayMetrics.density
         val fw = frameWidth(c, d)
         val ox = (fw * PART).roundToInt()
-        val left = c.right - fw + ox
-        val w = c.right - left
+        val left = frameLeft(c, fw) + ox
+        val w = fw - ox
         val h = c.height()
         val lp = view.layoutParams
         if (lp.width != w || lp.height != h) {
@@ -177,12 +188,12 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         view.clipBounds = clip
         view.visibility = View.VISIBLE
         // The texts' edge in the page (whole dp, so it isn't sent again for a pixel).
-        val tx = kotlin.math.round((c.left + textRight - left) / d)
+        val tx = kotlin.math.round((c.left + textEdge - left) / d)
         val ty = kotlin.math.round(textBottom / d)
-        val part = "%.1f,%.1f,%.1f,%.0f,%.0f".format(java.util.Locale.US, fw / d, h / d, ox / d, tx, ty)
+        val part = "%.1f,%.1f,%.1f,%.0f,%.0f,%b".format(java.util.Locale.US, fw / d, h / d, ox / d, tx, ty, mirrored)
         if (part != lastPart) {
             lastPart = part
-            view.setCardPart(fw / d, h / d, ox / d, tx, ty)
+            view.setCardPart(fw / d, h / d, ox / d, tx, ty, mirrored)
         }
     }
 
@@ -198,7 +209,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         val fw = frameWidth(c, d)
         // The phone flies out of its frame (the card's right part); the stage grows from the whole card.
         view.openDetail(
-            (c.right - fw - o[0]) / d, (c.top - o[1]) / d, fw / d, c.height() / d,
+            (frameLeft(c, fw) - o[0]) / d, (c.top - o[1]) / d, fw / d, c.height() / d,
             container.width / d, container.height / d, items, ui,
             stageX = (c.left - o[0]) / d, stageW = c.width() / d
         )
@@ -278,6 +289,10 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
 
     /** Width (px) of the card part the scene frames the phone in: the whole card on a phone. */
     private fun frameWidth(card: Rect, density: Float): Int = minOf(card.width(), (FRAME_MAX_DP * density).roundToInt())
+
+    /** The frame's left edge: at the card's right; mirrored so far left that the part the view
+     *  covers (from [PART] on) starts at the card's left edge. */
+    private fun frameLeft(card: Rect, fw: Int): Int = if (mirrored) card.left - (fw * PART).roundToInt() else card.right - fw
 
     companion object {
         /** The view covers the frame from here (fraction of its width) to its right edge. */

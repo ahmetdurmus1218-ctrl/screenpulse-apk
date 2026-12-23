@@ -49,7 +49,7 @@ def card_phones(pkg, name):
     # The home card must show one phone. The check that the 3D one is really drawn runs 3-13s after
     # the start; closing the detail view just then once left the drawn stand-in behind it.
     say(f'== the card after the detail view, {name}')
-    for wait in (2, 4, 6):
+    for wait in (2, 6, 20):  # 20: the 3D phone is up by then, also without a graphics chip
         sh(f'am force-stop {pkg}'); launch(pkg, wait); sh('input tap 800 700'); time.sleep(2.5)
         sh('input keyevent BACK'); time.sleep(6)
         # A tap before the scene's first frame opens nothing, and Back leaves the app.
@@ -157,8 +157,8 @@ TOUR = {'35': 'tr de fr es it pt ru uk pl', '36': 'nl ar hi in zh ja ko az en'}.
 if TOUR: say('== every language')
 for tag in TOUR:
     sh(f'am force-stop {P}'); sh(f'cmd locale set-app-locales {P} --user 0 --locales {tag}')
-    launch(P, 8); shot(f'lang_{tag}_home'); sh('input tap 800 700'); time.sleep(5); shot(f'lang_{tag}_detail')
-    sh('input keyevent BACK'); time.sleep(4); shot(f'lang_{tag}_back'); alive(P, tag)
+    launch(P, 20); shot(f'lang_{tag}_home'); sh(f'input tap {280 if tag == "ar" else 800} 700'); time.sleep(6); shot(f'lang_{tag}_detail')
+    sh('input keyevent BACK'); time.sleep(6); shot(f'lang_{tag}_back'); alive(P, tag)
 
 crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
 open(f'{OUT}/crash.txt', 'w').write(crash)
