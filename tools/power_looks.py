@@ -50,12 +50,16 @@ for way, c in COLORS.items():
     body, targets = [], []
     for i in range(5):
         d = wave(13 + i * 9, 7 - i * .6, i * .55, 1.6)
-        sparks = stroke(d, c['spark'], 2.4, 1, f' android:name="s{i}" android:trimPathStart="{.02 + i * .09:g}" android:trimPathEnd="{.05 + i * .09:g}"')
+        # A soft glint, no wider than its line: a faint tail and a brighter head.
+        glint = lambda name, start, width, alpha: stroke(d, c['spark'], width, alpha, f' android:name="{name}{i}" android:trimPathStart="{start + i * .09:g}" android:trimPathEnd="{.05 + i * .09:g}"')
+        fine = 2.1 - i * .25
+        sparks = glint('t', .005, fine, .28) + '\n        ' + glint('s', .032, fine * .8, .6 - i * .06)
         body.append(f'    <group android:name="g{i}">\n        {stroke(d, c["line"], 5.5, .10)}\n        {stroke(d, c["line"], 2.1 - i * .25, .95 - i * .14)}\n        {sparks}\n    </group>')
         ms = 4600 + i * 600
         targets.append((f'g{i}', [anim('translateX', 0, W, ms)]))
         a = .02 + i * .09
-        targets.append((f's{i}', [anim('trimPathStart', a, a + .5, ms), anim('trimPathEnd', a + .03, a + .53, ms)]))
+        for name, lag in (('t', -.015), ('s', .012)):
+            targets.append((f'{name}{i}', [anim('trimPathStart', a + lag, a + lag + .5, ms), anim('trimPathEnd', a + .03, a + .53, ms)]))
     moving('wave', way, W, 64, '\n'.join(body), targets)
 
     # The filling battery's surface; the rest of the liquid is power_fill_<way>, right under it.

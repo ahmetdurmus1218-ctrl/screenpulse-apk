@@ -42,6 +42,7 @@ def notif(pkg):
     say(f'  notification of {pkg}: {"shown" if re.search(r"NotificationRecord[^\n]*pkg=" + re.escape(pkg) + r"\b", d) else "NONE"}')
 def pin(size, name):
     if tap(size, 2):
+        if not any(m[0] == 'Add to home screen' for m in nodes()): sh('input swipe 540 1500 540 1000 300'); time.sleep(2)
         if tap('Add to home screen', 4, last=True):
             time.sleep(3); shot(name)
             tap('Add automatically', 3) or tap('Add to home screen', 3, last=True)

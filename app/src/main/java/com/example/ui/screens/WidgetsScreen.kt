@@ -94,6 +94,8 @@ private val powerWidgetSizes = listOf(
 
 /** The pager's height: every widget is shrunk to fit its page, keeping its proportions. */
 private val PREVIEW_H = 260.dp
+/** With the looks above it: the "Add to home screen" button stays clear of the bottom bar. */
+private val POWER_PREVIEW_H = 200.dp
 
 /** Widgets page, opened from the strip on the home screen. */
 @Composable
@@ -292,7 +294,7 @@ private fun WidgetGalleryCard(
         HorizontalPager(
             state = pager,
             pageSpacing = 16.dp,
-            modifier = Modifier.fillMaxWidth().height(PREVIEW_H)
+            modifier = Modifier.fillMaxWidth().height(if (power) POWER_PREVIEW_H else PREVIEW_H)
         ) { page ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (power) {
