@@ -213,4 +213,7 @@
     <string name="power_current">Cərəyan</string>
     <string name="widgets_kind_time">Ekran vaxtı</string>
     <string name="widgets_kind_power">Vatt</string>
+    <string name="power_look_wave">Dalğa</string>
+    <string name="power_look_bolt">İldırım</string>
+    <string name="power_look_fill">Dolan batareya</string>
 </resources>

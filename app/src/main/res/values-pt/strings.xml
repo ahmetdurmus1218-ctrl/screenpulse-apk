@@ -213,4 +213,7 @@
     <string name="power_current">Corrente</string>
     <string name="widgets_kind_time">Tempo de tela</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Onda</string>
+    <string name="power_look_bolt">Raio</string>
+    <string name="power_look_fill">Bateria</string>
 </resources>

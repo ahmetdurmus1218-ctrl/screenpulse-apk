@@ -428,8 +428,8 @@ private fun BoxScope.DetailFrame(
             .graphicsLayer { alpha = ui },
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        DetailButton("← " + stringResource(R.string.detail_close), fg, null, g.interactive, onClose)
-        DetailButton("$more →", fg, accent, g.interactive, onMore)
+        DetailButton("${Fmt.back} " + stringResource(R.string.detail_close), fg, null, g.interactive, onClose)
+        DetailButton("$more ${Fmt.onward}", fg, accent, g.interactive, onMore)
     }
 }
 
@@ -648,7 +648,7 @@ private fun BoxScope.BatteryDetail(g: DetailGeometry, state: MainUiState.Success
         val hours = (logs.last().timestamp - logs.first().timestamp) / 3600_000.0
         val rate = if (hours > 0) (logs.first().batteryLevel - logs.last().batteryLevel).coerceAtLeast(0) / hours else 0.0
         eyebrow = stringResource(R.string.chart3d_battery_title) + " · " + tabs[shown].first
-        value = Fmt.percent(ctx, logs.first().batteryLevel) + " → " + Fmt.percent(ctx, logs.last().batteryLevel)
+        value = Fmt.percent(ctx, logs.first().batteryLevel) + " ${Fmt.onward} " + Fmt.percent(ctx, logs.last().batteryLevel)
         text = stringResource(R.string.chart3d_rate, stringResource(R.string.fmt_percent_decimal, rate)) + "\n" + stringResource(R.string.chart3d_curve_hint)
     } else {
         eyebrow = stringResource(R.string.chart3d_battery_title) + " · " + tabs[shown].first
@@ -709,7 +709,7 @@ internal fun formatPeriodRange(period: ChargePeriod): String {
         dayKey.format(start) == dayKey.format(end) -> timeOnly.format(end)
         else -> dayTime.format(end)
     }
-    return "${dayTime.format(start)} → $endStr"
+    return "${dayTime.format(start)} ${Fmt.onward} $endStr"
 }
 
 /** The batteries of the charge-history ring (also the Analytics card's). */

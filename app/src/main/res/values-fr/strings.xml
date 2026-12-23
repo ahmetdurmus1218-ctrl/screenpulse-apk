@@ -213,4 +213,7 @@
     <string name="power_current">Courant</string>
     <string name="widgets_kind_time">Temps d’écran</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Vague</string>
+    <string name="power_look_bolt">Éclair</string>
+    <string name="power_look_fill">Batterie</string>
 </resources>

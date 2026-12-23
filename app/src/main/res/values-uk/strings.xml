@@ -213,4 +213,7 @@
     <string name="power_current">Струм</string>
     <string name="widgets_kind_time">Час екрана</string>
     <string name="widgets_kind_power">Ват</string>
+    <string name="power_look_wave">Хвиля</string>
+    <string name="power_look_bolt">Блискавка</string>
+    <string name="power_look_fill">Батарея</string>
 </resources>

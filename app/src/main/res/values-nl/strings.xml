@@ -213,4 +213,7 @@
     <string name="power_current">Stroom</string>
     <string name="widgets_kind_time">Schermtijd</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Golf</string>
+    <string name="power_look_bolt">Bliksem</string>
+    <string name="power_look_fill">Batterij</string>
 </resources>

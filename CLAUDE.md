@@ -159,6 +159,12 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   and the sign differ by phone); nothing readable = "—", never a made-up number. Live: every 5 s
   (`refreshPower`, texts only) while the screen is on and the always-on notification runs, else about
   once a minute; every second in the gallery, where "Ekran süresi / Watt" switches the kind.
+- The Watt widgets have four looks (owner's choice, 2026-12: all four, picked by the user on the
+  Widgets page under "Görünüm", `PowerLook`, default ring): ring of running light, waves, neon
+  lightning, box filled with liquid as high as the battery. Amber into the battery, blue out of it.
+  The ring has its own layouts (`widget_power_ring_*`); the others lie in `widget_power_*`, one shown.
+  The drawings are written by `tools/power_looks.py` (played by a ProgressBar, still on Honor/Huawei).
+  A jagged lightning, sparks round a bolt and an electric frame were rejected.
 - One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
   (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
   it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.

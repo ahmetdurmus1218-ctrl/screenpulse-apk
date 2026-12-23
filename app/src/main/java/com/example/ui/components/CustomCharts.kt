@@ -190,7 +190,9 @@ fun ScreenOnOffRing(
             val sot = Fmt.duration(LocalContext.current, screenOnMs)
             // On two lines "3 godz." stands over "25 min", never "3 godz. 25" over "min".
             val displaySot = if (isCompact && ' ' in sot) {
-                Fmt.durationLines(sot).joinToString(" ") { it.replace(' ', '\u00A0') }
+                // Korean may break anywhere, so its two lines are fixed.
+                val between = if (sot.any { it in '\uAC00'..'\uD7A3' }) "\n" else " "
+                Fmt.durationLines(sot).joinToString(between) { it.replace(' ', '\u00A0') }
             } else sot
 
             FitText(

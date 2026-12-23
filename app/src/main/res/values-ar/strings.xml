@@ -213,4 +213,7 @@
     <string name="power_current">التيار</string>
     <string name="widgets_kind_time">وقت الشاشة</string>
     <string name="widgets_kind_power">واط</string>
+    <string name="power_look_wave">موجة</string>
+    <string name="power_look_bolt">برق</string>
+    <string name="power_look_fill">بطارية</string>
 </resources>

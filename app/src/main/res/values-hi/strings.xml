@@ -213,4 +213,7 @@
     <string name="power_current">करंट</string>
     <string name="widgets_kind_time">स्क्रीन समय</string>
     <string name="widgets_kind_power">वॉट</string>
+    <string name="power_look_wave">लहर</string>
+    <string name="power_look_bolt">बिजली</string>
+    <string name="power_look_fill">बैटरी</string>
 </resources>

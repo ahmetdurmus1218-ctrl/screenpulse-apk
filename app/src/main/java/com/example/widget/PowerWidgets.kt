@@ -13,10 +13,29 @@ import com.example.i18n.Fmt
 import com.example.i18n.L10n
 import java.util.Locale
 
+/** How the Watt widgets draw the power (the owner's four looks), picked on the Widgets page. */
+enum class PowerLook(val key: String) {
+    /** The watts in a ring of running light, the sun ring's sibling. */
+    RING("ring"),
+    /** Waves of light along the bottom of the box. */
+    WAVE("wave"),
+    /** A neon lightning bolt with light running round it. */
+    BOLT("bolt"),
+    /** The box filled with liquid as high as the battery's charge. */
+    FILL("fill");
+
+    companion object {
+        val DEFAULT = RING
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
 /**
  * The "Watt" widgets, one per size: a box with the watts going into the battery (or out of it, on
  * battery) and one with the screen-on ring. Drawn whole about once a minute like the others;
- * in between only the power texts are sent ([powerOnly]).
+ * in between only the power texts are sent ([powerOnly]). The moving parts (tools/power_looks.py)
+ * are a ProgressBar's indeterminate drawable, like the notification's waves: the system plays
+ * them. All of them lie in the layout, one shown: replaced views would start over every minute.
  */
 internal object PowerWidgets {
     val sizes = listOf(
@@ -30,14 +49,27 @@ internal object PowerWidgets {
     )
     private val layouts = sizes.map { it.second }.toSet()
 
+    /** The ring look puts the texts elsewhere, so it has layouts of its own. */
+    private val ringLayouts = mapOf(
+        R.layout.widget_power_2x2 to R.layout.widget_power_ring_2x2,
+        R.layout.widget_power_4x2 to R.layout.widget_power_ring_4x2,
+        R.layout.widget_power_4x4 to R.layout.widget_power_ring_4x4,
+        R.layout.widget_power_2x4 to R.layout.widget_power_ring_2x4,
+        R.layout.widget_power_1x4 to R.layout.widget_power_ring_1x4,
+        R.layout.widget_power_4x1 to R.layout.widget_power_ring_4x1,
+        R.layout.widget_power_2x1 to R.layout.widget_power_ring_2x1
+    )
+
+    private fun drawn(layout: Int, look: PowerLook) = if (look == PowerLook.RING) ringLayouts.getValue(layout) else layout
+
     fun isPower(layout: Int) = layout in layouts
 
     /** The whole widget. [widthDp], [heightDp]: its size on the launcher, 0 = unknown. */
     fun views(
         context: Context, layout: Int, reading: PowerReading, screenOnMs: Long, screenOffMs: Long,
-        isDark: Boolean, widthDp: Int = 0, heightDp: Int = 0
+        isDark: Boolean, widthDp: Int = 0, heightDp: Int = 0, look: PowerLook = PowerLook.DEFAULT
     ): RemoteViews {
-        val views = RemoteViews(context.packageName, layout)
+        val views = RemoteViews(context.packageName, drawn(layout, look))
         views.setInt(R.id.widget_root, "setBackgroundResource", if (isDark) R.drawable.widget_background else R.drawable.widget_background_light)
         val card = if (isDark) R.drawable.widget_card else R.drawable.widget_card_light
         views.setInt(R.id.power_card, "setBackgroundResource", card)
@@ -78,13 +110,15 @@ internal object PowerWidgets {
             R.layout.widget_power_4x1 -> { ring(54, false); time(16f, 72f, false, 10.5f, 1) }
             R.layout.widget_power_1x4 -> { ring(58, false); time(18f, 57f, true, 10.5f, if (heightDp in 1..319) 1 else 2) }
         }
-        power(context, views, layout, reading, isDark, widthDp, heightDp)
+        power(context, views, layout, reading, isDark, widthDp, heightDp, look)
         return views
     }
 
     /** Just the power texts, for AppWidgetManager.partiallyUpdateAppWidget: no pictures. */
-    fun powerOnly(context: Context, layout: Int, reading: PowerReading, isDark: Boolean, widthDp: Int = 0, heightDp: Int = 0): RemoteViews =
-        RemoteViews(context.packageName, layout).also { power(context, it, layout, reading, isDark, widthDp, heightDp) }
+    fun powerOnly(
+        context: Context, layout: Int, reading: PowerReading, isDark: Boolean,
+        widthDp: Int = 0, heightDp: Int = 0, look: PowerLook = PowerLook.DEFAULT
+    ): RemoteViews = RemoteViews(context.packageName, drawn(layout, look)).also { power(context, it, layout, reading, isDark, widthDp, heightDp, look) }
 
     /** What the widgets show of [r]: the same text means nothing to send. */
     fun shown(r: PowerReading): String = listOf(r.state, watts(r), amps(r), volts(r), r.percent).joinToString("|")
@@ -94,7 +128,67 @@ internal object PowerWidgets {
     private fun volts(r: PowerReading) = r.volts?.let { number("%.2f", it) + " V" }
     private fun number(format: String, value: Float) = String.format(Locale.getDefault(), format, value)
 
-    private fun power(context: Context, views: RemoteViews, layout: Int, r: PowerReading, isDark: Boolean, widthDp: Int, heightDp: Int) {
+    /** The power box's height in dp ([heightDp]: the widget's, 0 = usual cells). */
+    private fun boxHeight(layout: Int, heightDp: Int): Float {
+        fun h(rows: Int) = (if (heightDp > 0) heightDp else rows * 92).toFloat()
+        return when (layout) {
+            R.layout.widget_power_4x4 -> (h(4) - 33) * 0.4f
+            R.layout.widget_power_4x2 -> h(2) - 24
+            R.layout.widget_power_2x4 -> (h(4) - 30) / 2
+            R.layout.widget_power_1x4 -> (h(4) - 21) / 2
+            R.layout.widget_power_2x2 -> (h(2) - 28) / 2
+            R.layout.widget_power_4x1 -> h(1) - 18
+            else -> h(1) - 14
+        }
+    }
+
+    /** Shows the look's moving part in the way's colour, still where the system doesn't play it. */
+    private fun effects(context: Context, views: RemoteViews, layout: Int, r: PowerReading, heightDp: Int, look: PowerLook) {
+        val play = ScreenPulseWidgetProvider.framesPlay()
+        val into = r.fromCharger
+        fun show(id: Int, on: Boolean) = views.setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
+        fun part(inId: Int, outId: Int, stillId: Int, inStill: Int, outStill: Int) {
+            show(inId, play && into)
+            show(outId, play && !into)
+            show(stillId, !play)
+            if (!play) views.setImageViewResource(stillId, if (into) inStill else outStill)
+        }
+        val box = boxHeight(layout, heightDp)
+        fun top(id: Int, dp: Float) = views.setViewPadding(id, 0, (dp * context.resources.displayMetrics.density).toInt(), 0, 0)
+        if (look == PowerLook.RING) {
+            part(R.id.power_spin_in, R.id.power_spin_out, R.id.power_spin_still, R.drawable.power_spin_in, R.drawable.power_spin_out)
+            return
+        }
+        show(R.id.power_wave_box, look == PowerLook.WAVE)
+        show(R.id.power_neon_box, look == PowerLook.BOLT)
+        show(R.id.power_fill_box, look == PowerLook.FILL && r.percent != null)
+        when (look) {
+            PowerLook.WAVE -> {
+                part(R.id.power_wave_in, R.id.power_wave_out, R.id.power_wave_still, R.drawable.power_wave_in, R.drawable.power_wave_out)
+                top(
+                    R.id.power_wave_box,
+                    box * when (layout) {
+                        R.layout.widget_power_4x2 -> 0.60f
+                        R.layout.widget_power_2x4 -> 0.62f
+                        R.layout.widget_power_1x4 -> 0.68f
+                        else -> 0.48f
+                    }
+                )
+            }
+            PowerLook.BOLT -> part(R.id.power_neon_in, R.id.power_neon_out, R.id.power_neon_still, R.drawable.power_neon_in, R.drawable.power_neon_out)
+            else -> {
+                part(R.id.power_crest_in, R.id.power_crest_out, R.id.power_crest_still, R.drawable.power_crest_in, R.drawable.power_crest_out)
+                views.setImageViewResource(R.id.power_fill_body, if (into) R.drawable.power_fill_in else R.drawable.power_fill_out)
+                show(R.id.power_bubbles, play && (r.state == PowerReading.State.CHARGING || r.state == PowerReading.State.FAST || r.state == PowerReading.State.SUPER_FAST))
+                // The surface lies 7dp under the padding; a full box keeps clear of its round corners.
+                val level = (r.percent ?: 0).coerceIn(0, 100) / 100f
+                top(R.id.power_fill_box, (box * (1 - level) - 7).coerceIn(8f, (box - 20).coerceAtLeast(8f)))
+            }
+        }
+    }
+
+    private fun power(context: Context, views: RemoteViews, layout: Int, r: PowerReading, isDark: Boolean, widthDp: Int, heightDp: Int, look: PowerLook) {
+        effects(context, views, layout, r, heightDp, look)
         fun text(id: Int, text: String, maxSp: Float, roomDp: Float, color: Int, bold: Boolean = false, lines: Int = 1, minSp: Float = 8f) {
             views.setTextViewText(id, text)
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, size(context, text, maxSp, room(layout, roomDp, widthDp), minSp, bold, lines))
@@ -104,13 +198,13 @@ internal object PowerWidgets {
             if (r.fromCharger) (if (isDark) "#FFD34D" else "#B27700") else (if (isDark) "#4FD8E8" else "#0B8496")
         )
         val watts = watts(r)
-        fun value(maxSp: Float, roomDp: Float) {
+        fun value(maxSp: Float, roomDp: Float, minSp: Float = 11f) {
             val full = if (watts == null) "—" else "$watts W"
             // The unit is half as big: measured as one more digit.
             views.setTextViewText(R.id.power_value, android.text.SpannableString(full).apply {
                 if (watts != null) setSpan(android.text.style.RelativeSizeSpan(0.52f), watts.length, length, 0)
             })
-            views.setTextViewTextSize(R.id.power_value, TypedValue.COMPLEX_UNIT_SP, size(context, if (watts == null) full else watts + "00", maxSp, room(layout, roomDp, widthDp), 11f))
+            views.setTextViewTextSize(R.id.power_value, TypedValue.COMPLEX_UNIT_SP, size(context, if (watts == null) full else watts + "00", maxSp, room(layout, roomDp, widthDp), minSp))
             views.setTextColor(R.id.power_value, if (watts == null) dim(isDark) else accent)
         }
         val state = L10n.s(
@@ -124,6 +218,26 @@ internal object PowerWidgets {
                 PowerReading.State.NOT_CHARGING -> R.string.status_not_charging
             }
         )
+        fun rows() {
+            val rows = listOf(
+                Triple(R.id.power_k1, R.id.power_v1, L10n.s(context, R.string.detail_battery_title) to (r.percent?.let { Fmt.percent(context, it) } ?: "—")),
+                Triple(R.id.power_k2, R.id.power_v2, L10n.s(context, R.string.voltage) to (volts(r) ?: "—")),
+                Triple(R.id.power_k3, R.id.power_v3, L10n.s(context, R.string.power_current) to amps(r))
+            )
+            for ((k, v, row) in rows) {
+                text(k, row.first, 13f, 68f, dim(isDark))
+                text(v, row.second, 13f, 50f, strong(isDark), bold = true)
+            }
+        }
+        /** The 1x4 column. */
+        fun tall() {
+            value(21f, 58f)
+            text(R.id.power_state, state, 11f, 58f, soft(isDark), lines = 2, minSp = 6.5f)
+            val more = listOfNotNull(r.percent?.let { Fmt.percent(context, it) }, volts(r))
+            views.setTextViewText(R.id.power_extra, more.joinToString("\n"))
+            views.setTextColor(R.id.power_extra, dim(isDark))
+            views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1..309) View.GONE else View.VISIBLE)
+        }
         fun title(maxSp: Float, roomDp: Float) = text(
             R.id.power_title,
             L10n.s(context, if (r.fromCharger) R.string.power_in else R.string.power_out).uppercase(Locale.getDefault()),
@@ -133,59 +247,70 @@ internal object PowerWidgets {
         val battery = L10n.s(context, R.string.detail_battery_title)
         // Short launcher rows: the extra line would push the watts out of the box.
         fun extra(maxSp: Float, roomDp: Float, minHeightDp: Int) {
-            text(R.id.power_extra, listOfNotNull(percent?.let { "$battery $it" }, volts(r)).joinToString(" · "), maxSp, roomDp, dim(isDark))
-            views.setViewVisibility(R.id.power_extra, if (heightDp in 1 until minHeightDp) View.GONE else View.VISIBLE)
+            // Beside the lightning there is room for the percentage only; the waves lie where the line would.
+            val tension = if (look == PowerLook.BOLT) null else volts(r)
+            text(R.id.power_extra, listOfNotNull(percent?.let { "$battery $it" }, tension).joinToString(" · "), maxSp, if (look == PowerLook.BOLT) 74f else roomDp, dim(isDark), minSp = 7f)
+            views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1 until minHeightDp) View.GONE else View.VISIBLE)
         }
         views.setInt(R.id.power_bolt, "setColorFilter", accent)
+        if (look == PowerLook.RING) {
+            when (layout) {
+                R.layout.widget_power_4x4 -> { value(23f, 72f); text(R.id.power_state, state, 9.5f, 62f, soft(isDark), lines = 2, minSp = 6.5f); rows() }
+                R.layout.widget_power_4x2, R.layout.widget_power_2x4 -> {
+                    value(26f, 84f)
+                    text(R.id.power_state, state, 10.5f, 72f, soft(isDark), lines = 2, minSp = 7f)
+                }
+                R.layout.widget_power_2x1 -> value(13f, 42f, 8f)
+                R.layout.widget_power_2x2 -> { value(if (heightDp in 1..159) 19f else 22f, 62f); text(R.id.power_state, state, 10.5f, 62f, dim(isDark), lines = 2, minSp = 7f) }
+                R.layout.widget_power_4x1 -> { value(if (heightDp in 1..79) 19f else 23f, 70f); text(R.id.power_state, state, 10.5f, 70f, dim(isDark), lines = if (heightDp in 1..79) 1 else 2, minSp = 7f) }
+                R.layout.widget_power_1x4 -> tall()
+            }
+            return
+        }
+        // The lightning takes the small bolt's place, or a corner of the larger boxes.
+        val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
+        val bolt = look != PowerLook.BOLT || corner
+        views.setViewVisibility(R.id.power_bolt, if (bolt) View.VISIBLE else View.GONE)
+        val stateRoom = if (look == PowerLook.BOLT && corner) 76f else 114f
+        val beside = if (look == PowerLook.BOLT) 7f else 0f
         when (layout) {
             R.layout.widget_power_4x4 -> {
+                val short = heightDp in 1..339
                 title(12f, 104f)
-                value(46f, 121f)
-                text(R.id.power_state, state, 14.5f, 121f, soft(isDark), lines = 2)
-                val rows = listOf(
-                    Triple(R.id.power_k1, R.id.power_v1, battery to (percent ?: "—")),
-                    Triple(R.id.power_k2, R.id.power_v2, L10n.s(context, R.string.voltage) to (volts(r) ?: "—")),
-                    Triple(R.id.power_k3, R.id.power_v3, L10n.s(context, R.string.power_current) to amps(r))
-                )
-                for ((k, v, row) in rows) {
-                    text(k, row.first, 13f, 68f, dim(isDark))
-                    text(v, row.second, 13f, 50f, strong(isDark), bold = true)
-                }
+                value(if (short) 28f else 44f, 121f)
+                text(R.id.power_state, state, if (short) 11f else 14f, 121f, soft(isDark), lines = 2)
+                rows()
             }
             R.layout.widget_power_4x2 -> {
                 title(11f, 98f)
                 value(38f, 114f)
-                text(R.id.power_state, state, 13f, 114f, soft(isDark), lines = 2)
+                text(R.id.power_state, state, 13f, stateRoom, soft(isDark), lines = 2)
                 extra(12f, 114f, 150)
             }
             R.layout.widget_power_2x4 -> {
                 title(11f, 94f)
                 value(35f, 111f)
-                text(R.id.power_state, state, 12.5f, 111f, soft(isDark), lines = 2)
+                text(R.id.power_state, state, 12.5f, stateRoom.coerceAtMost(111f), soft(isDark), lines = 2)
                 extra(12f, 111f, 280)
             }
             R.layout.widget_power_2x2 -> {
-                value(24f, 86f)
-                text(R.id.power_state, state, 10.5f, 86f, dim(isDark), lines = 2)
+                value(if (heightDp in 1..159) 20f else 24f, 86f - beside)
+                text(R.id.power_state, state, 10.5f, 86f - beside, dim(isDark), lines = 2)
             }
             R.layout.widget_power_4x1 -> {
-                value(25f, 94f)
-                text(R.id.power_state, state, 11f, 94f, dim(isDark), lines = if (heightDp in 1..79) 1 else 2)
+                value(if (heightDp in 1..79) 20f else 25f, 94f - beside)
+                text(R.id.power_state, state, 11f, 94f - beside, dim(isDark), lines = if (heightDp in 1..79) 1 else 2)
             }
             R.layout.widget_power_2x1 -> {
                 val short = heightDp in 1..79
-                views.setViewVisibility(R.id.power_bolt, if (short) View.GONE else View.VISIBLE)
+                if (short) {
+                    views.setViewVisibility(R.id.power_bolt, View.GONE)
+                    views.setViewVisibility(R.id.power_neon_box, View.GONE)
+                }
                 value(19f, 62f)
                 text(R.id.power_state, state, 9f, 62f, dim(isDark), lines = 2, minSp = 7f)
             }
-            R.layout.widget_power_1x4 -> {
-                value(21f, 58f)
-                text(R.id.power_state, state, 11f, 58f, soft(isDark), lines = 2)
-                val more = listOfNotNull(percent, volts(r))
-                views.setTextViewText(R.id.power_extra, more.joinToString("\n"))
-                views.setTextColor(R.id.power_extra, dim(isDark))
-                views.setViewVisibility(R.id.power_extra, if (heightDp in 1..279) View.GONE else View.VISIBLE)
-            }
+            R.layout.widget_power_1x4 -> tall()
         }
     }
 

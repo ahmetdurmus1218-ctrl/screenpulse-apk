@@ -213,4 +213,7 @@
     <string name="power_current">Akım</string>
     <string name="widgets_kind_time">Ekran süresi</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Dalga</string>
+    <string name="power_look_bolt">Şimşek</string>
+    <string name="power_look_fill">Dolan pil</string>
 </resources>

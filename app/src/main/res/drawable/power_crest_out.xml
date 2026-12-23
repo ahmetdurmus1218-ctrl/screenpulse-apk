@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="12dp" android:viewportWidth="160" android:viewportHeight="12">
+    <group android:name="back">
+        <path android:pathData="M-160,7.85L-152,7.44L-144,6.81L-136,6.03L-128,5.16L-120,4.29L-112,3.52L-104,2.91L-96,2.52L-88,2.40L-80,2.55L-72,2.96L-64,3.59L-56,4.37L-48,5.24L-40,6.11L-32,6.88L-24,7.49L-16,7.88L-8,8.00L0,7.85L8,7.44L16,6.81L24,6.03L32,5.16L40,4.29L48,3.52L56,2.91L64,2.52L72,2.40L80,2.55L88,2.96L96,3.59L104,4.37L112,5.24L120,6.11L128,6.88L136,7.49L144,7.88L152,8.00L160,7.85L168,7.44L168,13L-160,13Z" android:fillColor="#2FC0DA" android:fillAlpha="0.165" />
+    </group>
+    <group android:name="front">
+        <path android:pathData="M-160,7.20L-152,8.07L-144,8.85L-136,9.47L-128,9.86L-120,10.00L-112,9.86L-104,9.47L-96,8.85L-88,8.07L-80,7.20L-72,6.33L-64,5.55L-56,4.93L-48,4.54L-40,4.40L-32,4.54L-24,4.93L-16,5.55L-8,6.33L0,7.20L8,8.07L16,8.85L24,9.47L32,9.86L40,10.00L48,9.86L56,9.47L64,8.85L72,8.07L80,7.20L88,6.33L96,5.55L104,4.93L112,4.54L120,4.40L128,4.54L136,4.93L144,5.55L152,6.33L160,7.20L168,8.07L168,13L-160,13Z" android:fillColor="#2FC0DA" android:fillAlpha="0.30" />
+        <path android:pathData="M-160,7.20L-152,8.07L-144,8.85L-136,9.47L-128,9.86L-120,10.00L-112,9.86L-104,9.47L-96,8.85L-88,8.07L-80,7.20L-72,6.33L-64,5.55L-56,4.93L-48,4.54L-40,4.40L-32,4.54L-24,4.93L-16,5.55L-8,6.33L0,7.20L8,8.07L16,8.85L24,9.47L32,9.86L40,10.00L48,9.86L56,9.47L64,8.85L72,8.07L80,7.20L88,6.33L96,5.55L104,4.93L112,4.54L120,4.40L128,4.54L136,4.93L144,5.55L152,6.33L160,7.20L168,8.07" android:strokeColor="#2FC0DA" android:strokeWidth="4.5" android:strokeAlpha="0.25" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M-160,7.20L-152,8.07L-144,8.85L-136,9.47L-128,9.86L-120,10.00L-112,9.86L-104,9.47L-96,8.85L-88,8.07L-80,7.20L-72,6.33L-64,5.55L-56,4.93L-48,4.54L-40,4.40L-32,4.54L-24,4.93L-16,5.55L-8,6.33L0,7.20L8,8.07L16,8.85L24,9.47L32,9.86L40,10.00L48,9.86L56,9.47L64,8.85L72,8.07L80,7.20L88,6.33L96,5.55L104,4.93L112,4.54L120,4.40L128,4.54L136,4.93L144,5.55L152,6.33L160,7.20L168,8.07" android:strokeColor="#8FE6F2" android:strokeWidth="1.5" android:strokeAlpha="0.95" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

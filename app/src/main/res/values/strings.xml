@@ -214,4 +214,7 @@
     <string name="power_current">Current</string>
     <string name="widgets_kind_time">Screen time</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Wave</string>
+    <string name="power_look_bolt">Lightning</string>
+    <string name="power_look_fill">Battery</string>
 </resources>

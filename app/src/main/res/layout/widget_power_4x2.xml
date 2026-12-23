@@ -9,83 +9,245 @@
     android:orientation="horizontal"
     android:padding="12dp"
     android:baselineAligned="false">
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/power_card"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="@drawable/widget_card"
-        android:paddingStart="13dp"
-        android:paddingTop="13dp"
-        android:paddingEnd="13dp"
-        android:paddingBottom="13dp"
-        android:orientation="vertical">
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        android:background="@drawable/widget_card">
+        <FrameLayout
+            android:id="@+id/power_wave_box"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <ProgressBar
+                android:id="@+id/power_wave_in"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/power_wave_move_in"
+                android:indeterminateOnly="false"
+                android:maxWidth="1000dp"
+                android:maxHeight="1000dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:visibility="gone" />
+            <ProgressBar
+                android:id="@+id/power_wave_out"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/power_wave_move_out"
+                android:indeterminateOnly="false"
+                android:maxWidth="1000dp"
+                android:maxHeight="1000dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:visibility="gone" />
             <ImageView
-                android:id="@+id/power_bolt"
-                android:layout_width="12dp"
-                android:layout_height="16dp"
+                android:id="@+id/power_wave_still"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/power_fill_box"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="12dp">
+                    <ProgressBar
+                        android:id="@+id/power_crest_in"
+                        style="@android:style/Widget.ProgressBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:indeterminate="true"
+                        android:indeterminateDrawable="@drawable/power_crest_move_in"
+                        android:indeterminateOnly="false"
+                        android:maxWidth="1000dp"
+                        android:maxHeight="1000dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:visibility="gone" />
+                    <ProgressBar
+                        android:id="@+id/power_crest_out"
+                        style="@android:style/Widget.ProgressBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:indeterminate="true"
+                        android:indeterminateDrawable="@drawable/power_crest_move_out"
+                        android:indeterminateOnly="false"
+                        android:maxWidth="1000dp"
+                        android:maxHeight="1000dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:visibility="gone" />
+                    <ImageView
+                        android:id="@+id/power_crest_still"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitXY"
+                        android:visibility="gone" />
+                </FrameLayout>
+                <ImageView
+                    android:id="@+id/power_fill_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:visibility="visible" />
+            </LinearLayout>
+            <ProgressBar
+                android:id="@+id/power_bubbles"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="40dp"
+                android:layout_height="64dp"
+                android:layout_gravity="bottom|end"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/power_bubbles_move_in"
+                android:indeterminateOnly="false"
+                android:maxWidth="1000dp"
+                android:maxHeight="1000dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/power_neon_box"
+            android:layout_width="50dp"
+            android:layout_height="70dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="14dp"
+            android:visibility="gone">
+            <ProgressBar
+                android:id="@+id/power_neon_in"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/power_neon_move_in"
+                android:indeterminateOnly="true"
+                android:maxWidth="1000dp"
+                android:maxHeight="1000dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:visibility="gone" />
+            <ProgressBar
+                android:id="@+id/power_neon_out"
+                style="@android:style/Widget.ProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/power_neon_move_out"
+                android:indeterminateOnly="true"
+                android:maxWidth="1000dp"
+                android:maxHeight="1000dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:visibility="gone" />
+            <ImageView
+                android:id="@+id/power_neon_still"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_power_bolt" />
+                android:visibility="gone" />
+        </FrameLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingStart="13dp"
+            android:paddingTop="13dp"
+            android:paddingEnd="13dp"
+            android:paddingBottom="13dp"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <ImageView
+                    android:id="@+id/power_bolt"
+                    android:layout_width="12dp"
+                    android:layout_height="16dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_power_bolt" />
+                <TextView
+                    android:id="@+id/power_title"
+                    android:textAlignment="viewStart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textStyle="bold"
+                    android:text="@string/power_in"
+                    android:textColor="#AAB3C8"
+                    android:textSize="11sp" />
+            </LinearLayout>
             <TextView
-                android:id="@+id/power_title"
+                android:id="@+id/power_value"
+                android:fallbackLineSpacing="false"
                 android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginTop="10dp"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textStyle="bold"
-                android:text="@string/power_in"
+                android:text="—"
+                android:textColor="#FFD34D"
+                android:textSize="38sp" />
+            <TextView
+                android:id="@+id/power_state"
+                android:textAlignment="viewStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="…"
+                android:textColor="#E3E8F4"
+                android:textSize="13sp" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <TextView
+                android:id="@+id/power_extra"
+                android:textAlignment="viewStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="…"
                 android:textColor="#AAB3C8"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/power_value"
-            android:fallbackLineSpacing="false"
-            android:textAlignment="viewStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textStyle="bold"
-            android:text="—"
-            android:textColor="#FFD34D"
-            android:textSize="38sp" />
-        <TextView
-            android:id="@+id/power_state"
-            android:textAlignment="viewStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:includeFontPadding="false"
-            android:maxLines="2"
-            android:text="…"
-            android:textColor="#E3E8F4"
-            android:textSize="13sp" />
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-        <TextView
-            android:id="@+id/power_extra"
-            android:textAlignment="viewStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:text="…"
-            android:textColor="#AAB3C8"
-            android:textSize="12sp" />
-    </LinearLayout>
+    </FrameLayout>
     <LinearLayout
         android:id="@+id/power_screen_card"
         android:layout_width="0dp"

@@ -98,6 +98,8 @@ if tap('Widgets', scroll=3):
     if tap('Watt', 4):
         shot('r8_watt_gallery')
         for _ in range(4): say(f'  gallery watts {watts()}')
+        for name in ('Wave', 'Lightning', 'Battery', 'Ring'):
+            if tap(name, 3): shot('r8_look_' + name)
         pin('4x2', 'r8_pin_watt'); home(); launch(P, 4); pin('2x1', 'r8_pin_watt_2x1'); home(); launch(P, 4)
     sh('input keyevent BACK'); time.sleep(2)
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
@@ -117,6 +119,12 @@ if to_watts():
         level += 100; battery(state)
         for _ in range(4): sh(f'dumpsys battery set voltage {level}'); level += 20; time.sleep(5); say(f'  {state}: {sh("date +%T")} {watts()}')
         shot('r8_watt_' + state.replace(' ', '_'))
+    battery('set ac 0', 'set status 3')
+    # The looks on the launcher itself: picked in the app, two pictures each to see them move.
+    for name in ('Wave', 'Lightning', 'Battery'):
+        battery('set ac 1', 'set status 2'); launch(P, 5)
+        if tap('Widgets', 4, scroll=3) and tap('Watt', 3) and tap(name, 4):
+            if to_watts(): shot(f'r8_home_{name}_1'); time.sleep(1); shot(f'r8_home_{name}_2')
     battery('set ac 0', 'set status 3')
 
 say('== widgets without the notification')

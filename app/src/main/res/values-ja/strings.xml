@@ -213,4 +213,7 @@
     <string name="power_current">電流</string>
     <string name="widgets_kind_time">画面時間</string>
     <string name="widgets_kind_power">ワット</string>
+    <string name="power_look_wave">ウェーブ</string>
+    <string name="power_look_bolt">稲妻</string>
+    <string name="power_look_fill">バッテリー</string>
 </resources>

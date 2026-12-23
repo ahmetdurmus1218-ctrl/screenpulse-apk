@@ -104,7 +104,12 @@ fun WidgetsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
-    WidgetsContent(state = uiState as? MainUiState.Success, isDark = isDark, onBack = onBack, modifier = modifier)
+    val look by viewModel.powerLook.collectAsState()
+    val context = LocalContext.current
+    WidgetsContent(
+        state = uiState as? MainUiState.Success, isDark = isDark, onBack = onBack, modifier = modifier,
+        look = look, onLook = { viewModel.setPowerLook(context, it) }
+    )
 }
 
 /** The Widgets page itself, without the ViewModel (also rendered by the screenshot tests). */
@@ -115,7 +120,9 @@ fun WidgetsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     startWithPower: Boolean = false,
-    samplePower: PowerReading? = null // the tests' own figures instead of the battery's
+    samplePower: PowerReading? = null, // the tests' own figures instead of the battery's
+    look: PowerLook = PowerLook.DEFAULT,
+    onLook: (PowerLook) -> Unit = {}
 ) {
     // Tablets and landscape: a readable width, centred; the margins still scroll the page.
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -130,7 +137,7 @@ fun WidgetsContent(
     ) {
         PageHeader(title = stringResource(R.string.widgets_title), onBack = onBack)
         if (state != null) {
-            WidgetGalleryCard(state, isDark, startWithPower, samplePower)
+            WidgetGalleryCard(state, isDark, startWithPower, samplePower, look, onLook)
         } else {
             Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(strokeWidth = 3.dp)
@@ -193,7 +200,10 @@ fun WidgetsStrip(state: MainUiState.Success, isDark: Boolean, onClick: () -> Uni
 /** Size chips, one widget at a time in a swipeable pager, and the add button. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean, startWithPower: Boolean, samplePower: PowerReading?) {
+private fun WidgetGalleryCard(
+    state: MainUiState.Success, isDark: Boolean, startWithPower: Boolean, samplePower: PowerReading?,
+    look: PowerLook, onLook: (PowerLook) -> Unit
+) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = widgetSizes.indexOfFirst { it.label == "4x2" }) { widgetSizes.size }
     val scope = rememberCoroutineScope()
@@ -246,6 +256,10 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean, start
                 }
             }
         }
+        if (power) {
+            Spacer(modifier = Modifier.height(14.dp))
+            PowerLookPicker(look, onLook)
+        }
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(
@@ -282,7 +296,7 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean, start
         ) { page ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (power) {
-                    PowerPreview(sizes[page], state, isDark, reading, maxWidth, maxHeight)
+                    PowerPreview(sizes[page], state, isDark, reading, look, maxWidth, maxHeight)
                 } else {
                     WidgetPreview(sizes[page], state, isDark, maxWidth, maxHeight)
                 }
@@ -327,6 +341,71 @@ private fun WidgetGalleryCard(state: MainUiState.Success, isDark: Boolean, start
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+}
+
+/** The Watt widgets' four looks side by side; the picked one is theirs on the home screen too. */
+@Composable
+private fun PowerLookPicker(selected: PowerLook, onSelect: (PowerLook) -> Unit) {
+    val looks = listOf(
+        Triple(PowerLook.RING, R.string.notif_style_ring, R.drawable.power_spin_in),
+        Triple(PowerLook.WAVE, R.string.power_look_wave, R.drawable.power_wave_in),
+        Triple(PowerLook.BOLT, R.string.power_look_bolt, R.drawable.power_neon_in),
+        Triple(PowerLook.FILL, R.string.power_look_fill, R.drawable.power_crest_in)
+    )
+    Text(
+        stringResource(R.string.notif_style_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((look, name, picture) in looks) {
+            val on = look == selected
+            val accent = MaterialTheme.colorScheme.primary
+            val shape = RoundedCornerShape(14.dp)
+            Column(
+                modifier = Modifier.weight(1f).clip(shape).clickable { onSelect(look) }.padding(bottom = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(if (on) 2.dp else 1.dp, if (on) accent else MaterialTheme.colorScheme.outline, shape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val painter = androidx.compose.ui.res.painterResource(picture)
+                    when (look) {
+                        PowerLook.WAVE -> androidx.compose.foundation.Image(
+                            painter, null, Modifier.fillMaxWidth().height(34.dp).align(Alignment.BottomCenter),
+                            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
+                        )
+                        PowerLook.FILL -> Column(Modifier.fillMaxSize().padding(top = 10.dp)) {
+                            androidx.compose.foundation.Image(
+                                painter, null, Modifier.fillMaxWidth().height(12.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
+                            )
+                            // The liquid below its surface, as in power_fill_in.xml.
+                            Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(Color(0x6AFFB72E), Color(0x28FF7A1F)))))
+                        }
+                        else -> androidx.compose.foundation.Image(painter, null, Modifier.fillMaxHeight().padding(vertical = 6.dp))
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                FitText(
+                    stringResource(name),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    color = if (on) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
+                )
+            }
         }
     }
 }
@@ -376,13 +455,13 @@ private fun WidgetPreview(
 
 /** A Watt widget, whose power texts follow [reading] the way the launcher gets them. */
 @Composable
-private fun PowerPreview(size: WidgetSize, state: MainUiState.Success, isDark: Boolean, reading: PowerReading?, maxWidth: Dp, maxHeight: Dp) {
+private fun PowerPreview(size: WidgetSize, state: MainUiState.Success, isDark: Boolean, reading: PowerReading?, look: PowerLook, maxWidth: Dp, maxHeight: Dp) {
     val context = LocalContext.current
     val now = reading ?: return // the first one takes a moment
-    val views = remember(size, state, isDark) {
-        runCatching { PowerWidgets.views(context, size.layout, now, state.screenOnTimeMs, state.screenOffTimeMs, isDark) }.getOrNull()
+    val views = remember(size, state, isDark, look) {
+        runCatching { PowerWidgets.views(context, size.layout, now, state.screenOnTimeMs, state.screenOffTimeMs, isDark, look = look) }.getOrNull()
     }
-    val live = remember(size, isDark, now) { runCatching { PowerWidgets.powerOnly(context, size.layout, now, isDark) }.getOrNull() }
+    val live = remember(size, isDark, now, look) { runCatching { PowerWidgets.powerOnly(context, size.layout, now, isDark, look = look) }.getOrNull() }
     ScaledWidget(size, views, live, maxWidth, maxHeight)
 }
 

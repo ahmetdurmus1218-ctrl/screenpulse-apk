@@ -213,4 +213,7 @@
     <string name="power_current">Strom</string>
     <string name="widgets_kind_time">Bildschirmzeit</string>
     <string name="widgets_kind_power">Watt</string>
+    <string name="power_look_wave">Welle</string>
+    <string name="power_look_bolt">Blitz</string>
+    <string name="power_look_fill">Akku</string>
 </resources>

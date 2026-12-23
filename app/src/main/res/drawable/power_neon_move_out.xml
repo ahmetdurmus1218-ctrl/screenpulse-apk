@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/power_neon_out">
+    <target android:name="body">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="1500" android:interpolator="@android:interpolator/linear" android:propertyName="fillAlpha" android:repeatCount="infinite" android:valueFrom="0.07" android:valueTo="0.22" android:valueType="floatType" android:repeatMode="reverse" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="a">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathOffset" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="b">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathOffset" android:repeatCount="infinite" android:valueFrom="0.5" android:valueTo="1.5" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+</animated-vector>

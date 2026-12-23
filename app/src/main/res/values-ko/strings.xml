@@ -213,4 +213,7 @@
     <string name="power_current">전류</string>
     <string name="widgets_kind_time">화면 시간</string>
     <string name="widgets_kind_power">와트</string>
+    <string name="power_look_wave">물결</string>
+    <string name="power_look_bolt">번개</string>
+    <string name="power_look_fill">배터리</string>
 </resources>

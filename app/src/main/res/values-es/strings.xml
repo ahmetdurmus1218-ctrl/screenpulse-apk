@@ -213,4 +213,7 @@
     <string name="power_current">Corriente</string>
     <string name="widgets_kind_time">Tiempo de pantalla</string>
     <string name="widgets_kind_power">Vatios</string>
+    <string name="power_look_wave">Onda</string>
+    <string name="power_look_bolt">Rayo</string>
+    <string name="power_look_fill">Batería</string>
 </resources>

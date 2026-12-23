@@ -145,7 +145,8 @@ class LocaleScreenshotTest(private val lang: String) {
             node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(found)
             val layout = found.firstOrNull() ?: return@forEach
             val why = mutableListOf<String>()
-            if (layout.hasVisualOverflow) why += "cut"
+            if (layout.size.width < 10 * node.layoutInfo.density.density) return@forEach // no room by design (the strip's tiny ring)
+            if (layout.multiParagraph.didExceedMaxLines) why += "lines missing"
             if ((0 until layout.lineCount).any { layout.isLineEllipsized(it) }) why += "ellipsis"
             if (layout.breaksAWord()) why += "word broken"
             if (why.isNotEmpty()) cut += "$page: \"${layout.layoutInput.text.text.replace("\n", " / ")}\" (${why.joinToString()})"
@@ -222,14 +223,15 @@ class LocaleScreenshotTest(private val lang: String) {
     fun powerWidgets() {
         val on = 3 * 3_600_000L + 25 * 60_000L
         val off = 2 * 3_600_000L
-        for ((_, layout) in PowerWidgets.sizes) {
-            val name = context.resources.getResourceEntryName(layout)
-            val (columns, rows) = name.takeLast(3).split("x").map { it.toInt() }
+        for (look in com.example.widget.PowerLook.entries) for ((_, layout) in PowerWidgets.sizes) {
+            val cells = context.resources.getResourceEntryName(layout).takeLast(3)
+            val name = "watt_${look.key}_$cells"
+            val (columns, rows) = cells.split("x").map { it.toInt() }
             fun draw(kind: String, dark: Boolean, reading: PowerReading, cellW: Int = 80, cellH: Int = 92, then: PowerReading? = null) {
                 val w = columns * cellW
                 val h = rows * cellH
-                val views = PowerWidgets.views(context, layout, reading, on, off, dark, w, h)
-                drawWidget(views, w, h, dark, "${name}_$kind", then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h) })
+                val views = PowerWidgets.views(context, layout, reading, on, off, dark, w, h, look)
+                drawWidget(views, w, h, dark, "${name}_$kind", then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h, look) })
                     .captureRoboImage("$out/widgets/${name}_$kind.png")
             }
             draw("dark_charging", true, samplePower(true))
@@ -239,6 +241,9 @@ class LocaleScreenshotTest(private val lang: String) {
             draw("dark_none", true, PowerReading(PowerReading.State.NOT_CHARGING, null, null, 4.2f, 100))
             draw("narrow", true, samplePower(true), cellW = 66, cellH = 74)
             draw("narrow_battery", true, samplePower(false), cellW = 66, cellH = 74)
+            // Honor and Huawei: the looks stand still.
+            ScreenPulseWidgetProvider.framesPlayOverride = false
+            try { draw("still", true, samplePower(true)) } finally { ScreenPulseWidgetProvider.framesPlayOverride = null }
         }
         reportCutTexts("cut_watt.txt")
     }

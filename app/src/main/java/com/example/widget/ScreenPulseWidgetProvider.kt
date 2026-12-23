@@ -542,10 +542,11 @@ open class ScreenPulseWidgetProvider(
                 val shown = PowerWidgets.shown(reading)
                 if (shown == shownPower) return
                 val isDark = (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.isDarkTheme?.first() ?: true
+                val look = powerLook(context)
                 val manager = AppWidgetManager.getInstance(context)
                 for ((id, layout) in targets) {
                     val (width, height) = cellSize(manager, id)
-                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, isDark, width, height))
+                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, isDark, width, height, look))
                 }
                 shownPower = shown
             } catch (_: Exception) {
@@ -554,6 +555,12 @@ open class ScreenPulseWidgetProvider(
                 refreshLock.unlock()
             }
         }
+
+        private suspend fun powerLook(context: Context): PowerLook = try {
+            (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.powerLook?.first()
+        } catch (_: Exception) {
+            null
+        } ?: PowerLook.DEFAULT
 
         /** A widget's width and height in dp on an upright phone; 0 = the launcher doesn't say. */
         private fun cellSize(manager: AppWidgetManager, id: Int): Pair<Int, Int> {
@@ -646,12 +653,13 @@ open class ScreenPulseWidgetProvider(
                 val provider = ScreenPulseWidgetProvider()
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 val power = if (targets.any { PowerWidgets.isPower(it.second) }) com.example.data.battery.PowerMeter.read(context) else null
+                val look = powerLook(context)
                 shownPower = "" // whatever the last tick sent, the next one sends again
                 targets.forEach { (widgetId, layout) ->
                     try {
                         val views = if (power != null && PowerWidgets.isPower(layout)) {
                             val (width, height) = cellSize(appWidgetManager, widgetId)
-                            PowerWidgets.views(context, layout, power, cleanScreenOn, cleanScreenOff, isDark, width, height)
+                            PowerWidgets.views(context, layout, power, cleanScreenOn, cleanScreenOff, isDark, width, height, look)
                         } else provider.populateWidgetViews(
                             context = context,
                             targetLayoutResId = layout,

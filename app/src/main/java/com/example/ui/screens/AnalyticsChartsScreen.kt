@@ -153,7 +153,7 @@ fun AnalyticsChartsContent(
                         ChartCard3D(
                             title = stringResource(R.string.analytics_battery_curve),
                             caption = stringResource(R.string.chart3d_rate, stringResource(R.string.fmt_percent_decimal, rate)),
-                            value = if (logs.size >= 2) Fmt.percent(ctx, logs.first().batteryLevel) + " → " + Fmt.percent(ctx, logs.last().batteryLevel) else "—",
+                            value = if (logs.size >= 2) Fmt.percent(ctx, logs.first().batteryLevel) + " ${Fmt.onward} " + Fmt.percent(ctx, logs.last().batteryLevel) else "—",
                             valueColor = PulseGreen,
                             hidden = detail.kind == ChartKind.BATTERY,
                             phase = 1.3f,

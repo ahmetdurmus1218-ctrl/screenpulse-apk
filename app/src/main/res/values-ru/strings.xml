@@ -213,4 +213,7 @@
     <string name="power_current">Ток</string>
     <string name="widgets_kind_time">Время экрана</string>
     <string name="widgets_kind_power">Ватт</string>
+    <string name="power_look_wave">Волна</string>
+    <string name="power_look_bolt">Молния</string>
+    <string name="power_look_fill">Батарея</string>
 </resources>

@@ -213,4 +213,7 @@
     <string name="power_current">电流</string>
     <string name="widgets_kind_time">亮屏时间</string>
     <string name="widgets_kind_power">瓦特</string>
+    <string name="power_look_wave">波浪</string>
+    <string name="power_look_bolt">闪电</string>
+    <string name="power_look_fill">电池</string>
 </resources>

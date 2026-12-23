@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/power_wave_in">
+    <target android:name="g0">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="4600" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="s0">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="4600" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathStart" android:repeatCount="infinite" android:valueFrom="0.02" android:valueTo="0.52" android:valueType="floatType" /><objectAnimator android:duration="4600" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathEnd" android:repeatCount="infinite" android:valueFrom="0.05" android:valueTo="0.55" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="g1">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="s1">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathStart" android:repeatCount="infinite" android:valueFrom="0.11" android:valueTo="0.61" android:valueType="floatType" /><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathEnd" android:repeatCount="infinite" android:valueFrom="0.14" android:valueTo="0.64" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="g2">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5800" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="s2">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5800" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathStart" android:repeatCount="infinite" android:valueFrom="0.2" android:valueTo="0.7" android:valueType="floatType" /><objectAnimator android:duration="5800" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathEnd" android:repeatCount="infinite" android:valueFrom="0.23" android:valueTo="0.73" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="g3">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="6400" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="s3">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="6400" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathStart" android:repeatCount="infinite" android:valueFrom="0.29" android:valueTo="0.79" android:valueType="floatType" /><objectAnimator android:duration="6400" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathEnd" android:repeatCount="infinite" android:valueFrom="0.32" android:valueTo="0.82" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="g4">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="7000" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="s4">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="7000" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathStart" android:repeatCount="infinite" android:valueFrom="0.38" android:valueTo="0.88" android:valueType="floatType" /><objectAnimator android:duration="7000" android:interpolator="@android:interpolator/linear" android:propertyName="trimPathEnd" android:repeatCount="infinite" android:valueFrom="0.41" android:valueTo="0.91" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+</animated-vector>

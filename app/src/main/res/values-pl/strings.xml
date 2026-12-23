@@ -213,4 +213,7 @@
     <string name="power_current">Prąd</string>
     <string name="widgets_kind_time">Czas ekranu</string>
     <string name="widgets_kind_power">Wat</string>
+    <string name="power_look_wave">Fala</string>
+    <string name="power_look_bolt">Błyskawica</string>
+    <string name="power_look_fill">Bateria</string>
 </resources>

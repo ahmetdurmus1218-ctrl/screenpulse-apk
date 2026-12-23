@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/power_bubbles_in">
+    <target android:name="b0">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="4200" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="66" android:valueTo="-8" android:valueType="floatType" android:startOffset="0" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="b1">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="5200" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="66" android:valueTo="-8" android:valueType="floatType" android:startOffset="700" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="b2">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="3600" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="66" android:valueTo="-8" android:valueType="floatType" android:startOffset="1400" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="b3">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="4700" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="66" android:valueTo="-8" android:valueType="floatType" android:startOffset="2100" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="b4">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="6100" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="66" android:valueTo="-8" android:valueType="floatType" android:startOffset="2800" /></set>
+        </aapt:attr>
+    </target>
+</animated-vector>
