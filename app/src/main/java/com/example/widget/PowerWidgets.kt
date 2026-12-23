@@ -52,7 +52,17 @@ internal object PowerWidgets {
         fun time(maxSp: Float, roomDp: Float, stacked: Boolean, labelSp: Float, labelLines: Int) {
             val room = room(layout, roomDp, widthDp)
             val lines = if (stacked || size(context, sot, maxSp, room, 6f) < 12f) Fmt.durationLines(sot) else listOf(sot)
-            views.setTextViewText(R.id.widget_sot, lines.joinToString("\n"))
+            // No room beside the ring (a launcher with narrow cells or low rows): the time in the ring.
+            if (layout != R.layout.widget_power_1x4) {
+                val inRing = lines.minOf { size(context, it, maxSp, room, 6f) } < 12f || (lines.size > 1 && heightDp in 1 until if (layout == R.layout.widget_power_4x1) 86 else 160)
+                views.setViewVisibility(R.id.power_ring_beside, if (inRing) View.GONE else View.VISIBLE)
+                views.setViewVisibility(R.id.power_ring_alone, if (inRing) View.VISIBLE else View.GONE)
+                if (inRing) views.setImageViewBitmap(
+                    R.id.power_ring_alone, ScreenPulseWidgetProvider().drawSunRing(context, 66, screenOnMs, screenOffMs, sot, isDark)
+                )
+            }
+            // No-break spaces: "25 min" broken in two would push its end out of the box.
+            views.setTextViewText(R.id.widget_sot, lines.joinToString("\n") { it.replace(' ', '\u00A0') })
             views.setTextViewTextSize(R.id.widget_sot, TypedValue.COMPLEX_UNIT_SP, lines.minOf { size(context, it, maxSp, room, 9f) })
             views.setTextColor(R.id.widget_sot, strong(isDark))
             views.setTextViewText(R.id.widget_label1, label)
@@ -64,9 +74,9 @@ internal object PowerWidgets {
             R.layout.widget_power_4x2 -> ring(132, true)
             R.layout.widget_power_2x4 -> ring(128, true)
             R.layout.widget_power_2x1 -> ring(66, true)
-            R.layout.widget_power_2x2 -> { ring(60, false); time(17f, 54f, true, 10.5f, 2) }
-            R.layout.widget_power_4x1 -> { ring(54, false); time(16f, 74f, false, 10.5f, 1) }
-            R.layout.widget_power_1x4 -> { ring(58, false); time(18f, 60f, true, 10.5f, 2) }
+            R.layout.widget_power_2x2 -> { ring(60, false); time(17f, 51f, true, 10.5f, 2) }
+            R.layout.widget_power_4x1 -> { ring(54, false); time(16f, 72f, false, 10.5f, 1) }
+            R.layout.widget_power_1x4 -> { ring(58, false); time(18f, 57f, true, 10.5f, if (heightDp in 1..319) 1 else 2) }
         }
         power(context, views, layout, reading, isDark, widthDp, heightDp)
         return views
@@ -130,7 +140,7 @@ internal object PowerWidgets {
         when (layout) {
             R.layout.widget_power_4x4 -> {
                 title(12f, 118f)
-                value(50f, 134f)
+                value(46f, 134f)
                 text(R.id.power_state, state, 14.5f, 134f, soft(isDark), lines = 2)
                 val rows = listOf(
                     Triple(R.id.power_k1, R.id.power_v1, battery to (percent ?: "—")),
