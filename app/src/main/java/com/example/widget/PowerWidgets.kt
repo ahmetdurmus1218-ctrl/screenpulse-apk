@@ -272,8 +272,18 @@ internal object PowerWidgets {
         val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
         val bolt = look != PowerLook.BOLT || corner
         views.setViewVisibility(R.id.power_bolt, if (bolt) View.VISIBLE else View.GONE)
-        val stateRoom = if (look == PowerLook.BOLT && corner) 70f else 114f
-        if (corner) views.setViewVisibility(R.id.power_state_end, if (look == PowerLook.BOLT) View.VISIBLE else View.GONE)
+        // Low or narrow launcher cells: smaller watts, and a smaller lightning under them.
+        val small = corner && (heightDp in 1..(if (layout == R.layout.widget_power_4x2) 169 else 329) ||
+            widthDp in 1..(if (layout == R.layout.widget_power_4x2) 287 else 143))
+        val aside = if (small) 28 else 40
+        val stateRoom = if (look == PowerLook.BOLT && corner) 110f - aside else 114f
+        if (corner) {
+            fun px(dp: Int) = (dp * context.resources.displayMetrics.density).toInt()
+            views.setViewVisibility(R.id.power_state_end, if (look == PowerLook.BOLT) View.VISIBLE else View.GONE)
+            views.setViewPadding(R.id.power_state_end, px(aside), 0, 0, 0)
+            // Its picture keeps its shape in the middle of what is left: the box shrinks from the top.
+            views.setViewPadding(R.id.power_neon_box, if (small) px(11) else 0, if (small) px(30) else 0, if (small) px(11) else 0, 0)
+        }
         val beside = if (look == PowerLook.BOLT) 7f else 0f
         when (layout) {
             R.layout.widget_power_4x4 -> {
@@ -285,15 +295,15 @@ internal object PowerWidgets {
             }
             R.layout.widget_power_4x2 -> {
                 title(11f, 98f)
-                value(38f, 114f)
-                text(R.id.power_state, state, 13f, stateRoom, soft(isDark), lines = 2)
+                value(if (small) 27f else 38f, 114f)
+                text(R.id.power_state, state, if (small) 11f else 13f, stateRoom, soft(isDark), lines = 2, minSp = if (small) 6.5f else 8f)
                 extra(12f, 114f, 150)
             }
             R.layout.widget_power_2x4 -> {
                 title(11f, 94f)
-                value(35f, 111f)
-                text(R.id.power_state, state, 12.5f, stateRoom.coerceAtMost(111f), soft(isDark), lines = 2)
-                extra(12f, 111f, 280)
+                value(if (small) 28f else 35f, 111f)
+                text(R.id.power_state, state, if (small) 11f else 12.5f, stateRoom.coerceAtMost(111f), soft(isDark), lines = 2, minSp = if (small) 6.5f else 8f)
+                extra(12f, 111f, if (look == PowerLook.BOLT) 310 else 280)
             }
             R.layout.widget_power_2x2 -> {
                 value(if (heightDp in 1..159) (if (look == PowerLook.BOLT) 16f else 18f) else 24f, 86f - beside)

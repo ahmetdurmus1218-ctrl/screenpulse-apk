@@ -237,10 +237,10 @@
                     android:text="…"
                     android:textColor="#E3E8F4"
                     android:textSize="13sp" />
-                <!-- Shown with the lightning: keeps the text off it, also right to left. -->
+                <!-- Shown with the lightning, as wide as its padding (PowerWidgets): keeps the text off it, also right to left. -->
                 <FrameLayout
                     android:id="@+id/power_state_end"
-                    android:layout_width="40dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="1dp"
                     android:visibility="gone" />
             </LinearLayout>

@@ -197,7 +197,9 @@ class LocaleScreenshotTest(private val lang: String) {
             host.offsetDescendantRectToMyCoords(v, r)
             return r
         }
-        val neon = host.findViewById<View>(R.id.power_neon_box)?.takeIf { it.visibility == View.VISIBLE }?.let(::box) ?: return
+        val neon = host.findViewById<View>(R.id.power_neon_box)?.takeIf { it.visibility == View.VISIBLE }?.let { v ->
+            box(v).apply { left += v.paddingLeft; top += v.paddingTop; right -= v.paddingRight; bottom -= v.paddingBottom }
+        } ?: return
         neon.inset(neon.width() / 5, neon.height() / 10)
         for (id in listOf(R.id.power_value, R.id.power_state, R.id.power_extra)) {
             val v = host.findViewById<android.widget.TextView>(id)?.takeIf { it.visibility == View.VISIBLE } ?: continue
