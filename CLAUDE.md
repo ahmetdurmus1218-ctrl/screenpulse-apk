@@ -165,6 +165,10 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   The ring has its own layouts (`widget_power_ring_*`); the others lie in `widget_power_*`, one shown.
   The drawings are written by `tools/power_looks.py` (played by a ProgressBar, still on Honor/Huawei).
   A jagged lightning, sparks round a bolt and an electric frame were rejected.
+- The home card's 3D phone is as big as the room beside the card's texts allows (`restingPlace` in
+  scene.js, from `setCardPart`'s tx; owner's choice, 2026-12), its time in two rows ("3sa" / "25dk")
+  filling the ring in every language; a tablet keeps its size. The waves behind it are Compose's
+  (`StageBackground`): put them in mockups too.
 - One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
   (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
   it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.

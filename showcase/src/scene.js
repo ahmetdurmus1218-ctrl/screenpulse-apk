@@ -477,6 +477,11 @@ function fmt(ms) {
     ? labels.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60)
     : labels.m.replace('{m}', m);
 }
+// "3sa 25dk" as its hours and its minutes ("3時間25分" has no space, "3 godz. 25 min" several).
+function timeRows(text) {
+  const m = /^(.*\P{Nd})(\p{Nd}+\P{Nd}*)$/u.exec(text);
+  return m && /\p{Nd}/u.test(m[1]) ? [m[1].trim(), m[2].trim()] : [text];
+}
 // Largest font (from sizePx down) at which text fits in maxW.
 function fitFont(g, text, weight, sizePx, maxW) {
   let px = Math.round(sizePx);
@@ -511,7 +516,7 @@ function drawScreen() {
 
   const on = state.data.screenOnMs, off = state.data.screenOffMs;
   const frac = on + off > 0 ? on / (on + off) : 0;
-  const cx = w / 2, cy = h * 0.43, r = w * 0.3, sw = w * 0.055;
+  const cx = w / 2, cy = h * 0.42, r = w * 0.375, sw = w * 0.06;
   const start = -Math.PI / 2, end = start + frac * Math.PI * 2;
   g.lineWidth = sw; g.lineCap = 'butt';
   g.strokeStyle = L ? '#dde4f3' : '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
@@ -537,23 +542,48 @@ function drawScreen() {
     g.lineTo(sx + Math.cos(a) * sw * 0.72, sy + Math.sin(a) * sw * 0.72);
     g.stroke();
   }
-  // centre text, shrunk to stay inside the ring in longer languages
+  // centre text, hours over minutes: as big as the ring's round hole lets every language be
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const hole = (r - sw / 2) * 2 * 0.86;
-  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; fitFont(g, fmt(on), 800, w * 0.13, hole);
-  g.fillText(fmt(on), cx, cy + w * 0.03);
-  g.fillStyle = L ? '#5d6577' : '#aab3c8'; fitFont(g, labels.screenOn, 500, w * 0.05, hole);
-  g.fillText(labels.screenOn, cx, cy + w * 0.1);
+  const rtl = /[\u0590-\u06ff]/.test(labels.hm); // the number first, read from the right
+  g.direction = rtl ? 'rtl' : 'ltr';
+  const rows = timeRows(fmt(on)), hole = (r - sw / 2) * 0.88;
+  let px = w * (rows.length > 1 ? 0.24 : 0.22), lab, base, labY;
+  const inside = (half, y) => half * half + y * y <= hole * hole;
+  for (; ; px *= 0.97) {
+    lab = Math.max(w * 0.052, Math.min(w * 0.068, px * 0.34));
+    // Placed by what the letters really take: some scripts reach higher and lower than others.
+    g.font = `800 ${px}px sans-serif`;
+    const box = rows.map((row) => g.measureText(row));
+    g.font = `500 ${lab}px sans-serif`;
+    const under = g.measureText(labels.screenOn);
+    const up = (m) => m.actualBoundingBoxAscent, down = (m) => m.actualBoundingBoxDescent;
+    const gap = px * 0.17, labGap = lab * 0.5;
+    let y = -(box.reduce((sum, m) => sum + up(m) + down(m), 0) + gap * (rows.length - 1) + labGap + up(under) + down(under)) / 2;
+    let fits = true;
+    base = box.map((m, n) => {
+      if (n) y += gap;
+      fits &&= inside(m.width / 2, y) && inside(m.width / 2, y + up(m) + down(m));
+      y += up(m) + down(m);
+      return y - down(m);
+    });
+    labY = y + labGap + up(under);
+    if ((fits && inside(under.width / 2, labY + down(under))) || px < w * 0.09) break;
+  }
+  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; g.font = `800 ${px}px sans-serif`;
+  rows.forEach((row, n) => g.fillText(row, cx, cy + base[n]));
+  g.fillStyle = L ? '#5d6577' : '#aab3c8';
+  fitFont(g, labels.screenOn, 500, lab, 2 * Math.sqrt(Math.max(1, hole * hole - labY * labY)));
+  g.fillText(labels.screenOn, cx, cy + labY);
   // legend: one line each (side by side they ran off the screen)
   const a = labels.on.replace('{t}', fmt(on)), b = labels.off.replace('{t}', fmt(off));
   const dot = w * 0.022, maxW = w * 0.8 - dot * 2 - 10;
-  [[a, '#5b8cff', cy + r + w * 0.15], [b, '#a9bcff', cy + r + w * 0.215]].forEach(([text, colour, ly]) => {
-    fitFont(g, text, 500, w * 0.045, maxW);
+  [[a, '#5b8cff', cy + r + w * 0.17], [b, '#a9bcff', cy + r + w * 0.255]].forEach(([text, colour, ly]) => {
+    fitFont(g, text, 500, w * 0.062, maxW);
     const total = dot * 2 + 10 + g.measureText(text).width;
     const x = cx - total / 2;
     g.textAlign = 'left';
-    g.fillStyle = colour; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-    g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(text, x + dot * 2 + 10, ly);
+    g.fillStyle = colour; g.beginPath(); g.arc(rtl ? x + total - dot : x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
+    g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(text, rtl ? x : x + dot * 2 + 10, ly);
   });
   screenTex.needsUpdate = true;
 }
@@ -746,6 +776,21 @@ const DEG = Math.PI / 180;
 let smoothScroll = 0;
 const clock = new THREE.Clock();
 
+// Where the phone rests in the card and how big: as big as the room between the card's texts
+// and its edge, and the "Tap for details" pill under it, allow. A tablet keeps its place.
+function restingPlace() {
+  const cp = state.cardPart;
+  if (!cp || TABLET) return { x: 0.52, y: 0, s: 1 };
+  const page = cp.cw - cp.ox;
+  const from = cp.rtl ? 0 : Math.max(cp.tx, 14), to = cp.rtl && cp.tx > 0 ? Math.min(cp.tx, page - 14) : page;
+  const fov = (cp.cw / cp.ch < 0.85 ? 34 : 30) * DEG, unit = cp.ch / (2 * Math.tan(fov / 2) * 5.3); // px
+  const s = Math.max(1, Math.min((to - from - 20) / (W * 1.1 * unit), PHONE_HIGH * cp.ch / (H * 1.055 * unit)));
+  // The camera looks at x = 0.15; turned, the phone shows a little right of its middle.
+  const mid = cp.ox + (from + to) / 2 - cp.cw / 2;
+  return { x: 0.15 + mid / unit - 0.06, y: 18 / unit, s };
+}
+const PHONE_HIGH = 0.775; // of the card
+
 function frame() {
   requestAnimationFrame(frame);
   if (state.paused) return;
@@ -764,7 +809,7 @@ function frame() {
   const ki = ease(k);
   const kr = easeTurn(k);
 
-  const baseX = 0.52, baseY = 0.0;
+  const { x: baseX, y: baseY, s: size } = restingPlace();
   phone.position.x = lerp(0.6, baseX, ki) - p * 0.25;
   phone.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
   phone.position.z = lerp(-0.3, 0, ki) - p * 1.1;
@@ -777,6 +822,7 @@ function frame() {
   const look = new THREE.Vector3(0.15 + p * 0.1, 0, 0);
 
   const dk = detailFrame(t);
+  phone.scale.setScalar(lerp(size, 1, dk));
   if (dk > 0) {
     camera.position.lerp(new THREE.Vector3(0, 0, 5.3), dk);
     look.lerp(new THREE.Vector3(0, 0, 0), dk);
@@ -1087,8 +1133,9 @@ window.Showcase = {
   snapshot(w = 360, h = 560) {
     const prev = { w: canvas.width, h: canvas.height, aspect: camera.aspect, fov: camera.fov };
     const pose = {
-      p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(),
+      p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(), s: phone.scale.x,
     };
+    phone.scale.setScalar(1);
     waveGroup.visible = false; particles.visible = false;
     drawWallpaper();
     renderer.setPixelRatio(1);
@@ -1103,7 +1150,7 @@ window.Showcase = {
     const url = renderer.domElement.toDataURL('image/png');
     // restore
     waveGroup.visible = true; particles.visible = true;
-    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c);
+    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c); phone.scale.setScalar(pose.s);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     camera.fov = prev.fov;
     resize();
