@@ -208,7 +208,8 @@ fun ChartDetailHost(
             val listH = if (hasList) 132.dp.toPx() else 0f
             val objBottom = maxOf(barTop - listH - 18.dp.toPx(), objTop + 170.dp.toPx())
             val left = 12.dp.toPx()
-            val right = full.width - (if (kind == ChartKind.BATTERY) 92.dp else 104.dp).toPx()
+            // The power's tabs have longer names ("Diese Ladung") beside a ring that is widest there.
+            val right = full.width - (when (kind) { ChartKind.BATTERY -> 92.dp; ChartKind.POWER -> 114.dp; else -> 104.dp }).toPx()
             // On a tall screen the chart keeps its shape (the curve would stand on end), centred in the room.
             val h = minOf(objBottom - objTop, (right - left) * (if (kind == ChartKind.BATTERY) 0.8f else 1.15f))
             val t = objTop + (objBottom - objTop - h) / 2
@@ -996,8 +997,9 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
         else -> unplugged
     }
     val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The list has the whole room between the texts and the buttons.
-    val slot = if (list) with(density) { Rect(g.target.left, g.top + 178.dp.toPx(), g.target.right, g.full.height - g.bottom - 78.dp.toPx()) } else g.obj
+    val slot = if (list) with(density) { Rect(g.target.left + (if (rtl) 12.dp.toPx() else 0f), g.top + 178.dp.toPx(), g.target.right - (if (rtl) 0f else 12.dp.toPx()), g.full.height - g.bottom - 78.dp.toPx()) } else g.obj
     DetailFrame(
         g, accent, eyebrow, value, text, tabs, tab,
         { tab = it; opened = null; picked = null },
