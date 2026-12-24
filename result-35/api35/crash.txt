@@ -1,0 +1,15 @@
+--------- beginning of crash
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: Process: com.teknoweb.screenpulse, PID: 5086
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: android.app.RemoteServiceException$ForegroundServiceDidNotStartInTimeException: Context.startForegroundService() did not then call Service.startForeground(): ServiceRecord{41eb142 u0 com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService c:com.teknoweb.screenpulse}
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.app.ActivityThread.generateForegroundServiceDidNotStartInTimeException(ActivityThread.java:2271)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2239)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(Unknown Source:0)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2557)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-24 18:52:23.652  5086  5086 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)

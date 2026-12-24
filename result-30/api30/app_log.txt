@@ -1,0 +1,1058 @@
+12-24 18:49:20.297  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) }
+12-24 18:49:20.303   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse
+12-24 18:49:20.321  1669  1669 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.teknoweb.screenpulse. Reason: package android.intent.action.PACKAGE_ADDED
+12-24 18:49:20.728   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse
+12-24 18:49:22.942   498   554 I AppsFilter: interaction: PackageSetting{f4a87f8 com.teknoweb.screenpulse/10167} -> PackageSetting{9f9a4d1 com.google.android.partnersetup/10116} BLOCKED
+12-24 18:49:24.835   498  1144 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-24 18:49:24.836   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 18:49:24.836   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-24 18:49:24.836   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:49:24.836   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:49:24.836   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-24 18:49:25.759   498   528 I AppWidgetServiceImpl: Processing of handleUserUnlocked u0 took 0 ms
+12-24 18:49:25.760   498   537 I SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.appwidget.AppWidgetService
+12-24 18:49:25.760   498   537 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.appwidget.AppWidgetService took to complete: 0ms
+12-24 18:49:26.243   498   983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse/com.example.MainActivity} from uid 2000
+12-24 18:49:26.510   498   538 I ActivityManager: Start proc 3531:com.teknoweb.screenpulse/u0a167 for pre-top-activity {com.teknoweb.screenpulse/com.example.MainActivity}
+12-24 18:49:27.252  3531  3531 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse
+12-24 18:49:27.632   498  1144 E JobScheduler.Background: App com.teknoweb.screenpulse became active but still in NEVER bucket
+12-24 18:49:27.638  3531  3531 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.teknoweb.screenpulse/cache/WebView/Crashpad: No such file or directory (2)
+12-24 18:49:27.713   498   538 I ActivityManager: Start proc 3678:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.teknoweb.screenpulse/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:49:27.737   498  2292 D ConnectivityService: requestNetwork for uid/pid:10167/3531 NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ]
+12-24 18:49:27.738   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:49:27.738   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:49:27.738  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:49:28.643  3531  3607 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=05c00dd9-6cb1-4b24-b7f3-9fdebfc3603d, tags={ com.example.worker.BatteryStateWorker } ]
+12-24 18:49:31.247   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:49:31.248   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse/com.example.MainActivity: +2s728ms
+12-24 18:49:32.137  3531  3553 I web.screenpuls: Compiler allocated 7168KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:49:32.737  3531  3553 I web.screenpuls: Compiler allocated 6844KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:49:33.747  3531  4069 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse
+12-24 18:49:34.154   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse
+12-24 18:50:01.906   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.906   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.931   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.931   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.933   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.933   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.936   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:01.936   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:04.034   498  5412 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg==/base.apk pkg=com.teknoweb.screenpulse isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg==/oat classLoaderContext=PCL[]{}
+12-24 18:50:04.073   423   513 V installd: DexInv: --- BEGIN '/data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg==/base.apk' ---
+12-24 18:50:04.179  5471  5471 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-24 18:50:21.253   498   587 I InputDispatcher: 3497566 com.teknoweb.screenpulse/com.example.MainActivity (server) spent 4177ms processing MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1700.0)]), policyFlags=0x6b000000
+12-24 18:50:23.710  5471  5471 W dex2oat32: Verification of void com.example.ui.theme.TypeKt.<clinit>() took 120.724ms (6900.01 bytecodes/s) (7912B approximate peak alloc)
+12-24 18:50:24.027  5471  5471 W dex2oat32: Verification of void com.example.ui.screens.AnalyticsChartsScreenKt.AnalyticsChartsContent(com.example.ui.viewmodel.MainUiState, com.example.ui.screens.ChartDetailController, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int) took 151.224ms (10633.22 bytecodes/s) (30912B approximate peak alloc)
+12-24 18:50:24.115  5471  5955 W dex2oat32: Verification of void com.example.ui.screens.AppUsageScreenKt.AppUsageContent(com.example.ui.viewmodel.MainUiState, java.lang.String, com.example.ui.viewmodel.ScreenPulseViewModel$SortOption, boolean, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int) took 236.612ms (5439.27 bytecodes/s) (28136B approximate peak alloc)
+12-24 18:50:24.194  5471  5471 W dex2oat32: Verification of kotlin.Unit com.example.ui.screens.AnalyticsChartsScreenKt.AnalyticsChartsContent$lambda$35(com.example.ui.viewmodel.MainUiState, com.example.ui.screens.ChartDetailController, androidx.compose.ui.Modifier, int, int, androidx.compose.runtime.Composer, int) took 165.389ms (102.79 bytecodes/s) (1040B approximate peak alloc)
+12-24 18:50:24.363  5471  5955 W dex2oat32: Verification of java.lang.Object com.example.ui.screens.ChartDetailKt$$ExternalSyntheticLambda37.invoke(java.lang.Object, java.lang.Object) took 145.666ms (432.49 bytecodes/s) (1944B approximate peak alloc)
+12-24 18:50:24.635  5471  5955 W dex2oat32: Verification of java.lang.Object com.example.ui.screens.DashboardScreenKt$DashboardContent$identity$3$1.invoke(androidx.compose.runtime.ProduceStateScope, kotlin.coroutines.Continuation) took 269.217ms (48.29 bytecodes/s) (976B approximate peak alloc)
+12-24 18:50:24.642  5471  5471 W dex2oat32: Verification of kotlin.Unit com.example.ui.screens.ChartDetailKt.BatteryDetail$lambda$131(androidx.compose.runtime.State, com.example.ui.screens.DetailGeometry, androidx.compose.animation.core.Animatable, kotlin.Pair, java.util.List, androidx.compose.runtime.MutableIntState, androidx.compose.runtime.MutableIntState, androidx.compose.runtime.MutableState, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int) took 418.828ms (1537.62 bytecodes/s) (11128B approximate peak alloc)
+12-24 18:50:24.941  5471  5471 W dex2oat32: Verification of kotlin.Unit com.example.ui.screens.WidgetsScreenKt.WidgetGalleryCard$lambda$31(androidx.compose.foundation.pager.PagerState, long, android.content.Context, kotlinx.coroutines.CoroutineScope, com.example.ui.viewmodel.MainUiState$Success, boolean, androidx.compose.runtime.State, androidx.compose.foundation.layout.ColumnScope, androidx.compose.runtime.Composer, int) took 175.558ms (12491.59 bytecodes/s) (41456B approximate peak alloc)
+12-24 18:50:25.262  5471  5974 W dex2oat32: Verification of void com.example.notification.MediaNotificationListenerService$$ExternalSyntheticLambda1.<init>(com.example.notification.MediaNotificationListenerService) took 121.196ms (49.51 bytecodes/s) (824B approximate peak alloc)
+12-24 18:50:25.320  5471  5471 W dex2oat32: Verification of void com.example.notification.NotificationHelper.fitLine(android.content.Context, android.widget.RemoteViews, int, java.lang.String, int) took 113.961ms (649.34 bytecodes/s) (1760B approximate peak alloc)
+12-24 18:50:26.073  5471  5471 W dex2oat32: Verification of java.lang.Object com.example.data.database.UsageDao_Impl.closeBackgroundMediaLog(long, long, kotlin.coroutines.Continuation) took 256.706ms (105.18 bytecodes/s) (1320B approximate peak alloc)
+12-24 18:50:26.399  5471  5979 W dex2oat32: Verification of kotlin.Unit com.example.ui.components.CustomChartsKt.BatteryDrainChart_88mDfTA$lambda$33$lambda$32(long, long, java.util.List, long, float, android.content.Context, androidx.compose.ui.text.TextMeasurer, boolean, long, long, androidx.compose.runtime.MutableState, androidx.compose.runtime.MutableState, long, androidx.compose.ui.graphics.drawscope.DrawScope) took 193.602ms (18863.37 bytecodes/s) (58632B approximate peak alloc)
+12-24 18:50:26.482  5471  5471 W dex2oat32: Verification of void com.example.ui.components.DeviceShowcaseKt$$ExternalSyntheticLambda2.<init>(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, int, int, int) took 184.085ms (239.02 bytecodes/s) (1240B approximate peak alloc)
+12-24 18:50:26.604  5471  5979 W dex2oat32: Verification of void com.example.ui.components.DeviceShowcaseKt$$ExternalSyntheticLambda3.<init>(float) took 203.846ms (29.43 bytecodes/s) (784B approximate peak alloc)
+12-24 18:50:26.689  5471  5471 W dex2oat32: Verification of void com.example.ui.components.DeviceShowcaseKt.PhoneFront(long, long, boolean, androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int, int) took 203.739ms (11499.97 bytecodes/s) (59376B approximate peak alloc)
+12-24 18:50:26.824  5471  5471 W dex2oat32: Verification of void com.example.ui.components.DeviceShowcaseKt.StageBackground(androidx.compose.runtime.State, boolean, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int) took 134.245ms (3530.85 bytecodes/s) (8952B approximate peak alloc)
+12-24 18:50:26.940  5471  5979 W dex2oat32: Verification of kotlin.Unit com.example.ui.components.Scene3DKt.Bars3D_bZJ3_2A$lambda$11$lambda$10(java.util.List, float, float, boolean, float, float, int, float, float, float, float, int, long, float, java.util.List, java.util.List, androidx.compose.ui.text.TextMeasurer, androidx.compose.ui.graphics.drawscope.DrawScope) took 246.931ms (6467.39 bytecodes/s) (32144B approximate peak alloc)
+12-24 18:50:26.949  5471  5471 W dex2oat32: Verification of androidx.compose.ui.layout.MeasureResult com.example.ui.components.DeviceShowcaseKt.shrinkToFitHeight_3ABfNKs$lambda$45(float, androidx.compose.ui.layout.MeasureScope, androidx.compose.ui.layout.Measurable, androidx.compose.ui.unit.Constraints) took 123.185ms (852.37 bytecodes/s) (2000B approximate peak alloc)
+12-24 18:50:29.349  3531  3553 I web.screenpuls: Compiler allocated 4980KB to compile kotlin.Unit com.example.ui.screens.DashboardScreenKt.BatteryInfoCard$lambda$111(com.example.ui.viewmodel.MainUiState$Success, kotlin.jvm.functions.Function0, androidx.compose.foundation.layout.ColumnScope, androidx.compose.runtime.Composer, int)
+12-24 18:50:33.238   423   513 V installd: DexInv: --- END '/data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg==/base.apk' (success) ---
+12-24 18:50:33.310   498  5412 I BackgroundDexOptService: Pinning optimized code {android, com.teknoweb.screenpulse}
+12-24 18:50:33.310   498  5412 D IorapForwardingService: onPackagesUpdated: com.teknoweb.screenpulse
+12-24 18:50:46.807   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:50:46.807   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:00.223   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:00.223   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:00.668   498  2315 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=0: from pid 6293
+12-24 18:51:00.669   498  2315 I ActivityManager: Killing 3531:com.teknoweb.screenpulse/u0a167 (adj 50): stop com.teknoweb.screenpulse due to from pid 6293
+12-24 18:51:00.676   498  2315 W ActivityTaskManager: Force removing ActivityRecord{1695bab u0 com.teknoweb.screenpulse/com.example.MainActivity t9 f}}: app died, no saved state
+12-24 18:51:00.716   498  2292 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@b39f082)
+12-24 18:51:00.716   498  2031 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@57f3393)
+12-24 18:51:00.717   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] (release request)
+12-24 18:51:00.742   498   983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse/com.example.MainActivity} from uid 2000
+12-24 18:51:00.825   498   538 I ActivityManager: Start proc 6306:com.teknoweb.screenpulse/u0a167 for pre-top-activity {com.teknoweb.screenpulse/com.example.MainActivity}
+12-24 18:51:00.982  6306  6306 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse
+12-24 18:51:01.186   498   538 I ActivityManager: Start proc 6349:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.teknoweb.screenpulse/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:51:01.206   498  1755 D ConnectivityService: requestNetwork for uid/pid:10167/6306 NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ]
+12-24 18:51:01.207   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:01.207   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:01.207  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:01.644   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:51:01.644   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse/com.example.MainActivity: +823ms
+12-24 18:51:01.903   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:01.903   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:01.941   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:01.942   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:01.966   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:01.966   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:02.080   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:02.080   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:05.106  6306  6318 I web.screenpuls: Compiler allocated 7144KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:51:05.881   429  6302 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/raw_traces/1798138265880710120.perfetto_trace.pb
+12-24 18:51:06.861  6306  6437 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse
+12-24 18:51:15.911   498  1722 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=0: from pid 6467
+12-24 18:51:15.912   498  1722 I ActivityManager: Killing 6306:com.teknoweb.screenpulse/u0a167 (adj 0): stop com.teknoweb.screenpulse due to from pid 6467
+12-24 18:51:15.913   498  1722 W ActivityTaskManager: Force removing ActivityRecord{357820b u0 com.teknoweb.screenpulse/com.example.MainActivity t10 f}}: app died, no saved state
+12-24 18:51:15.970   498   525 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@88f730d)
+12-24 18:51:15.970   498   631 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@33022c2)
+12-24 18:51:15.971   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] (release request)
+12-24 18:51:16.091   498   983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse/com.example.MainActivity} from uid 2000
+12-24 18:51:16.138   498   538 I ActivityManager: Start proc 6476:com.teknoweb.screenpulse/u0a167 for pre-top-activity {com.teknoweb.screenpulse/com.example.MainActivity}
+12-24 18:51:16.392  6476  6476 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse
+12-24 18:51:16.562   498   538 I ActivityManager: Start proc 6527:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.teknoweb.screenpulse/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:51:16.584   498  1783 D ConnectivityService: requestNetwork for uid/pid:10167/6476 NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ]
+12-24 18:51:16.585  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:16.585   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:16.585   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:16.965   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:51:17.099   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse/com.example.MainActivity: +872ms
+12-24 18:51:17.204   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.204   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.345   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.345   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.397   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.397   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.883   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:17.884   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:20.067  6476  6492 I web.screenpuls: Compiler allocated 7144KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:51:21.175  6476  6492 I web.screenpuls: Compiler allocated 6844KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:51:22.948  6476  6595 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse
+12-24 18:51:35.415   498  2299 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=0: from pid 6670
+12-24 18:51:35.416   498  2299 I ActivityManager: Killing 6476:com.teknoweb.screenpulse/u0a167 (adj 0): stop com.teknoweb.screenpulse due to from pid 6670
+12-24 18:51:35.420   498  2299 W ActivityTaskManager: Force removing ActivityRecord{4ffd91b u0 com.teknoweb.screenpulse/com.example.MainActivity t11 f}}: app died, no saved state
+12-24 18:51:35.455   498  1783 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@8a41145)
+12-24 18:51:35.455   498  1783 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@b7c909a)
+12-24 18:51:35.456   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] (release request)
+12-24 18:51:35.587   498  1776 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse/com.example.MainActivity} from uid 2000
+12-24 18:51:35.642   498   538 I ActivityManager: Start proc 6681:com.teknoweb.screenpulse/u0a167 for pre-top-activity {com.teknoweb.screenpulse/com.example.MainActivity}
+12-24 18:51:35.723  6681  6681 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse
+12-24 18:51:35.982   498   538 I ActivityManager: Start proc 6724:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.teknoweb.screenpulse/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:51:35.994   498  2299 D ConnectivityService: requestNetwork for uid/pid:10167/6681 NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ]
+12-24 18:51:35.995   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:35.995   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:35.995  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:51:36.456   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:51:36.564   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.564   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.570   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse/com.example.MainActivity: +760ms
+12-24 18:51:36.777   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.777   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.907   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.907   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.965   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:36.966   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:51:39.381  6681  6695 I web.screenpuls: Compiler allocated 7177KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:51:40.764   429  6679 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.teknoweb.screenpulse/190/com.example.MainActivity/raw_traces/1798138300694276058.perfetto_trace.pb
+12-24 18:51:41.896  6681  6800 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse
+12-24 18:52:00.959   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:00.959   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:14.054   498   537 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=-1: installPackageLI
+12-24 18:52:14.054   498   537 I ActivityManager: Killing 6681:com.teknoweb.screenpulse/u0a167 (adj 50): stop com.teknoweb.screenpulse due to installPackageLI
+12-24 18:52:14.056   498   537 W ActivityTaskManager: Force removing ActivityRecord{b0a8349 u0 com.teknoweb.screenpulse/com.example.MainActivity t12 f}}: app died, no saved state
+12-24 18:52:14.067   498  1144 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@a7f6339)
+12-24 18:52:14.067   498   802 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=44, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@f8ecd7e)
+12-24 18:52:14.072   498   554 I PackageManager: Update package com.teknoweb.screenpulse code path from /data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg== to /data/app/~~F_bVM9rILCDGQ6lM29QWuQ==/com.teknoweb.screenpulse-4_CcWTS5sYv_E2AOr-SQpw==; Retain data and using new
+12-24 18:52:14.072   498   554 I PackageManager: Update package com.teknoweb.screenpulse resource path from /data/app/~~UiNuqcpbEaKTzRU4iJFO-A==/com.teknoweb.screenpulse--IrBLeq9vOq2Z3yAuRXOtg== to /data/app/~~F_bVM9rILCDGQ6lM29QWuQ==/com.teknoweb.screenpulse-4_CcWTS5sYv_E2AOr-SQpw==; Retain data and using new
+12-24 18:52:14.074   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] (release request)
+12-24 18:52:14.182   498   554 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=0: pkg removed
+12-24 18:52:14.198   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 18:52:14.198   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:52:14.198   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:52:14.199  1669  1669 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.teknoweb.screenpulse. Reason: package android.intent.action.PACKAGE_REMOVED
+12-24 18:52:14.201  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) }
+12-24 18:52:14.315  1669  1669 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.teknoweb.screenpulse. Reason: package android.intent.action.PACKAGE_ADDED
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:52:14.326   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-24 18:52:14.329  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) }
+12-24 18:52:14.342   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse
+12-24 18:52:14.368  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) }
+12-24 18:52:14.368   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-24 18:52:14.368   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:52:14.368   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:52:14.368   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-24 18:52:14.423   498   538 I ActivityManager: Start proc 6904:com.teknoweb.screenpulse/u0a167 for broadcast {com.teknoweb.screenpulse/com.example.receiver.BootReceiver}
+12-24 18:52:14.444  1421  6911 I FontsPackageChangeOp: Package com.teknoweb.screenpulse has no metadata
+12-24 18:52:14.446  1421  6928 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-24 18:52:14.458  1421  6928 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://1wzm2Lz4jM1kInfDKeCDaXPE1MyoTrJDaG-enbfoNZupi-_NQvdgutt5fQh3-EGTsuC52Q5ri2Y9PIhWxaNECg==@com.teknoweb.screenpulse/ was not found. Marking affiliation data as stale...
+12-24 18:52:14.496  1421  6938 W SQLiteLog: (28) double-quoted string literal: "com.teknoweb.screenpulse"
+12-24 18:52:15.002  6904  6904 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse
+12-24 18:52:15.063   498  2032 W ActivityManager: Background start not allowed: service Intent { cmp=com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService } to com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService from pid=6904 uid=10167 pkg=com.teknoweb.screenpulse startFg?=false
+12-24 18:52:15.068   498  2032 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService
+12-24 18:52:15.073   498   525 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService
+12-24 18:52:15.083   498   525 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.teknoweb.screenpulse/com.example.notification.LockScreenNotificationService
+12-24 18:52:15.280   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.281   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.283   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.283   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.318   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.319   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.380   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.380   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.388   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.388   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.394   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.394   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.399   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:15.400   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:52:20.510  6904  7045 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse
+12-24 18:52:47.996   498  2315 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse/com.example.MainActivity} from uid 2000
+12-24 18:52:48.171   498   538 I ActivityManager: Start proc 7158:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.teknoweb.screenpulse/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:52:48.249   498  1795 D ConnectivityService: requestNetwork for uid/pid:10167/6904 NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ]
+12-24 18:52:48.250   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:52:48.250   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:52:48.250  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] with score 60 and providerId 3
+12-24 18:52:48.797   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:52:48.867   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse/com.example.MainActivity: +801ms
+12-24 18:52:50.380  6904  6951 I web.screenpuls: Compiler allocated 7053KB to compile void com.example.ui.components.DeviceShowcaseKt.DeviceShowcase(com.example.data.model.DeviceIdentity, int, long, java.lang.String, float, long, long, kotlin.jvm.functions.Function0, com.example.ui.components.Showcase3DView, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int, int)
+12-24 18:53:00.527   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:53:00.527   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:53:00.562   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:53:00.562   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse|4201|null|10167
+12-24 18:53:25.741   498   537 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=-1: deletePackageX
+12-24 18:53:25.741   498   537 I ActivityManager: Killing 6904:com.teknoweb.screenpulse/u0a167 (adj 200): stop com.teknoweb.screenpulse due to deletePackageX
+12-24 18:53:25.745   498   554 I PackageManager: Removing permission com.teknoweb.screenpulse.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.teknoweb.screenpulse
+12-24 18:53:25.745   498   537 W ActivityTaskManager: Force removing ActivityRecord{2a473da u0 com.teknoweb.screenpulse/com.example.MainActivity t13 f}}: app died, no saved state
+12-24 18:53:25.745   498   554 W PackageManager: Removing dangling permission: com.teknoweb.screenpulse.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION from package com.teknoweb.screenpulse
+12-24 18:53:25.787   498  2032 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@30e9f30)
+12-24 18:53:25.787   498  2032 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ], android.os.BinderProxy@da97a9)
+12-24 18:53:25.787   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.teknoweb.screenpulse] ] (release request)
+12-24 18:53:25.800   498   537 W ActivityManager: java.lang.SecurityException: Caller com.teknoweb.screenpulse:10167 cannot post for pkg com.teknoweb.screenpulse in user 0
+12-24 18:53:25.855   498   554 I ActivityManager: Force stopping com.teknoweb.screenpulse appid=10167 user=0: pkg removed
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.apps.maps/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:53:25.863   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:53:25.866  1669  1669 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.teknoweb.screenpulse. Reason: package android.intent.action.PACKAGE_REMOVED
+12-24 18:53:25.873   498   596 V StorageManagerService: Package com.teknoweb.screenpulse does not have legacy storage
+12-24 18:53:25.873  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.teknoweb.screenpulse flg=0x4000010 (has extras) }
+12-24 18:53:25.893   498   528 E PackageManager: failed to find package com.teknoweb.screenpulse
+12-24 18:53:25.893   498   528 E OverlayManager: Failed to change enabled overlays for com.teknoweb.screenpulse user 0
+12-24 18:53:25.907   498   581 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.teknoweb.screenpulse
+12-24 18:53:25.912   498   498 W WifiService: Couldn't get PackageInfo for package:com.teknoweb.screenpulse
+12-24 18:53:25.912   498   498 D WifiService: Remove settings for package:com.teknoweb.screenpulse
+12-24 18:53:25.915   498   638 D WifiConfigManager: Remove all networks for app ApplicationInfo{54663ac com.teknoweb.screenpulse}
+12-24 18:53:25.936   498   498 I ConditionProviders: Disallowing condition provider com.teknoweb.screenpulse
+12-24 18:53:25.938   498   638 I PasspointManager: No app ops listener found for com.teknoweb.screenpulse
+12-24 18:53:25.942   498   498 W WifiService: Couldn't get PackageInfo for package:com.teknoweb.screenpulse
+12-24 18:53:25.942   498   498 D WifiService: Remove settings for package:com.teknoweb.screenpulse
+12-24 18:53:25.942   498   638 D WifiConfigManager: Remove all networks for app ApplicationInfo{955280c com.teknoweb.screenpulse}
+12-24 18:53:25.949   498   638 I PasspointManager: No app ops listener found for com.teknoweb.screenpulse
+12-24 18:53:25.958  1147  1147 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.teknoweb.screenpulse]
+12-24 18:53:26.124  1421  7352 I Icing   : doRemovePackageData com.teknoweb.screenpulse [CONTEXT service_id=21 ]
+12-24 18:53:26.132  1421  7320 W SQLiteLog: (28) double-quoted string literal: "com.teknoweb.screenpulse"
+12-24 18:53:26.157   898   898 D Launcher.Model: package removed received com.teknoweb.screenpulse
+12-24 18:53:26.158   898   951 D PackageUpdatedTask: Removing app iconcom.teknoweb.screenpulse
+12-24 18:53:26.292   498   554 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~Snlq5xsU-Sp28Ur-NsNvVA==/com.teknoweb.screenpulse.r8test-nYV4pS62zoPNgQNpOZtcFw==/base.apk pkg=com.teknoweb.screenpulse.r8test isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~Snlq5xsU-Sp28Ur-NsNvVA==/com.teknoweb.screenpulse.r8test-nYV4pS62zoPNgQNpOZtcFw==/oat classLoaderContext=PCL[]{}
+12-24 18:53:26.293   423   513 V installd: DexInv: --- BEGIN '/data/app/~~Snlq5xsU-Sp28Ur-NsNvVA==/com.teknoweb.screenpulse.r8test-nYV4pS62zoPNgQNpOZtcFw==/base.apk' ---
+12-24 18:53:26.331  7384  7384 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~Snlq5xsU-Sp28Ur-NsNvVA==/com.teknoweb.screenpulse.r8test-nYV4pS62zoPNgQNpOZtcFw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-24 18:53:26.614  1669  3026 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package:com.teknoweb.screenpulse flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-24 18:53:26.614  1669  3026 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package:com.teknoweb.screenpulse flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-24 18:53:26.852   423   513 V installd: DexInv: --- END '/data/app/~~Snlq5xsU-Sp28Ur-NsNvVA==/com.teknoweb.screenpulse.r8test-nYV4pS62zoPNgQNpOZtcFw==/base.apk' (success) ---
+12-24 18:53:26.866  1669  1669 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.teknoweb.screenpulse.r8test. Reason: package android.intent.action.PACKAGE_ADDED
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 18:53:26.868   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-24 18:53:26.868  1692  1692 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 (has extras) }
+12-24 18:53:26.871   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse.r8test
+12-24 18:53:26.897  1421  7336 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-24 18:53:26.897  1421  7335 I FontsPackageChangeOp: Package com.teknoweb.screenpulse.r8test has no metadata
+12-24 18:53:26.909  1421  7336 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://1wzm2Lz4jM1kInfDKeCDaXPE1MyoTrJDaG-enbfoNZupi-_NQvdgutt5fQh3-EGTsuC52Q5ri2Y9PIhWxaNECg==@com.teknoweb.screenpulse.r8test/ was not found. Marking affiliation data as stale...
+12-24 18:53:26.912  1147  7326 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-24 18:53:26.917  1147  7313 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.teknoweb.screenpulse.r8test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-24 18:53:26.921   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse.r8test
+12-24 18:53:26.936  1147  7322 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.teknoweb.screenpulse.r8test flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 18:53:27.052  1147  7549 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.teknoweb.screenpulse.r8test flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 18:53:33.117   498   631 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:53:33.167   498   538 I ActivityManager: Start proc 7603:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 18:53:33.201  7603  7603 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 18:53:33.344  7603  7603 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.teknoweb.screenpulse.r8test/cache/WebView/Crashpad: No such file or directory (2)
+12-24 18:53:33.365   498   538 I ActivityManager: Start proc 7669:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:53:33.393   498   525 D ConnectivityService: requestNetwork for uid/pid:10168/7603 NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:53:33.393   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:53:33.393   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:53:33.393  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:53:33.594  7603  7622 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=88398ffe-f0c7-4742-adc9-5af5b77348da, tags={ com.example.worker.BatteryStateWorker } ]
+12-24 18:53:33.931   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:53:33.931   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +806ms
+12-24 18:53:34.287   686   686 D AvrcpMediaPlayerList: Name of package changed: com.teknoweb.screenpulse.r8test
+12-24 18:53:34.385  1147  7743 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.teknoweb.screenpulse.r8test flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 18:53:38.662  7603  7761 D ProfileInstaller: Installing profile for com.teknoweb.screenpulse.r8test
+12-24 18:53:48.964   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_CONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 18:54:04.271   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_DISCONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 18:54:23.797   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.797   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.799   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.799   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.800   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.800   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.802   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.803   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.845   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:23.845   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:32.164   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:32.166   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:32.255   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:32.258   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:45.546   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:45.546   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:45.593   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:45.593   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:58.990   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:58.990   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:59.036   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:54:59.037   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:00.215   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:00.216   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:00.236   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:00.236   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:09.002   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:09.002   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:12.351   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:12.351   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:12.431   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:12.432   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:26.442   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:26.442   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:26.480   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:26.481   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:42.142   498   983 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 8217
+12-24 18:55:42.143   498   983 I ActivityManager: Killing 7603:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 8217
+12-24 18:55:42.147   498   983 W ActivityTaskManager: Force removing ActivityRecord{9fca6a1 u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t14 f}}: app died, no saved state
+12-24 18:55:42.159   498   631 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@a497b82)
+12-24 18:55:42.159   498   631 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=49, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@d776293)
+12-24 18:55:42.159   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:55:42.312   498   983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:55:42.375   498   538 I ActivityManager: Start proc 8234:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 18:55:42.492  8234  8234 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 18:55:42.672   498   538 I ActivityManager: Start proc 8282:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:55:42.694   498  2125 D ConnectivityService: requestNetwork for uid/pid:10168/8234 NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:55:42.697  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:42.697   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:42.697   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:43.030   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:55:43.052   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +691ms
+12-24 18:55:43.387   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.387   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.390   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.390   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.399   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.399   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.400   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.400   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.403   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:43.404   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:55:48.249  8234  8361 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 18:55:50.388   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:55:55.802   498  2287 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:55:55.848   498  1794 D ConnectivityService: requestNetwork for uid/pid:10168/8234 NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:55:55.850   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:55.851   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:55.851  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:55:55.912   498   538 I ActivityManager: Start proc 8423:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i7 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 18:55:56.094   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:55:56.094   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +226ms
+12-24 18:56:00.310   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:00.311   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:02.569   498   631 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 8458
+12-24 18:56:02.570   498   631 I ActivityManager: Killing 8234:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 8458
+12-24 18:56:02.580   498   631 W ActivityTaskManager: Force removing ActivityRecord{8fcbabc u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t16 f}}: app died, no saved state
+12-24 18:56:02.595  8423  8423 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 18:56:02.612   498  2317 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@df8ce6b)
+12-24 18:56:02.612   498   802 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@396adc8)
+12-24 18:56:02.613   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:56:02.744   498  2299 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:56:02.795   498   538 I ActivityManager: Start proc 8472:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 18:56:02.961  8472  8472 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 18:56:03.163   498   538 I ActivityManager: Start proc 8516:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:56:03.180   498  2317 D ConnectivityService: requestNetwork for uid/pid:10168/8472 NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:56:03.180   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:03.180   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:03.180  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:03.545   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:56:03.606   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +799ms
+12-24 18:56:04.226   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.226   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.229   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.231   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.338   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.338   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.341   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.341   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.344   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:04.344   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:09.005  8472  8591 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 18:56:14.693   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:56:19.752   498  2299 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:56:19.786   498  2032 D ConnectivityService: requestNetwork for uid/pid:10168/8472 NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:56:19.789   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:19.789   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:19.792  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:19.864   498   538 I ActivityManager: Start proc 8635:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i9 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 18:56:19.933   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:56:19.946   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +179ms
+12-24 18:56:26.608   498  2287 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 8668
+12-24 18:56:26.609   498  2287 I ActivityManager: Killing 8472:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 8668
+12-24 18:56:26.612   498  2287 W ActivityTaskManager: Force removing ActivityRecord{729b124 u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t18 f}}: app died, no saved state
+12-24 18:56:26.678   498   631 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@e845a4f)
+12-24 18:56:26.679   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:56:26.680   498  2317 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@9f8b5dc)
+12-24 18:56:26.909   498   526 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:56:27.030   498   538 I ActivityManager: Start proc 8682:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 18:56:27.128  8682  8682 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 18:56:27.309   498   538 I ActivityManager: Start proc 8737:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:56:27.316   498  1783 D ConnectivityService: requestNetwork for uid/pid:10168/8682 NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:56:27.318   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:27.318   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:27.318  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:27.602   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:56:27.602   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +679ms
+12-24 18:56:27.890   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:27.890   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:27.893   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:27.893   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:27.894   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:27.895   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:28.120   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:28.120   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:28.173   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:28.173   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:56:32.748  8682  8794 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 18:56:52.973   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:56:58.097   498  1792 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:56:58.160   498   526 D ConnectivityService: requestNetwork for uid/pid:10168/8682 NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:56:58.161   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:58.161   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:58.161  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:56:58.265   498   538 I ActivityManager: Start proc 8838:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i11 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 18:56:58.364   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:56:58.365   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +266ms
+12-24 18:57:00.357   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:00.357   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:05.626   498  2287 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 8871
+12-24 18:57:05.629   498  2287 I ActivityManager: Killing 8682:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 8871
+12-24 18:57:05.634   498  2287 W ActivityTaskManager: Force removing ActivityRecord{1c64d2e u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t20 f}}: app died, no saved state
+12-24 18:57:05.650  8838  8838 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 18:57:05.680   498   771 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=61, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@4904ff3)
+12-24 18:57:05.681   498  1369 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@2c044b0)
+12-24 18:57:05.682   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=60, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:57:06.138   498  2299 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:57:06.198   498   538 I ActivityManager: Start proc 8895:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 18:57:06.255  8895  8895 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 18:57:06.414   498   538 I ActivityManager: Start proc 8936:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i12 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 18:57:06.428   498  2299 D ConnectivityService: requestNetwork for uid/pid:10168/8895 NetworkRequest [ TRACK_DEFAULT id=62, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:57:06.429   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=62, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:06.429   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=62, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:06.429  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=62, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:06.764   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:57:06.776   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +600ms
+12-24 18:57:07.205   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.205   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.207   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.208   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.209   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.209   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.288   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.288   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.299   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:07.299   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:11.176   429  8891 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/raw_traces/1798138631176388424.perfetto_trace.pb
+12-24 18:57:12.106  8895  9008 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 18:57:19.119   498  2287 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:57:19.328   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:57:27.328   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=62, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 18:57:29.721   498  2287 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:57:29.791   498  1722 D ConnectivityService: requestNetwork for uid/pid:10168/8895 NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 18:57:29.792   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:29.792   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:29.792  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 18:57:29.826   498   538 I ActivityManager: Start proc 9067:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i13 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 18:57:29.945   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:57:29.948   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +185ms
+12-24 18:57:52.029   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:57:52.029   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:58:00.219   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:58:00.219   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:58:15.072   498  1794 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:58:15.307   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:58:37.038   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:58:37.038   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:58:44.785   498   525 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:58:45.011   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:59:00.228   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:59:00.228   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:59:14.699   498   802 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:59:14.897   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 18:59:22.166   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:59:22.167   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 18:59:44.494   498  2292 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 18:59:44.670   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:00:00.325   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:00:00.325   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:00:07.223   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:00:07.223   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:00:52.551   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:00:52.554   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:01:00.596   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:01:00.596   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:01:03.913   498  1783 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:01:04.387   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:01:37.698   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:01:37.698   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:01:42.445   498  2315 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:01:42.932   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:02:00.291   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:02:00.292   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:02:20.590   498   982 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:02:20.872   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:02:22.810   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:02:22.811   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:02:59.441   498  2031 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:02:59.819   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:03:00.759   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:00.759   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:08.139   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:08.139   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:39.168   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_CONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 19:03:39.957   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:39.957   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:39.994   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:39.995   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:42.609   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:42.609   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:52.104   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:52.104   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:53.519   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:03:53.519   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:00.325   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:00.325   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:03.725   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:03.725   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:12.900   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:12.900   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:27.006   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:27.006   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:36.341   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:36.341   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:38.658   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:38.707   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:45.721   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:45.722   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:54.904   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:04:54.904   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:00.316   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:00.316   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:06.466   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:06.467   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:09.554   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:09.555   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:19.877   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:19.878   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:23.838   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:23.839   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:29.546   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:29.546   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:38.919   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:38.919   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:49.713   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_DISCONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 19:05:50.159   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:50.160   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:50.214   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:50.223   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:55.907   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_CONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 19:05:56.609   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:56.609   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:56.776   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:56.776   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:59.273   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:05:59.273   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:00.302   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:00.302   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:08.869   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:08.869   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:38.717   498   631 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:06:38.953   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:06:54.087   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:06:54.087   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:07:00.250   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:07:00.250   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:07:39.212   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:07:39.213   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:08:00.287   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:08:00.290   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:08:24.311   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:08:24.312   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:08:33.708  8895  8915 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=88398ffe-f0c7-4742-adc9-5af5b77348da, tags={ com.example.worker.BatteryStateWorker } ]
+12-24 19:09:00.230   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:00.230   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:09.562   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:09.562   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:12.276 12150 12150 D AndroidRuntime: Shutting down VM
+12-24 19:09:16.842 12177 12177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:16.845 12177 12177 I AndroidRuntime: Using default boot image
+12-24 19:09:16.845 12177 12177 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:17.115 12177 12177 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:17.369 12177 12177 D AndroidRuntime: Shutting down VM
+12-24 19:09:19.918 12192 12192 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:19.920 12192 12192 I AndroidRuntime: Using default boot image
+12-24 19:09:19.920 12192 12192 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:20.008 12192 12192 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:09:21.069 12192 12192 D AndroidRuntime: Shutting down VM
+12-24 19:09:21.562 12209 12209 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:21.564 12209 12209 I AndroidRuntime: Using default boot image
+12-24 19:09:21.564 12209 12209 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:21.633 12209 12209 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:21.847 12209 12209 D AndroidRuntime: Shutting down VM
+12-24 19:09:24.351   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_DISCONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 19:09:24.591   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:24.592   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:24.663   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:24.667   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:27.640   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:27.641   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:30.382   498  2292 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:09:30.589   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:09:36.713 12247 12247 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:36.725 12247 12247 I AndroidRuntime: Using default boot image
+12-24 19:09:36.725 12247 12247 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:36.846 12247 12247 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:37.122 12247 12247 D AndroidRuntime: Shutting down VM
+12-24 19:09:38.656 12260 12260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:38.666 12260 12260 I AndroidRuntime: Using default boot image
+12-24 19:09:38.666 12260 12260 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:38.888 12260 12260 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:39.169 12260 12260 D AndroidRuntime: Shutting down VM
+12-24 19:09:40.940 12273 12273 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:40.992 12273 12273 I AndroidRuntime: Using default boot image
+12-24 19:09:40.992 12273 12273 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:41.190 12273 12273 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:41.480 12273 12273 D AndroidRuntime: Shutting down VM
+12-24 19:09:43.125 12288 12288 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:43.160 12288 12288 I AndroidRuntime: Using default boot image
+12-24 19:09:43.160 12288 12288 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:43.272 12288 12288 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:09:44.440 12288 12288 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@224c0f; boundsInParent: Rect(0, 0 - 0, 123); boundsInScreen: Rect(169, 1534 - 169, 1657); packageName: com.teknoweb.screenpulse.r8test; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 19:09:44.542 12288 12288 D AndroidRuntime: Shutting down VM
+12-24 19:09:45.244 12313 12313 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:45.265 12313 12313 I AndroidRuntime: Using default boot image
+12-24 19:09:45.265 12313 12313 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:45.389 12313 12313 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:09:46.460 12313 12313 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@224c25; boundsInParent: Rect(0, 0 - 0, 123); boundsInScreen: Rect(169, 1534 - 169, 1657); packageName: com.teknoweb.screenpulse.r8test; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 19:09:46.509 12313 12313 D AndroidRuntime: Shutting down VM
+12-24 19:09:47.166 12330 12330 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:47.172 12330 12330 I AndroidRuntime: Using default boot image
+12-24 19:09:47.172 12330 12330 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:47.423 12330 12330 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:09:47.433 12330 12330 D AndroidRuntime: Shutting down VM
+12-24 19:09:52.180 12371 12371 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:09:52.181 12371 12371 I AndroidRuntime: Using default boot image
+12-24 19:09:52.181 12371 12371 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:09:52.249 12371 12371 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:09:53.284 12371 12371 D AndroidRuntime: Shutting down VM
+12-24 19:09:54.631   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:09:54.631   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:10:00.257   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:10:00.257   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:10:13.826 12401 12401 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:10:13.828 12401 12401 I AndroidRuntime: Using default boot image
+12-24 19:10:13.829 12401 12401 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:10:13.885 12401 12401 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:10:14.912 12401 12401 D AndroidRuntime: Shutting down VM
+12-24 19:10:35.529 12426 12426 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:10:35.531 12426 12426 I AndroidRuntime: Using default boot image
+12-24 19:10:35.531 12426 12426 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:10:35.587 12426 12426 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:10:36.613 12426 12426 D AndroidRuntime: Shutting down VM
+12-24 19:10:39.661   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:10:39.662   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:10:57.174 12454 12454 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:10:57.176 12454 12454 I AndroidRuntime: Using default boot image
+12-24 19:10:57.176 12454 12454 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:10:57.254 12454 12454 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:10:58.308 12454 12454 D AndroidRuntime: Shutting down VM
+12-24 19:11:00.235   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:11:00.237   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:11:18.895 12480 12480 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:11:18.897 12480 12480 I AndroidRuntime: Using default boot image
+12-24 19:11:18.897 12480 12480 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:11:18.983 12480 12480 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:11:20.039 12480 12480 D AndroidRuntime: Shutting down VM
+12-24 19:11:24.733   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:11:24.733   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:11:40.598 12507 12507 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:11:40.600 12507 12507 I AndroidRuntime: Using default boot image
+12-24 19:11:40.600 12507 12507 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:11:40.667 12507 12507 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:11:41.704 12507 12507 D AndroidRuntime: Shutting down VM
+12-24 19:12:00.242   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:12:00.242   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:12:02.274 12531 12531 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:12:02.275 12531 12531 I AndroidRuntime: Using default boot image
+12-24 19:12:02.275 12531 12531 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:12:02.346 12531 12531 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:12:03.378 12531 12531 D AndroidRuntime: Shutting down VM
+12-24 19:12:09.767   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:12:09.767   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:12:23.923 12559 12559 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:12:23.925 12559 12559 I AndroidRuntime: Using default boot image
+12-24 19:12:23.925 12559 12559 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:12:23.991 12559 12559 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:12:25.065 12559 12559 D AndroidRuntime: Shutting down VM
+12-24 19:12:45.646 12584 12584 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:12:45.648 12584 12584 I AndroidRuntime: Using default boot image
+12-24 19:12:45.648 12584 12584 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:12:45.731 12584 12584 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:12:46.770 12584 12584 D AndroidRuntime: Shutting down VM
+12-24 19:12:54.814   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:12:54.814   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:13:00.236   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:13:00.237   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:13:07.320 12616 12616 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:13:07.323 12616 12616 I AndroidRuntime: Using default boot image
+12-24 19:13:07.323 12616 12616 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:13:07.405 12616 12616 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:13:08.431 12616 12616 D AndroidRuntime: Shutting down VM
+12-24 19:13:29.000 12641 12641 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:13:29.001 12641 12641 I AndroidRuntime: Using default boot image
+12-24 19:13:29.001 12641 12641 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:13:29.079 12641 12641 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:13:30.124 12641 12641 D AndroidRuntime: Shutting down VM
+12-24 19:13:39.872   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:13:39.873   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:13:50.660 12668 12668 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:13:50.661 12668 12668 I AndroidRuntime: Using default boot image
+12-24 19:13:50.661 12668 12668 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:13:50.737 12668 12668 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:13:51.782 12668 12668 D AndroidRuntime: Shutting down VM
+12-24 19:14:00.243   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:14:00.243   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:14:12.360 12692 12692 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:14:12.362 12692 12692 I AndroidRuntime: Using default boot image
+12-24 19:14:12.362 12692 12692 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:14:12.437 12692 12692 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:14:13.490 12692 12692 D AndroidRuntime: Shutting down VM
+12-24 19:14:24.918   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:14:24.919   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:14:34.052 12720 12720 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:14:34.063 12720 12720 I AndroidRuntime: Using default boot image
+12-24 19:14:34.063 12720 12720 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:14:34.139 12720 12720 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:14:35.167 12720 12720 D AndroidRuntime: Shutting down VM
+12-24 19:14:55.696 12750 12750 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:14:55.698 12750 12750 I AndroidRuntime: Using default boot image
+12-24 19:14:55.698 12750 12750 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:14:55.755 12750 12750 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:14:56.781 12750 12750 D AndroidRuntime: Shutting down VM
+12-24 19:15:00.242   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:15:00.242   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:15:09.941   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:15:09.941   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:15:17.392 12777 12777 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:15:17.394 12777 12777 I AndroidRuntime: Using default boot image
+12-24 19:15:17.394 12777 12777 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:15:17.467 12777 12777 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:15:18.504 12777 12777 D AndroidRuntime: Shutting down VM
+12-24 19:15:39.036 12804 12804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:15:39.037 12804 12804 I AndroidRuntime: Using default boot image
+12-24 19:15:39.037 12804 12804 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:15:39.092 12804 12804 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:15:40.121 12804 12804 D AndroidRuntime: Shutting down VM
+12-24 19:15:55.001   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:15:55.007   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:00.260   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:00.261   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:00.678 12832 12832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:16:00.680 12832 12832 I AndroidRuntime: Using default boot image
+12-24 19:16:00.680 12832 12832 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:16:00.756 12832 12832 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:16:02.270 12832 12832 D AndroidRuntime: Shutting down VM
+12-24 19:16:22.782 12854 12854 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:16:22.784 12854 12854 I AndroidRuntime: Using default boot image
+12-24 19:16:22.784 12854 12854 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:16:22.848 12854 12854 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:16:22.861 12854 12854 D AndroidRuntime: Shutting down VM
+12-24 19:16:24.043   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:24.044   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:40.015   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:16:40.016   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:17:25.045   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:17:25.046   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.404 12884 12884 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:03.405 12884 12884 I AndroidRuntime: Using default boot image
+12-24 19:18:03.405 12884 12884 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:03.459 12884 12884 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:18:03.485 12884 12884 D AndroidRuntime: Shutting down VM
+12-24 19:18:03.813   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.813   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.844   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.844   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.946   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:03.946   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:06.128 12934 12934 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:06.134 12934 12934 I AndroidRuntime: Using default boot image
+12-24 19:18:06.134 12934 12934 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:06.211 12934 12934 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:18:07.249 12934 12934 D AndroidRuntime: Shutting down VM
+12-24 19:18:10.096   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:10.096   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:17.811 12961 12961 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:17.813 12961 12961 I AndroidRuntime: Using default boot image
+12-24 19:18:17.813 12961 12961 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:17.883 12961 12961 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:18:18.976 12961 12961 D AndroidRuntime: Shutting down VM
+12-24 19:18:29.528 12990 12990 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:29.530 12990 12990 I AndroidRuntime: Using default boot image
+12-24 19:18:29.530 12990 12990 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:29.636 12990 12990 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:18:30.682 12990 12990 D AndroidRuntime: Shutting down VM
+12-24 19:18:41.277 13019 13019 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:41.278 13019 13019 I AndroidRuntime: Using default boot image
+12-24 19:18:41.278 13019 13019 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:41.362 13019 13019 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:18:42.393 13019 13019 D AndroidRuntime: Shutting down VM
+12-24 19:18:52.957 13045 13045 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:18:52.959 13045 13045 I AndroidRuntime: Using default boot image
+12-24 19:18:52.959 13045 13045 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:18:53.022 13045 13045 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:18:54.074 13045 13045 D AndroidRuntime: Shutting down VM
+12-24 19:18:55.158   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:18:55.158   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:00.223   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:00.223   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:04.597 13070 13070 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:19:04.599 13070 13070 I AndroidRuntime: Using default boot image
+12-24 19:19:04.599 13070 13070 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:19:04.668 13070 13070 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:19:05.709 13070 13070 D AndroidRuntime: Shutting down VM
+12-24 19:19:16.649   498  1144 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:19:16.865   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:19:25.112 13119 13119 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:19:25.118 13119 13119 I AndroidRuntime: Using default boot image
+12-24 19:19:25.118 13119 13119 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:19:25.209 13119 13119 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:19:26.301 13119 13119 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2ff06b; boundsInParent: Rect(0, 0 - 0, 123); boundsInScreen: Rect(169, 1534 - 169, 1657); packageName: com.teknoweb.screenpulse.r8test; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 19:19:26.322 13119 13119 D AndroidRuntime: Shutting down VM
+12-24 19:19:26.917 13136 13136 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:19:26.930 13136 13136 I AndroidRuntime: Using default boot image
+12-24 19:19:26.930 13136 13136 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:19:27.088 13136 13136 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:19:27.100 13136 13136 D AndroidRuntime: Shutting down VM
+12-24 19:19:33.837 13156 13156 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:19:33.839 13156 13156 I AndroidRuntime: Using default boot image
+12-24 19:19:33.839 13156 13156 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:19:33.904 13156 13156 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:19:34.928 13156 13156 D AndroidRuntime: Shutting down VM
+12-24 19:19:35.393 13174 13174 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:19:35.394 13174 13174 I AndroidRuntime: Using default boot image
+12-24 19:19:35.394 13174 13174 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:19:35.447 13174 13174 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:19:35.452 13174 13174 D AndroidRuntime: Shutting down VM
+12-24 19:19:40.193   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:40.193   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:41.897   498  2125 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 13190
+12-24 19:19:41.897   498  2125 I ActivityManager: Killing 8895:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 13190
+12-24 19:19:41.907   498  2125 W ActivityTaskManager: Force removing ActivityRecord{839014c u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t22 f}}: app died, no saved state
+12-24 19:19:41.909   498   587 W InputDispatcher: channel 'ff0d814 com.teknoweb.screenpulse.r8test/com.example.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-24 19:19:41.909   498   587 E InputDispatcher: channel 'ff0d814 com.teknoweb.screenpulse.r8test/com.example.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-24 19:19:41.910   498   982 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=65, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@6ba94b2)
+12-24 19:19:41.910   498  1144 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@a6bbc03)
+12-24 19:19:41.911   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 19:19:41.911   498  2125 W InputDispatcher: Attempted to unregister already unregistered input channel 'ff0d814 com.teknoweb.screenpulse.r8test/com.example.MainActivity (server)'
+12-24 19:19:42.849   498  2125 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:19:42.911   498   538 I ActivityManager: Start proc 13219:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 19:19:42.938 13219 13219 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 19:19:43.111   498   538 I ActivityManager: Start proc 13259:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i14 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 19:19:43.166   498  2311 D ConnectivityService: requestNetwork for uid/pid:10168/13219 NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 19:19:43.166   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:19:43.166   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:19:43.169  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:19:43.511   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:19:43.528   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +647ms
+12-24 19:19:43.968   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:43.968   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.069   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.069   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.093   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.093   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.119   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.119   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.135   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:44.135   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:19:48.590 13219 13355 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 19:20:00.403   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:20:00.403   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:20:28.741   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:20:28.741   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:00.373   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:00.373   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:13.897   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:13.898   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:59.050   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:21:59.051   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:22:00.363   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:22:00.363   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:22:09.390 13450 13450 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:22:09.407 13450 13450 I AndroidRuntime: Using default boot image
+12-24 19:22:09.407 13450 13450 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:22:09.553 13450 13450 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:22:09.622 13450 13450 D AndroidRuntime: Shutting down VM
+12-24 19:22:24.364 13481 13481 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:22:24.379 13481 13481 I AndroidRuntime: Using default boot image
+12-24 19:22:24.379 13481 13481 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:22:24.636 13481 13481 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:22:24.737 13481 13481 D AndroidRuntime: Shutting down VM
+12-24 19:22:39.707 13512 13512 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:22:39.729 13512 13512 I AndroidRuntime: Using default boot image
+12-24 19:22:39.732 13512 13512 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:22:39.948 13512 13512 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:22:40.025 13512 13512 D AndroidRuntime: Shutting down VM
+12-24 19:22:44.205   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:22:44.206   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:22:55.587   498  2311 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 13549
+12-24 19:22:55.588   498  2311 I ActivityManager: Killing 13219:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 13549
+12-24 19:22:55.593   498  2311 W ActivityTaskManager: Force removing ActivityRecord{775896 u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t32 f}}: app died, no saved state
+12-24 19:22:55.663   498  1722 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@46f94bf)
+12-24 19:22:55.663   498  1722 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@d8eb78c)
+12-24 19:22:55.664   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=68, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 19:23:01.807   498  2299 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:23:01.924   498   538 I ActivityManager: Start proc 13616:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 19:23:01.970 13616 13616 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 19:23:02.209   498   538 I ActivityManager: Start proc 13674:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i15 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 19:23:02.228   498  1793 D ConnectivityService: requestNetwork for uid/pid:10168/13616 NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 19:23:02.228   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:23:02.228   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:23:02.228  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:23:02.823   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:23:02.984   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:02.984   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.016   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.016   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.300   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.300   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.303   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.303   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.305   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.305   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:03.626   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +789ms
+12-24 19:23:08.043 13616 13732 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 19:23:33.942 13616 13645 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=88398ffe-f0c7-4742-adc9-5af5b77348da, tags={ com.example.worker.BatteryStateWorker } ]
+12-24 19:23:47.718 13733 13733 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:23:47.720 13733 13733 I AndroidRuntime: Using default boot image
+12-24 19:23:47.720 13733 13733 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:23:47.801 13733 13733 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:23:47.890   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:47.891   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:23:47.895 13733 13733 D AndroidRuntime: Shutting down VM
+12-24 19:23:56.426 13748 13748 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:23:56.439 13748 13748 I AndroidRuntime: Using default boot image
+12-24 19:23:56.439 13748 13748 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:23:56.508 13748 13748 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:23:58.288 13748 13748 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8be8; boundsInParent: Rect(0, 0 - 595, 1100); boundsInScreen: Rect(441, 422 - 1036, 1522); packageName: com.teknoweb.screenpulse.r8test; className: android.webkit.WebView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: null
+12-24 19:23:58.430 13748 13748 D AndroidRuntime: Shutting down VM
+12-24 19:23:59.069 13766 13766 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:23:59.125 13766 13766 I AndroidRuntime: Using default boot image
+12-24 19:23:59.126 13766 13766 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:23:59.387 13766 13766 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:23:59.464 13766 13766 D AndroidRuntime: Shutting down VM
+12-24 19:24:00.325   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:00.325   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:08.118 13782 13782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:08.132 13782 13782 I AndroidRuntime: Using default boot image
+12-24 19:24:08.132 13782 13782 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:08.279 13782 13782 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:24:09.792 13782 13782 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8bf1; boundsInParent: Rect(0, 0 - 595, 1100); boundsInScreen: Rect(441, 422 - 1036, 1522); packageName: com.teknoweb.screenpulse.r8test; className: android.webkit.WebView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: null
+12-24 19:24:09.812 13782 13782 D AndroidRuntime: Shutting down VM
+12-24 19:24:10.344 13799 13799 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:10.358 13799 13799 I AndroidRuntime: Using default boot image
+12-24 19:24:10.358 13799 13799 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:10.525 13799 13799 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:24:10.618 13799 13799 D AndroidRuntime: Shutting down VM
+12-24 19:24:19.202 13814 13814 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:19.222 13814 13814 I AndroidRuntime: Using default boot image
+12-24 19:24:19.222 13814 13814 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:19.321 13814 13814 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:24:20.880 13814 13814 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8bfa; boundsInParent: Rect(0, 0 - 595, 1100); boundsInScreen: Rect(441, 422 - 1036, 1522); packageName: com.teknoweb.screenpulse.r8test; className: android.webkit.WebView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: null
+12-24 19:24:20.888 13814 13814 D AndroidRuntime: Shutting down VM
+12-24 19:24:21.401 13832 13832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:21.428 13832 13832 I AndroidRuntime: Using default boot image
+12-24 19:24:21.429 13832 13832 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:21.505 13832 13832 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:24:21.580 13832 13832 D AndroidRuntime: Shutting down VM
+12-24 19:24:30.251 13849 13849 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:30.305 13849 13849 I AndroidRuntime: Using default boot image
+12-24 19:24:30.305 13849 13849 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:30.474 13849 13849 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:24:32.000 13849 13849 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c03; boundsInParent: Rect(0, 0 - 595, 1100); boundsInScreen: Rect(441, 422 - 1036, 1522); packageName: com.teknoweb.screenpulse.r8test; className: android.webkit.WebView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: null
+12-24 19:24:32.020 13849 13849 D AndroidRuntime: Shutting down VM
+12-24 19:24:32.575 13868 13868 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:32.595 13868 13868 I AndroidRuntime: Using default boot image
+12-24 19:24:32.595 13868 13868 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:32.722 13868 13868 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 19:24:32.985   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:32.985   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:34.263 13868 13868 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c0c; boundsInParent: Rect(0, 0 - 595, 1100); boundsInScreen: Rect(441, 422 - 1036, 1522); packageName: com.teknoweb.screenpulse.r8test; className: android.webkit.WebView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: null
+12-24 19:24:34.277 13868 13868 D AndroidRuntime: Shutting down VM
+12-24 19:24:35.936   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.ACTION_POWER_DISCONNECTED flg=0x4000010 (has extras) } to com.teknoweb.screenpulse.r8test/com.example.receiver.PowerConnectionReceiver
+12-24 19:24:36.026   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:36.027   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:36.045   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:36.046   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:38.984   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:38.984   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:41.608   498  1793 I ActivityManager: Force stopping com.teknoweb.screenpulse.r8test appid=10168 user=0: from pid 13902
+12-24 19:24:41.609   498  1793 I ActivityManager: Killing 13616:com.teknoweb.screenpulse.r8test/u0a168 (adj 0): stop com.teknoweb.screenpulse.r8test due to from pid 13902
+12-24 19:24:41.616   498  1793 W ActivityTaskManager: Force removing ActivityRecord{7de2f72 u0 com.teknoweb.screenpulse.r8test/com.example.MainActivity t33 f}}: app died, no saved state
+12-24 19:24:41.640   498  1369 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@89397c8)
+12-24 19:24:41.640   498  1369 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ], android.os.BinderProxy@bc6c061)
+12-24 19:24:41.641   498   642 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=70, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] (release request)
+12-24 19:24:41.768   498  2125 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.teknoweb.screenpulse.r8test/com.example.MainActivity} from uid 2000
+12-24 19:24:41.870   498   538 I ActivityManager: Start proc 13914:com.teknoweb.screenpulse.r8test/u0a168 for pre-top-activity {com.teknoweb.screenpulse.r8test/com.example.MainActivity}
+12-24 19:24:41.910 13914 13914 I TetheringManager: registerTetheringEventCallback:com.teknoweb.screenpulse.r8test
+12-24 19:24:42.191   498   538 I ActivityManager: Start proc 13973:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i16 for  {com.teknoweb.screenpulse.r8test/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 19:24:42.233   498   771 D ConnectivityService: requestNetwork for uid/pid:10168/13914 NetworkRequest [ TRACK_DEFAULT id=72, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ]
+12-24 19:24:42.241   498   638 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=72, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:24:42.241   498   638 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=72, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:24:42.242  1033  1033 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=72, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.teknoweb.screenpulse.r8test] ] with score 60 and providerId 3
+12-24 19:24:42.639   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.639   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.765   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.765   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.825   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.825   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.830   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.830   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.840   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:42.840   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:43.047   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.teknoweb.screenpulse.r8test/90000/com.example.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 19:24:43.047   498   536 I ActivityTaskManager: Displayed com.teknoweb.screenpulse.r8test/com.example.MainActivity: +1s272ms
+12-24 19:24:48.289 13914 14035 D ProfileInstaller: Skipping profile installation for com.teknoweb.screenpulse.r8test
+12-24 19:24:51.182 14038 14038 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:51.206 14038 14038 I AndroidRuntime: Using default boot image
+12-24 19:24:51.206 14038 14038 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:51.313 14038 14038 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:24:51.443 14038 14038 D AndroidRuntime: Shutting down VM
+12-24 19:24:53.176   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:53.176   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:56.091 14051 14051 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 19:24:56.093 14051 14051 I AndroidRuntime: Using default boot image
+12-24 19:24:56.093 14051 14051 I AndroidRuntime: Leaving lock profiling enabled
+12-24 19:24:56.153 14051 14051 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:24:56.177 14051 14051 D AndroidRuntime: Shutting down VM
+12-24 19:24:56.623   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:56.624   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:56.959   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:24:56.959   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:25:00.313   694   694 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.teknoweb.screenpulse.r8test|4201|null|10168
+12-24 19:25:00.313   694   694 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.teknoweb.screenpulse.r8test|4201|null|10168

@@ -1,0 +1,238 @@
+15
+== update over the old build
+install old: Performing Streamed Install
+Success
+launch: ulse/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 4639 WaitTime: 4649 Complete
+  tap "Settings" at 677,260
+  tap "Always on" at 540,810
+  tap "Widgets" at 461,1776
+  tap "4x2" at 584,602
+  tap "Add to home screen" at 573,1565
+  NOT FOUND "Add automatically"; on screen: 4 × 2 | 96 | Add to home screen | Cancel | Estimated cycles | Screen on | ScreenPulse | ScreenPulse 4x2 | ScreenPulse 4x2 widget, 4 wide by 2 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | vivo
+  tap "Add to home screen" at 831,2186
+launch: task has been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 249 WaitTime: 311 Complete
+  tap "4x4" at 866,602
+  tap "Add to home screen" at 573,1565
+  NOT FOUND "Add automatically"; on screen: 4 × 4 | 96 | Add to home screen | Battery level | Cancel | Estimated cycles | Screen on | Screen-off time | ScreenPulse | ScreenPulse 4x4 | ScreenPulse 4x4 widget, 4 wide by 4 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | Unplugged | Y36 | YOUR DEVICE | vivo
+  tap "Add to home screen" at 831,2186
+  notification of com.teknoweb.screenpulse: shown
+  widgets bound: 9
+== the card after the detail view, old
+launch: ulse/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 2255 WaitTime: 2274 Complete
+launch: ulse/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 2901 WaitTime: 2903 Complete
+launch: ulse/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 2403 WaitTime: 2473 Complete
+  20s: the tap opened nothing
+launch: npulse/com.example.MainActivity } Status: ok LaunchState: WARM Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 441 WaitTime: 463 Complete
+update: Performing Streamed Install
+Success
+  widgets bound: 16
+  notification of com.teknoweb.screenpulse: shown
+  version: versionCode=90000 minSdk=24 targetSdk=36
+launch: ulse/com.example.MainActivity } Status: ok LaunchState: WARM Activity: com.teknoweb.screenpulse/com.example.MainActivity TotalTime: 1732 WaitTime: 1735 Complete
+after update: process alive
+  notification of com.teknoweb.screenpulse: shown
+== the R8 build
+install: Performing Streamed Install
+Success
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1708 WaitTime: 1711 Complete
+first start: process alive
+  tap "Settings" at 677,260
+  tap "Always on" at 540,810
+  tap "Plain" at 178,1368
+  notification of com.teknoweb.screenpulse.r8test: shown
+  tap "Ring" at 358,1368
+  notification of com.teknoweb.screenpulse.r8test: shown
+  tap "Wide" at 539,1368
+  notification of com.teknoweb.screenpulse.r8test: shown
+  tap "3D phone" at 720,1368
+  notification of com.teknoweb.screenpulse.r8test: shown
+  tap "Large" at 902,1368
+  notification of com.teknoweb.screenpulse.r8test: shown
+== the card after the detail view, r8
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1465 WaitTime: 1472 Complete
+  2s: the tap opened nothing
+launch: com.example.MainActivity } Status: ok LaunchState: WARM Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 733 WaitTime: 756 Complete
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1745 WaitTime: 1776 Complete
+  6s: the tap opened nothing
+launch: com.example.MainActivity } Status: ok LaunchState: WARM Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 520 WaitTime: 530 Complete
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1808 WaitTime: 1829 Complete
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 162 WaitTime: 237 Complete
+  one Back after a widget tap: left the app
+launch: com.example.MainActivity } Status: ok LaunchState: WARM Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 554 WaitTime: 586 Complete
+  tap "Widgets" at 461,2012
+  tap "2x1" at 161,762
+  tap "Add to home screen" at 573,1725
+  NOT FOUND "Add automatically"; on screen: 2 × 1 | Add to home screen | Cancel | Screen on | ScreenPulse | ScreenPulse 2x1 | ScreenPulse 2x1 widget, 2 wide by 1 high ScreenPulse | ScreenPulse Test | Touch &amp; hold the widget to move it around the home screen | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 201 WaitTime: 237 Complete
+  tap "4x2" at 584,762
+  tap "Add to home screen" at 573,1725
+  NOT FOUND "Add automatically"; on screen: 4 × 2 | Add to home screen | Cancel | Estimated cycles | Screen on | ScreenPulse | ScreenPulse 4x2 | ScreenPulse 4x2 widget, 4 wide by 2 high ScreenPulse | ScreenPulse Test | Touch &amp; hold the widget to move it around the home screen | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 135 WaitTime: 136 Complete
+  tap "4x4" at 866,762
+  tap "Add to home screen" at 573,1725
+  NOT FOUND "Add automatically"; on screen: 4 × 4 | Add to home screen | Cancel | Estimated cycles | Screen on | ScreenPulse | ScreenPulse 4x4 | ScreenPulse 4x4 widget, 4 wide by 4 high ScreenPulse | ScreenPulse Test | Touch &amp; hold the widget to move it around the home screen | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 191 WaitTime: 203 Complete
+  tap "2x4" at 725,762
+  tap "Add to home screen" at 573,1725
+  NOT FOUND "Add automatically"; on screen: 2 × 4 | Add to home screen | Cancel | Estimated cycles | Screen on | ScreenPulse | ScreenPulse 2x4 | ScreenPulse 2x4 widget, 2 wide by 4 high ScreenPulse | ScreenPulse Test | Touch &amp; hold the widget to move it around the home screen | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 342 WaitTime: 361 Complete
+  tap "Watt" at 757,624
+  gallery watts ['4.5 W']
+  gallery watts ['4.5 W']
+  gallery watts ['4.5 W']
+  gallery watts ['4.5 W']
+  tap "Wave" at 427,997
+  tap "Lightning" at 653,997
+  tap "Battery" at 879,997
+  tap "Ring" at 201,997
+  tap "4x2" at 584,1104
+  tap "Add to home screen" at 573,1822
+  NOT FOUND "Add automatically"; on screen: 4 × 2 | Add to home screen | Cancel | Charging power | ScreenPulse | ScreenPulse Test | ScreenPulse Watt 4x2 | ScreenPulse Watt 4x2 widget, 4 wide by 2 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | — | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 318 WaitTime: 319 Complete
+  tap "Wave" at 427,584
+  tap "2x1" at 161,691
+  tap "Add to home screen" at 573,1822
+  NOT FOUND "Add automatically"; on screen: 2 × 1 | Add to home screen | Cancel | ScreenPulse | ScreenPulse Test | ScreenPulse Watt 2x1 | ScreenPulse Watt 2x1 widget, 2 wide by 1 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | — | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 281 WaitTime: 286 Complete
+  tap "Lightning" at 653,584
+  tap "2x1" at 161,691
+  tap "Add to home screen" at 573,1822
+  NOT FOUND "Add automatically"; on screen: 2 × 1 | Add to home screen | Cancel | ScreenPulse | ScreenPulse Test | ScreenPulse Watt 2x1 | ScreenPulse Watt 2x1 widget, 2 wide by 1 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | — | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 617 WaitTime: 693 Complete
+  tap "Battery" at 879,584
+  tap "2x1" at 161,691
+  tap "Add to home screen" at 573,1822
+  NOT FOUND "Add automatically"; on screen: 2 × 1 | Add to home screen | Cancel | ScreenPulse | ScreenPulse Test | ScreenPulse Watt 2x1 | ScreenPulse Watt 2x1 widget, 2 wide by 1 high ScreenPulse | Touch &amp; hold the widget to move it around the home screen | — | …
+  tap "Add to home screen" at 831,2186
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 639 WaitTime: 688 Complete
+after widgets: process alive
+  widgets bound: 22
+== the Watt widgets, notification on: every few seconds
+  level 90
+  set ac 1: 19:05:28 ['4.5 W', '4.5 W']
+  level 89
+  set ac 1: 19:05:38 ['4.5 W', '4.5 W']
+  level 88
+  set ac 1: 19:05:49 ['4.5 W', '4.5 W']
+  level 87
+  set ac 1: 19:05:59 ['4.5 W', '4.5 W']
+  level 86
+  set status 2: 19:06:15 ['4.5 W', '4.5 W']
+  level 85
+  set status 2: 19:06:25 ['4.5 W', '4.5 W']
+  level 84
+  set status 2: 19:06:35 ['4.5 W', '4.5 W']
+  level 83
+  set status 2: 19:06:46 ['4.5 W', '4.5 W']
+  level 82
+  set status 3: 19:07:01 ['4.5 W', '4.5 W']
+  level 81
+  set status 3: 19:07:13 ['4.5 W', '4.5 W']
+  level 80
+  set status 3: 19:07:23 ['4.5 W', '4.5 W']
+  level 79
+  set status 3: 19:07:35 ['4.5 W', '4.5 W']
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 335 WaitTime: 352 Complete
+  tap "Widgets" at 461,2012
+  tap "Watt" at 757,624
+  tap "Wave" at 427,997
+== widgets without the notification
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 141 WaitTime: 143 Complete
+  NOT FOUND "Settings"; on screen: 1x4 | 2x1 | 2x2 | 2x4 | 4.5 W | 4x1 | 4x2 | 4x4 | 7 sizes · add to home screen | Appearance | Apps | Back | Battery | From battery | Lightning | POWER USE | Ring | Screen time | Summary | TEST · 181 sn&#10;akım 900000 · ortalama 900000&#10;gerilim 5000 · sayaç 10000&#10;adaptör 5000000 / 5000000&#10;pil %79 · durum 3 · fiş 0&#10;kapasite yok · çarpan 1.00 (ölçülüyor) | Watt | Wave | Widgets
+  notification of com.teknoweb.screenpulse.r8test: shown
+  alarm: tag=*alarm*:com.teknoweb.screenpulse.r8test/com.example.widget.WidgetTickReceiver / type=ELAPSED origWhen=+51s411ms window=+45s0ms repeatInterval=60000 count=0 flags=0x0 / policyWhenElapsed: requester=+51s411ms app_standby=-8s588ms device_idle=-- battery_saver=-8s588ms / whenElapsed=+51s411ms maxWhenElapsed=+1m36s411ms / operation=PendingIntent{55b9ff5: PendingIntentRecord{f3df18a com.teknoweb.screenpulse.r8test broadcastIntent}}
+  standby bucket: 10
+process alive
+  19:12:03 widgets say ['0m'] process alive
+  19:12:26 widgets say ['0m'] process alive
+  19:12:48 widgets say ['0m'] process alive
+  19:13:10 widgets say ['1m'] process alive
+  19:13:32 widgets say ['1m'] process alive
+  19:13:54 widgets say ['2m'] process alive
+  19:14:17 widgets say ['2m'] process alive
+  19:14:39 widgets say ['2m'] process alive
+  19:15:01 widgets say ['3m'] process alive
+process killed
+  19:15:23 widgets say ['3m'] process alive
+  19:15:46 widgets say ['3m'] process alive
+  19:16:08 widgets say ['4m'] process alive
+  19:16:31 widgets say ['4m'] process alive
+  19:16:53 widgets say ['5m'] process alive
+  19:17:16 widgets say ['5m'] process alive
+  19:17:38 widgets say ['5m'] process alive
+  19:18:01 widgets say ['6m'] process alive
+  19:18:23 widgets say ['6m'] process alive
+  screen on again at 19:20:26
+  19:20:29 widgets say ['7m'] process alive
+  19:20:43 widgets say ['7m'] process alive
+  19:20:55 widgets say ['7m'] process alive
+  19:21:07 widgets say ['7m'] process alive
+  19:21:19 widgets say ['7m'] process alive
+  19:21:32 widgets say ['8m'] process alive
+  alarm: tag=*alarm*:com.teknoweb.screenpulse.r8test/com.example.widget.WidgetTickReceiver       type=ELAPSED origWhen=+39s527ms window=+45s0ms repeatInterval=60000 count=0 flags=0x0       policyWhenElapsed: requester=+39s527ms app_standby=-20s473ms device_idle=-- battery_saver=-20s473ms
+launch: s been brought to the front Status: ok LaunchState: HOT Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 393 WaitTime: 470 Complete
+  tap "Apps" at 645,2153
+  tap "Summary" at 436,2153
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1199 WaitTime: 1216 Complete
+detail view: process alive
+  tap "Cycles" at 945,1220
+  3D phone drawn 15913 ms after its view was made
+  3D phone drawn 15477 ms after its view was made
+  3D phone drawn 16047 ms after its view was made
+  card picture taken after 444 ms, result 0
+  card picture taken after 354 ms, result 0
+  phone back in the card after 3155 ms, picture up
+  3D phone drawn 9753 ms after its view was made
+  3D phone drawn 16079 ms after its view was made
+  3D phone drawn 15796 ms after its view was made
+  card picture taken after 371 ms, result 0
+  detail view shown after 4592 ms, picture up
+  card picture taken after 357 ms, result 0
+  phone back in the card after 3411 ms, picture up
+  card picture taken after 416 ms, result 0
+  detail view shown after 2542 ms, picture up
+  card picture taken after 394 ms, result 0
+  phone back in the card after 3285 ms, picture up
+== the charging power ring in Analytics
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1588 WaitTime: 1609 Complete
+  tap "Full analytics →" at 847,2165
+  tap "Charging power" at 231,1860
+  under the finger: 34m | Tap for details › | 0.0% per hour on average | 60% → 79% | Tap for details › | Charge history | From unplugging until plugging in again | 0% used | Tap for details › | Usage ratio | Screen on | 87.8% | Tap for details › | Charging power | Highest 4.5 W | 4.5 | Watt | 19:25 | now · 79% | CHARGING POWER · LIVE | Charging | 19:23 → now · 1m&#10;Slide your finger along the ring to see each moment | THIS CHARGE | CHARGES | ON BATTERY | Highest | 4.5 W | 19:23 · 79% | Average | 4.5 W | 1m | Char
+  lifted: 35m | Tap for details › | 0.0% per hour on average | 60% → 79% | Tap for details › | Charge history | From unplugging until plugging in again | 0% used | Tap for details › | Usage ratio | Screen on | 88.3% | Tap for details › | Charging power | Highest 4.5 W | 4.5 | Watt | 19:25 | now · 79% | CHARGING POWER · LIVE | Charging | 19:23 → now · 2m&#10;Slide your finger along the ring to see each moment | THIS CHARGE | CHARGES | ON BATTERY | Highest | 4.5 W | 19:23 · 79% | Average | 4.5 W | 2m | Char
+  tap "Charges" at 913,1131
+  charges: ['Thu 19:23 → 19:25', 'Thu 19:07 → 19:11', 'Thu 19:05 → 19:06']
+  tap "Thu 19:05 → 19:06" at 223,1346
+  under the finger: 35m | Tap for details › | Battery drain curve (24h) | 0.0% per hour on average | 60% → 79% | Tap for details › | Charge history | From unplugging until plugging in again | 0% used | Tap for details › | Usage ratio | Screen on | 88.7% | Tap for details › | Charging power | Highest 4.5 W | 4.5 | Watt | 19:05 | 0m · 88% | CHARGING POWER · CHOSEN MOMENT | 19:05 · 0m | Thu 19:05 → 19:06 | THIS CHARGE | CHARGES | ON BATTERY | Highest | 4.5 W | 19:05 · 90% | Average | 4.5 W | 1m | Charged | 90% → 83% |
+  lifted: 35m | Tap for details › | Battery drain curve (24h) | 0.0% per hour on average | 60% → 79% | Tap for details › | Charge history | From unplugging until plugging in again | 0% used | Tap for details › | Usage ratio | Screen on | 88.7% | Tap for details › | Charging power | Highest 4.5 W | 4.5 | Watt | 19:05 | 0m · 88% | CHARGING POWER · CHOSEN MOMENT | 19:05 · 0m | Thu 19:05 → 19:06 | THIS CHARGE | CHARGES | ON BATTERY | Highest | 4.5 W | 19:05 · 90% | Average | 4.5 W | 1m | Charged | 90% → 83% |
+  tap "On battery" at 889,1214
+  on battery: 35m | Tap for details › | 0.0% per hour on average | 60% → 79% | Tap for details › | Charge history | From unplugging until plugging in again | 0% used | Tap for details › | Usage ratio | Screen on | 88.7% | Tap for details › | Charging power | Highest 4.5 W | 4.5 | Watt | 19:23 | 11m · 79% | POWER USE · 19:11 | 11m | Thu 19:11 → 19:23&#10;Slide your finger along the ring to see each moment | THIS CHARGE | CHARGES | ON BATTERY | Highest | 4.5 W | 19:11 · 79% | Average | 4.5 W | screen on | Power
+the ring: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 2369 WaitTime: 2373 Complete
+after a force stop: process alive
+== every language
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1690 WaitTime: 1802 Complete
+tr: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1722 WaitTime: 1736 Complete
+de: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1943 WaitTime: 1947 Complete
+fr: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1754 WaitTime: 1763 Complete
+es: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 2215 WaitTime: 2235 Complete
+it: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 2079 WaitTime: 2118 Complete
+pt: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1885 WaitTime: 1890 Complete
+ru: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1719 WaitTime: 1743 Complete
+uk: process alive
+launch: m.example.MainActivity } Status: ok LaunchState: COLD Activity: com.teknoweb.screenpulse.r8test/com.example.MainActivity TotalTime: 1866 WaitTime: 1872 Complete
+pl: process alive
+== crashes: 1 (ours: 1), ANR: 0

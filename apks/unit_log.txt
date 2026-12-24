@@ -1,0 +1,34 @@
+Calculating task graph as no cached configuration is available for tasks: testDebugUnitTest --tests com.example.data.* --tests *DurationLinesTest*
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798138041556.json
+
+1 problem was found storing the configuration cache.
+- Task `:app:kspDebugUnitTestKotlin` of type `com.google.devtools.ksp.gradle.KspAATask`: error writing value of type 'org.gradle.api.internal.provider.DefaultProvider'
+
+See the complete report at file:///home/runner/work/screenpulse-apk/screenpulse-apk/build/reports/configuration-cache/2txu6fgtxugh2m8ymjyjvz24i/1xf3cpzfuehtv535j34xdnl7v/configuration-cache-report.html
+
+[Incubating] Problems report is available at: file:///home/runner/work/screenpulse-apk/screenpulse-apk/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Configuration cache state could not be cached: field `provider` of `org.gradle.internal.serialize.codecs.core.ProviderBackedFileCollectionSpec` bean found in field `provider` of `org.gradle.internal.serialize.codecs.core.ProviderBackedFileCollectionSpec` bean found in field `element` of `java.util.Collections$SingletonList` bean found in field `elements` of `org.gradle.internal.serialize.codecs.core.ResolutionBackedFileCollectionSpec` bean found in field `__classpathStructure__` of `com.google.devtools.ksp.gradle.KspGradleConfig_Decorated` bean found in field `__kspConfig__` of task `:app:kspDebugUnitTestKotlin` of type `com.google.devtools.ksp.gradle.KspAATask`: error writing value of type 'org.gradle.api.internal.provider.DefaultProvider'
+> Could not resolve all files for configuration ':app:debugUnitTestCompileClasspath'.
+   > Could not resolve junit:junit:4.13.2.
+     Required by:
+         project ':app'
+         project ':app' > androidx.test.ext:junit:1.3.0
+         project ':app' > androidx.compose.ui:ui-test-junit4:1.7.2 > androidx.compose.ui:ui-test-junit4-android:1.7.2
+      > Repository MavenRepo is disabled due to earlier error below:
+         > Could not download org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.2.10.jar (org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.2.10)
+            > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.2.10/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.2.10.jar'.
+               > Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.2.10/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.2.10.jar'. Received status code 429 from server: Too Many Requests
+> There are 6 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+Configuration cache entry discarded due to serialization error.
