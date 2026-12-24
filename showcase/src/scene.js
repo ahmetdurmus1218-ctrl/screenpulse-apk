@@ -878,7 +878,18 @@ function frame() {
   }
   if (detail.on && !detail.frameSent) {
     detail.frameSent = true;
-    window.AndroidShowcase?.onDetailFrame?.();
+    // The flight waits until this frame is really there and the app has taken its picture of the
+    // phone off it: started before, it was partly over (or doubled) by then.
+    whenDrawn(() => {
+      if (!detail.on || detail.closing || detail.parked) return;
+      detail.start = performance.now() + 45;
+      window.AndroidShowcase?.onDetailFrame?.();
+    });
+  }
+  // Back in the card: told once that is drawn, as the app takes its picture of the phone then.
+  if (detail.closedPending) {
+    detail.closedPending = false;
+    whenDrawn(() => { if (detail.parked) window.AndroidShowcase?.onDetailClosed?.(); });
   }
   if (cardFramePending) {
     cardFramePending = false;
@@ -981,14 +992,13 @@ function detailFrame(t) {
       // Back at the card's framing; stay parked there until the app shrinks the view.
       k = 0;
       if (!detail.parked) {
-        detail.parked = true; detail.closing = false;
-        window.AndroidShowcase?.onDetailClosed?.();
+        detail.parked = true; detail.closing = false; detail.closedPending = true;
       }
     }
   } else if (detail.parked) {
     k = 0;
   } else {
-    k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
+    k = Math.max(0, Math.min(1, (now - detail.start) / DETAIL_OPEN_MS));
   }
   detail.k = k;
   // Closing eases in and out: the phone lingers a moment on the left, then glides back
@@ -1046,7 +1056,7 @@ function detailFrame(t) {
 function beginDetail() {
   if (!detail.waiting) return;
   detail.vw = window.innerWidth; detail.vh = window.innerHeight;
-  detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+  detail.waiting = false; detail.on = true; detail.frameSent = false; detail.closedPending = false; detail.start = Infinity; detail.k = 0;
   document.body.classList.add('detail');
   fitUi();
 }

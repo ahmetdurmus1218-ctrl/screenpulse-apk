@@ -126,15 +126,26 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private fun dropStillWhenDrawn() {
         if (still.visibility != View.VISIBLE) return
         val ask = stillAsked
-        fun drop() { if (ask == stillAsked) dropStill() }
+        whenShown { if (ask == stillAsked) dropStill() }
+    }
+
+    /** Runs [then] once what the page has drawn by now is on the screen (or after a second). */
+    private fun whenShown(then: () -> Unit) {
+        var done = false
+        fun go() { if (!done) { done = true; then() } }
         try {
-            view.postVisualStateCallback(ask.toLong(), object : android.webkit.WebView.VisualStateCallback() {
+            view.postVisualStateCallback(0L, object : android.webkit.WebView.VisualStateCallback() {
                 // Drawn in the next frame; one more for the way to the screen.
-                override fun onComplete(requestId: Long) { view.postOnAnimation { view.postOnAnimation { view.postOnAnimation { drop() } } } }
+                override fun onComplete(requestId: Long) { afterFrames(3) { go() } }
             })
+            view.postDelayed({ go() }, 1_000)
         } catch (_: Throwable) {
-            view.postDelayed({ drop() }, 100)
+            view.postDelayed({ go() }, 100)
         }
+    }
+
+    private fun afterFrames(n: Int, then: () -> Unit) {
+        if (n <= 0) then() else view.postOnAnimation { afterFrames(n - 1, then) }
     }
 
     private fun dropStill() {
@@ -262,10 +273,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             // Its first frame at this size ("card") shows it again.
             view.alpha = 0f
             awaitingCardFrame = true
-            // Behind the picture of the phone it needn't be hidden, and there is time to wait.
-            val held = still.visibility == View.VISIBLE
-            if (held) view.alpha = 1f
-            view.postDelayed({ if (phase == Phase.Closed && awaitingCardFrame) showCardFrame() }, if (held) STILL_MAX_MS - 500 else 1500)
+            // With the picture of the phone over it there is time to wait.
+            view.postDelayed({ if (phase == Phase.Closed && awaitingCardFrame) showCardFrame() }, if (still.visibility == View.VISIBLE) STILL_MAX_MS - 500 else 1500)
         }
         val o = containerOrigin()
         view.translationX = (left - o[0]).toFloat()
@@ -334,7 +343,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         view.translationY = 0f
         view.visibility = View.VISIBLE
         view.layoutParams = view.layoutParams.apply { width = ViewGroup.LayoutParams.MATCH_PARENT; height = ViewGroup.LayoutParams.MATCH_PARENT }
-        view.postDelayed({ if (phase != Phase.Closed) view.alpha = 1f }, 900) // if the first frame is late
+        // If the first frame is late; until then the page still shows the card's frame, stretched.
+        view.postDelayed({ if (phase != Phase.Closed) view.alpha = 1f }, if (still.visibility == View.VISIBLE) STILL_MAX_MS - 500 else 900)
     }
 
     /** Back / the page's Close: fly back into the card. */
@@ -364,9 +374,13 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         when (e) {
             "frame" -> if (phase == Phase.Opening) {
                 view.alpha = 1f
-                dropStill()
                 phase = Phase.Open
-                sunk = true
+                // The scene waits a moment with the flight for this (whenDrawn in scene.js).
+                val ask = stillAsked
+                afterFrames(2) {
+                    if (ask == stillAsked) dropStill()
+                    if (phase == Phase.Open) sunk = true
+                }
             }
             // First frame back at the card's size.
             "card" -> if (phase == Phase.Closed) showCardFrame()
@@ -380,7 +394,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             // page has drawn at that size (it briefly showed the full-screen frame squeezed).
             "closed" -> if (phase != Phase.Closed) {
                 view.interactive = false
-                holdPhone { if (phase != Phase.Closed) backInCard() }
+                view.removeCallbacks(forceClosed)
+                whenShown { if (phase != Phase.Closed) holdPhone { if (phase != Phase.Closed) backInCard() } }
             }
             "more" -> {
                 dropStill()
