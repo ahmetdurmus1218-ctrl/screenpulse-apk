@@ -160,7 +160,7 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   the charger, out of it (blue, "Pilden gidiyor"), with volts where there is room; the other: the sun
   ring. `PowerReading.kt` reads `CURRENT_NOW` × voltage (battery side, not the charger's watts; µA or mA
   and the sign differ by phone); nothing readable = "—", never a made-up number. The owner's vivo X300 tells
-  the truth (7.33 A × 4.18 V = 30.6 W at 54% on its 66 W charger, starting at ~6 W when plugged in).
+  the truth (7.33 A × 4.18 V = 30.6 W at 54% on its original 90 W charger V9082L0A1-EU, 11 V 8.2 A, starting at ~6 W when plugged in).
   Other phones with a charge pump or two cells may report half or less: `PowerCalibrator` measures what
   really arrives (charge counter, checked against the percentage × the profile's capacity) and
   `PowerMeter` multiplies by it; a factor of 0.65-1.5 counts as 1 (worn battery, another model's
