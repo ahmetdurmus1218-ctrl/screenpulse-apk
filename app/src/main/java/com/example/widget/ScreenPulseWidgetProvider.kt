@@ -51,7 +51,7 @@ open class ScreenPulseWidgetProvider(
     /** Fills a widget: the screen-on time, big beside the phone or ring and once more inside
      *  the ring, with "Ekran açık". Only the large ones (4x4, 4x2, 2x4) add the charge cycles
      *  (owner's decision; battery, temperature and the rest stay in the app).
-     *  [widthDp]: the widget's width on the launcher, 0 = unknown. */
+     *  [widthDp], [heightDp]: the widget's size on the launcher, 0 = unknown. */
     internal fun populateWidgetViews(
         context: Context,
         targetLayoutResId: Int,
@@ -60,7 +60,8 @@ open class ScreenPulseWidgetProvider(
         screenOffMs: Long,
         isDark: Boolean,
         widthDp: Int = 0,
-        identity: DeviceIdentity? = null
+        identity: DeviceIdentity? = null,
+        heightDp: Int = 0
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         views.setInt(
@@ -98,12 +99,14 @@ open class ScreenPulseWidgetProvider(
         // The ring turns with the phone on its screen (a layer of frames in step with the
         // phone's), the screen time flat in its middle; the big text beside says it too.
         // [boxWdp] x [boxHdp]: the widget_visual box.
-        fun phone(boxWdp: Int, boxHdp: Int) {
+        // [withTime] false: too small for the time in its ring.
+        fun phone(boxWdp: Int, boxHdp: Int, withTime: Boolean = true) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
             showDevice(context, phone, R.id.widget_phone_anim, R.id.widget_phone_still, R.id.widget_tablet_anim, R.id.widget_tablet_still)
             addRingLayer(context, phone, R.id.phone_ring_box, boxWdp, boxHdp, screenOnMs, screenOffMs)
             // The light finish has a light screen.
-            phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
+            if (withTime) phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
+            else phone.setViewVisibility(R.id.widget_phone_ring, android.view.View.GONE)
             views.removeAllViews(R.id.widget_visual)
             views.addView(R.id.widget_visual, phone)
         }
@@ -159,7 +162,19 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_4x1 -> {
                 waves(24)
                 ring(76)
-                time(30f, 13f, 200f)
+                // A small phone at the end (owner's choice, 2026-12), its 40 x 76 dp box shrunk by
+                // padding in a launcher's low rows; none where the time needs the width.
+                val withPhone = widthDp !in 1 until 250
+                views.setViewVisibility(R.id.widget_visual, vis(withPhone))
+                if (withPhone) {
+                    val high = if (heightDp > 0) (heightDp - 12).coerceIn(40, 76) else 76
+                    val wide = Math.round(high * 40f / 76)
+                    val d = context.resources.displayMetrics.density
+                    val (x, y) = ((40 - wide) * d / 2).toInt() to ((76 - high) * d / 2).toInt()
+                    views.setViewPadding(R.id.widget_visual, x, y, x, y)
+                    phone(wide, high, withTime = false)
+                }
+                time(30f, 13f, if (withPhone) 156f else 200f)
             }
             R.layout.widget_2x1 -> {
                 waves(24)
@@ -662,6 +677,7 @@ open class ScreenPulseWidgetProvider(
                             val (width, height) = cellSize(appWidgetManager, widgetId)
                             PowerWidgets.views(context, layout, power, cleanScreenOn, cleanScreenOff, isDark, width, height, look)
                         } else provider.populateWidgetViews(
+                            heightDp = cellSize(appWidgetManager, widgetId).second,
                             context = context,
                             targetLayoutResId = layout,
                             batteryInfo = batteryInfo,

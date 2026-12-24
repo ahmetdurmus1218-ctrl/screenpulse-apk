@@ -150,7 +150,10 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   no count), else the start typed in Settings plus later charging ("Döngü 307"), else the estimate
   ("Tahmini döngü ~214").
   Those three also show the device's name, small, over the time (owner's choice).
-  The four small ones (2x2, 2x1, 4x1, 1x4) keep the ring only, no phone (owner declined it, 2026-12).
+  4x1 has a small phone at its right end beside the ring (owner's choice "A", 2026-12); the other
+  small ones (2x2, 2x1, 1x4) and the Watt widgets keep the ring only, no phone (owner's choice).
+- `MainActivity` is `singleTask`: a widget tap must not open a second copy over the first (one Back
+  leaves the app; the emulator check looks at it).
 - "Watt" widgets (owner's choice, 2026-12: look "A", two boxes): the same seven sizes again
   (`widget/PowerWidgets.kt`, layouts `widget_power_*`), next to the old ones, not instead. One box: the
   watts going into the battery (yellow, "Hızlı şarj" from 10 W, "Ekstra hızlı şarj" from 25 W) or, off

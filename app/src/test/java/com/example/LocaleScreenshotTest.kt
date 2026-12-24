@@ -288,7 +288,9 @@ class LocaleScreenshotTest(private val lang: String) {
         // "_estimate": on a phone with no counter of its own (Samsung sends 0), after a longer day.
         val large = setOf(R.layout.widget_4x2, R.layout.widget_2x4, R.layout.widget_4x4)
         // "_narrow": the cells of a launcher with five columns.
-        for (dark in listOf(true, false)) for (kind in listOf("", "_estimate", "_narrow")) for ((layout, cells) in sizes) {
+        for (dark in listOf(true, false)) for (kind in listOf("", "_estimate", "_narrow", "_low")) for ((layout, cells) in sizes) {
+            if (kind == "_low" && layout != R.layout.widget_4x1) continue // a launcher's low rows (vivo)
+            val rowDp = if (kind == "_low") 75 else 92
             val estimate = kind != ""
             if (kind == "_estimate" && layout !in large) continue
             val cellDp = if (kind == "_narrow") 66 else 80
@@ -300,13 +302,14 @@ class LocaleScreenshotTest(private val lang: String) {
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
                 isDark = dark,
                 widthDp = cells.first * cellDp,
+                heightDp = if (kind == "_low") rowDp else 0,
                 identity = com.example.data.model.DeviceIdentity(
                     if (estimate) "Samsung" else "vivo", if (estimate) "Galaxy S24 Ultra" else "X300",
                     com.example.data.model.DeviceIdentity.Family.GENERIC, "Android 16"
                 )
             )
             val name = context.resources.getResourceEntryName(layout)
-            drawWidget(views, cells.first * cellDp, cells.second * 92, dark, "$name$kind")
+            drawWidget(views, cells.first * cellDp, cells.second * rowDp, dark, "$name$kind")
                 .captureRoboImage("$out/widgets/${name}_${if (dark) "dark" else "light"}$kind.png")
         }
 
