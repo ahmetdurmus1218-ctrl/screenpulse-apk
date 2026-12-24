@@ -86,7 +86,14 @@ jobs:
       - name: Locale and device-size screenshots
         if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[screens]')
         run: |
-          gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' --tests '*PhoneTapTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
+          # Maven Central sometimes answers "429 Too Many Requests": again after a while.
+          for i in 1 2 3 4; do
+            if gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' --tests '*PhoneTapTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1; then FAILED=; break; fi
+            FAILED=1
+            grep -q "Could not \(download\|resolve\|GET\)" screens_log.txt || break
+            sleep $((i * 60))
+          done
+          [ -z "$FAILED" ] || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
           echo "SCREENS_TAKEN=1" >> $GITHUB_ENV
 
       # The build's outputs go to their own branch, apk-<branch>, as a single commit that each
