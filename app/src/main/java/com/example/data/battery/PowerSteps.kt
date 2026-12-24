@@ -34,6 +34,14 @@ internal class PowerSteps {
         return out
     }
 
+    /** Ends the step here, with what it has: nothing was read for a while after it. */
+    fun cut(): List<PowerSampleEntity> {
+        val done = listOfNotNull(close())
+        charging = null
+        begin(0L)
+        return done
+    }
+
     private fun begin(time: Long) { from = time; sum = 0f; count = 0; peak = 0f; last = null }
 
     private fun close(): PowerSampleEntity? = last?.copy(watts = sum / count, peak = peak)

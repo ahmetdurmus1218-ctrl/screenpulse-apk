@@ -121,7 +121,7 @@ object PowerMeter {
         val counter = property(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER).takeIf { it > 0 }?.let { it / 1000f }
         calibrate(app, prefs, told, sample.level, counter, battery?.getIntExtra("max_charging_voltage", 0) ?: 0)
         val result = if (factor == 1f) told else reading(factor)
-        PowerLog.add(app, result, (battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f)
+        PowerLog.add(app, result, (battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f, counter, design(app))
         return result
     }
 

@@ -70,7 +70,9 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   coloured by the watts; a finger on it shows that moment's time, minute, watts and level. Tabs: this /
   last charge, the week's charges, on battery (blue). Recorded by `data/battery/PowerLog.kt` (table
   `power_samples`, a week; every 10 s charging, every minute on battery with the screen on) from every
-  `PowerMeter.read`; where nothing was measured the ring stays empty, never a made-up value.
+  `PowerMeter.read`; where nothing was measured the ring stays empty, never a made-up value. A time asleep
+  while charging (the owner's vivo stops the app for minutes with the screen off) gets its average from
+  the battery's charge counter (`PowerGaps.kt`, owner's yes 2026-12); no counter, a restart or over 90 min = empty.
 - `ui/components/DeviceShowcase.kt`, `ShowcaseHost.kt` — the home card's 3D phone: a
   WebView (three.js) placed *above* Compose over the card's right 60% (`PART`); Compose
   drawn there is hidden under it. Labels reach the scene through `setData` → `labels`.

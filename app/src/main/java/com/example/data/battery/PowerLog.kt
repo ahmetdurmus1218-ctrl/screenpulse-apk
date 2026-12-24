@@ -20,21 +20,52 @@ import kotlinx.coroutines.launch
 object PowerLog {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val steps = PowerSteps()
+    private val gaps = PowerGaps()
+    private var restored = false
+    private const val PREFS = "power_log"
+    private const val KEY_LAST = "last_charging"
     private var charge: Job? = null
     private const val READ_MS = 5_000L
     private const val READ_FULL_MS = 60_000L
 
-    internal fun add(app: Context, reading: PowerReading, temperature: Float) {
+    /** [counterMah], [designMah]: the battery's charge counter and its capacity, null if unknown. */
+    internal fun add(app: Context, reading: PowerReading, temperature: Float, counterMah: Float?, designMah: Float?) {
         val repository = (app as? ScreenPulseApplication)?.repository ?: return
         val level = reading.percent ?: return
         val charging = reading.fromCharger
         val still = reading.state == PowerReading.State.FULL || reading.state == PowerReading.State.NOT_CHARGING
         val watts = reading.watts ?: if (still) 0f else return
         // Asleep, a phone only answers when something woke it: that isn't what it uses meanwhile.
+        if (!charging) synchronized(steps) { gaps.clear(); restored = true }
         if (!charging && !screenOn(app)) return
         val now = PowerSampleEntity(System.currentTimeMillis(), watts, watts, level, temperature, charging)
-        val samples = synchronized(steps) { steps.add(now) }
+        val samples = synchronized(steps) {
+            val slept = asleep(app, reading, now, counterMah, designMah)
+            val out = (if (slept.isNotEmpty()) steps.cut() + slept else emptyList()) + steps.add(now)
+            // Kept on the disk as well: the phone may end the process instead of putting it to sleep.
+            if (out.isNotEmpty()) prefs(app).edit().putString(KEY_LAST, mark(reading, now, counterMah)?.text()).apply()
+            out
+        }
         if (samples.isNotEmpty()) scope.launch { runCatching { samples.forEach { repository.savePowerSample(it) } } }
+    }
+
+    private fun prefs(app: Context) = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun mark(reading: PowerReading, now: PowerSampleEntity, counterMah: Float?): PowerGaps.Mark? {
+        val charges = reading.state == PowerReading.State.CHARGING || reading.state == PowerReading.State.FAST || reading.state == PowerReading.State.SUPER_FAST
+        if (!charges || counterMah == null || reading.volts == null) return null
+        return PowerGaps.Mark(now.time, android.os.SystemClock.elapsedRealtime(), counterMah, reading.volts, now.level)
+    }
+
+    /** What the charge counter tells about a time without readings before this one. */
+    private fun asleep(app: Context, reading: PowerReading, now: PowerSampleEntity, counterMah: Float?, designMah: Float?): List<PowerSampleEntity> {
+        if (!restored) {
+            restored = true
+            gaps.restore(PowerGaps.Mark.of(prefs(app).getString(KEY_LAST, null)))
+        }
+        val mark = mark(reading, now, counterMah)
+        if (mark == null) { gaps.clear(); return emptyList() }
+        return gaps.add(mark, designMah, now.temperature)
     }
 
     private fun screenOn(app: Context) = (app.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
