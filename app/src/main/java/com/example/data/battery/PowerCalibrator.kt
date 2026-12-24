@@ -84,14 +84,18 @@ internal class PowerCalibrator(private val designMah: Float?) {
         val r = arrived / reported
         return when {
             r !in 0.4f..8f -> null // something else is wrong: don't touch the phone's number
-            r in 0.85f..1.18f -> 1f // the phone tells the truth, the rest is rounding
-            else -> r
+            else -> settle(r)
         }
     }
 
     companion object {
         private const val MAX_GAP_MS = 90_000L
         private const val MIN_MS = 45_000L
+
+        /** A charge pump or a second cell hides half the current or more. Anything near 1 is the phone
+         *  telling the truth beside a worn battery or a profile with another model's capacity (the
+         *  vivo X300: 6040 mAh by its profile, about 5000 by its counter): then its number stays. */
+        fun settle(factor: Float): Float = if (factor in 0.65f..1.5f) 1f else factor
 
         /** 2 when the counter holds only one of two cells in series (half the battery's capacity). */
         fun cells(designMah: Float?, counterMah: Float?, level: Int?): Float {

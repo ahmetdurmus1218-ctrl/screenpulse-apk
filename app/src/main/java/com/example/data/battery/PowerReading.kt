@@ -137,7 +137,7 @@ object PowerMeter {
             calibrator = PowerCalibrator(design)
             measured = false
             // Never measured yet: only the certain part, a counter that holds one of two cells.
-            factor = prefs.getFloat(key, 0f).takeIf { it > 0f } ?: PowerCalibrator.cells(design, counterMah, level)
+            factor = prefs.getFloat(key, 0f).takeIf { it > 0f }?.let(PowerCalibrator::settle) ?: PowerCalibrator.cells(design, counterMah, level)
         }
         val amps = told.amps ?: return
         val found = calibrator?.add(PowerCalibrator.Sample(android.os.SystemClock.elapsedRealtime(), level, counterMah, amps)) ?: return

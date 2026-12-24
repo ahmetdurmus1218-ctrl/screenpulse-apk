@@ -218,7 +218,9 @@ private fun WidgetGalleryCard(
         if (!power || samplePower != null) return@produceState
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PowerMeter.read(context) }
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    PowerMeter.read(context).also { ScreenPulseWidgetProvider.refreshPower(context, it) }
+                }
                 kotlinx.coroutines.delay(1_000L)
             }
         }

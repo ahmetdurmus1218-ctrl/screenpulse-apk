@@ -30,6 +30,14 @@ class PowerCalibratorTest {
         assertEquals(1f, run({ 4f }, 1f, 400, 5, design = null)!!, 0f)
     }
 
+    /** The owner's vivo X300: 7.3 A told and true, 2746 mAh at 54.9%, 6040 mAh by the profile. */
+    @Test fun aSmallerBatteryThanTheProfileSaysChangesNothing() {
+        for (every in listOf(1, 2, 5)) for (counter in listOf(1f, null)) for (mah in listOf(5000f, 4500f))
+            assertEquals(1f, run({ 7.3f }, 1f, 600, every, mah = mah, from = 54f, design = 6040f, counter = counter)!!, 0f)
+        assertEquals(1f, PowerCalibrator.settle(0.83f), 0f)
+        assertEquals(2f, PowerCalibrator.settle(2f), 0f)
+    }
+
     @Test fun halfTheCurrentIsFound() {
         assertEquals(2f, run({ 6f }, 0.5f, 60, 1)!!, 0.12f) // by the counter, within a minute
         assertEquals(2f, run({ 6f }, 0.5f, 600, 5)!!, 0.12f)

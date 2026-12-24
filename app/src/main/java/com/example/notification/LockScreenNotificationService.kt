@@ -36,6 +36,8 @@ class LockScreenNotificationService : Service() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_ON -> setLivePower(true)
                 Intent.ACTION_SCREEN_OFF -> setLivePower(false)
+                // At once, not after the slower wait on battery.
+                Intent.ACTION_POWER_CONNECTED -> if (livePower != null) setLivePower(true)
             }
             scope.launch { refresh() }
         }
@@ -48,8 +50,8 @@ class LockScreenNotificationService : Service() {
         livePower?.cancel()
         livePower = if (!on) null else scope.launch {
             while (true) {
-                kotlinx.coroutines.delay(LIVE_POWER_MS)
-                ScreenPulseWidgetProvider.refreshPower(applicationContext)
+                val charging = ScreenPulseWidgetProvider.refreshPower(applicationContext)
+                kotlinx.coroutines.delay(if (charging) LIVE_CHARGING_MS else LIVE_POWER_MS)
             }
         }
     }
@@ -175,6 +177,7 @@ class LockScreenNotificationService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+        const val LIVE_CHARGING_MS = 2_000L
     private companion object {
         const val LIVE_POWER_MS = 5_000L
     }

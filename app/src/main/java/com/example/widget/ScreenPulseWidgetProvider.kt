@@ -548,15 +548,19 @@ open class ScreenPulseWidgetProvider(
         private var shownPower = ""
 
         /** The Watt widgets' power texts alone, every few seconds while the screen is on and the
-         *  always-on notification keeps the process alive (LockScreenNotificationService). */
-        suspend fun refreshPower(context: Context) {
+         *  always-on notification keeps the process alive (LockScreenNotificationService), and with
+         *  the Widgets page's own [now], so that going home shows the number just seen there.
+         *  Returns whether the phone is on the charger. */
+        suspend fun refreshPower(context: Context, now: com.example.data.battery.PowerReading? = null): Boolean {
             val targets = livePower ?: placed(context).filter { PowerWidgets.isPower(it.second) }.also { livePower = it }
-            if (targets.isEmpty()) return
+            if (targets.isEmpty()) return false
+            var charging = false
             refreshLock.lock()
             try {
-                val reading = com.example.data.battery.PowerMeter.read(context)
+                val reading = now ?: com.example.data.battery.PowerMeter.read(context)
+                charging = reading.fromCharger
                 val shown = PowerWidgets.shown(reading)
-                if (shown == shownPower) return
+                if (shown == shownPower) return charging
                 val isDark = (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.isDarkTheme?.first() ?: true
                 val look = powerLook(context)
                 val manager = AppWidgetManager.getInstance(context)
@@ -570,6 +574,7 @@ open class ScreenPulseWidgetProvider(
             } finally {
                 refreshLock.unlock()
             }
+            return charging
         }
 
         private suspend fun powerLook(context: Context): PowerLook = try {

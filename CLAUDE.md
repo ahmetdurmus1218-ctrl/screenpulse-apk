@@ -159,11 +159,12 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   watts going into the battery (yellow, "Hızlı şarj" from 10 W, "Ekstra hızlı şarj" from 25 W) or, off
   the charger, out of it (blue, "Pilden gidiyor"), with volts where there is room; the other: the sun
   ring. `PowerReading.kt` reads `CURRENT_NOW` × voltage (battery side, not the charger's watts; µA or mA
-  and the sign differ by phone); nothing readable = "—", never a made-up number. On the owner's vivo X300 (66 W vivo
-  charger, "Max" fast charging) `CURRENT_NOW` gave only 10-12 W: phones with a charge pump report the
-  cable's current or one cell's. `PowerCalibrator` measures what really arrives (charge counter, checked
-  against the percentage × the profile's capacity) and `PowerMeter` multiplies by it, per charger voltage
-  and separately on battery. The test build shows the raw numbers and the factor under the Watt gallery. Live: every 5 s
+  and the sign differ by phone); nothing readable = "—", never a made-up number. The owner's vivo X300 tells
+  the truth (7.33 A × 4.18 V = 30.6 W at 54% on its 66 W charger, starting at ~6 W when plugged in).
+  Other phones with a charge pump or two cells may report half or less: `PowerCalibrator` measures what
+  really arrives (charge counter, checked against the percentage × the profile's capacity) and
+  `PowerMeter` multiplies by it; a factor of 0.65-1.5 counts as 1 (worn battery, another model's
+  capacity in the profile). The test build shows the raw numbers and the factor under the Watt gallery. Live: every 2 s charging, 5 s on battery
   (`refreshPower`, texts only) while the screen is on and the always-on notification runs, else about
   once a minute; every second in the gallery, where "Ekran süresi / Watt" switches the kind.
 - The Watt widgets have four looks (owner's choice, 2026-12: all four, picked by the user on the
