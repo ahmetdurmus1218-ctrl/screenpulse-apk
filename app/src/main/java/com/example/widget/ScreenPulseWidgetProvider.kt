@@ -375,12 +375,6 @@ open class ScreenPulseWidgetProvider(
         /** The device name's letter spacing, as in the widget layouts. */
         private const val CAPTION_SPACING = 0.1f
 
-        /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
-        /** One still per theme (the phone's finish follows it), so switching the theme
-         *  switches the widgets' phone right away. Saved by the 3D showcase. */
-        fun phoneImageFile(context: Context, light: Boolean) =
-            java.io.File(context.filesDir, if (light) "widget_phone_light.png" else "widget_phone_dark.png")
-
         /** Where the ring layer sits in a phone box, as parts of its width and height (left,
          *  top, right, bottom): the ring and its sun at any turn, measured when the ring_*
          *  frames were warped onto the screen of each phone frame. */
@@ -512,9 +506,6 @@ open class ScreenPulseWidgetProvider(
             ScreenPulseWidgetProvider().drawSunRing(
                 context, (boxWdp * (if (isTablet(context)) RING_TEXT_T else RING_TEXT)).toInt(), screenOnMs, screenOffMs, text, darkScreen, onScreen = true, textOnly = true
             )
-
-        /** The single still of earlier versions, whichever theme it was taken in. */
-        const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"
 
         private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
 

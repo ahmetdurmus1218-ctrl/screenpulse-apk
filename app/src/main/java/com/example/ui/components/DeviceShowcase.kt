@@ -180,8 +180,6 @@ fun DeviceShowcase(
     )
     LaunchedEffect(identity, screenOnMs, screenOffMs, isDark) {
         view3d.setData(identity, screenOnMs, screenOffMs, skipIntro = introPlayed, light = !isDark)
-        // The theme (the phone's finish) or the name changed: the widgets need its still too.
-        if (introPlayed) view3d.saveSnapshotIfNeeded(identity)
     }
     LaunchedEffect(view3d) {
         snapshotFlow { Triple(scrollProgress(), tilt.x, tilt.y) }.collectLatest { (p, x, y) ->
@@ -192,7 +190,6 @@ fun DeviceShowcase(
         // After the intro, coming back to the page shouldn't replay it.
         delay(INTRO_MS + 400L)
         introPlayed = true
-        view3d.saveSnapshotIfNeeded(identity)
     }
 
     Box(
@@ -667,9 +664,9 @@ class Showcase3DView(context: Context) : WebView(context) {
     // uptime when the Compose intro started (0 = not yet, -1 = no intro this time).
     private var introStartedAt = 0L
     private var ready = false
+    private val createdAt = android.os.SystemClock.uptimeMillis()
     private var pendingData: String? = null
     private var lastMotion = ""
-    private var lightStage = false
 
     init {
         setBackgroundColor(android.graphics.Color.TRANSPARENT) // the page draws the rounded stage
@@ -715,7 +712,11 @@ class Showcase3DView(context: Context) : WebView(context) {
 
         @JavascriptInterface
         fun onFirstFrame() {
-            post { sceneVisible = true; onCardStateChanged() }
+            post {
+                android.util.Log.i("ScreenPulse", "3D phone drawn ${android.os.SystemClock.uptimeMillis() - createdAt} ms after its view was made")
+                sceneVisible = true
+                onCardStateChanged()
+            }
         }
 
         @JavascriptInterface
@@ -896,45 +897,6 @@ class Showcase3DView(context: Context) : WebView(context) {
         }
     }
 
-    /** Refreshes the widgets' phone still when there is none yet, the phone's name changed,
-     *  or it's a week old — not on every launch (taking it briefly resizes the scene). Call
-     *  after the intro, so that resize isn't noticeable. */
-    fun saveSnapshotIfNeeded(identity: DeviceIdentity) {
-        if (!ready || webGlFailed) return
-        val light = lightStage
-        val file = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(context, light)
-        val prefs = context.getSharedPreferences("showcase", Context.MODE_PRIVATE)
-        // One still per theme, since it shows the current finish.
-        val key = if (light) "snapshot_id_light" else "snapshot_id_dark"
-        // With the device's form: a tablet's still (a tablet now) replaces the old phone one.
-        val id = "${identity.brand}|${identity.model}" + if (tablet) "|tablet" else ""
-        val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7L * 24 * 3600 * 1000
-        if (fresh && prefs.getString(key, null) == id) return
-        prefs.edit().putString(key, id).apply()
-        saveSnapshot(light)
-    }
-
-    /** Saves a still of the 3D phone for the home-screen widgets (which can't run WebGL)
-     *  and refreshes them. */
-    private fun saveSnapshot(light: Boolean) {
-        evaluateJavascript("Showcase.snapshot(360,560)") { result ->
-            val appContext = context.applicationContext
-            Thread {
-                try {
-                    val dataUrl = org.json.JSONTokener(result).nextValue() as? String ?: return@Thread
-                    val bytes = android.util.Base64.decode(dataUrl.substringAfter(','), android.util.Base64.DEFAULT)
-                    val target = com.example.widget.ScreenPulseWidgetProvider.phoneImageFile(appContext, light)
-                    val tmp = java.io.File(appContext.filesDir, target.name + ".tmp")
-                    tmp.writeBytes(bytes)
-                    tmp.renameTo(target)
-                    java.io.File(appContext.filesDir, com.example.widget.ScreenPulseWidgetProvider.OLD_PHONE_IMAGE_FILE).delete()
-                    com.example.widget.ScreenPulseWidgetProvider.updateAllWidgets(appContext)
-                } catch (_: Throwable) {
-                }
-            }.start()
-        }
-    }
-
     fun setData(identity: DeviceIdentity, screenOnMs: Long, screenOffMs: Long, skipIntro: Boolean, light: Boolean) {
         val json = JSONObject()
             .put("brand", identity.brand)
@@ -959,7 +921,6 @@ class Showcase3DView(context: Context) : WebView(context) {
             .put("finish", if (light) LIGHT_FINISH else "graphite")
             .toString()
         pendingData = json
-        lightStage = light
         if (ready) evaluateJavascript("Showcase.setData($json)", null)
     }
 

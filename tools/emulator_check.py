@@ -194,5 +194,5 @@ for tag in TOUR:
 
 crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
 open(f'{OUT}/crash.txt', 'w').write(crash)
-open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'screenpulse|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])
+open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'(?i:screenpulse)|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])
 say('== crashes: ' + str(len(re.findall(r'FATAL EXCEPTION', crash))) + ' (ours: ' + str(crash.count('Process: com.teknoweb')) + '), ANR: ' + str(len(re.findall(r'ANR in com\.teknoweb', full))))

@@ -288,11 +288,6 @@ class LocaleScreenshotTest(private val lang: String) {
     fun widgets() {
         val provider = ScreenPulseWidgetProvider()
         val state = sampleState()
-        // The phone still the 3D showcase saves (Showcase.snapshot), as on a phone that has
-        // opened the app once: the large widgets and the notification show it.
-        javaClass.classLoader!!.getResourceAsStream("phone_snapshot.png")!!.use { input ->
-            ScreenPulseWidgetProvider.phoneImageFile(context, light = false).outputStream().use { input.copyTo(it) }
-        }
         // Typical launcher cell: ~80 x 92 dp.
         val sizes = listOf(
             R.layout.widget_2x1 to (2 to 1), R.layout.widget_4x1 to (4 to 1), R.layout.widget_2x2 to (2 to 2),

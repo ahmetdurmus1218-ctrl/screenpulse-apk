@@ -183,6 +183,9 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
   scene.js, from `setCardPart`'s tx; owner's choice, 2026-12), its time in two rows ("3sa" / "25dk")
   filling the ring in every language; a tablet keeps its size. The waves behind it are Compose's
   (`StageBackground`): put them in mockups too.
+- At start the 3D phone and its "Tap for details" pill come in together (owner's complaint, 2026-12: the
+  pill came ~1.5 s later): the pill stands where the phone will rest from the first frame, and the scene
+  reports its first frame only when the graphics side has drawn it (`whenDrawn`), when the turn starts too.
 - One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
   (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
   it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.

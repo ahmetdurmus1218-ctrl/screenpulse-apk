@@ -187,6 +187,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         }
         view.clipBounds = clip
         view.visibility = View.VISIBLE
+        // The texts aren't measured yet: without them the phone would start at another size.
+        if (textBottom <= 0f) return
         // The texts' edge in the page (whole dp, so it isn't sent again for a pixel).
         val tx = kotlin.math.round((c.left + textEdge - left) / d)
         val ty = kotlin.math.round(textBottom / d)

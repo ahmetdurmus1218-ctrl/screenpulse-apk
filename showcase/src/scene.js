@@ -810,12 +810,17 @@ function frame() {
   const kr = easeTurn(k);
 
   const { x: baseX, y: baseY, s: size } = restingPlace();
-  phone.position.x = lerp(0.6, baseX, ki) - p * 0.25;
-  phone.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
-  phone.position.z = lerp(-0.3, 0, ki) - p * 1.1;
-  phone.rotation.y = lerp(-0.6, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
-  phone.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
-  phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
+  const pose = (o, ki, kr) => {
+    o.position.x = lerp(0.6, baseX, ki) - p * 0.25;
+    o.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
+    o.position.z = lerp(-0.3, 0, ki) - p * 1.1;
+    o.rotation.y = lerp(-0.6, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
+    o.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
+    o.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
+  };
+  pose(phone, ki, kr);
+  pose(settled, 1, 1);
+  settled.scale.setScalar(size);
 
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
   camera.position.set(Math.sin(t * 0.2) * 0.05 + p * 0.3, Math.cos(t * 0.17) * 0.04 - p * 0.15, 5.3);
@@ -845,12 +850,19 @@ function frame() {
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
-  placeTapHint(k >= 1, p);
+  placeTapHint(p);
   // Only once drawn at the card's size: the first frames are drawn at the size the view
   // had before the app placed it, which then showed shrunk inside the card for a moment.
-  if (state.playing && !firstFrameSent && atCardSize()) {
+  // And with the app's own data, so the phone and the hint under it come in together.
+  if (state.playing && !firstFrameSent && dataSet && atCardSize()) {
     firstFrameSent = true;
-    window.AndroidShowcase?.onFirstFrame?.();
+    whenDrawn(() => {
+      // The turn starts now: it ran behind the hidden view while the phone's graphics were still
+      // busy with this frame, and the phone popped in halfway through it.
+      const now = performance.now();
+      if (!state.skipIntro && state.introStart !== null && now - state.introStart < INTRO_MS) state.introStart = now;
+      window.AndroidShowcase?.onFirstFrame?.();
+    });
   }
   if (detail.on && !detail.frameSent) {
     detail.frameSent = true;
@@ -862,20 +874,39 @@ function frame() {
   }
 }
 let cardFramePending = false;
+// Calls back once the graphics side has really drawn what was sent to it so far: the first frame
+// takes it a good while (it builds the shaders), long after render() has returned here.
+function whenDrawn(then) {
+  const gl = renderer.getContext(), from = performance.now();
+  let sync = null;
+  try { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) {}
+  if (!sync) { then(); return; }
+  const look = () => {
+    const done = gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
+    if (!done && performance.now() - from < 2000) { setTimeout(look, 16); return; }
+    gl.deleteSync(sync);
+    then();
+  };
+  setTimeout(look, 0);
+}
 
 // "Tap for details" under the phone in the card, so it's clear the phone opens something.
-// A page element (sharp text), placed under the phone's bottom edge every frame.
+// A page element (sharp text), placed under the phone's bottom edge every frame: there from
+// the first frame, where the phone will rest (waiting for the intro turn to end, it came
+// ~1.5 s after the phone and read as something loading late).
+const settled = new THREE.Object3D();
 const tapEl = document.getElementById('tap');
 const tapText = tapEl.querySelector('span');
 const phoneBottom = new THREE.Vector3();
-function placeTapHint(introDone, p) {
-  const show = !!state.cardPart && !detail.on && introDone && !!labels.tap;
+function placeTapHint(p) {
+  const show = !!state.cardPart && !detail.on && !!labels.tap;
   const alpha = show ? Math.max(0, 1 - p * 3) : 0;
   tapEl.style.opacity = alpha.toFixed(3);
   if (alpha === 0) return;
   if (tapText.textContent !== labels.tap) tapText.textContent = labels.tap;
   phoneBottom.set(0, -H / 2, FRONT_Z);
-  phone.localToWorld(phoneBottom).project(camera);
+  settled.updateMatrixWorld();
+  settled.localToWorld(phoneBottom).project(camera);
   const vw = window.innerWidth, vh = window.innerHeight;
   // The card's texts (left of the phone; right of it in Arabic) end at (tx, ty) in the page:
   // where the pill would reach down beside them, it keeps to its side of them (and wraps if it
@@ -1068,7 +1099,7 @@ function buildUi(ui) {
 }
 document.getElementById('close').onclick = () => { window.Showcase.closeDetail(); window.AndroidShowcase?.onDetailAction?.('close'); };
 document.getElementById('more').onclick = () => { window.AndroidShowcase?.onDetailAction?.('more'); };
-let firstFrameSent = false;
+let firstFrameSent = false, dataSet = false;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -1108,6 +1139,7 @@ frame();
 
 window.Showcase = {
   setData(d) {
+    dataSet = true;
     const familyChanged = d.family && d.family !== state.data.family;
     const brandChanged = d.brand && d.brand !== state.data.brand;
     Object.assign(state.data, d);
