@@ -159,12 +159,14 @@ fun PowerDial(
         val r = minOf(w / 2 - with(density) { 6.dp.toPx() }, (h - over - under) / (1f + FOOT)).coerceAtLeast(1f)
         val thick = r * 0.17f
         val mid = Offset(w / 2, over + (h - over - under - r * (1f + FOOT)) / 2 + r)
-        val done = ring?.done ?: 0f
+        // While charging the ring grows every second. Read as it is now, not a reason to start the
+        // gesture over: that let go of the finger, and lifting it no longer went back to live.
+        val done by rememberUpdatedState(ring?.done ?: 0f)
         val pick by rememberUpdatedState(onPick)
         val gesture = if (onPick == null) Modifier else Modifier
             // Beside the screen's edge a finger going round would be taken for "back".
             .systemGestureExclusion()
-            .pointerInput(ring == null, mid, done) {
+            .pointerInput(ring == null, mid) {
                 if (ring == null) return@pointerInput
                 fun at(p: Offset, before: Float?): Float {
                     val deg = Math.toDegrees(atan2((p.y - mid.y).toDouble(), (p.x - mid.x).toDouble())).toFloat()
@@ -179,14 +181,17 @@ fun PowerDial(
                     var f = at(down.position, null)
                     down.consume()
                     pick?.invoke(f)
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
-                        f = at(change.position, f)
-                        change.consume()
-                        pick?.invoke(f)
+                    try {
+                        while (true) {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            f = at(change.position, f)
+                            change.consume()
+                            pick?.invoke(f)
+                        }
+                    } finally {
+                        pick?.invoke(null)
                     }
-                    pick?.invoke(null)
                 }
             }
         Canvas(Modifier.fillMaxSize().then(gesture)) {
