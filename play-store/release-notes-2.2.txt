@@ -1,16 +1,18 @@
 <tr-TR>
+• Yeni Watt widget'ları: pile giren ve pilden giden gücü canlı görün. 7 boyut, 4 hareketli görünüm.
+• Yeni şarj gücü halkası: şarjın her anında kaç watt olduğunu parmağınızla gezin.
 • Widget'lar ve bildirim sadeleşti: ekran açık süresi büyük ve net.
-• Büyük widget'larda şarj döngüsü de yazar; telefon sayıyı vermiyorsa tahmini gösterilir.
-• Tahmini döngü daha doğru; ayarlardan başlangıç sayısı girebilirsiniz.
-• Tablette bildirimde ve widget'larda tablet görünür.
-• Honor ve Huawei'de bildirim düzeltildi.
+• Büyük widget'larda şarj döngüsü; telefon vermiyorsa tahmini.
+• Ana ekrandaki 3D telefon büyüdü, geçişler daha akıcı.
+• Tabletlerde ve Honor/Huawei'de iyileştirmeler.
 • Uygulama küçüldü, hatalar giderildi.
 </tr-TR>
 <en-US>
-• Simpler widgets and notification: your screen-on time, big and clear.
-• Large widgets also show charge cycles, or an estimate if your phone doesn't report them.
-• Better cycle estimate; you can set a starting count in Settings.
-• Tablets now show a tablet in the notification and widgets.
-• Notification fixed on Honor and Huawei devices.
-• Smaller app and bug fixes.
+• New Watt widgets: see the power going into and out of your battery, live. 7 sizes, 4 animated looks.
+• New charging power ring: slide your finger to see the watts at any moment of a charge.
+• Simpler widgets and notification: screen-on time, big and clear.
+• Charge cycles on large widgets, or an estimate if your phone doesn't report them.
+• Bigger 3D phone on the home screen, smoother transitions.
+• Better on tablets and Honor/Huawei.
+• Smaller app, bug fixes.
 </en-US>

@@ -230,6 +230,8 @@ store listing's video field (Turkish listing / English listing).
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
   to production; the source already says versionName 2.2 for the next build.
+  2026-12-24: build 266 (2.2, bundle `dist/app-release.aab` of `apk-claude/sleepy-allen-ymnven`) given to the
+  owner to upload; notes in `play-store/release-notes-2.2.txt`.
 - R8 is on for release (done 2026-12-21; DEX ~22 MB -> 2.8 MB, mapping inside the .aab).
   `assembleR8test` builds the same minified code signed with the debug key as
   `com.teknoweb.screenpulse.r8test`, to install next to the Play app and check R8 broke nothing.
