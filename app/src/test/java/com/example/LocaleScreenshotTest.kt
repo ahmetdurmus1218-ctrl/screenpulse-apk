@@ -291,6 +291,8 @@ class LocaleScreenshotTest(private val lang: String) {
             // Narrow cells in high rows, and rows just high enough for the extra line.
             draw("slim", true, samplePower(true), cellW = 66, cellH = 92)
             draw("lowish", true, samplePower(true), cellH = 78, battery = estimated)
+            draw("lowish_counted", true, samplePower(true), cellH = 78)
+            draw("slim_counted", true, samplePower(false), cellW = 66, cellH = 92, battery = counted)
             // Honor and Huawei: the looks stand still.
             ScreenPulseWidgetProvider.framesPlayOverride = false
             try { draw("still", true, samplePower(true)) } finally { ScreenPulseWidgetProvider.framesPlayOverride = null }

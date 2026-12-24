@@ -90,7 +90,9 @@ internal object PowerWidgets {
             val lines = if (stacked || size(context, sot, maxSp, room, 6f) < 12f) Fmt.durationLines(sot) else listOf(sot)
             // No room beside the ring (a launcher with narrow cells or low rows): the time in the ring.
             if (layout != R.layout.widget_power_1x4) {
-                val inRing = lines.minOf { size(context, it, maxSp, room, 6f) } < 12f || (lines.size > 1 && heightDp in 1 until if (layout == R.layout.widget_power_4x1) 86 else 160)
+                // Launchers with five columns: too narrow for the time, or for "Screen on" in some languages.
+                val real = roomDp - lost(layout, widthDp)
+                val inRing = real < 32f || size(context, label, 8f, real, 7.5f, bold = false, lines = labelLines) < 8f || lines.minOf { size(context, it, maxSp, room, 6f) } < 12f || (lines.size > 1 && heightDp in 1 until if (layout == R.layout.widget_power_4x1) 86 else 160)
                 views.setViewVisibility(R.id.power_ring_beside, if (inRing) View.GONE else View.VISIBLE)
                 views.setViewVisibility(R.id.power_ring_alone, if (inRing) View.VISIBLE else View.GONE)
                 if (inRing) views.setImageViewBitmap(
@@ -259,7 +261,11 @@ internal object PowerWidgets {
             if (volts != null && fits(line, 9f, 58f)) {
                 text(R.id.power_extra, line, 12f, 58f, dim(isDark))
                 views.setTextViewText(R.id.power_extra, line.replace(' ', '\u00A0') + "\n" + volts)
-            } else text(R.id.power_extra, cycleLabel(8f, 58f, 2, " $cycles") + " " + cycles, 12f, 58f, dim(isDark), lines = 2)
+            } else {
+                // Lower rows have room for one line only.
+                val lines = if (heightDp in 1..339) 1 else 2
+                text(R.id.power_extra, cycleLabel(8f, 58f, lines, " $cycles") + " " + cycles, 12f, 58f, dim(isDark), lines = lines)
+            }
             views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1..309) View.GONE else View.VISIBLE)
         }
         fun title(maxSp: Float, roomDp: Float) = text(
@@ -267,14 +273,21 @@ internal object PowerWidgets {
             L10n.s(context, if (r.fromCharger) R.string.power_in else R.string.power_out).uppercase(Locale.getDefault()),
             maxSp, roomDp, dim(isDark), bold = true, minSp = 7f
         )
+        // The lightning takes the small bolt's place, or a corner of the larger boxes.
+        val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
+        // Low or narrow launcher cells: smaller watts, and a smaller lightning under them.
+        val small = corner && (heightDp in 1..(if (layout == R.layout.widget_power_4x2) 169 else 329) ||
+            widthDp in 1..(if (layout == R.layout.widget_power_4x2) 287 else 143))
         // Short launcher rows: the extra line would push the watts out of the box.
         fun extra(maxSp: Float, roomDp: Float, minHeightDp: Int) {
             // Beside the lightning there is room for the cycles only; the waves lie where the line would.
             // The volts stay where the line is still easy to read with them.
             val beside = look == PowerLook.BOLT
-            val room = if (beside) 74f else roomDp
+            val room = if (!beside) roomDp else if (small) 86f else 74f
             // The long name beside the lightning: the count goes under it, where the box is high enough.
-            val two = beside && boxHeight(layout, heightDp) >= 150f && !fits("$cycleName $cycles", 9f, room) && fits(cycleName, 8f, room)
+            // (Arabic lines are higher.)
+            val high = if (Locale.getDefault().language == "ar") 165f else 150f
+            val two = beside && boxHeight(layout, heightDp) >= high && !fits("$cycleName $cycles", 9f, room) && fits(cycleName, 8f, room)
             views.setInt(R.id.power_extra, "setMaxLines", if (two) 2 else 1)
             if (two) {
                 text(R.id.power_extra, cycleName, maxSp, room, dim(isDark))
@@ -282,7 +295,7 @@ internal object PowerWidgets {
             } else {
                 val line = cycleLabel(8f, room, 1, " $cycles") + " " + cycles
                 val both = volts(r)?.takeIf { !beside }?.let { "$line · $it" }
-                text(R.id.power_extra, both?.takeIf { fits(it, 9f, room) } ?: line, maxSp, room, dim(isDark), minSp = 7f)
+                text(R.id.power_extra, both?.takeIf { fits(it, 10f, room) } ?: line, maxSp, room, dim(isDark), minSp = 7f)
             }
             views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1 until minHeightDp) View.GONE else View.VISIBLE)
         }
@@ -301,13 +314,8 @@ internal object PowerWidgets {
             }
             return
         }
-        // The lightning takes the small bolt's place, or a corner of the larger boxes.
-        val corner = layout == R.layout.widget_power_4x2 || layout == R.layout.widget_power_2x4
         val bolt = look != PowerLook.BOLT || corner
         views.setViewVisibility(R.id.power_bolt, if (bolt) View.VISIBLE else View.GONE)
-        // Low or narrow launcher cells: smaller watts, and a smaller lightning under them.
-        val small = corner && (heightDp in 1..(if (layout == R.layout.widget_power_4x2) 169 else 329) ||
-            widthDp in 1..(if (layout == R.layout.widget_power_4x2) 287 else 143))
         val aside = if (small) 28 else 40
         val stateRoom = if (look == PowerLook.BOLT && corner) 110f - aside else 114f
         if (corner) {
@@ -364,14 +372,18 @@ internal object PowerWidgets {
     private fun dim(isDark: Boolean) = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
 
     /** The rooms are for the usual 80dp cells; narrower ones (five columns) take it from the texts. */
-    private fun room(layout: Int, dp: Float, widthDp: Int): Float {
+    private fun room(layout: Int, dp: Float, widthDp: Int): Float =
+        lost(layout, widthDp).let { if (it > 0f) (dp - it).coerceAtLeast(32f) else dp }
+
+    /** What a box lacks in width on a launcher with narrower cells than usual. */
+    private fun lost(layout: Int, widthDp: Int): Float {
         val (usual, boxes) = when (layout) {
             R.layout.widget_power_1x4 -> 80 to 1
             R.layout.widget_power_2x2, R.layout.widget_power_2x4 -> 160 to 1
             R.layout.widget_power_2x1 -> 160 to 2
             else -> 320 to 2
         }
-        return if (widthDp in 1 until usual) (dp - (usual - widthDp) / boxes.toFloat()).coerceAtLeast(32f) else dp
+        return if (widthDp in 1 until usual) (usual - widthDp) / boxes.toFloat() else 0f
     }
 
     /** The biggest size up to [maxSp] at which [text] fits [widthDp] in at most [lines] lines. */
