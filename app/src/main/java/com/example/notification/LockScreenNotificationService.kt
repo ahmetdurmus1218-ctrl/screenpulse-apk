@@ -177,8 +177,8 @@ class LockScreenNotificationService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-        const val LIVE_CHARGING_MS = 2_000L
     private companion object {
         const val LIVE_POWER_MS = 5_000L
+        const val LIVE_CHARGING_MS = 2_000L
     }
 }
