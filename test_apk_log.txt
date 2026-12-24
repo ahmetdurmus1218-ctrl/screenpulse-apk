@@ -1,0 +1,107 @@
+Calculating task graph as no cached configuration is available for tasks: assembleR8test
+> Task :app:generateR8testAssets UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preR8testBuild UP-TO-DATE
+> Task :app:generateR8testResources FROM-CACHE
+> Task :app:generateR8testBuildConfig
+> Task :app:mergeR8testJniLibFolders
+> Task :app:processR8testNavigationResources
+> Task :app:checkR8testDuplicateClasses
+> Task :app:javaPreCompileR8test FROM-CACHE
+> Task :app:mergeR8testArtProfile
+> Task :app:mergeR8testNativeLibs
+
+> Task :app:stripR8testDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:checkR8testAarMetadata
+> Task :app:extractR8testNativeSymbolTables FROM-CACHE
+> Task :app:mergeR8testNativeDebugMetadata NO-SOURCE
+> Task :app:mapR8testSourceSetPaths
+> Task :app:compileR8testNavigationResources FROM-CACHE
+> Task :app:createR8testCompatibleScreenManifests
+> Task :app:extractDeepLinksR8test
+
+> Task :app:processR8testMainManifest
+/home/runner/work/screenpulse-apk/screenpulse-apk/app/src/r8test/AndroidManifest.xml Warning:
+	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+
+> Task :app:processR8testManifest
+> Task :app:processR8testManifestForPackage
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeR8testStartupProfile
+> Task :app:mergeR8testAssets
+> Task :app:compressR8testAssets
+> Task :app:extractR8testVersionControlInfo
+> Task :app:collectR8testDependencies
+> Task :app:sdkR8testDependencyData
+> Task :app:validateSigningR8test
+> Task :app:writeR8testAppMetadata
+> Task :app:writeR8testSigningConfigVersions
+> Task :app:packageR8testResources
+> Task :app:parseR8testLocalResources FROM-CACHE
+> Task :app:generateR8testRFile FROM-CACHE
+> Task :app:mergeR8testResources
+> Task :app:processR8testResources
+> Task :app:optimizeR8testResources
+Exception in thread "AWT-EventQueue-0" java.lang.NullPointerException: Cannot invoke "ksp.com.intellij.openapi.application.Application.getService(java.lang.Class)" because the return value of "ksp.com.intellij.openapi.application.ApplicationManager.getApplication()" is null
+	at ksp.com.intellij.openapi.fileEditor.FileDocumentManager.getInstance(FileDocumentManager.java:35)
+	at ksp.com.intellij.openapi.fileTypes.BinaryFileTypeDecompilers.lambda$notifyDecompilerSetChange$1(BinaryFileTypeDecompilers.java:29)
+	at java.desktop/java.awt.event.InvocationEvent.dispatch(InvocationEvent.java:318)
+	at java.desktop/java.awt.EventQueue.dispatchEventImpl(EventQueue.java:773)
+	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:720)
+	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:714)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at java.base/java.security.ProtectionDomain$JavaSecurityAccessImpl.doIntersectionPrivilege(ProtectionDomain.java:87)
+	at java.desktop/java.awt.EventQueue.dispatchEvent(EventQueue.java:742)
+	at java.desktop/java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:203)
+	at java.desktop/java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:124)
+	at java.desktop/java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:113)
+	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:109)
+	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
+	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:90)
+> Task :app:kspR8testKotlin
+> Task :app:compileR8testKotlin
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/MainActivity.kt:67:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ScreenPulseApplication.kt:45:36 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ScreenPulseApplication.kt:67:28 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/data/database/ScreenPulseDatabase.kt:85:18 'fun fallbackToDestructiveMigration(): RoomDatabase.Builder<ScreenPulseDatabase>' is deprecated. Replace by overloaded version with parameter to indicate if all tables should be dropped or not.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/data/repository/UsageRepository.kt:52:20 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/data/repository/UsageRepository.kt:276:29 Condition is always 'true'.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/i18n/AppLanguage.kt:54:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/notification/MediaNotificationListenerService.kt:75:32 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/notification/MediaNotificationListenerService.kt:178:28 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/ui/screens/WidgetsScreen.kt:66:69 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/screenpulse-apk/screenpulse-apk/app/src/main/java/com/example/widget/ScreenPulseWidgetProvider.kt:25:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+
+> Task :app:processR8testJavaRes
+> Task :app:compileR8testJavaWithJavac
+> Task :app:mergeR8testGeneratedProguardFiles
+> Task :app:generateR8testLintVitalReportModel
+> Task :app:mergeR8testJavaResource
+> Task :app:expandR8testArtProfileWildcards
+> Task :app:lintVitalAnalyzeR8test
+> Task :app:minifyR8testWithR8
+> Task :app:lintVitalReportR8test
+> Task :app:lintVitalR8test
+> Task :app:compileR8testArtProfile
+> Task :app:packageR8test
+> Task :app:assembleR8test
+> Task :app:createR8testApkListingFileRedirect
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798139682803.json
+
+BUILD SUCCESSFUL in 1m 51s
+49 actionable tasks: 42 executed, 6 from cache, 1 up-to-date
+Configuration cache entry stored.
