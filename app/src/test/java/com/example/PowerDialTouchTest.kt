@@ -37,6 +37,16 @@ class PowerDialTouchTest {
         PowerSession(true, (0..seconds / 10).map { PowerSampleEntity(1_000_000L + it * 10_000L, 20f, 20f, 50, 30f, true) }, true)
     )
 
+    @Test fun theMarkOfTheHighestReadsTheHighest() {
+        // On battery a sample is a minute's average; the highest was a moment in one of them.
+        fun s(minute: Int, watts: Float, peak: Float) = PowerSampleEntity(1_000_000L + minute * 60_000L, watts, peak, 90, 30f, false)
+        val ring = PowerRing.of(PowerSession(false, listOf(s(0, 3f, 3f), s(1, 2f, 9.2f), s(2, 2.5f, 3f), s(3, 2.3f, 2.3f)), false))
+        assertEquals(9.2f, ring.watts.filterNotNull().max(), 0f)
+        assertEquals(1, ring.watts.count { it == 9.2f })
+        assertEquals(9.2f, ring.topNear(ring.topAt + 0.005f)!!.watts, 0f)
+        assertNull(ring.topNear(ring.topAt + 0.05f))
+    }
+
     @Test fun theFingerIsHeldWhileTheRingGrows() {
         var now by mutableStateOf(ring(1200))
         val picks = mutableListOf<Float?>()

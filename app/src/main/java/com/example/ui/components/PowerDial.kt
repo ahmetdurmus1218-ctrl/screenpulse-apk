@@ -45,6 +45,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.data.battery.PowerMeter
 import com.example.data.battery.PowerReading
 import com.example.data.battery.PowerSession
+import com.example.data.database.PowerSampleEntity
 import com.example.widget.ScreenPulseWidgetProvider
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -81,12 +82,19 @@ class PowerRing(val session: PowerSession, val end: Long) {
     /** How far round it is measured: the rest of the ring is still to come. */
     val done: Float = ((session.end - start).toFloat() / span).coerceIn(0f, 1f)
 
-    /** The power on each small piece of the ring, null where nothing was measured. */
+    val topAt: Float = ((session.top.time - start).toFloat() / span).coerceIn(0f, 1f)
+
+    /** The power on each small piece of the ring, null where nothing was measured. The highest is
+     *  a moment inside a step whose average may be far lower: its piece shows the moment. */
     val watts: List<Float?> = List(PIECES) { i ->
         val t = start + ((i + 0.5) / PIECES * span).toLong()
-        if (t > session.end) null else session.at(t)?.watts
+        if (i == (topAt * PIECES).toInt().coerceAtMost(PIECES - 1)) session.top.peak
+        else if (t > session.end) null else session.at(t)?.watts
     }
-    val topAt: Float = ((session.top.time - start).toFloat() / span).coerceIn(0f, 1f)
+
+    /** The highest moment when [f] is on its mark, so a finger there reads what the mark says. */
+    fun topNear(f: Float): PowerSampleEntity? =
+        session.top.takeIf { kotlin.math.abs(f - topAt) <= 2.5f / PIECES }?.let { it.copy(watts = it.peak) }
     fun time(f: Float): Long = start + (f * span).toLong()
 
     companion object {

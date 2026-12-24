@@ -951,8 +951,9 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
     val ring = remember(session) { session?.let { PowerRing.of(it) } }
     val pick = picked?.takeIf { ring != null && !(session?.ongoing == true && it >= ring.done - 0.002f) }
     // The moment in the ring's middle: under the finger, or now, or the ending.
-    val time = if (ring == null) 0L else if (pick != null) ring.time(pick) else ring.session.end
-    val at = if (pick != null) session?.at(time) else session?.points?.last()
+    val top = pick?.let { ring?.topNear(it) }
+    val time = if (ring == null) 0L else if (pick != null) top?.time ?: ring.time(pick) else ring.session.end
+    val at = if (pick != null) top ?: session?.at(time) else session?.points?.last()
     val title = stringResource(if (charging) R.string.power_in else R.string.power_out)
     val hint = stringResource(R.string.power_hint)
     val nowText = stringResource(R.string.history_now)
