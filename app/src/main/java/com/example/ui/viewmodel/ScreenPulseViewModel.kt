@@ -72,12 +72,12 @@ class ScreenPulseViewModel(
     val powerLook: StateFlow<com.example.widget.PowerLook> = settingsManager.powerLook
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, com.example.widget.PowerLook.DEFAULT)
 
-    /** Saves the Watt widgets' look and redraws the ones on the home screen in it. */
+    /** Saves the look for the next Watt widget; the ones on the home screen keep theirs. */
     fun setPowerLook(context: android.content.Context, look: com.example.widget.PowerLook) {
         val app = context.applicationContext
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.example.widget.ScreenPulseWidgetProvider.keepLooks(app)
             settingsManager.setPowerLook(look)
-            com.example.widget.ScreenPulseWidgetProvider.refreshAll(app)
         }
     }
 

@@ -118,7 +118,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:ellipsize="end"
-                    android:text="@string/detail_battery_title"
+                    android:text="@string/wm_cycles_short"
                     android:textColor="#AAB3C8"
                     android:textSize="13sp" />
                 <TextView

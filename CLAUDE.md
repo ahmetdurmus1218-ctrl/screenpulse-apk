@@ -180,6 +180,10 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
 - The Watt widgets have four looks (owner's choice, 2026-12: all four, picked by the user on the
   Widgets page under "Görünüm", `PowerLook`, default ring): ring of running light, waves, neon
   lightning, box filled with liquid as high as the battery. Amber into the battery, blue out of it.
+  Where they showed the battery's level they show the cycles instead (`cycleLine`: "Döngü 231", else
+  "Tahmini döngü ~214"; owner's choice 2026-12).
+  A widget keeps the look it was added with (`PowerLooks.kt`, owner's wish 2026-12): the page's choice is
+  for the next one only.
   The ring has its own layouts (`widget_power_ring_*`); the others lie in `widget_power_*`, one shown.
   The drawings are written by `tools/power_looks.py` (played by a ProgressBar, still on Honor/Huawei).
   A jagged lightning, sparks round a bolt and an electric frame were rejected.

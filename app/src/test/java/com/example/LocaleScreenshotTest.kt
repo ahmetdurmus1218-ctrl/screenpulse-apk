@@ -267,15 +267,18 @@ class LocaleScreenshotTest(private val lang: String) {
     fun powerWidgets() {
         val on = 3 * 3_600_000L + 25 * 60_000L
         val off = 2 * 3_600_000L
+        // The light and the narrow ones: on a phone without a count of its own.
+        val counted = sampleState().batteryInfo
+        val estimated = counted.copy(hardwareCycleCount = 0, cycleCount = 1214)
         for (look in com.example.widget.PowerLook.entries) for ((_, layout) in PowerWidgets.sizes) {
             val cells = context.resources.getResourceEntryName(layout).takeLast(3)
             val name = "watt_${look.key}_$cells"
             val (columns, rows) = cells.split("x").map { it.toInt() }
-            fun draw(kind: String, dark: Boolean, reading: PowerReading, cellW: Int = 80, cellH: Int = 92, then: PowerReading? = null) {
+            fun draw(kind: String, dark: Boolean, reading: PowerReading, cellW: Int = 80, cellH: Int = 92, then: PowerReading? = null, battery: com.example.data.model.BatteryInfo = if (dark && cellW == 80) counted else estimated) {
                 val w = columns * cellW
                 val h = rows * cellH
-                val views = PowerWidgets.views(context, layout, reading, on, off, dark, w, h, look)
-                drawWidget(views, w, h, dark, "${name}_$kind", then?.let { PowerWidgets.powerOnly(context, layout, it, dark, w, h, look) })
+                val views = PowerWidgets.views(context, layout, reading, battery, on, off, dark, w, h, look)
+                drawWidget(views, w, h, dark, "${name}_$kind", then?.let { PowerWidgets.powerOnly(context, layout, it, battery, dark, w, h, look) })
                     .captureRoboImage("$out/widgets/${name}_$kind.png")
             }
             draw("dark_charging", true, samplePower(true))
@@ -285,6 +288,9 @@ class LocaleScreenshotTest(private val lang: String) {
             draw("dark_none", true, PowerReading(PowerReading.State.NOT_CHARGING, null, null, 4.2f, 100))
             draw("narrow", true, samplePower(true), cellW = 66, cellH = 74)
             draw("narrow_battery", true, samplePower(false), cellW = 66, cellH = 74)
+            // Narrow cells in high rows, and rows just high enough for the extra line.
+            draw("slim", true, samplePower(true), cellW = 66, cellH = 92)
+            draw("lowish", true, samplePower(true), cellH = 78, battery = estimated)
             // Honor and Huawei: the looks stand still.
             ScreenPulseWidgetProvider.framesPlayOverride = false
             try { draw("still", true, samplePower(true)) } finally { ScreenPulseWidgetProvider.framesPlayOverride = null }

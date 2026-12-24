@@ -88,7 +88,7 @@ jobs:
         run: |
           # Maven Central sometimes answers "429 Too Many Requests": again after a while.
           for i in 1 2 3 4; do
-            if gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' --tests '*PhoneTapTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1; then FAILED=; break; fi
+            if gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' --tests '*PhoneTapTest*' --tests '*PowerLooksTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1; then FAILED=; break; fi
             FAILED=1
             grep -q "Could not \(download\|resolve\|GET\)" screens_log.txt || break
             sleep $((i * 60))

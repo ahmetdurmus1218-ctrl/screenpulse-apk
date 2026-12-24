@@ -168,7 +168,7 @@ class DeviceSizeScreenshotTest(
             layout to context.resources.getResourceEntryName(layout).takeLast(3).split("x").let { it[0].toInt() to it[1].toInt() }
         }) {
             val views = if (com.example.widget.PowerWidgets.isPower(layout)) com.example.widget.PowerWidgets.views(
-                context, layout, com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.FAST, 18.1f, 4.2f, 4.31f, 75),
+                context, layout, com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.FAST, 18.1f, 4.2f, 4.31f, 75), state.batteryInfo,
                 3 * 3_600_000L + 25 * 60_000L, 2 * 3_600_000L, true, span.first * cell.first, span.second * cell.second
             ) else provider.populateWidgetViews(
                 context = context,

@@ -146,7 +146,10 @@ if tap('Widgets', scroll=3):
         for _ in range(4): say(f'  gallery watts {watts()}')
         for name in ('Wave', 'Lightning', 'Battery', 'Ring'):
             if tap(name, 3): shot('r8_look_' + name)
-        pin('4x2', 'r8_pin_watt'); home(); launch(P, 4); pin('2x1', 'r8_pin_watt_2x1'); home(); launch(P, 4)
+        pin('4x2', 'r8_pin_watt'); home(); launch(P, 4)
+        # One of each look: every widget keeps the one it was added with.
+        for name in ('Wave', 'Lightning', 'Battery'):
+            if tap(name, 2): pin('2x1', 'r8_pin_watt_' + name); home(); launch(P, 4)
     sh('input keyevent BACK'); time.sleep(2)
 alive(P, 'after widgets'); home(); time.sleep(4); shot('r8_launcher'); widgets(P)
 sh('input swipe 200 1500 900 1500 150'); time.sleep(3); shot('r8_launcher2')
@@ -166,11 +169,15 @@ if to_watts():
         for _ in range(4): sh(f'dumpsys battery set level {level}'); level -= 1; time.sleep(7); say(f'  level {level + 1}'); say(f'  {state}: {sh("date +%T")} {watts()}')
         shot('r8_watt_' + state.replace(' ', '_'))
     battery('set ac 0', 'set status 3')
-    # The looks on the launcher itself: picked in the app, two pictures each to see them move.
-    for name in ('Wave', 'Lightning', 'Battery'):
-        battery('set ac 1', 'set status 2'); launch(P, 5)
-        if tap('Widgets', 4, scroll=3) and tap('Watt', 3) and tap(name, 4):
-            if to_watts(): shot(f'r8_home_{name}_1'); time.sleep(1); shot(f'r8_home_{name}_2')
+    # Another look picked in the app must leave the ones on the launcher as they are: every page
+    # before, after and a minute later; two pictures each to see them move.
+    def pages(when):
+        home(); sh('input swipe 200 1500 900 1500 150'); time.sleep(2); sh('input swipe 200 1500 900 1500 150'); time.sleep(2)
+        for page in range(4):
+            if watts(): shot(f'r8_looks_{when}_page{page}_1'); time.sleep(1); shot(f'r8_looks_{when}_page{page}_2')
+            sh('input swipe 900 1500 200 1500 150'); time.sleep(2)
+    battery('set ac 1', 'set status 2'); time.sleep(3); pages('before'); launch(P, 5)
+    if tap('Widgets', 4, scroll=3) and tap('Watt', 3) and tap('Wave', 4): pages('after'); time.sleep(70); pages('later')
     battery('set ac 0', 'set status 3')
 
 say('== widgets without the notification')

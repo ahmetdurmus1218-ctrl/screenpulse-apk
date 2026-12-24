@@ -83,6 +83,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".widget.WidgetPinnedReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receiver.PowerConnectionReceiver"
             android:exported="true">
             <intent-filter>

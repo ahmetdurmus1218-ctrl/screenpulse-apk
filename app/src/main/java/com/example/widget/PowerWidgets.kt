@@ -9,11 +9,13 @@ import android.view.View
 import android.widget.RemoteViews
 import com.example.R
 import com.example.data.battery.PowerReading
+import com.example.data.model.BatteryInfo
 import com.example.i18n.Fmt
 import com.example.i18n.L10n
 import java.util.Locale
 
-/** How the Watt widgets draw the power (the owner's four looks), picked on the Widgets page. */
+/** How the Watt widgets draw the power (the owner's four looks), picked on the Widgets page for
+ *  the next one to add; each keeps its own ([PowerLooks]). */
 enum class PowerLook(val key: String) {
     /** The watts in a ring of running light, the sun ring's sibling. */
     RING("ring"),
@@ -64,9 +66,9 @@ internal object PowerWidgets {
 
     fun isPower(layout: Int) = layout in layouts
 
-    /** The whole widget. [widthDp], [heightDp]: its size on the launcher, 0 = unknown. */
+    /** The whole widget. [battery]: for the charge cycles. [widthDp], [heightDp]: its size on the launcher, 0 = unknown. */
     fun views(
-        context: Context, layout: Int, reading: PowerReading, screenOnMs: Long, screenOffMs: Long,
+        context: Context, layout: Int, reading: PowerReading, battery: BatteryInfo, screenOnMs: Long, screenOffMs: Long,
         isDark: Boolean, widthDp: Int = 0, heightDp: Int = 0, look: PowerLook = PowerLook.DEFAULT
     ): RemoteViews {
         val views = RemoteViews(context.packageName, drawn(layout, look))
@@ -112,15 +114,15 @@ internal object PowerWidgets {
             R.layout.widget_power_4x1 -> { ring(54, false); time(16f, 72f, false, 10.5f, 1) }
             R.layout.widget_power_1x4 -> { ring(58, false); time(18f, 57f, true, 10.5f, if (heightDp in 1..319) 1 else 2) }
         }
-        power(context, views, layout, reading, isDark, widthDp, heightDp, look)
+        power(context, views, layout, reading, battery, isDark, widthDp, heightDp, look)
         return views
     }
 
     /** Just the power texts, for AppWidgetManager.partiallyUpdateAppWidget: no pictures. */
     fun powerOnly(
-        context: Context, layout: Int, reading: PowerReading, isDark: Boolean,
+        context: Context, layout: Int, reading: PowerReading, battery: BatteryInfo, isDark: Boolean,
         widthDp: Int = 0, heightDp: Int = 0, look: PowerLook = PowerLook.DEFAULT
-    ): RemoteViews = RemoteViews(context.packageName, drawn(layout, look)).also { power(context, it, layout, reading, isDark, widthDp, heightDp, look) }
+    ): RemoteViews = RemoteViews(context.packageName, drawn(layout, look)).also { power(context, it, layout, reading, battery, isDark, widthDp, heightDp, look) }
 
     /** What the widgets show of [r]: the same text means nothing to send. */
     fun shown(r: PowerReading): String = listOf(r.state, watts(r), amps(r), volts(r), r.percent).joinToString("|")
@@ -205,7 +207,7 @@ internal object PowerWidgets {
         }
     }
 
-    private fun power(context: Context, views: RemoteViews, layout: Int, r: PowerReading, isDark: Boolean, widthDp: Int, heightDp: Int, look: PowerLook) {
+    private fun power(context: Context, views: RemoteViews, layout: Int, r: PowerReading, battery: BatteryInfo, isDark: Boolean, widthDp: Int, heightDp: Int, look: PowerLook) {
         effects(context, views, layout, r, heightDp, look)
         fun text(id: Int, text: String, maxSp: Float, roomDp: Float, color: Int, bold: Boolean = false, lines: Int = 1, minSp: Float = 8f) {
             views.setTextViewText(id, text)
@@ -226,9 +228,19 @@ internal object PowerWidgets {
             views.setTextColor(R.id.power_value, if (watts == null) dim(isDark) else accent)
         }
         val state = L10n.s(context, stateLabel(r.state))
+        // The charge cycles in the battery level's place (owner's choice, 2026-12): the phone's own
+        // count or the typed one, else the estimate.
+        val (cycleName, cycles) = ScreenPulseWidgetProvider().cycleLine(context, battery)
+        fun fits(text: String, sp: Float, roomDp: Float, lines: Int = 1) =
+            size(context, text, sp, room(layout, roomDp, widthDp), sp - 0.5f, bold = false, lines = lines) == sp
+        /** Without room for "Estimated cycles" just "Cycles": the count's "~" still says it. */
+        fun cycleLabel(sp: Float, roomDp: Float, lines: Int = 1, tail: String = "") =
+            if (fits(cycleName + tail, sp, roomDp, lines)) cycleName else L10n.s(context, R.string.wm_cycles_short)
         fun rows() {
+            // The count is shorter than volts and amperes: more room for its name.
+            text(R.id.power_k1, cycleLabel(8f, 84f), 13f, 84f, dim(isDark))
+            text(R.id.power_v1, cycles, 13f, 34f, strong(isDark), bold = true)
             val rows = listOf(
-                Triple(R.id.power_k1, R.id.power_v1, L10n.s(context, R.string.detail_battery_title) to (r.percent?.let { Fmt.percent(context, it) } ?: "—")),
                 Triple(R.id.power_k2, R.id.power_v2, L10n.s(context, R.string.voltage) to (volts(r) ?: "—")),
                 Triple(R.id.power_k3, R.id.power_v3, L10n.s(context, R.string.power_current) to amps(r))
             )
@@ -241,9 +253,13 @@ internal object PowerWidgets {
         fun tall() {
             value(21f, 58f)
             text(R.id.power_state, state, 11f, 58f, soft(isDark), lines = 2, minSp = 6.5f)
-            val more = listOfNotNull(r.percent?.let { Fmt.percent(context, it) }, volts(r))
-            views.setTextViewText(R.id.power_extra, more.joinToString("\n"))
-            views.setTextColor(R.id.power_extra, dim(isDark))
+            // Two lines: the cycles and the volts, or the estimate's long name alone.
+            val volts = volts(r)
+            val line = "$cycleName $cycles"
+            if (volts != null && fits(line, 9f, 58f)) {
+                text(R.id.power_extra, line, 12f, 58f, dim(isDark))
+                views.setTextViewText(R.id.power_extra, line.replace(' ', '\u00A0') + "\n" + volts)
+            } else text(R.id.power_extra, cycleLabel(8f, 58f, 2, " $cycles") + " " + cycles, 12f, 58f, dim(isDark), lines = 2)
             views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1..309) View.GONE else View.VISIBLE)
         }
         fun title(maxSp: Float, roomDp: Float) = text(
@@ -251,13 +267,23 @@ internal object PowerWidgets {
             L10n.s(context, if (r.fromCharger) R.string.power_in else R.string.power_out).uppercase(Locale.getDefault()),
             maxSp, roomDp, dim(isDark), bold = true, minSp = 7f
         )
-        val percent = r.percent?.let { Fmt.percent(context, it) }
-        val battery = L10n.s(context, R.string.detail_battery_title)
         // Short launcher rows: the extra line would push the watts out of the box.
         fun extra(maxSp: Float, roomDp: Float, minHeightDp: Int) {
-            // Beside the lightning there is room for the percentage only; the waves lie where the line would.
-            val tension = if (look == PowerLook.BOLT) null else volts(r)
-            text(R.id.power_extra, listOfNotNull(percent?.let { "$battery $it" }, tension).joinToString(" · "), maxSp, if (look == PowerLook.BOLT) 74f else roomDp, dim(isDark), minSp = 7f)
+            // Beside the lightning there is room for the cycles only; the waves lie where the line would.
+            // The volts stay where the line is still easy to read with them.
+            val beside = look == PowerLook.BOLT
+            val room = if (beside) 74f else roomDp
+            // The long name beside the lightning: the count goes under it, where the box is high enough.
+            val two = beside && boxHeight(layout, heightDp) >= 150f && !fits("$cycleName $cycles", 9f, room) && fits(cycleName, 8f, room)
+            views.setInt(R.id.power_extra, "setMaxLines", if (two) 2 else 1)
+            if (two) {
+                text(R.id.power_extra, cycleName, maxSp, room, dim(isDark))
+                views.setTextViewText(R.id.power_extra, "$cycleName\n$cycles")
+            } else {
+                val line = cycleLabel(8f, room, 1, " $cycles") + " " + cycles
+                val both = volts(r)?.takeIf { !beside }?.let { "$line · $it" }
+                text(R.id.power_extra, both?.takeIf { fits(it, 9f, room) } ?: line, maxSp, room, dim(isDark), minSp = 7f)
+            }
             views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1 until minHeightDp) View.GONE else View.VISIBLE)
         }
         views.setInt(R.id.power_bolt, "setColorFilter", accent)

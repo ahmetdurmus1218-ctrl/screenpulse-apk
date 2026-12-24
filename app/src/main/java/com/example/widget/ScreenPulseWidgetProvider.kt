@@ -42,6 +42,7 @@ open class ScreenPulseWidgetProvider(
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         livePower = null
+        PowerLooks.forget(context, appWidgetIds.toList())
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
@@ -538,6 +539,9 @@ open class ScreenPulseWidgetProvider(
         @Volatile private var livePower: List<Pair<Int, Int>>? = null
         private var shownPower = ""
 
+        /** For the Watt widgets' cycle count between two full refreshes. */
+        @Volatile private var lastBattery: BatteryInfo? = null
+
         /** The Watt widgets' power texts alone, every few seconds while the screen is on and the
          *  always-on notification keeps the process alive (LockScreenNotificationService), and with
          *  the Widgets page's own [now], so that going home shows the number just seen there.
@@ -553,11 +557,12 @@ open class ScreenPulseWidgetProvider(
                 val shown = PowerWidgets.shown(reading)
                 if (shown == shownPower) return charging
                 val isDark = (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.isDarkTheme?.first() ?: true
-                val look = powerLook(context)
+                val chosen = chosenLook(context)
+                val battery = lastBattery ?: (context.applicationContext as ScreenPulseApplication).repository.getBatteryInfo().also { lastBattery = it }
                 val manager = AppWidgetManager.getInstance(context)
                 for ((id, layout) in targets) {
                     val (width, height) = cellSize(manager, id)
-                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, isDark, width, height, look))
+                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, battery, isDark, width, height, PowerLooks.of(context, id, chosen)))
                 }
                 shownPower = shown
             } catch (_: Exception) {
@@ -568,7 +573,23 @@ open class ScreenPulseWidgetProvider(
             return charging
         }
 
-        private suspend fun powerLook(context: Context): PowerLook = try {
+        /** Gives the widget [id] its [look] and draws it so. */
+        internal suspend fun setPowerLook(context: Context, id: Int, look: PowerLook) {
+            refreshLock.lock()
+            try {
+                PowerLooks.set(context, id, look)
+                draw(context, placed(context).filter { it.first == id && PowerWidgets.isPower(it.second) })
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+
+        /** The Widgets page's choice is about to change: the placed ones keep what they show. */
+        internal suspend fun keepLooks(context: Context) =
+            PowerLooks.settle(context, placed(context).filter { PowerWidgets.isPower(it.second) }.map { it.first }, chosenLook(context))
+
+        /** The look picked on the Widgets page: a new widget's. */
+        private suspend fun chosenLook(context: Context): PowerLook = try {
             (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.powerLook?.first()
         } catch (_: Exception) {
             null
@@ -601,6 +622,7 @@ open class ScreenPulseWidgetProvider(
         /** Draws the widgets [targets] (id, layout) with the current figures. What they show stays
          *  until the new picture is ready: no empty layout in between, it flashed at every refresh. */
         private suspend fun draw(context: Context, targets: List<Pair<Int, Int>>) {
+            if (targets.isEmpty()) return
             val app = context.applicationContext as? ScreenPulseApplication ?: return
             val repository = app.repository
             val settingsManager = app.settingsManager
@@ -612,7 +634,7 @@ open class ScreenPulseWidgetProvider(
                 }
 
                 val batteryInfo = try {
-                    repository.getBatteryInfo()
+                    repository.getBatteryInfo().also { lastBattery = it }
                 } catch (t: Throwable) {
                     BatteryInfo(
                         percentage = 50,
@@ -665,13 +687,13 @@ open class ScreenPulseWidgetProvider(
                 val provider = ScreenPulseWidgetProvider()
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 val power = if (targets.any { PowerWidgets.isPower(it.second) }) com.example.data.battery.PowerMeter.read(context) else null
-                val look = powerLook(context)
+                val chosen = chosenLook(context)
                 shownPower = "" // whatever the last tick sent, the next one sends again
                 targets.forEach { (widgetId, layout) ->
                     try {
                         val views = if (power != null && PowerWidgets.isPower(layout)) {
                             val (width, height) = cellSize(appWidgetManager, widgetId)
-                            PowerWidgets.views(context, layout, power, cleanScreenOn, cleanScreenOff, isDark, width, height, look)
+                            PowerWidgets.views(context, layout, power, batteryInfo, cleanScreenOn, cleanScreenOff, isDark, width, height, PowerLooks.of(context, widgetId, chosen))
                         } else provider.populateWidgetViews(
                             heightDp = cellSize(appWidgetManager, widgetId).second,
                             context = context,

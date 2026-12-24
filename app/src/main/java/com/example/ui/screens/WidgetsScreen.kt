@@ -331,7 +331,7 @@ private fun WidgetGalleryCard(
         val canPin = remember { canPinWidgets(context) }
         if (canPin) {
             Button(
-                onClick = { pinWidget(context, sizes[pager.currentPage]) },
+                onClick = { pinWidget(context, sizes[pager.currentPage], if (power) look else null) },
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = primary),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
@@ -354,7 +354,7 @@ private fun WidgetGalleryCard(
     }
 }
 
-/** The Watt widgets' four looks side by side; the picked one is theirs on the home screen too. */
+/** The Watt widgets' four looks side by side; the picked one is the next added widget's. */
 @Composable
 private fun PowerLookPicker(selected: PowerLook, onSelect: (PowerLook) -> Unit) {
     val looks = listOf(
@@ -424,10 +424,12 @@ private fun canPinWidgets(context: Context): Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
         runCatching { AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported }.getOrDefault(false)
 
-/** Asks the launcher to add this size; it shows its own confirmation. */
-private fun pinWidget(context: Context, size: WidgetSize) {
+/** Asks the launcher to add this size; it shows its own confirmation. [look]: a Watt widget's. */
+private fun pinWidget(context: Context, size: WidgetSize, look: PowerLook?) {
     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
-    AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, size.provider), null, null)
+    AppWidgetManager.getInstance(context).requestPinAppWidget(
+        ComponentName(context, size.provider), null, look?.let { com.example.widget.WidgetPinnedReceiver.callback(context, it) }
+    )
 }
 
 /**
@@ -469,9 +471,9 @@ private fun PowerPreview(size: WidgetSize, state: MainUiState.Success, isDark: B
     val context = LocalContext.current
     val now = reading ?: return // the first one takes a moment
     val views = remember(size, state, isDark, look) {
-        runCatching { PowerWidgets.views(context, size.layout, now, state.screenOnTimeMs, state.screenOffTimeMs, isDark, look = look) }.getOrNull()
+        runCatching { PowerWidgets.views(context, size.layout, now, state.batteryInfo, state.screenOnTimeMs, state.screenOffTimeMs, isDark, look = look) }.getOrNull()
     }
-    val live = remember(size, isDark, now, look) { runCatching { PowerWidgets.powerOnly(context, size.layout, now, isDark, look = look) }.getOrNull() }
+    val live = remember(size, state, isDark, now, look) { runCatching { PowerWidgets.powerOnly(context, size.layout, now, state.batteryInfo, isDark, look = look) }.getOrNull() }
     ScaledWidget(size, views, live, maxWidth, maxHeight)
 }
 

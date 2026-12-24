@@ -57,7 +57,7 @@ class SettingsManager(private val context: Context) {
         }
     }
 
-    /** How the Watt widgets look (com.example.widget.PowerLook). */
+    /** The look picked for the next Watt widget (each placed one keeps its own: PowerLooks). */
     val powerLook: Flow<com.example.widget.PowerLook> = context.dataStore.data.map { preferences ->
         com.example.widget.PowerLook.of(preferences[KEY_POWER_LOOK])
     }
