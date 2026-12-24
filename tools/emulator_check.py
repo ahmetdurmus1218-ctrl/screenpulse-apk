@@ -154,6 +154,10 @@ say('  alarm: ' + sh('dumpsys alarm | grep -A2 "WidgetTickReceiver"').replace('\
 launch(P, 8)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
 sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
+# A film of the phone's way into the detail view and back: it must never blink out of the card.
+sh('input keyevent BACK'); time.sleep(4)
+sh('screenrecord --time-limit 16 --bit-rate 8000000 /sdcard/d.mp4 & sleep 3; input tap 800 700; sleep 6; input keyevent BACK; sleep 5; wait', t=90)
+adb('pull', '/sdcard/d.mp4', f'{OUT}/r8_detail_way.mp4')
 
 say('== the charging power ring in Analytics')
 sh(f'am force-stop {P}'); battery('set ac 1', 'set status 2'); launch(P, 45)

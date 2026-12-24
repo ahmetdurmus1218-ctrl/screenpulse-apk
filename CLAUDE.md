@@ -186,6 +186,9 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
 - At start the 3D phone and its "Tap for details" pill come in together (owner's complaint, 2026-12: the
   pill came ~1.5 s later): the pill stands where the phone will rest from the first frame, and the scene
   reports its first frame only when the graphics side has drawn it (`whenDrawn`), when the turn starts too.
+- Card <-> detail view (owner's video, 2026-12: the card stayed empty until the phone had landed): the
+  page's stage fades over the app's card (`cover` in scene.js), and while the view changes its size
+  a picture of the phone (`ShowcaseHost.holdPhone`, PixelCopy) stands over it, so it never blinks out.
 - One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
   (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
   it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.

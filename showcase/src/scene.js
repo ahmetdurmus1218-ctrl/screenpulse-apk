@@ -705,7 +705,9 @@ for (let i = 0; i < WAVE_LINES; i++) {
   waveGroup.add(line);
   waves.push(line);
 }
+let waveOpacity = 0.7;
 function setWaveColour(r, g, b, blending, opacity) {
+  waveOpacity = opacity;
   waves.forEach((line) => {
     const col = line.geometry.attributes.color;
     for (let j = 0; j < WAVE_PTS; j++) col.setXYZ(j, r, g, b);
@@ -773,6 +775,10 @@ const ease = (x) => 1 - Math.pow(1 - x, 4);           // easeOutQuart (position)
 const easeTurn = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // back stays in view, then turns
 const lerp = (a, b, t) => a + (b - a) * t;
 const DEG = Math.PI / 180;
+// How much of the flight between card and detail view the stage takes to cover the card; out
+// quicker than back, so the card's texts are gone before the detail view's come.
+const coverK = () => (detail.closing || detail.parked ? 0.42 : 0.24);
+const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 let smoothScroll = 0;
 const clock = new THREE.Clock();
 
@@ -835,8 +841,14 @@ function frame() {
   camera.lookAt(look);
 
   // In the card the app draws the stage (waves included) around the phone's part.
-  const showStage = !state.cardPart || detail.on;
+  // In the detail view this page's own stage covers the card, but not at once: near the card
+  // it lets the app's card (texts, waves) through, so those come and go with the phone's flight
+  // instead of all in one frame after it.
+  const cover = detail.on && state.cardPart ? smooth(detail.k / coverK()) : 1;
+  const showStage = !state.cardPart || (detail.on && cover > 0);
   waveGroup.visible = showStage; particles.visible = showStage;
+  waves.forEach((line) => { line.material.opacity = waveOpacity * cover; });
+  if (detail.on) stageEl.style.opacity = cover;
   updateWaves(t, 1 + p * 0.8 + dk * 0.6);
   waveGroup.position.y = -1.05 + p * 0.25;
   const pp = pGeo.attributes.position;
@@ -846,7 +858,7 @@ function frame() {
     pp.setY(i, y);
   }
   pp.needsUpdate = true;
-  pMat.opacity = (lightTheme ? 0.3 : 0.4) + Math.sin(t * 0.8) * 0.1;
+  pMat.opacity = ((lightTheme ? 0.3 : 0.4) + Math.sin(t * 0.8) * 0.1) * cover;
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
@@ -895,19 +907,30 @@ function whenDrawn(then) {
 // the first frame, where the phone will rest (waiting for the intro turn to end, it came
 // ~1.5 s after the phone and read as something loading late).
 const settled = new THREE.Object3D();
+const cardCam = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
 const tapEl = document.getElementById('tap');
 const tapText = tapEl.querySelector('span');
 const phoneBottom = new THREE.Vector3();
 function placeTapHint(p) {
-  const show = !!state.cardPart && !detail.on && !!labels.tap;
-  const alpha = show ? Math.max(0, 1 - p * 3) : 0;
+  const show = !!state.cardPart && !!labels.tap;
+  const alpha = show ? Math.max(0, 1 - p * 3) * (detail.on ? 1 - smooth(detail.k / (coverK() * 0.6)) : 1) : 0;
   tapEl.style.opacity = alpha.toFixed(3);
   if (alpha === 0) return;
   if (tapText.textContent !== labels.tap) tapText.textContent = labels.tap;
   phoneBottom.set(0, -H / 2, FRONT_Z);
   settled.updateMatrixWorld();
-  settled.localToWorld(phoneBottom).project(camera);
-  const vw = window.innerWidth, vh = window.innerHeight;
+  settled.localToWorld(phoneBottom);
+  // Beside the detail view it stays where it is in the card: the card's page and camera, at the
+  // card's place on the full screen.
+  const r = detail.on ? detail.rect : null, c0 = state.cardPart;
+  const vw = r ? c0.cw - c0.ox : window.innerWidth, vh = r ? c0.ch : window.innerHeight;
+  if (r) {
+    cardCam.position.copy(camera.position); cardCam.quaternion.copy(camera.quaternion);
+    cardCam.aspect = c0.cw / c0.ch; cardCam.fov = cardCam.aspect < 0.85 ? 34 : 30;
+    cardCam.setViewOffset(c0.cw, c0.ch, c0.ox, 0, vw, vh);
+    cardCam.updateProjectionMatrix(); cardCam.updateMatrixWorld();
+  }
+  phoneBottom.project(r ? cardCam : camera);
   // The card's texts (left of the phone; right of it in Arabic) end at (tx, ty) in the page:
   // where the pill would reach down beside them, it keeps to its side of them (and wraps if it
   // has to), so a long label, a big font or a long model name never runs into it.
@@ -921,7 +944,7 @@ function placeTapHint(p) {
   const hw = tapEl.offsetWidth / 2, th = tapEl.offsetHeight;
   const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, minLeft + hw), maxRight - hw);
   const y = yAt(th);
-  tapEl.style.transform = `translate(${(x - hw).toFixed(1)}px, ${y.toFixed(1)}px)`;
+  tapEl.style.transform = `translate(${(x - hw + (r ? r.x + c0.ox : 0)).toFixed(1)}px, ${(y + (r ? r.y : 0)).toFixed(1)}px)`;
 }
 // The page has the size of the card's part the app gave (setCardPart).
 function atCardSize() {
@@ -1047,6 +1070,10 @@ function renderUi() {
   if (!it) return;
   const copy = document.getElementById('copy');
   copy.classList.remove('in'); void copy.offsetWidth; copy.classList.add('in');
+  renderTexts(it);
+  fitUi();
+}
+function renderTexts(it) {
   document.getElementById('eyebrow').textContent = it.title;
   document.getElementById('eyebrow').style.color = it.color;
   document.getElementById('value').textContent = it.value;
@@ -1056,7 +1083,6 @@ function renderUi() {
     b.style.setProperty('--c', detail.items[k].color);
   });
   document.getElementById('more').style.setProperty('--c', it.color);
-  fitUi();
 }
 // Shrinks a text until it fits its box (some languages run much longer than others).
 function fitEl(el, max, min, over) {
@@ -1274,6 +1300,14 @@ window.Showcase = {
     detail.closing = false; detail.parked = false; detail.waiting = true; detail.askedAt = performance.now();
     buildUi(ui || {});
     if (Math.abs(window.innerWidth - vw) < 3 && Math.abs(window.innerHeight - vh) < 3) beginDetail();
+  },
+  // New values while it's open: its texts and screens go on with the ring's (setData).
+  updateItems(items) {
+    if (!detail.on || detail.closing || detail.parked || !items || items.length !== detail.items.length) return;
+    if (JSON.stringify(items) === JSON.stringify(detail.items)) return;
+    detail.items = items;
+    prepareItems();
+    renderTexts(items[detail.item]); fitUi();
   },
   selectItem(k) {
     if (!detail.on || detail.closing || k === detail.item) return;

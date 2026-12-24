@@ -210,6 +210,8 @@ fun MainContainer(viewModel: ScreenPulseViewModel) {
     val detail = (uiState as? com.example.ui.viewmodel.MainUiState.Success)?.let {
         com.example.ui.components.detailJson(it, topInset, bottomInset)
     }
+    // Refreshed while it's open: its texts follow (the ring on the phone does by itself).
+    if (host != null && detail != null) LaunchedEffect(host, detail.first) { host.updateItems(detail.first) }
     // Analytics opens from the detail view (and keeps Back to the home screen).
     if (host != null) LaunchedEffect(host) {
         host.onMore = { navController.navigate(ScreenRoute.CHARTS.route) { launchSingleTop = true } }

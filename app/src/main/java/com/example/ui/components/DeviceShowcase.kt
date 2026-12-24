@@ -761,6 +761,8 @@ class Showcase3DView(context: Context) : WebView(context) {
         evaluateJavascript(js, null)
     }
 
+    fun updateItems(items: String) { if (ready) evaluateJavascript("Showcase.updateItems($items)", null) }
+
     fun selectItem(k: Int) { if (ready) evaluateJavascript("Showcase.selectItem($k)", null) }
 
     fun closeDetail() { if (ready) evaluateJavascript("Showcase.closeDetail()", null) }

@@ -65,6 +65,10 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         // edge, and the offsets below then took the phone off the screen.
         container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, android.view.Gravity.TOP or android.view.Gravity.LEFT))
         view.visibility = View.INVISIBLE
+        still.scaleType = android.widget.ImageView.ScaleType.FIT_XY
+        still.visibility = View.GONE
+        (still.parent as? ViewGroup)?.removeView(still)
+        container.addView(still, FrameLayout.LayoutParams(1, 1, android.view.Gravity.TOP or android.view.Gravity.LEFT))
         scope.launch { view.detailEvents.collect { onEvent(it) } }
         // The card's drawn stand-in shows while the 3D phone can't: never both. The scene's
         // first frame brings this view in, "blank" / "failed" take it out at once.
@@ -74,6 +78,63 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 layoutInCard()
             }
         }
+    }
+
+    /** A picture of the phone in the card, over the view while that changes its size: until the
+     *  page has drawn at the new size the view is hidden, and the phone blinked out for a few
+     *  frames there, both ways. */
+    private val still = android.widget.ImageView(view.context)
+    private var stillAsked = 0
+
+    /** Puts [still] over the phone's part of the card as it is on the screen now, then runs
+     *  [then] (without a picture where there can be none: then as before, with the blink). */
+    private fun holdPhone(then: () -> Unit) {
+        val ask = ++stillAsked
+        var done = false
+        fun go() { if (!done) { done = true; then() } }
+        val window = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()?.window
+        val rect = phoneRect()
+        if (window == null || rect == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) { go(); return }
+        val picture = android.graphics.Bitmap.createBitmap(rect.width(), rect.height(), android.graphics.Bitmap.Config.ARGB_8888)
+        val late = Runnable { go() }
+        try {
+            android.view.PixelCopy.request(window, rect, picture, { result ->
+                view.removeCallbacks(late)
+                if (!done && ask == stillAsked && result == android.view.PixelCopy.SUCCESS) {
+                    val o = containerOrigin()
+                    still.setImageBitmap(picture)
+                    still.layoutParams = still.layoutParams.apply { width = rect.width(); height = rect.height() }
+                    still.translationX = (rect.left - o[0]).toFloat()
+                    still.translationY = (rect.top - o[1]).toFloat()
+                    still.visibility = View.VISIBLE
+                    // Never left behind, whatever happens to the page meanwhile.
+                    view.postDelayed({ if (ask == stillAsked) dropStill() }, 1_600)
+                }
+                go()
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+            view.postDelayed(late, 200)
+        } catch (_: Throwable) {
+            go()
+        }
+    }
+
+    private fun dropStill() {
+        stillAsked++
+        still.visibility = View.GONE
+        still.setImageDrawable(null)
+    }
+
+    /** The part of the card the view covers, as far as it's on the screen (window px). */
+    private fun phoneRect(): Rect? {
+        val c = card ?: return null
+        val fw = frameWidth(c, view.resources.displayMetrics.density)
+        val ox = (fw * PART).roundToInt()
+        val left = frameLeft(c, fw) + ox
+        val r = Rect(left, c.top, left + fw - ox, c.bottom)
+        val inside = visible?.let { r.intersect(it) } ?: true
+        val root = view.rootView
+        return r.takeIf { inside && r.intersect(0, 0, root.width, root.height) && r.width() > 8 && r.height() > 8 }
     }
 
     /** Right to left the card's texts are on the right and the phone on the left. */
@@ -107,6 +168,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     fun setRouteShown(shown: Boolean) {
         if (shown == routeShown) return
         routeShown = shown
+        if (!shown) dropStill()
         if (phase != Phase.Closed) return
         view.animate().cancel()
         if (!shown) {
@@ -135,6 +197,9 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         if (instantCardFrame || !routeShown) {
             instantCardFrame = false
             view.alpha = 1f
+            // The view is on the screen again a frame or two from now; the picture until then.
+            val ask = stillAsked
+            view.postDelayed({ if (ask == stillAsked) dropStill() }, 48)
         } else {
             view.animate().alpha(1f).setDuration(280).start()
         }
@@ -143,6 +208,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     /** The home screen is gone (another page): nothing to show. */
     fun hideCard() {
         card = null
+        dropStill()
         if (phase == Phase.Closed) view.visibility = View.INVISIBLE
     }
 
@@ -206,6 +272,23 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         // size in the corner, over the stand-in, waiting for a detail view that never opens.
         if (phase != Phase.Closed || view.webGlFailed || !view.sceneVisible) return
         phase = Phase.Opening
+        holdPhone {
+            if (phase == Phase.Opening) openNow(c, items, ui) else {
+                // Closed again before it opened: the view never left the card.
+                dropStill()
+                phase = Phase.Closed
+                sunk = false
+                layoutInCard()
+            }
+        }
+    }
+
+    /** The values changed while the detail view is open. */
+    fun updateItems(items: String) {
+        if (phase == Phase.Open) view.updateItems(items)
+    }
+
+    private fun openNow(c: Rect, items: String, ui: String) {
         val d = view.resources.displayMetrics.density
         val o = containerOrigin()
         val fw = frameWidth(c, d)
@@ -247,7 +330,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     private val forceClosed = Runnable {
         if (phase == Phase.Closing) {
             view.cancelDetail()
-            onEvent("closed")
+            backInCard()
         }
     }
 
@@ -255,6 +338,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         when (e) {
             "frame" -> if (phase == Phase.Opening) {
                 view.alpha = 1f
+                dropStill()
                 phase = Phase.Open
                 sunk = true
             }
@@ -270,13 +354,10 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             // page has drawn at that size (it briefly showed the full-screen frame squeezed).
             "closed" -> if (phase != Phase.Closed) {
                 view.interactive = false
-                view.alpha = 0f
-                phase = Phase.Closed
-                sunk = false
-                instantCardFrame = true
-                layoutInCard() // shown again on its first frame at the card's size
+                holdPhone { if (phase != Phase.Closed) backInCard() }
             }
             "more" -> {
+                dropStill()
                 onMore()
                 routeShown = false // leaving for Analytics: don't show it in the card meanwhile
                 view.alpha = 1f
@@ -287,6 +368,15 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                 layoutInCard()
             }
         }
+    }
+
+    private fun backInCard() {
+        view.interactive = false
+        view.alpha = 0f
+        phase = Phase.Closed
+        sunk = false
+        instantCardFrame = true
+        layoutInCard() // shown again on its first frame at the card's size
     }
 
     /** Width (px) of the card part the scene frames the phone in: the whole card on a phone. */
