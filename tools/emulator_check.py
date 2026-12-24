@@ -62,7 +62,10 @@ def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com
 def open_detail():
     # At the top of a fresh home page. The app's log says when the 3D phone is there and when its
     # detail view is (the page's texts don't always show in a uiautomator dump).
-    def seen(what): return adb('logcat', '-d', '-s', 'ScreenPulse').count(what)
+    def lines(what): return adb('logcat', '-d', '-s', 'ScreenPulse', t=120).count(what)
+    before = {w: lines(w) for w in ('3D phone drawn', 'detail view shown')}
+    def seen(what): return lines(what) > before[what]
+    launch(P, 10)
     for i in range(30):
         if seen('3D phone drawn'): break
         time.sleep(4)
@@ -75,7 +78,7 @@ def open_detail():
     say('  the detail view never opened'); return False
 def film_way(times):
     # Films of the phone's way into the detail view and back: it must never blink out of the card.
-    sh(f'am force-stop {P}'); adb('logcat', '-c'); launch(P, 10)
+    sh(f'am force-stop {P}')
     if not open_detail(): shot('r8_no_detail'); return
     shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
     sh('input keyevent BACK'); time.sleep(8); shot('r8_detail_back')
