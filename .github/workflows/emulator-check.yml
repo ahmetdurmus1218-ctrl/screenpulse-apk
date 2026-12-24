@@ -2,7 +2,8 @@ name: Emulator check
 
 # Runs the app on real Android (emulators): an update over the last main build with its data,
 # widgets and notification in place, and the R8 build Play gets (as "ScreenPulse Test").
-# Only when the commit message asks for it ("[emulator]"). Results: branch apk-check-<branch>.
+# Only when the commit message asks for it ("[emulator]"; "[film]": only the way between the home
+# card and the phone's detail view, filmed three times, in a quarter of the time). Results: branch apk-check-<branch>.
 on:
   push:
     branches-ignore:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[emulator]')
+    if: contains(github.event.head_commit.message, '[emulator]') || contains(github.event.head_commit.message, '[film]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +49,7 @@ jobs:
     env:
       # avdmanager and the emulator look in different places by default on the runner.
       ANDROID_AVD_HOME: /home/runner/avd
+      MODE: ${{ !contains(github.event.head_commit.message, '[emulator]') && 'film' || '' }}
     strategy:
       fail-fast: false
       matrix:

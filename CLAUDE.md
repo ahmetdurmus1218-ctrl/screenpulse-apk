@@ -33,6 +33,8 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   APK, and the R8 build through its screens, notification looks and widgets. Screenshots, steps
   and crashes land in the branch `apk-check-<branch>`. The Android 11 one reports "isn't
   responding" on the 3D home page with old builds too (software graphics).
+- `[film]` instead of `[emulator]`: the same emulators only film the way between the home card and the
+  phone's detail view (`r8_detail_way1..3.mp4`, times in `steps.txt`), in a quarter of the time.
 - If a CI job fails within seconds with no steps run, it's GitHub Actions itself
   (billing/limits), not the code.
 - The same tests list every text that is cut, ends in "…" or breaks inside a word, per language:

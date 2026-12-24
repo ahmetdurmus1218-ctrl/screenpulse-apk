@@ -85,6 +85,11 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
      *  frames there, both ways. */
     private val still = android.widget.ImageView(view.context)
     private var stillAsked = 0
+    private var wayFrom = 0L
+
+    private fun logWay(what: String) {
+        android.util.Log.i("ScreenPulse", "$what after ${android.os.SystemClock.uptimeMillis() - wayFrom} ms, picture ${if (still.visibility == View.VISIBLE) "up" else "gone"}")
+    }
 
     /** Puts [still] over the phone's part of the card as it is on the screen now, then runs
      *  [then] (without a picture where there can be none: then as before, with the blink). */
@@ -233,6 +238,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         if (instantCardFrame || !routeShown) {
             instantCardFrame = false
             view.alpha = 1f
+            logWay("phone back in the card")
             dropStillWhenDrawn()
         } else {
             view.animate().alpha(1f).setDuration(280).start()
@@ -307,6 +313,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         // size in the corner, over the stand-in, waiting for a detail view that never opens.
         if (phase != Phase.Closed || view.webGlFailed || !view.sceneVisible) return
         phase = Phase.Opening
+        wayFrom = android.os.SystemClock.uptimeMillis()
         holdPhone {
             if (phase == Phase.Opening) openNow(c, items, ui) else {
                 // Closed again before it opened: the view never left the card.
@@ -351,6 +358,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
     fun close() {
         if (phase != Phase.Open && phase != Phase.Opening) return
         phase = Phase.Closing
+        wayFrom = android.os.SystemClock.uptimeMillis()
         view.closeDetail()
         sunk = false
         expectClosed()
@@ -375,6 +383,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             "frame" -> if (phase == Phase.Opening) {
                 view.alpha = 1f
                 phase = Phase.Open
+                logWay("detail view shown")
                 // The scene waits a moment with the flight for this (whenDrawn in scene.js).
                 val ask = stillAsked
                 afterFrames(2) {

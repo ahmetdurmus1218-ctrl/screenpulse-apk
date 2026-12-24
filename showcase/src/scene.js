@@ -799,7 +799,7 @@ const PHONE_HIGH = 0.775; // of the card
 
 function frame() {
   requestAnimationFrame(frame);
-  if (state.paused) return;
+  if (state.paused || holdFrames) return;
   const t = clock.getElapsedTime();
   smoothScroll = lerp(smoothScroll, state.scroll, 0.12);
   const p = smoothScroll;
@@ -884,12 +884,12 @@ function frame() {
       if (!detail.on || detail.closing || detail.parked) return;
       detail.start = performance.now() + 45;
       window.AndroidShowcase?.onDetailFrame?.();
-    });
+    }, true);
   }
   // Back in the card: told once that is drawn, as the app takes its picture of the phone then.
   if (detail.closedPending) {
     detail.closedPending = false;
-    whenDrawn(() => { if (detail.parked) window.AndroidShowcase?.onDetailClosed?.(); });
+    whenDrawn(() => { if (detail.parked) window.AndroidShowcase?.onDetailClosed?.(); }, true);
   }
   if (cardFramePending) {
     cardFramePending = false;
@@ -899,15 +899,21 @@ function frame() {
 let cardFramePending = false;
 // Calls back once the graphics side has really drawn what was sent to it so far: the first frame
 // takes it a good while (it builds the shaders), long after render() has returned here.
-function whenDrawn(then) {
+// With [hold] nothing more is drawn until then: on a slow phone every further frame queued up
+// behind it made the wait longer (the detail view took over 6 s to open on an emulator).
+let holdFrames = false;
+function whenDrawn(then, hold = false) {
+  const cap = hold ? 1000 : 2000;
   const gl = renderer.getContext(), from = performance.now();
   let sync = null;
   try { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) {}
   if (!sync) { then(); return; }
+  if (hold) holdFrames = true;
   const look = () => {
     const done = gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
-    if (!done && performance.now() - from < 2000) { setTimeout(look, 16); return; }
+    if (!done && performance.now() - from < cap) { setTimeout(look, 16); return; }
     gl.deleteSync(sync);
+    if (hold) holdFrames = false;
     then();
   };
   setTimeout(look, 0);

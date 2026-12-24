@@ -59,6 +59,28 @@ def card_phones(pkg, name):
 def watts():
     return [m[0] for m in nodes() if re.search(r'\d[.,]\d W$|^\u2014$|\d V$', m[0])]
 def widgets(pkg): say(f'  widgets bound: {len(re.findall(re.escape(pkg) + r"/com\.example\.widget", sh("dumpsys appwidget")))}')
+def open_detail():
+    # At the top of a fresh home page; the 3D phone may still be loading: tap until its detail view is there.
+    for i in range(6):
+        sh('input tap 800 700'); time.sleep(8)
+        if any('Full analytics' in m[0] for m in nodes()): return True
+    say('  the detail view never opened'); return False
+def film_way(times):
+    # Films of the phone's way into the detail view and back: it must never blink out of the card.
+    sh(f'am force-stop {P}'); launch(P, 40)
+    if not open_detail(): shot('r8_no_detail'); return
+    shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
+    sh('input keyevent BACK'); time.sleep(8); shot('r8_detail_back')
+    for i in range(times):
+        sh('screenrecord --time-limit 22 --bit-rate 8000000 /sdcard/d.mp4 & sleep 3; input tap 800 700; sleep 9; input keyevent BACK; sleep 9; wait', t=90)
+        adb('pull', '/sdcard/d.mp4', f'{OUT}/r8_detail_way{i + 1}.mp4')
+        if P not in sh('dumpsys window | grep mCurrentFocus'): say('  the film is of nothing: the detail view was not open'); launch(P, 30)
+    say('  ' + '\n  '.join(re.findall(r'ScreenPulse: (.*)', adb('logcat', '-d', '-s', 'ScreenPulse', t=120))[-24:]))
+def end():
+    crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
+    open(f'{OUT}/crash.txt', 'w').write(crash)
+    open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'(?i:screenpulse)|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])
+    say('== crashes: ' + str(len(re.findall(r'FATAL EXCEPTION', crash))) + ' (ours: ' + str(crash.count('Process: com.teknoweb')) + '), ANR: ' + str(len(re.findall(r'ANR in com\.teknoweb', full))))
 def battery(*steps):
     for s in steps: sh(f'dumpsys battery {s}'); time.sleep(3)
 
@@ -66,6 +88,11 @@ for k in ('window_animation_scale', 'transition_animation_scale'): sh(f'settings
 sh('settings put global hide_error_dialogs 1')  # a slow emulator's "isn't responding" box would block the rest
 sh('settings put system screen_off_timeout 1800000'); sh('input keyevent 82'); adb('logcat', '-c'); adb('logcat', '-b', 'crash', '-c')
 say(sh('getprop ro.build.version.release'))
+
+if os.environ.get('MODE') == 'film':  # "[film]": only the way between the card and the detail view
+    P = 'com.teknoweb.screenpulse.r8test'
+    say('install: ' + adb('install', f'{APKS}/r8.apk', t=180)[-40:]); grant(P); battery('unplug', 'set level 60')
+    film_way(3); end(); sys.exit()
 
 say('== update over the old build')
 P = 'com.teknoweb.screenpulse'
@@ -153,12 +180,7 @@ say(f'  screen on again at {before}'); follow(1, 10); shot('r8_mode_off_after_sc
 say('  alarm: ' + sh('dumpsys alarm | grep -A2 "WidgetTickReceiver"').replace('\n', ' ')[:400])
 launch(P, 8)
 if tap('Apps', 6): shot('r8_apps'); tap('Summary', 6)
-sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); time.sleep(10); shot('r8_detail'); alive(P, 'detail view'); tap('Cycles', 4); shot('r8_detail_cycles')
-# A film of the phone's way into the detail view and back: it must never blink out of the card.
-sh('input keyevent BACK'); time.sleep(6)
-for _ in range(2): sh('input swipe 540 700 540 1900 200'); time.sleep(1.5)  # the whole card on the screen
-sh('screenrecord --time-limit 16 --bit-rate 8000000 /sdcard/d.mp4 & sleep 3; input tap 800 700; sleep 6; input keyevent BACK; sleep 5; wait', t=90)
-adb('pull', '/sdcard/d.mp4', f'{OUT}/r8_detail_way.mp4')
+film_way(1)
 
 say('== the charging power ring in Analytics')
 sh(f'am force-stop {P}'); battery('set ac 1', 'set status 2'); launch(P, 45)
@@ -197,7 +219,4 @@ for tag in TOUR:
     launch(P, 20); shot(f'lang_{tag}_home'); sh(f'input tap {280 if tag == "ar" else 800} 700'); time.sleep(6); shot(f'lang_{tag}_detail')
     sh('input keyevent BACK'); time.sleep(6); shot(f'lang_{tag}_back'); alive(P, tag)
 
-crash = adb('logcat', '-b', 'crash', '-d'); full = adb('logcat', '-d', t=120)
-open(f'{OUT}/crash.txt', 'w').write(crash)
-open(f'{OUT}/app_log.txt', 'w').write('\n'.join(l for l in full.split('\n') if re.search(r'(?i:screenpulse)|com\.example|AndroidRuntime|RemoteViews|AppWidget|System\.err|ANR in', l))[-400000:])
-say('== crashes: ' + str(len(re.findall(r'FATAL EXCEPTION', crash))) + ' (ours: ' + str(crash.count('Process: com.teknoweb')) + '), ANR: ' + str(len(re.findall(r'ANR in com\.teknoweb', full))))
+end()
