@@ -35,6 +35,17 @@ class PowerSessionsTest {
         assertEquals(61 * min, c.durationMs); assertFalse(c.ongoing); assertEquals(100, c.endLevel)
     }
 
+    @Test fun aFullBatteryIsNotChargingNow() {
+        // The page's data still has the charging as going on; the phone already says "full".
+        val known = PowerSession.charges(listOf(p(0.0, 30f, 60), p(5.0, 4f, 100)), chargingNow = true)
+        assertTrue(known[0].ongoing)
+        val full = PowerSession.upToNow(known, null, charging = false).single()
+        assertFalse(full.ongoing); assertEquals(known[0].points, full.points)
+        assertTrue(PowerSession.upToNow(known, null, charging = null)[0].ongoing) // not read yet
+        val live = known[0].with(p(5.1, 5f, 100))
+        assertEquals(listOf(live), PowerSession.upToNow(known, live, charging = true))
+    }
+
     @Test fun aGapStaysAGap() {
         val s = PowerSession(true, listOf(p(0.0, 20f, 10), p(1.0, 40f, 12), p(20.0, 10f, 50), p(21.0, 10f, 51)), false)
         assertEquals(30f, s.at(p(0.5, 0f, 0).time)!!.watts, 0.01f)

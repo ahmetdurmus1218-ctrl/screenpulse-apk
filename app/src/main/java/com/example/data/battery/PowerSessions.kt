@@ -79,6 +79,15 @@ class PowerSession(val charging: Boolean, val points: List<PowerSampleEntity>, v
             }.reversed()
         }
 
+        /** [known] beside what the phone says this moment: [live] is the charging going on. With
+         *  [charging] false (full, paused, unplugged) none is, also when the page's data still
+         *  has the last one as going on: its last sample isn't "now". null: not read yet. */
+        fun upToNow(known: List<PowerSession>, live: PowerSession?, charging: Boolean?): List<PowerSession> = when {
+            live != null -> listOf(live) + known.filter { it.start != live.start }
+            charging == false -> known.map { if (it.ongoing) PowerSession(it.charging, it.points, false) else it }
+            else -> known
+        }
+
         /** The time on battery since the last charging, or before it while the phone charges. */
         fun onBattery(samples: List<PowerSampleEntity>, chargingNow: Boolean): PowerSession? {
             val to = samples.indexOfLast { !it.charging }

@@ -247,7 +247,7 @@ fun AnalyticsChartsContent(
 private fun PowerCard(state: MainUiState.Success, sample: com.example.data.battery.PowerReading?, hidden: Boolean, onOpen: (stage: Rect, obj: Rect) -> Unit) {
     val now by com.example.ui.components.rememberPowerNow(sample = sample)
     val live = liveCharge(state, now, rememberPowerPoint(now, state))
-    val shown = live ?: state.charges.firstOrNull()
+    val shown = chargesNow(state, now, live).firstOrNull()
     val highest = stringResource(R.string.power_max)
     ChartCard3D(
         title = stringResource(R.string.power_in),

@@ -111,8 +111,8 @@ class LocaleScreenshotTest(private val lang: String) {
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                         4 -> WidgetsContent(state = state, isDark = true, onBack = {})
                         9 -> WidgetsContent(state = state, isDark = true, onBack = {}, startWithPower = true, samplePower = samplePower(true))
-                        in 10..13 -> {
-                            // The watts: charging, a finger on the ring, the list, on battery.
+                        in 10..14 -> {
+                            // The watts: charging, a finger on the ring, the list, on battery, just full with the cable in.
                             val detail = remember(screen) { ChartDetailController() }
                             LaunchedEffect(screen) {
                                 detail.open(ChartKind.POWER, Rect(180f, 300f, 400f, 420f), Rect(190f, 310f, 390f, 390f))
@@ -120,8 +120,9 @@ class LocaleScreenshotTest(private val lang: String) {
                             Box(Modifier.size(400.dp, 860.dp).testTag("chartDetail")) {
                                 androidx.compose.runtime.key(screen) {
                                     ChartDetailHost(
-                                        detail, state, loadRangeApps = { _, _ -> emptyList() }, onOpenApps = {}, samplePower = samplePower(screen != 13),
-                                        startTab = (screen - 11).coerceAtLeast(0), startPick = if (screen == 11) 0.2f else null
+                                        detail, if (screen == 14) justFull(state) else state, loadRangeApps = { _, _ -> emptyList() }, onOpenApps = {},
+                                        samplePower = if (screen == 14) PowerReading(PowerReading.State.FULL, 0.4f, 0.09f, 4.45f, 100) else samplePower(screen != 13),
+                                        startTab = if (screen == 14) 0 else (screen - 11).coerceAtLeast(0), startPick = if (screen == 11) 0.2f else null
                                     )
                                 }
                             }
@@ -141,7 +142,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 }
             }
         }
-        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio", "10_widgets_watt", "11_watt_live", "12_watt_moment", "13_watt_charges", "14_watt_battery")
+        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio", "10_widgets_watt", "11_watt_live", "12_watt_moment", "13_watt_charges", "14_watt_battery", "15_watt_full")
         for ((i, name) in names.withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
@@ -166,6 +167,13 @@ class LocaleScreenshotTest(private val lang: String) {
             if (layout.breaksAWord()) why += "word broken"
             if (why.isNotEmpty()) cut += "$page: \"${layout.layoutInput.text.text.replace("\n", " / ")}\" (${why.joinToString()})"
         }
+    }
+
+    /** The battery is full, but the page's data still has the charging as going on. */
+    private fun justFull(state: com.example.ui.viewmodel.MainUiState.Success): com.example.ui.viewmodel.MainUiState.Success {
+        val s = state.charges.first()
+        val points = s.points.dropLast(1) + s.points.last().copy(watts = 4.1f, peak = 4.1f, level = 100)
+        return state.copy(charges = listOf(com.example.data.battery.PowerSession(true, points, true)) + state.charges.drop(1))
     }
 
     private fun samplePower(charging: Boolean) = if (charging) {

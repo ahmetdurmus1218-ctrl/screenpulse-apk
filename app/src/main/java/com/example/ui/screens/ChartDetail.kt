@@ -931,7 +931,7 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
         rise.animateTo(1f, tween(420, easing = EaseFly))
     }
     val live = liveCharge(state, now, point)
-    val charges = if (live != null) listOf(live) + state.charges.filter { it.start != live.start } else state.charges
+    val charges = chargesNow(state, now, live)
     val fromList = charges.firstOrNull { it.start == opened }
     BackHandler(enabled = tab == 1 && fromList != null && g.interactive) { opened = null; picked = null }
     val list = tab == 1 && fromList == null
@@ -957,6 +957,8 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
     val hint = stringResource(R.string.power_hint)
     val nowText = stringResource(R.string.history_now)
     val since = session?.let { Fmt.duration(ctx, time - it.start) } ?: ""
+    // The last charging is over, but the cable is still in.
+    val stillIn = charging && session != null && !session.ongoing && now?.fromCharger == true && session === charges.firstOrNull()
     val eyebrow: String
     val value: String
     val text: String
@@ -983,8 +985,9 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
         }
         else -> {
             eyebrow = title + " · " + if (tab == 0) tabs[0].first else clock(session.start)
-            value = Fmt.duration(ctx, session.durationMs)
-            text = sessionTimes(session) + "\n" + hint
+            val full = stillIn && session.endLevel >= 99
+            value = if (full) stringResource(R.string.status_full) else Fmt.duration(ctx, session.durationMs)
+            text = sessionTimes(session) + (if (full) " · " + since else "") + "\n" + hint
         }
     }
     val plugged = stringResource(R.string.power_plugged)
@@ -994,6 +997,8 @@ private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, 
         session.ongoing -> nowText
         !charging -> plugged
         session.endLevel >= 99 -> stringResource(R.string.status_full)
+        // Still plugged in, but the phone holds the charging (a limit, too warm).
+        stillIn -> ""
         else -> unplugged
     }
     val density = LocalDensity.current

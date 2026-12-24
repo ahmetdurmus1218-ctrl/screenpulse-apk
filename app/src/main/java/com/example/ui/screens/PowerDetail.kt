@@ -56,8 +56,8 @@ internal fun rememberPowerPoint(now: PowerReading?, state: MainUiState.Success):
     PowerSampleEntity(System.currentTimeMillis(), watts, watts, now.percent ?: state.batteryInfo.percentage, state.batteryInfo.temperature, now.fromCharger)
 }
 
-private val PowerReading?.charges get() = this?.state == PowerReading.State.CHARGING ||
-    this?.state == PowerReading.State.FAST || this?.state == PowerReading.State.SUPER_FAST
+private val PowerReading.charges get() = state == PowerReading.State.CHARGING ||
+    state == PowerReading.State.FAST || state == PowerReading.State.SUPER_FAST
 
 /** The charging going on, up to this moment; null = none is (unplugged, or already full). */
 internal fun liveCharge(state: MainUiState.Success, now: PowerReading?, point: PowerSampleEntity?): PowerSession? {
@@ -67,6 +67,10 @@ internal fun liveCharge(state: MainUiState.Success, now: PowerReading?, point: P
     // Plugged in a moment ago: the page hasn't read the samples since.
     return known?.with(point) ?: PowerSession(true, listOf(point), true)
 }
+
+/** The chargings, newest first, the first one going on only if the phone says so now. */
+internal fun chargesNow(state: MainUiState.Success, now: PowerReading?, live: PowerSession?): List<PowerSession> =
+    PowerSession.upToNow(state.charges, live, now?.charges)
 
 /** What was used since the last charging, up to this moment. */
 internal fun liveBattery(state: MainUiState.Success, now: PowerReading?, point: PowerSampleEntity?): PowerSession? {
