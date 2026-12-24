@@ -255,18 +255,19 @@ internal object PowerWidgets {
         fun tall() {
             value(21f, 58f)
             text(R.id.power_state, state, 11f, 58f, soft(isDark), lines = 2, minSp = 6.5f)
-            // Two lines: the cycles and the volts, or the estimate's long name alone.
+            // Two lines: the cycles and the volts, or the estimate's long name alone. Lower rows have
+            // room for one, and for none of the higher Arabic ones.
+            val low = heightDp in 1..339
             val volts = volts(r)
             val line = "$cycleName $cycles"
-            if (volts != null && fits(line, 9f, 58f)) {
+            if (!low && volts != null && fits(line, 9f, 58f)) {
                 text(R.id.power_extra, line, 12f, 58f, dim(isDark))
                 views.setTextViewText(R.id.power_extra, line.replace(' ', '\u00A0') + "\n" + volts)
             } else {
-                // Lower rows have room for one line only.
-                val lines = if (heightDp in 1..339) 1 else 2
+                val lines = if (low) 1 else 2
                 text(R.id.power_extra, cycleLabel(8f, 58f, lines, " $cycles") + " " + cycles, 12f, 58f, dim(isDark), lines = lines)
             }
-            views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1..309) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.power_extra, if (look == PowerLook.WAVE || heightDp in 1..309 || (low && Locale.getDefault().language == "ar")) View.GONE else View.VISIBLE)
         }
         fun title(maxSp: Float, roomDp: Float) = text(
             R.id.power_title,
@@ -283,7 +284,7 @@ internal object PowerWidgets {
             // Beside the lightning there is room for the cycles only; the waves lie where the line would.
             // The volts stay where the line is still easy to read with them.
             val beside = look == PowerLook.BOLT
-            val room = if (!beside) roomDp else if (small) 86f else 74f
+            val room = if (!beside) roomDp else if (!small) 74f else if (layout == R.layout.widget_power_4x2) 86f else 78f
             // The long name beside the lightning: the count goes under it, where the box is high enough.
             // (Arabic lines are higher.)
             val high = if (Locale.getDefault().language == "ar") 165f else 150f
