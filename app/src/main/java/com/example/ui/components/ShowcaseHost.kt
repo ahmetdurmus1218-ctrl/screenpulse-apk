@@ -442,7 +442,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         /** Widest frame the scene gets (dp): a phone's card is narrower, so phones are unchanged. */
         const val FRAME_MAX_DP = 400f
         /** The picture of the phone never stays longer, whatever happens to the page. */
-        private const val STILL_MAX_MS = 4_000L
+        private const val STILL_MAX_MS = 8_000L
     }
 }
 

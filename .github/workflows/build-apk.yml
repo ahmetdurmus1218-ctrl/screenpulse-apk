@@ -86,7 +86,7 @@ jobs:
       - name: Locale and device-size screenshots
         if: env.BUILD_FAILED != '1' && contains(github.event.head_commit.message, '[screens]')
         run: |
-          gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
+          gradle testDebugUnitTest --tests '*LocaleScreenshotTest*' --tests '*DeviceSizeScreenshotTest*' --tests '*PowerSamplesMigrationTest*' --tests '*PowerDialTouchTest*' --tests '*PhoneTapTest*' -Proborazzi.test.record=true -Proborazzi.record.resizeScale=0.75 > screens_log.txt 2>&1 || echo "SCREENS_FAILED=1" >> $GITHUB_ENV
           echo "SCREENS_TAKEN=1" >> $GITHUB_ENV
 
       # The build's outputs go to their own branch, apk-<branch>, as a single commit that each

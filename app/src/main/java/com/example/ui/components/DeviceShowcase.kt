@@ -339,18 +339,24 @@ fun DeviceShowcase(
                 val c = cardCoords
                 if (c != null && c.isAttached) onPhoneTap(c.boundsInWindow())
             }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(width = if (view3d.tablet) 220.dp else 168.dp, height = 340.dp)
-                    .semantics {
-                        role = Role.Button
-                        onClick(label = openLabel) { open(); true }
-                    }
-                    .pointerInput(Unit) { detectTapGestures(onTap = { open() }) }
-            )
+            PhoneTapArea(openLabel, open, Modifier.align(Alignment.CenterEnd).size(width = if (view3d.tablet) 220.dp else 168.dp, height = 340.dp))
         }
     }
+}
+
+/** Always calls the newest [onTap]: the one from when the page came up opened the detail view with
+ *  that moment's values (an older time in its text than on the phone's ring). */
+@Composable
+internal fun PhoneTapArea(label: String, onTap: () -> Unit, modifier: Modifier = Modifier) {
+    val tap by androidx.compose.runtime.rememberUpdatedState(onTap)
+    Box(
+        modifier = modifier
+            .semantics {
+                role = Role.Button
+                onClick(label = label) { tap(); true }
+            }
+            .pointerInput(Unit) { detectTapGestures(onTap = { tap() }) }
+    )
 }
 
 @Composable
