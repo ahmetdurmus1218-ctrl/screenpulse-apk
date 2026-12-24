@@ -157,21 +157,29 @@ sh('input swipe 540 700 540 1900 300'); time.sleep(2); sh('input tap 800 700'); 
 
 say('== the charging power ring in Analytics')
 sh(f'am force-stop {P}'); battery('set ac 1', 'set status 2'); launch(P, 45)
-sh('input tap 800 700'); time.sleep(8); sh('input tap 860 2067'); time.sleep(6)
-for _ in range(2): sh('input swipe 540 1700 540 700 400'); time.sleep(1.5)
-shot('r8_analytics')
-if tap('Charging power', 5):
-    shot('r8_ring_live')
+for _ in range(4):  # the 3D phone may still be loading: tap until its detail view is there
+    sh('input tap 800 700'); time.sleep(8)
+    if any('Full analytics' in m[0] for m in nodes()): break
+full = [m[0] for m in nodes() if 'Full analytics' in m[0]]
+if full: tap(full[0], 8)
+def finger(name):
     mid = [m for m in nodes() if m[0] == 'Watt']
-    if mid:
-        x, y = (int(mid[0][2]) + int(mid[0][4])) // 2, int(mid[0][3])
-        # A finger on the left of the ring, along to the top, lifted.
-        sh(f'input motionevent DOWN {x - 335} {y}'); time.sleep(1); shot('r8_ring_finger')
-        sh(f'input motionevent MOVE {x - 240} {y - 240}'); time.sleep(1); shot('r8_ring_finger_moved'); sh(f'input motionevent UP {x - 240} {y - 240}'); time.sleep(1)
-    say('  ring says ' + ' | '.join(m[0] for m in nodes() if m[0])[:500])
-    if tap('Charges', 3) or tap('CHARGES', 3): shot('r8_ring_list')
-    if tap('On battery', 3) or tap('ON BATTERY', 3): shot('r8_ring_battery'); say('  battery ring says ' + ' | '.join(m[0] for m in nodes() if m[0])[:500])
+    if not mid: say('  no ring on the page'); return
+    x, y = (int(mid[0][2]) + int(mid[0][4])) // 2, int(mid[0][3])
+    # On the left of the ring, along to its top, lifted.
+    sh(f'input motionevent DOWN {x - 335} {y}'); time.sleep(1); shot(name)
+    sh(f'input motionevent MOVE {x - 240} {y - 240}'); time.sleep(1); shot(name + '_moved')
+    say('  under the finger: ' + ' | '.join(m[0] for m in nodes() if m[0])[:500]); sh(f'input motionevent UP {x - 240} {y - 240}'); time.sleep(1)
+    say('  lifted: ' + ' | '.join(m[0] for m in nodes() if m[0])[:500])
+if full and tap('Charging power', 5, scroll=4):
+    shot('r8_ring_live'); finger('r8_ring_finger')
+    if tap('Charges', 3):
+        shot('r8_ring_list'); rows = [m[0] for m in nodes() if re.search(r'\d:\d\d → ', m[0])]; say(f'  charges: {rows}')
+        # An earlier one has its whole ring filled: the finger finds other moments there.
+        if rows and tap(rows[-1], 4): shot('r8_ring_old'); finger('r8_ring_old_finger')
+    if tap('On battery', 3): shot('r8_ring_battery'); say('  on battery: ' + ' | '.join(m[0] for m in nodes() if m[0])[:500])
     sh('input keyevent BACK'); time.sleep(3); shot('r8_ring_closed')
+else: shot('r8_analytics')
 alive(P, 'the ring'); battery('set ac 0', 'set status 3')
 sh(f'am force-stop {P}'); launch(P, 8); alive(P, 'after a force stop')
 sh('input keyevent 26'); time.sleep(4); sh('input keyevent 26'); time.sleep(4); shot('r8_lockscreen')
