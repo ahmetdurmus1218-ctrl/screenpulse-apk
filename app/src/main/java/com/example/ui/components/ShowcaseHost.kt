@@ -90,6 +90,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
      *  [then] (without a picture where there can be none: then as before, with the blink). */
     private fun holdPhone(then: () -> Unit) {
         val ask = ++stillAsked
+        val asked = android.os.SystemClock.uptimeMillis()
         var done = false
         fun go() { if (!done) { done = true; then() } }
         val window = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
@@ -101,6 +102,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         try {
             android.view.PixelCopy.request(window, rect, picture, { result ->
                 view.removeCallbacks(late)
+                android.util.Log.i("ScreenPulse", "card picture ${if (done) "too late" else "taken"} after ${android.os.SystemClock.uptimeMillis() - asked} ms, result $result")
                 if (!done && ask == stillAsked && result == android.view.PixelCopy.SUCCESS) {
                     val o = containerOrigin()
                     still.setImageBitmap(picture)
@@ -109,13 +111,29 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
                     still.translationY = (rect.top - o[1]).toFloat()
                     still.visibility = View.VISIBLE
                     // Never left behind, whatever happens to the page meanwhile.
-                    view.postDelayed({ if (ask == stillAsked) dropStill() }, 1_600)
+                    view.postDelayed({ if (ask == stillAsked) dropStill() }, STILL_MAX_MS)
                 }
                 go()
             }, android.os.Handler(android.os.Looper.getMainLooper()))
-            view.postDelayed(late, 200)
+            view.postDelayed(late, 700) // it takes a frame or two; a slow phone more
         } catch (_: Throwable) {
             go()
+        }
+    }
+
+    /** The page has drawn in the card again, but that isn't on the screen yet: the picture stays
+     *  until WebView says it is (a slow phone took a second there, the phone gone meanwhile). */
+    private fun dropStillWhenDrawn() {
+        if (still.visibility != View.VISIBLE) return
+        val ask = stillAsked
+        fun drop() { if (ask == stillAsked) dropStill() }
+        try {
+            view.postVisualStateCallback(ask.toLong(), object : android.webkit.WebView.VisualStateCallback() {
+                // Drawn in the next frame; one more for the way to the screen.
+                override fun onComplete(requestId: Long) { view.postOnAnimation { view.postOnAnimation { view.postOnAnimation { drop() } } } }
+            })
+        } catch (_: Throwable) {
+            view.postDelayed({ drop() }, 100)
         }
     }
 
@@ -155,6 +173,13 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
 
     /** The card moved (layout or scroll); [visible] is the part not scrolled away. */
     fun placeCard(card: Rect, visible: Rect) {
+        val before = this.card
+        if (phase == Phase.Closed && still.visibility == View.VISIBLE && before != null &&
+            kotlin.math.abs(before.top - card.top) + kotlin.math.abs(before.left - card.left) > 8) {
+            // Scrolled on already: the picture would stay behind.
+            dropStill()
+            if (awaitingCardFrame) view.alpha = 0f
+        }
         this.card = Rect(card)
         this.visible = Rect(visible)
         if (phase == Phase.Closed) layoutInCard()
@@ -197,9 +222,7 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         if (instantCardFrame || !routeShown) {
             instantCardFrame = false
             view.alpha = 1f
-            // The view is on the screen again a frame or two from now; the picture until then.
-            val ask = stillAsked
-            view.postDelayed({ if (ask == stillAsked) dropStill() }, 48)
+            dropStillWhenDrawn()
         } else {
             view.animate().alpha(1f).setDuration(280).start()
         }
@@ -239,7 +262,10 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
             // Its first frame at this size ("card") shows it again.
             view.alpha = 0f
             awaitingCardFrame = true
-            view.postDelayed({ if (phase == Phase.Closed && awaitingCardFrame) showCardFrame() }, 1500)
+            // Behind the picture of the phone it needn't be hidden, and there is time to wait.
+            val held = still.visibility == View.VISIBLE
+            if (held) view.alpha = 1f
+            view.postDelayed({ if (phase == Phase.Closed && awaitingCardFrame) showCardFrame() }, if (held) STILL_MAX_MS - 500 else 1500)
         }
         val o = containerOrigin()
         view.translationX = (left - o[0]).toFloat()
@@ -391,6 +417,8 @@ class ShowcaseHost(val view: Showcase3DView, private val container: ViewGroup, p
         const val PART = 0.4f
         /** Widest frame the scene gets (dp): a phone's card is narrower, so phones are unchanged. */
         const val FRAME_MAX_DP = 400f
+        /** The picture of the phone never stays longer, whatever happens to the page. */
+        private const val STILL_MAX_MS = 4_000L
     }
 }
 
