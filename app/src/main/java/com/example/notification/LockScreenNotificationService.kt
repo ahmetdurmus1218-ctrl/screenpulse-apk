@@ -33,7 +33,26 @@ class LockScreenNotificationService : Service() {
 
     private val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> setLivePower(true)
+                Intent.ACTION_SCREEN_OFF -> setLivePower(false)
+                // At once, not after the slower wait on battery.
+                Intent.ACTION_POWER_CONNECTED -> if (livePower != null) setLivePower(true)
+            }
             scope.launch { refresh() }
+        }
+    }
+
+    private var livePower: Job? = null
+
+    /** The Watt widgets every few seconds, only while the screen is on. */
+    private fun setLivePower(on: Boolean) {
+        livePower?.cancel()
+        livePower = if (!on) null else scope.launch {
+            while (true) {
+                val charging = ScreenPulseWidgetProvider.refreshPower(applicationContext)
+                kotlinx.coroutines.delay(if (charging) LIVE_CHARGING_MS else LIVE_POWER_MS)
+            }
         }
     }
 
@@ -49,6 +68,7 @@ class LockScreenNotificationService : Service() {
         registerReceivers()
         scope.launch { refresh() }
         startTicker()
+        setLivePower((getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true)
     }
 
     /** Guarantees a refresh roughly every 45s regardless of what's happening with the
@@ -143,7 +163,7 @@ class LockScreenNotificationService : Service() {
             NotificationManagerCompat.from(this).notify(NotificationHelper.NOTIFICATION_ID, notification)
 
             // Keep home-screen widgets in sync with the same real-time triggers.
-            ScreenPulseWidgetProvider.updateAllWidgets(applicationContext)
+            ScreenPulseWidgetProvider.refreshAll(applicationContext)
         } catch (_: Throwable) {
             // Never let a refresh failure crash the service — just skip this tick.
         }
@@ -156,4 +176,9 @@ class LockScreenNotificationService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private companion object {
+        const val LIVE_POWER_MS = 5_000L
+        const val LIVE_CHARGING_MS = 2_000L
+    }
 }

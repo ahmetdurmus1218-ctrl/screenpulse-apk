@@ -199,7 +199,7 @@ private fun android.content.Context.findActivity(): android.app.Activity? {
 private fun LanguageDialog(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.language_title)) },
+        title = { Text(stringResource(R.string.language_title), Modifier.fillMaxWidth()) },
         text = {
             androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                 items(com.example.i18n.AppLanguage.options.size) { index ->
@@ -411,7 +411,7 @@ private fun NotificationStylePicker(selected: String, onSelect: (String) -> Unit
                     StyleSketch(style, Modifier.fillMaxSize().padding(7.dp))
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(
+                com.example.ui.components.FitText(
                     stringResource(label),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
@@ -490,7 +490,7 @@ private fun ManualCycleBaseCard() {
         val parsed = entry.toIntOrNull()?.takeIf { it in 0..1_000_000 }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.cycle_start_title)) },
+            title = { Text(stringResource(R.string.cycle_start_title), Modifier.fillMaxWidth()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.cycle_start_body))

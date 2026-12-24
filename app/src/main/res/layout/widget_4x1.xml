@@ -37,6 +37,7 @@
 
             <TextView
                 android:id="@+id/widget_sot"
+                android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -50,6 +51,7 @@
 
             <TextView
                 android:id="@+id/widget_label1"
+                android:textAlignment="viewStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -60,4 +62,13 @@
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- The swaying 3D phone (widget_phone_dark/light is added in), small, at the end. Its frames
+         are drawn to the box, so the box keeps the phone's shape (about 0.52 : 1). -->
+    <FrameLayout
+        android:id="@+id/widget_visual"
+        android:layout_width="40dp"
+        android:layout_height="76dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="18dp" />
 </FrameLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/power_crest_in">
+    <target android:name="back">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="6500" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+    <target android:name="front">
+        <aapt:attr name="android:animation">
+            <set><objectAnimator android:duration="4000" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="160" android:valueType="floatType" /></set>
+        </aapt:attr>
+    </target>
+</animated-vector>

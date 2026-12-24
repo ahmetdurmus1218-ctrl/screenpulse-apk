@@ -17,4 +17,25 @@ data class BatteryInfo(
     val lastUnpluggedTimeMs: Long, // when the device was last unplugged FROM the charger
     val isManualCycleEstimate: Boolean = false,
     val batterySampleValid: Boolean = true,
-)
+) {
+    /** Where the one cycle count shown in the detail view and the widgets comes from: the
+     *  device's own counter if it gives one (0 isn't a count: Samsung sends it for a counter it
+     *  doesn't fill), else the start the person typed in plus what was charged since, else the
+     *  app's estimate. */
+    enum class CycleSource { DEVICE, MANUAL, ESTIMATE }
+
+    val cycleSource: CycleSource
+        get() = when {
+            hardwareCycleCount > 0 -> CycleSource.DEVICE
+            isManualCycleEstimate && cycleCount >= 0 -> CycleSource.MANUAL
+            else -> CycleSource.ESTIMATE
+        }
+
+    /** That count as text; only an estimate has the "~". */
+    val shownCycles: String
+        get() = when (cycleSource) {
+            CycleSource.DEVICE -> "$hardwareCycleCount"
+            CycleSource.MANUAL -> "$cycleCount"
+            CycleSource.ESTIMATE -> if (cycleCount >= 0) "~$cycleCount" else "—"
+        }
+}

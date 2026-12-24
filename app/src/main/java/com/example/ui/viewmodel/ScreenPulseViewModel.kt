@@ -31,6 +31,8 @@ sealed interface MainUiState {
         val hourlyBuckets: List<Long> = List(6) { 0L }, // real screen-on ms for each 4h block of today (00-04, 04-08, ... 20-24)
         val unlockCount: Int = 0,
         val chargePeriods: List<com.example.data.model.ChargePeriod> = emptyList(), // newest first
+        val charges: List<com.example.data.battery.PowerSession> = emptyList(), // the power of the week's chargings, newest first
+        val onBattery: com.example.data.battery.PowerSession? = null, // the power used since the last one
         val hasPermission: Boolean
     ) : MainUiState
 }
@@ -64,6 +66,18 @@ class ScreenPulseViewModel(
             settingsManager.setNotificationStyle(style)
             val mode = lockScreenNotificationMode.value
             if (mode != "off") com.example.notification.LockScreenNotificationController.applyMode(context, mode)
+        }
+    }
+
+    val powerLook: StateFlow<com.example.widget.PowerLook> = settingsManager.powerLook
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, com.example.widget.PowerLook.DEFAULT)
+
+    /** Saves the look for the next Watt widget; the ones on the home screen keep theirs. */
+    fun setPowerLook(context: android.content.Context, look: com.example.widget.PowerLook) {
+        val app = context.applicationContext
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.example.widget.ScreenPulseWidgetProvider.keepLooks(app)
+            settingsManager.setPowerLook(look)
         }
     }
 
@@ -324,6 +338,8 @@ class ScreenPulseViewModel(
                     )
                 }
 
+                val power = repository.getPowerSamples()
+
                 _uiState.value = MainUiState.Success(
                     batteryInfo = batteryInfo,
                     screenOnTimeMs = cleanScreenOn,
@@ -336,6 +352,8 @@ class ScreenPulseViewModel(
                     hourlyBuckets = hourlyBuckets,
                     unlockCount = unlockCount,
                     chargePeriods = chargePeriods,
+                    charges = com.example.data.battery.PowerSession.charges(power, batteryInfo.isCharging),
+                    onBattery = com.example.data.battery.PowerSession.onBattery(power, batteryInfo.isCharging),
                     hasPermission = true
                 )
                 // Keep home-screen widgets in sync with the app itself, independent of

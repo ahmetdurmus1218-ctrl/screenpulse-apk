@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The other widgets' wave lines (ScreenPulseWidgetProvider.waveBitmap) for a Watt widget's box. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="28dp"
+    android:viewportWidth="180"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M0,9 C45,2 81,14.6 117,9 C144,4.1 166,6.2 180,9"
+        android:strokeWidth="1">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="180" android:endY="0">
+                <item android:offset="0" android:color="#003D6BFF" />
+                <item android:offset="0.5" android:color="#965B8CFF" />
+                <item android:offset="1" android:color="#003D6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M0,13.2 C45,6.2 81,18.8 117,13.2 C144,8.3 166,10.4 180,13.2"
+        android:strokeWidth="1">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="180" android:endY="0">
+                <item android:offset="0" android:color="#003D6BFF" />
+                <item android:offset="0.5" android:color="#755B8CFF" />
+                <item android:offset="1" android:color="#003D6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M0,17.4 C45,10.4 81,23 117,17.4 C144,12.5 166,14.6 180,17.4"
+        android:strokeWidth="1">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="180" android:endY="0">
+                <item android:offset="0" android:color="#003D6BFF" />
+                <item android:offset="0.5" android:color="#545B8CFF" />
+                <item android:offset="1" android:color="#003D6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M0,21.6 C45,14.6 81,27.2 117,21.6 C144,16.7 166,18.8 180,21.6"
+        android:strokeWidth="1">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="180" android:endY="0">
+                <item android:offset="0" android:color="#003D6BFF" />
+                <item android:offset="0.5" android:color="#325B8CFF" />
+                <item android:offset="1" android:color="#003D6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

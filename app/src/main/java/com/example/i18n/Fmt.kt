@@ -5,6 +5,11 @@ import com.example.R
 
 /** Shared, language-aware formats ("1sa 6dk" / "1h 6m", "%96" / "96%"). */
 object Fmt {
+    /** Onward, in the reading direction of the app's language (AppLanguage sets the default locale). */
+    val onward: String get() = if (rtl) "←" else "→"
+    val back: String get() = if (rtl) "→" else "←"
+    private val rtl get() = android.text.TextUtils.getLayoutDirectionFromLocale(java.util.Locale.getDefault()) == android.view.View.LAYOUT_DIRECTION_RTL
+
     fun duration(context: Context, ms: Long): String {
         val totalMin = (ms / 60_000).coerceAtLeast(0)
         return if (totalMin >= 60) {

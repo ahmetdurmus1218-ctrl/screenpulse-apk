@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="22dp" android:viewportWidth="16" android:viewportHeight="22">
+    <path android:name="body" android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:fillColor="#2FC0DA" android:fillAlpha="0.14" />
+    <path android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:strokeColor="#2FC0DA" android:strokeWidth="3.4" android:strokeAlpha="0.1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:strokeColor="#2FC0DA" android:strokeWidth="2" android:strokeAlpha="0.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:strokeColor="#2FC0DA" android:strokeWidth="0.65" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:strokeColor="#D6F8FC" android:strokeWidth="0.9" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" android:name="a" android:trimPathStart="0" android:trimPathEnd="0.13" android:trimPathOffset="0" />
+    <path android:pathData="M9.50,3.00L3.00,12.20L7.40,12.20L6.20,19.00L13.00,9.40L8.60,9.40Z" android:strokeColor="#D6F8FC" android:strokeWidth="0.9" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" android:name="b" android:trimPathStart="0" android:trimPathEnd="0.13" android:trimPathOffset="0.5" />
+</vector>

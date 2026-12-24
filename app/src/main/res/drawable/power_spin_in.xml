@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/power_looks.py, don't edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M8.00,50.00a42,42 0 1,0 84,0a42,42 0 1,0 -84,0" android:strokeColor="#FFB72E" android:strokeWidth="7.5" android:strokeAlpha="0.18" />
+    <group android:name="turn" android:pivotX="50" android:pivotY="50">
+        <path android:pathData="M92.00,50.00A42,42 0 0,1 42.71,91.36M8.00,50.00A42,42 0 0,1 57.29,8.64" android:strokeWidth="7.5">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="sweep" android:centerX="50" android:centerY="50">
+                    <item android:offset="0" android:color="#00FFB72E" />
+                    <item android:offset="0.14" android:color="#48FFB72E" />
+                    <item android:offset="0.25" android:color="#E6FFB72E" />
+                    <item android:offset="0.278" android:color="#FFFFF1B8" />
+                    <item android:offset="0.2785" android:color="#00FFB72E" />
+                    <item android:offset="0.5" android:color="#00FFB72E" />
+                    <item android:offset="0.64" android:color="#48FFB72E" />
+                    <item android:offset="0.75" android:color="#E6FFB72E" />
+                    <item android:offset="0.778" android:color="#FFFFF1B8" />
+                    <item android:offset="0.7785" android:color="#00FFB72E" />
+                    <item android:offset="1" android:color="#00FFB72E" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M35.11,91.36a7.6,7.6 0 1,0 15.2,0a7.6,7.6 0 1,0 -15.2,0" android:fillColor="#FFB72E" android:fillAlpha="0.28" />
+        <path android:pathData="M38.96,91.36a3.75,3.75 0 1,0 7.5,0a3.75,3.75 0 1,0 -7.5,0" android:fillColor="#FFF1B8" />
+        <path android:pathData="M49.69,8.64a7.6,7.6 0 1,0 15.2,0a7.6,7.6 0 1,0 -15.2,0" android:fillColor="#FFB72E" android:fillAlpha="0.28" />
+        <path android:pathData="M53.54,8.64a3.75,3.75 0 1,0 7.5,0a3.75,3.75 0 1,0 -7.5,0" android:fillColor="#FFF1B8" />
+    </group>
+</vector>

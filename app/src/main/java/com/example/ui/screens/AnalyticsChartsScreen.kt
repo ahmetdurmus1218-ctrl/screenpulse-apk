@@ -44,13 +44,17 @@ import com.example.ui.components.Bars3D
 import com.example.ui.components.FitText
 import com.example.ui.components.Adaptive
 import com.example.ui.components.IconTile
+import com.example.ui.components.PowerDial
+import com.example.ui.components.PowerRing
 import com.example.ui.components.PulseCard
 import com.example.ui.components.Ring3D
+import com.example.ui.theme.PulseAmber
 import com.example.ui.theme.PulseBlue
 import com.example.ui.theme.PulseCoral
 import com.example.ui.theme.PulseGreen
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
+import com.example.widget.PowerWidgets
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.PI
@@ -71,13 +75,14 @@ typealias RangeAppsLoader = suspend (Long, Long) -> List<com.example.data.model.
 
 /**
  * The Analytics screen itself, without the ViewModel (also rendered by the screenshot tests):
- * four cards, each with its chart floating in 3D; a tap opens it in [detail] (ChartDetail.kt).
+ * five cards, each with its chart floating in 3D; a tap opens it in [detail] (ChartDetail.kt).
  */
 @Composable
 fun AnalyticsChartsContent(
     uiState: MainUiState,
     detail: ChartDetailController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    samplePower: com.example.data.battery.PowerReading? = null // the tests' own watts instead of the battery's
 ) {
     val ctx = LocalContext.current
     Box(
@@ -153,7 +158,7 @@ fun AnalyticsChartsContent(
                         ChartCard3D(
                             title = stringResource(R.string.analytics_battery_curve),
                             caption = stringResource(R.string.chart3d_rate, stringResource(R.string.fmt_percent_decimal, rate)),
-                            value = if (logs.size >= 2) Fmt.percent(ctx, logs.first().batteryLevel) + " → " + Fmt.percent(ctx, logs.last().batteryLevel) else "—",
+                            value = if (logs.size >= 2) Fmt.percent(ctx, logs.first().batteryLevel) + " ${Fmt.onward} " + Fmt.percent(ctx, logs.last().batteryLevel) else "—",
                             valueColor = PulseGreen,
                             hidden = detail.kind == ChartKind.BATTERY,
                             phase = 1.3f,
@@ -199,6 +204,10 @@ fun AnalyticsChartsContent(
                             Ring3D(segments = ratioSegments(state, hours = false, liftOn = 1f, liftOff = 0f, heightScale = 1f, dark = dark), modifier = m)
                         }
                     }
+                    // The charging's watts, as a ring from plugging in.
+                    val powerCard: @Composable () -> Unit = {
+                        PowerCard(state, samplePower, hidden = detail.kind == ChartKind.POWER, onOpen = open(ChartKind.POWER))
+                    }
                     // Phones: one column. Tablets and landscape: the cards two by two, centred.
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val twoColumns = Adaptive.twoColumns(maxWidth)
@@ -218,17 +227,46 @@ fun AnalyticsChartsContent(
                                     Box(modifier = Modifier.weight(1f)) { b() }
                                 }
                             }
+                            item { powerCard() }
                         } else {
                             item { screenCard() }
                             item { batteryCard() }
                             item { chargesCard() }
                             item { ratioCard() }
+                            item { powerCard() }
                         }
                     }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PowerCard(state: MainUiState.Success, sample: com.example.data.battery.PowerReading?, hidden: Boolean, onOpen: (stage: Rect, obj: Rect) -> Unit) {
+    val now by com.example.ui.components.rememberPowerNow(sample = sample)
+    val live = liveCharge(state, now, rememberPowerPoint(now, state))
+    val shown = chargesNow(state, now, live).firstOrNull()
+    val highest = stringResource(R.string.power_max)
+    ChartCard3D(
+        title = stringResource(R.string.power_in),
+        caption = when {
+            live != null -> highest + " " + PowerWidgets.roundWatts(live.top.peak)
+            shown != null -> stringResource(R.string.power_tab_last) + " · " + highest
+            else -> stringResource(R.string.power_gap)
+        },
+        value = when {
+            live != null -> PowerWidgets.watts(live.points.last().watts) + " W"
+            shown != null -> PowerWidgets.roundWatts(shown.top.peak)
+            else -> "—"
+        },
+        valueColor = PulseAmber,
+        hidden = hidden,
+        phase = 5.2f,
+        onOpen = onOpen
+    ) { m ->
+        PowerDial(ring = remember(shown) { shown?.let { PowerRing.of(it) } }, picked = null, modifier = m)
     }
 }
 
@@ -266,13 +304,12 @@ private fun ChartCard3D(
                     .fillMaxHeight()
                     .padding(start = 18.dp, top = 18.dp, end = 6.dp, bottom = 16.dp)
             ) {
-                Text(
+                FitText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 3
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(

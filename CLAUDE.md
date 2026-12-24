@@ -33,8 +33,13 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
   APK, and the R8 build through its screens, notification looks and widgets. Screenshots, steps
   and crashes land in the branch `apk-check-<branch>`. The Android 11 one reports "isn't
   responding" on the 3D home page with old builds too (software graphics).
+- `[film]` instead of `[emulator]`: the same emulators only film the way between the home card and the
+  phone's detail view (`r8_detail_way1..3.mp4`, times in `steps.txt`), in a quarter of the time.
 - If a CI job fails within seconds with no steps run, it's GitHub Actions itself
   (billing/limits), not the code.
+- The same tests list every text that is cut, ends in "…" or breaks inside a word, per language:
+  `dist/screens/<lang>/cut_{screens,time,watt}.txt` (empty = all fit). Check all 18 after a UI change.
+  The Android 15 and 16 emulators open the real app in every language (`lang_<tag>_*.png`).
 - `[screens]` also renders every screen at phone, foldable and tablet sizes (portrait and
   landscape) into `dist/devices/<device>/` (`DeviceSizeScreenshotTest`; `<screen>.png` is
   one screenful, `<screen>_full.png` the whole page) and widgets at tablet launcher cells.
@@ -54,11 +59,20 @@ The owner writes in Turkish: answer in Turkish, keep replies short and plain.
 - `ui/screens/WidgetsScreen.kt` — widget gallery: size chips, pager, "Add to home
   screen" (`requestPinAppWidget`). Previews are the real widget `RemoteViews`
   (`ScreenPulseWidgetProvider.populateWidgetViews`) at launcher size, scaled down.
-- `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each).
+- `widget/ScreenPulseWidgetProvider.kt` — the seven widget sizes (one provider class each);
+  `widget/PowerWidgets.kt` — the seven Watt ones.
 - `ui/screens/AnalyticsChartsScreen.kt` — four cards, each chart in 3D on a small stage;
   a tap opens `ChartDetail.kt` (full-screen view like the phone's: texts on top, the chart's
   own tabs on the right, apps below). The 3D bars / ring / batteries are drawn in Compose
   (`ui/components/Scene3D.kt`); the battery curve is `BatteryDrainChart` in a turned layer.
+- `ui/screens/PowerDetail.kt`, `ui/components/PowerDial.kt` — the fifth Analytics card, "Charging power"
+  (owner's choice 2026-12: the plain ring, no graph under it): the ring is the time from plugging in to now,
+  coloured by the watts; a finger on it shows that moment's time, minute, watts and level. Tabs: this /
+  last charge, the week's charges, on battery (blue). Recorded by `data/battery/PowerLog.kt` (table
+  `power_samples`, a week; every 10 s charging, every minute on battery with the screen on) from every
+  `PowerMeter.read`; where nothing was measured the ring stays empty, never a made-up value. A time asleep
+  while charging (the owner's vivo stops the app for minutes with the screen off) gets its average from
+  the battery's charge counter (`PowerGaps.kt`, owner's yes 2026-12); no counter, a restart or over 90 min = empty.
 - `ui/components/DeviceShowcase.kt`, `ShowcaseHost.kt` — the home card's 3D phone: a
   WebView (three.js) placed *above* Compose over the card's right 60% (`PART`); Compose
   drawn there is hidden under it. Labels reach the scene through `setData` → `labels`.
@@ -87,9 +101,9 @@ Playwright (chromium with `--use-angle=swiftshader`), call `Showcase.setCardPart
   (tablet landscape) the card is on the left beside the battery card. Analytics: two
   columns from 700dp. Apps, Settings, Widgets: centred, at most 720dp wide.
 - Phones must stay pixel-identical: compare `dist/devices/phone*` before/after a change.
-- Not done yet, ask the owner: in Arabic (RTL) the Compose texts move right but the 3D
-  view stays on the right (also on phones); widgets don't grow their text on big tablet
-  cells.
+- In Arabic (RTL) the card is mirrored, the 3D view too (`ShowcaseHost.mirrored`): phone left,
+  texts right. The view's gravity is LEFT on purpose (the window is RTL then).
+- Not done yet, ask the owner: widgets don't grow their text on big tablet cells.
 - Texts that name the device have a `_tablet` twin in all 18 languages ("Your tablet",
   "reported by tablet"…), picked with `deviceString(phone, tablet)` (`isTabletDevice`).
   A new text that says "phone" needs one too ("3D phone" look → "3D tablet").
@@ -140,9 +154,57 @@ turns (blinked at each hand-over). Keep it to one path per line, no copy switchi
 - `debug.keystore` is committed on purpose (same signature on every build keeps widgets).
 - Widgets and notifications say only the screen-on time and "Ekran açık" (owner's choice,
   2026-12): the time big at the side and again in the sun ring on the phone's screen. No
-  battery %, device name, temperature, voltage, plug count or "since last charge" there. Only
-  the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`): the phone's own count
-  ("Döngü 231") when it gives one, else the estimate ("Tahmini döngü ~214"); 0 is no count.
+  battery %, temperature, voltage, plug count or "since last charge" there. Only
+  the large widgets (4x4, 4x2, 2x4) add one cycle line (`cycleLine`). The count there and in the
+  phone's detail view (`BatteryInfo.cycleSource`, owner's choice): the phone's own ("Döngü 231"; 0 is
+  no count), else the start typed in Settings plus later charging ("Döngü 307"), else the estimate
+  ("Tahmini döngü ~214").
+  Those three also show the device's name, small, over the time (owner's choice).
+  4x1 has a small phone at its right end beside the ring (owner's choice "A", 2026-12); the other
+  small ones (2x2, 2x1, 1x4) and the Watt widgets keep the ring only, no phone (owner's choice).
+- `MainActivity` is `singleTask`: a widget tap must not open a second copy over the first (one Back
+  leaves the app; the emulator check looks at it).
+- "Watt" widgets (owner's choice, 2026-12: look "A", two boxes): the same seven sizes again
+  (`widget/PowerWidgets.kt`, layouts `widget_power_*`), next to the old ones, not instead. One box: the
+  watts going into the battery (yellow, "Hızlı şarj" from 10 W, "Ekstra hızlı şarj" from 25 W) or, off
+  the charger, out of it (blue, "Pilden gidiyor"), with volts where there is room; the other: the sun
+  ring. `PowerReading.kt` reads `CURRENT_NOW` × voltage (battery side, not the charger's watts; µA or mA
+  and the sign differ by phone); nothing readable = "—", never a made-up number. The owner's vivo X300 tells
+  the truth (7.33 A × 4.18 V = 30.6 W at 54% on its original 90 W charger V9082L0A1-EU, 11 V 8.2 A, starting at ~6 W when plugged in).
+  Other phones with a charge pump or two cells may report half or less: `PowerCalibrator` measures what
+  really arrives (charge counter, checked against the percentage × the profile's capacity) and
+  `PowerMeter` multiplies by it; a factor of 0.65-1.5 counts as 1 (worn battery, another model's
+  capacity in the profile). The test build shows the raw numbers and the factor under the Watt gallery. Live: every 2 s charging, 5 s on battery
+  (`refreshPower`, texts only) while the screen is on and the always-on notification runs, else about
+  once a minute; every second in the gallery, where "Ekran süresi / Watt" switches the kind.
+- The Watt widgets have four looks (owner's choice, 2026-12: all four, picked by the user on the
+  Widgets page under "Görünüm", `PowerLook`, default ring): ring of running light, waves, neon
+  lightning, box filled with liquid as high as the battery. Amber into the battery, blue out of it.
+  Where they showed the battery's level they show the cycles instead (`cycleLine`: "Döngü 231", else
+  "Tahmini döngü ~214"; owner's choice 2026-12).
+  A widget keeps the look it was added with (`PowerLooks.kt`, owner's wish 2026-12): the page's choice is
+  for the next one only.
+  The ring has its own layouts (`widget_power_ring_*`); the others lie in `widget_power_*`, one shown.
+  The drawings are written by `tools/power_looks.py` (played by a ProgressBar, still on Honor/Huawei).
+  A jagged lightning, sparks round a bolt and an electric frame were rejected.
+- The home card's 3D phone is as big as the room beside the card's texts allows (`restingPlace` in
+  scene.js, from `setCardPart`'s tx; owner's choice, 2026-12), its time in two rows ("3sa" / "25dk")
+  filling the ring in every language; a tablet keeps its size. The waves behind it are Compose's
+  (`StageBackground`): put them in mockups too.
+- At start the 3D phone and its "Tap for details" pill come in together (owner's complaint, 2026-12: the
+  pill came ~1.5 s later): the pill stands where the phone will rest from the first frame, and the scene
+  reports its first frame only when the graphics side has drawn it (`whenDrawn`), when the turn starts too.
+- Card <-> detail view (owner's video, 2026-12: the card stayed empty until the phone had landed): the
+  page's stage fades over the app's card (`cover` in scene.js), and while the view changes its size
+  a picture of the phone (`ShowcaseHost.holdPhone`, PixelCopy) stands over it, so it never blinks out.
+- `pointerInput(Unit)` keeps the lambda of its first composition: read callbacks and values through
+  `rememberUpdatedState` (the detail view opened with the app start's times, 2026-12; `PhoneTapTest`).
+- One phone in the home card, never two: the drawn stand-in shows only while the 3D view is hidden
+  (`onCardStateChanged`). Don't open the detail view before the scene's first frame (the page ignores
+  it and the view stayed full size over the page): `card_phones` in the emulator check looks at this.
+- Widgets refresh about once a minute while the screen is on and at once when it comes on, also
+  with the notification off (`WidgetTickReceiver`: inexact alarm that never wakes the phone, plus
+  screen-on / TIME_TICK in `ScreenPulseApplication`). Don't push an empty layout before the real one.
 - Lock-screen notification: five looks to pick in Settings (plain, ring, wide, phone, large);
   the default is "phone". Its texts are shrunk to fit beside the phone (`fitText`). Android collapses notifications
   on the lock screen; it can't be forced to stay expanded (told to the owner).
@@ -168,9 +230,12 @@ store listing's video field (Turkish listing / English listing).
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
   to production; the source already says versionName 2.2 for the next build.
+  2026-12-24: build 266 (2.2, bundle `dist/app-release.aab` of `apk-claude/sleepy-allen-ymnven`) given to the
+  owner to upload; notes in `play-store/release-notes-2.2.txt`.
 - R8 is on for release (done 2026-12-21; DEX ~22 MB -> 2.8 MB, mapping inside the .aab).
   `assembleR8test` builds the same minified code signed with the debug key as
   `com.teknoweb.screenpulse.r8test`, to install next to the Play app and check R8 broke nothing.
+  Every push replaces the `apk-<branch>` files, so a later push without `[test-apk]` removes it.
   Put `[test-apk]` in the commit message and CI publishes it as `dist/app-test.apk`, named
   "ScreenPulse Test": the way to give the owner a test build without touching the installed app.
 - Charge cycles follow the "Döngü Testi" 209 build the owner confirmed (fix/cycle-count-observed):

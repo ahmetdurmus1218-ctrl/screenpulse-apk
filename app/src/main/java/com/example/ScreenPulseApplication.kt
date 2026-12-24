@@ -32,6 +32,35 @@ class ScreenPulseApplication : Application() {
 
         schedulePeriodicBatteryStateCheck()
         reapplyLockScreenNotificationMode()
+        refreshWidgetsWithTheScreen()
+        com.example.data.battery.PowerLog.start(this)
+    }
+
+    /** While the process is alive: the widgets are current the moment the screen comes on, and
+     *  every minute it stays on (TIME_TICK only comes then). WidgetTickReceiver covers the rest. */
+    private fun refreshWidgetsWithTheScreen() {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                val minAge = if (intent.action == android.content.Intent.ACTION_TIME_TICK) 20_000L else 2_000L
+                kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    com.example.widget.ScreenPulseWidgetProvider.refreshAll(this@ScreenPulseApplication, minAge)
+                }
+            }
+        }
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_SCREEN_ON)
+            addAction(android.content.Intent.ACTION_USER_PRESENT)
+            addAction(android.content.Intent.ACTION_TIME_TICK)
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(receiver, filter)
+            }
+        } catch (_: Throwable) {
+            // The alarm and the worker still refresh them.
+        }
     }
 
     private fun reapplyLockScreenNotificationMode() {

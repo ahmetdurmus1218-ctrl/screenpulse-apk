@@ -28,6 +28,7 @@ class SettingsManager(private val context: Context) {
         private val KEY_PLUG_IN_COUNT = intPreferencesKey("plug_in_count")
         private val KEY_LOCK_SCREEN_NOTIFICATION_MODE = stringPreferencesKey("lock_screen_notification_mode")
         private val KEY_NOTIFICATION_STYLE = stringPreferencesKey("notification_style")
+        private val KEY_POWER_LOOK = stringPreferencesKey("power_widget_look")
         private val KEY_DISCHARGE_BACKFILL_VERSION = intPreferencesKey("discharge_backfill_version")
     }
 
@@ -53,6 +54,17 @@ class SettingsManager(private val context: Context) {
     suspend fun setNotificationStyle(style: String) {
         context.dataStore.edit { preferences ->
             preferences[KEY_NOTIFICATION_STYLE] = style
+        }
+    }
+
+    /** The look picked for the next Watt widget (each placed one keeps its own: PowerLooks). */
+    val powerLook: Flow<com.example.widget.PowerLook> = context.dataStore.data.map { preferences ->
+        com.example.widget.PowerLook.of(preferences[KEY_POWER_LOOK])
+    }
+
+    suspend fun setPowerLook(look: com.example.widget.PowerLook) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_POWER_LOOK] = look.key
         }
     }
 

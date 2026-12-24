@@ -76,6 +76,9 @@ class BatteryStateWorker(
                 )
             )
 
+            // A point for the power's history, also when nothing else keeps the app running.
+            com.example.data.battery.PowerMeter.read(applicationContext)
+
             // Refresh widgets here too — this worker already runs every ~15 min
             // regardless of the lock-screen notification feature's on/off state, so
             // this gives widgets a real background refresh even when that feature is

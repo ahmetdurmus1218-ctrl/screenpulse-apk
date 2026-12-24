@@ -12,6 +12,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.ScreenPulseApplication
 import com.example.data.model.BatteryInfo
+import com.example.data.model.DeviceIdentity
 import com.example.i18n.Fmt
 import com.example.i18n.L10n
 import kotlinx.coroutines.CoroutineScope
@@ -25,113 +26,12 @@ open class ScreenPulseWidgetProvider(
 ) : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        // Step 1: Immediate synchronous update using this provider's exact layout
-        appWidgetIds.forEach { widgetId ->
-            try {
-                val initialViews = RemoteViews(context.packageName, layoutResId)
-                val intent = Intent(context, MainActivity::class.java)
-                val pendingIntent = PendingIntent.getActivity(
-                    context,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                initialViews.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-                appWidgetManager.updateAppWidget(widgetId, initialViews)
-            } catch (t: Throwable) {
-                t.printStackTrace()
-            }
-        }
-
+        WidgetTickReceiver.schedule(context.applicationContext)
+        livePower = null
         val pendingResult = goAsync()
-
-        val app = context.applicationContext as? ScreenPulseApplication
-        if (app == null) {
-            try { pendingResult.finish() } catch (_: Throwable) {}
-            return
-        }
-        val repository = app.repository
-        val settingsManager = app.settingsManager
-
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                try {
-                    repository.checkAndUpdateChargeTransition()
-                } catch (t: Throwable) {
-                    t.printStackTrace()
-                }
-
-                val batteryInfo = try {
-                    repository.getBatteryInfo()
-                } catch (t: Throwable) {
-                    BatteryInfo(
-                        percentage = 50,
-                        isCharging = false,
-                        chargingStatus = t(context, R.string.status_discharging),
-                        voltage = 3.8f,
-                        temperature = 25.0f,
-                        health = t(context, R.string.health_good),
-                        cycleCount = 0,
-                        cycleCountIsEstimate = true,
-                        cycleProgressPct = 0,
-                        hardwareCycleCount = -1,
-                        plugInCount = 0,
-                        batteryUsedSinceCharge = 0,
-                        lastChargeTimeMs = 0L,
-                        lastUnpluggedTimeMs = 0L
-                    )
-                }
-
-                val now = System.currentTimeMillis()
-                val lastUnpluggedTime = try {
-                    val rawLastUnplugged = settingsManager.lastUnpluggedTime.first()
-                    if (rawLastUnplugged <= 0L || rawLastUnplugged > now) (now - 4 * 3600 * 1000L) else rawLastUnplugged
-                } catch (t: Throwable) {
-                    now - 4 * 3600 * 1000L
-                }
-
-                val (realScreenOn, realScreenOff) = try {
-                    repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
-                } catch (t: Throwable) {
-                    (0L to 0L)
-                }
-
-                val timeSinceCharge = now - lastUnpluggedTime
-                val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
-                val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
-                val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
-
-                // Same stage as the home-screen showcase, dark or light with the app theme.
-                val isDark = try {
-                    settingsManager.isDarkTheme.first()
-                } catch (t: Throwable) {
-                    true
-                }
-                appWidgetIds.forEach { widgetId ->
-                    val views = populateWidgetViews(
-                        context = context,
-                        targetLayoutResId = layoutResId,
-                        batteryInfo = batteryInfo,
-                        screenOnMs = cleanScreenOn,
-                        screenOffMs = cleanScreenOff,
-                        isDark = isDark,
-                        widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
-                            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
-                    )
-
-                    val intent = Intent(context, MainActivity::class.java)
-                    val pendingIntent = PendingIntent.getActivity(
-                        context,
-                        0,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-                    appWidgetManager.updateAppWidget(widgetId, views)
-                }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+                draw(context, appWidgetIds.map { it to layoutResId })
             } finally {
                 try {
                     pendingResult.finish()
@@ -140,7 +40,11 @@ open class ScreenPulseWidgetProvider(
         }
     }
 
-    /** Resized: the texts are fitted to the widget's width. */
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        livePower = null
+        PowerLooks.forget(context, appWidgetIds.toList())
+    }
+
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle?) {
         onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
@@ -148,7 +52,7 @@ open class ScreenPulseWidgetProvider(
     /** Fills a widget: the screen-on time, big beside the phone or ring and once more inside
      *  the ring, with "Ekran açık". Only the large ones (4x4, 4x2, 2x4) add the charge cycles
      *  (owner's decision; battery, temperature and the rest stay in the app).
-     *  [widthDp]: the widget's width on the launcher, 0 = unknown. */
+     *  [widthDp], [heightDp]: the widget's size on the launcher, 0 = unknown. */
     internal fun populateWidgetViews(
         context: Context,
         targetLayoutResId: Int,
@@ -156,7 +60,9 @@ open class ScreenPulseWidgetProvider(
         screenOnMs: Long,
         screenOffMs: Long,
         isDark: Boolean,
-        widthDp: Int = 0
+        widthDp: Int = 0,
+        identity: DeviceIdentity? = null,
+        heightDp: Int = 0
     ): RemoteViews {
         val views = RemoteViews(context.packageName, targetLayoutResId)
         views.setInt(
@@ -194,12 +100,14 @@ open class ScreenPulseWidgetProvider(
         // The ring turns with the phone on its screen (a layer of frames in step with the
         // phone's), the screen time flat in its middle; the big text beside says it too.
         // [boxWdp] x [boxHdp]: the widget_visual box.
-        fun phone(boxWdp: Int, boxHdp: Int) {
+        // [withTime] false: too small for the time in its ring.
+        fun phone(boxWdp: Int, boxHdp: Int, withTime: Boolean = true) {
             val phone = RemoteViews(context.packageName, if (isDark) R.layout.widget_phone_dark else R.layout.widget_phone_light)
             showDevice(context, phone, R.id.widget_phone_anim, R.id.widget_phone_still, R.id.widget_tablet_anim, R.id.widget_tablet_still)
             addRingLayer(context, phone, R.id.phone_ring_box, boxWdp, boxHdp, screenOnMs, screenOffMs)
             // The light finish has a light screen.
-            phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
+            if (withTime) phone.setImageViewBitmap(R.id.widget_phone_ring, ringText(context, boxWdp, screenOnMs, screenOffMs, sot, isDark))
+            else phone.setViewVisibility(R.id.widget_phone_ring, android.view.View.GONE)
             views.removeAllViews(R.id.widget_visual)
             views.addView(R.id.widget_visual, phone)
         }
@@ -213,26 +121,41 @@ open class ScreenPulseWidgetProvider(
             fitTextSize(context, views, R.id.widget_metric, "$name $count", maxSp = maxSp, widthDp = room(roomDp))
         }
 
+        // The device's name over the time; without the brand if both don't fit.
+        fun device(roomDp: Float) {
+            // Locale.ROOT: the Turkish locale would turn "vivo" into "VİVO".
+            val model = identity?.model.orEmpty().trim().uppercase(Locale.ROOT)
+            val full = "${identity?.brand.orEmpty()} $model".trim().uppercase(Locale.ROOT)
+            val name = if (model.isEmpty() || fits(context, full, 9f, room(roomDp), CAPTION_SPACING)) full else model
+            views.setTextViewText(R.id.widget_device, name)
+            views.setViewVisibility(R.id.widget_device, if (name.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
+            fitTextSize(context, views, R.id.widget_device, name, maxSp = 11f, widthDp = room(roomDp), letterSpacing = CAPTION_SPACING)
+        }
+
         when (targetLayoutResId) {
             R.layout.widget_4x2 -> {
                 waves(44)
                 phone(78, 150)
                 time(40f, 15f, 200f)
                 cycles(12.5f, 200f)
+                device(200f)
             }
             R.layout.widget_4x4 -> {
                 waves(64)
                 phone(150, 288)
                 time(48f, 16f, 140f, stacked = true)
                 cycles(14f, 280f)
+                device(140f)
             }
             R.layout.widget_2x4 -> {
                 waves(40)
                 phone(104, 199)
                 time(30f, 13f, 140f)
                 cycles(12f, 140f)
+                device(140f)
             }
             R.layout.widget_1x4 -> {
+                waves(40)
                 ring(74)
                 // One column wide; a long label takes two lines.
                 time(26f, 12f, 62f, stacked = true, labelRoomDp = 96f)
@@ -240,7 +163,19 @@ open class ScreenPulseWidgetProvider(
             R.layout.widget_4x1 -> {
                 waves(24)
                 ring(76)
-                time(30f, 13f, 200f)
+                // A small phone at the end (owner's choice, 2026-12), its 40 x 76 dp box shrunk by
+                // padding in a launcher's low rows; none where the time needs the width.
+                val withPhone = widthDp !in 1 until 250
+                views.setViewVisibility(R.id.widget_visual, vis(withPhone))
+                if (withPhone) {
+                    val high = if (heightDp > 0) (heightDp - 12).coerceIn(40, 76) else 76
+                    val wide = Math.round(high * 40f / 76)
+                    val d = context.resources.displayMetrics.density
+                    val (x, y) = ((40 - wide) * d / 2).toInt() to ((76 - high) * d / 2).toInt()
+                    views.setViewPadding(R.id.widget_visual, x, y, x, y)
+                    phone(wide, high, withTime = false)
+                }
+                time(30f, 13f, if (withPhone) 156f else 200f)
             }
             R.layout.widget_2x1 -> {
                 waves(24)
@@ -257,11 +192,12 @@ open class ScreenPulseWidgetProvider(
         return views
     }
 
-    /** The charge-cycle line's name and count: the phone's own counter when it gives one, else
-     *  the app's estimate. 0 isn't a count: Samsung sends it for a counter it doesn't fill. */
+    /** The charge-cycle line's name and count (BatteryInfo.cycleSource). */
     internal fun cycleLine(context: Context, batteryInfo: BatteryInfo): Pair<String, String> =
-        if (batteryInfo.hardwareCycleCount > 0) t(context, R.string.wm_cycles_short) to "${batteryInfo.hardwareCycleCount}"
-        else t(context, R.string.metric_est_cycles) to (if (batteryInfo.cycleCount >= 0) "~${batteryInfo.cycleCount}" else "—")
+        t(
+            context,
+            if (batteryInfo.cycleSource == BatteryInfo.CycleSource.ESTIMATE) R.string.metric_est_cycles else R.string.wm_cycles_short
+        ) to batteryInfo.shownCycles
 
     /** Text colours; the XML holds the dark-stage colours, so light needs them all. */
     private fun applyTextColors(views: RemoteViews, layout: Int, isDark: Boolean) {
@@ -269,22 +205,26 @@ open class ScreenPulseWidgetProvider(
         views.setTextColor(R.id.widget_sot, Color.parseColor(if (isDark) "#F1F4FA" else "#0E1220"))
         val dim = Color.parseColor(if (isDark) "#AAB3C8" else "#4E5668")
         views.setTextColor(R.id.widget_label1, dim)
-        if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) views.setTextColor(R.id.widget_metric, dim)
+        if (layout == R.layout.widget_4x4 || layout == R.layout.widget_4x2 || layout == R.layout.widget_2x4) {
+            views.setTextColor(R.id.widget_metric, dim)
+            views.setTextColor(R.id.widget_device, dim)
+        }
     }
 
     /** Whether bold [text] at [sp] fits into [widthDp]. */
-    private fun fits(context: Context, text: String, sp: Float, widthDp: Float): Boolean {
+    private fun fits(context: Context, text: String, sp: Float, widthDp: Float, letterSpacing: Float = 0f): Boolean {
         val metrics = context.resources.displayMetrics
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.DEFAULT_BOLD
+            this.letterSpacing = letterSpacing
             textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, metrics)
         }
         return paint.measureText(text) <= widthDp * metrics.density
     }
 
-    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true) {
+    private fun fitTextSize(context: Context, views: RemoteViews, id: Int, text: String, maxSp: Float, widthDp: Float, minSp: Float = 8f, bold: Boolean = true, letterSpacing: Float = 0f) {
         val metrics = context.resources.displayMetrics
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; this.letterSpacing = letterSpacing }
         val width = widthDp * metrics.density
         var sp = maxSp
         while (sp > minSp) {
@@ -433,11 +373,8 @@ open class ScreenPulseWidgetProvider(
     }
 
     companion object {
-        /** Written by the home-screen 3D showcase (Showcase3DView.saveSnapshot). */
-        /** One still per theme (the phone's finish follows it), so switching the theme
-         *  switches the widgets' phone right away. Saved by the 3D showcase. */
-        fun phoneImageFile(context: Context, light: Boolean) =
-            java.io.File(context.filesDir, if (light) "widget_phone_light.png" else "widget_phone_dark.png")
+        /** The device name's letter spacing, as in the widget layouts. */
+        private const val CAPTION_SPACING = 0.1f
 
         /** Where the ring layer sits in a phone box, as parts of its width and height (left,
          *  top, right, bottom): the ring and its sun at any turn, measured when the ring_*
@@ -571,24 +508,228 @@ open class ScreenPulseWidgetProvider(
                 context, (boxWdp * (if (isTablet(context)) RING_TEXT_T else RING_TEXT)).toInt(), screenOnMs, screenOffMs, text, darkScreen, onScreen = true, textOnly = true
             )
 
-        /** The single still of earlier versions, whichever theme it was taken in. */
-        const val OLD_PHONE_IMAGE_FILE = "widget_phone.png"
-
         private val wavesCache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+
+        private val sizes = listOf(
+            ScreenPulseWidgetProvider2x2::class.java to R.layout.widget_2x2,
+            ScreenPulseWidgetProvider4x2::class.java to R.layout.widget_4x2,
+            ScreenPulseWidgetProvider4x4::class.java to R.layout.widget_4x4,
+            ScreenPulseWidgetProvider2x4::class.java to R.layout.widget_2x4,
+            ScreenPulseWidgetProvider1x4::class.java to R.layout.widget_1x4,
+            ScreenPulseWidgetProvider4x1::class.java to R.layout.widget_4x1,
+            ScreenPulseWidgetProvider2x1::class.java to R.layout.widget_2x1
+        ) + PowerWidgets.sizes
+
+        /** Every placed widget and its layout. */
+        private fun placed(context: Context): List<Pair<Int, Int>> = try {
+            val manager = AppWidgetManager.getInstance(context)
+            sizes.flatMap { (provider, layout) ->
+                manager.getAppWidgetIds(android.content.ComponentName(context, provider)).map { it to layout }
+            }
+        } catch (t: Throwable) {
+            emptyList()
+        }
+
+        fun hasWidgets(context: Context): Boolean = placed(context).isNotEmpty()
+
+        private val refreshLock = kotlinx.coroutines.sync.Mutex()
+        private var lastRefresh = 0L
+
+        /** The placed Watt widgets; null: ask again (one was added, removed or resized). */
+        @Volatile private var livePower: List<Pair<Int, Int>>? = null
+        private var shownPower = ""
+
+        /** For the Watt widgets' cycle count between two full refreshes. */
+        @Volatile private var lastBattery: BatteryInfo? = null
+
+        /** The Watt widgets' power texts alone, every few seconds while the screen is on and the
+         *  always-on notification keeps the process alive (LockScreenNotificationService), and with
+         *  the Widgets page's own [now], so that going home shows the number just seen there.
+         *  Returns whether the phone is on the charger. */
+        suspend fun refreshPower(context: Context, now: com.example.data.battery.PowerReading? = null): Boolean {
+            val targets = livePower ?: placed(context).filter { PowerWidgets.isPower(it.second) }.also { livePower = it }
+            if (targets.isEmpty()) return false
+            var charging = false
+            refreshLock.lock()
+            try {
+                val reading = now ?: com.example.data.battery.PowerMeter.read(context)
+                charging = reading.fromCharger
+                val shown = PowerWidgets.shown(reading)
+                if (shown == shownPower) return charging
+                val isDark = (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.isDarkTheme?.first() ?: true
+                val chosen = chosenLook(context)
+                val battery = lastBattery ?: (context.applicationContext as ScreenPulseApplication).repository.getBatteryInfo().also { lastBattery = it }
+                val manager = AppWidgetManager.getInstance(context)
+                for ((id, layout) in targets) {
+                    val (width, height) = cellSize(manager, id)
+                    manager.partiallyUpdateAppWidget(id, PowerWidgets.powerOnly(context, layout, reading, battery, isDark, width, height, PowerLooks.of(context, id, chosen)))
+                }
+                shownPower = shown
+            } catch (_: Exception) {
+                // The next tick or the minute's refresh draws them.
+            } finally {
+                refreshLock.unlock()
+            }
+            return charging
+        }
+
+        /** Gives the widget [id] its [look] and draws it so. */
+        internal suspend fun setPowerLook(context: Context, id: Int, look: PowerLook) {
+            refreshLock.lock()
+            try {
+                PowerLooks.set(context, id, look)
+                draw(context, placed(context).filter { it.first == id && PowerWidgets.isPower(it.second) })
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+
+        /** The Widgets page's choice is about to change: the placed ones keep what they show. */
+        internal suspend fun keepLooks(context: Context) =
+            PowerLooks.settle(context, placed(context).filter { PowerWidgets.isPower(it.second) }.map { it.first }, chosenLook(context))
+
+        /** The look picked on the Widgets page: a new widget's. */
+        private suspend fun chosenLook(context: Context): PowerLook = try {
+            (context.applicationContext as? ScreenPulseApplication)?.settingsManager?.powerLook?.first()
+        } catch (_: Exception) {
+            null
+        } ?: PowerLook.DEFAULT
+
+        /** A widget's width and height in dp on an upright phone; 0 = the launcher doesn't say. */
+        private fun cellSize(manager: AppWidgetManager, id: Int): Pair<Int, Int> {
+            val options = manager.getAppWidgetOptions(id)
+            return (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0) to
+                (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0)
+        }
+
+        /** Redraws every widget right here, without a broadcast (those can wait in a queue), for
+         *  callers whose process stays alive meanwhile. Skipped when the last one is younger than
+         *  [minAgeMs]: several clocks (service, app, alarm) can tick together. */
+        suspend fun refreshAll(context: Context, minAgeMs: Long = 0L) {
+            refreshLock.lock()
+            try {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (minAgeMs > 0 && lastRefresh > 0 && now - lastRefresh < minAgeMs) return
+                val targets = placed(context)
+                if (targets.isEmpty()) return
+                draw(context, targets)
+                lastRefresh = now
+            } finally {
+                refreshLock.unlock()
+            }
+        }
+
+        /** Draws the widgets [targets] (id, layout) with the current figures. What they show stays
+         *  until the new picture is ready: no empty layout in between, it flashed at every refresh. */
+        private suspend fun draw(context: Context, targets: List<Pair<Int, Int>>) {
+            if (targets.isEmpty()) return
+            val app = context.applicationContext as? ScreenPulseApplication ?: return
+            val repository = app.repository
+            val settingsManager = app.settingsManager
+            try {
+                try {
+                    repository.checkAndUpdateChargeTransition()
+                } catch (t: Throwable) {
+                    t.printStackTrace()
+                }
+
+                val batteryInfo = try {
+                    repository.getBatteryInfo().also { lastBattery = it }
+                } catch (t: Throwable) {
+                    BatteryInfo(
+                        percentage = 50,
+                        isCharging = false,
+                        chargingStatus = L10n.s(context, R.string.status_discharging),
+                        voltage = 3.8f,
+                        temperature = 25.0f,
+                        health = L10n.s(context, R.string.health_good),
+                        cycleCount = 0,
+                        cycleCountIsEstimate = true,
+                        cycleProgressPct = 0,
+                        hardwareCycleCount = -1,
+                        plugInCount = 0,
+                        batteryUsedSinceCharge = 0,
+                        lastChargeTimeMs = 0L,
+                        lastUnpluggedTimeMs = 0L
+                    )
+                }
+
+                val now = System.currentTimeMillis()
+                val lastUnpluggedTime = try {
+                    val rawLastUnplugged = settingsManager.lastUnpluggedTime.first()
+                    if (rawLastUnplugged <= 0L || rawLastUnplugged > now) (now - 4 * 3600 * 1000L) else rawLastUnplugged
+                } catch (t: Throwable) {
+                    now - 4 * 3600 * 1000L
+                }
+
+                val (realScreenOn, realScreenOff) = try {
+                    repository.getScreenOnOffFromEvents(lastUnpluggedTime, now)
+                } catch (t: Throwable) {
+                    (0L to 0L)
+                }
+
+                val timeSinceCharge = now - lastUnpluggedTime
+                val cleanTimeSinceCharge = if (timeSinceCharge > 0) timeSinceCharge else 4 * 3600 * 1000L
+                val cleanScreenOn = if (realScreenOn > cleanTimeSinceCharge) cleanTimeSinceCharge else realScreenOn
+                val cleanScreenOff = (cleanTimeSinceCharge - cleanScreenOn).coerceAtLeast(0L)
+
+                // Same stage as the home-screen showcase, dark or light with the app theme.
+                val isDark = try {
+                    settingsManager.isDarkTheme.first()
+                } catch (t: Throwable) {
+                    true
+                }
+                val identity = try {
+                    DeviceIdentity.resolve(context) // cached inside; honours a custom name
+                } catch (t: Throwable) {
+                    null
+                }
+                val provider = ScreenPulseWidgetProvider()
+                val appWidgetManager = AppWidgetManager.getInstance(context)
+                val power = if (targets.any { PowerWidgets.isPower(it.second) }) com.example.data.battery.PowerMeter.read(context) else null
+                val chosen = chosenLook(context)
+                shownPower = "" // whatever the last tick sent, the next one sends again
+                targets.forEach { (widgetId, layout) ->
+                    try {
+                        val views = if (power != null && PowerWidgets.isPower(layout)) {
+                            val (width, height) = cellSize(appWidgetManager, widgetId)
+                            PowerWidgets.views(context, layout, power, batteryInfo, cleanScreenOn, cleanScreenOff, isDark, width, height, PowerLooks.of(context, widgetId, chosen))
+                        } else provider.populateWidgetViews(
+                            heightDp = cellSize(appWidgetManager, widgetId).second,
+                            context = context,
+                            targetLayoutResId = layout,
+                            batteryInfo = batteryInfo,
+                            screenOnMs = cleanScreenOn,
+                            screenOffMs = cleanScreenOff,
+                            isDark = isDark,
+                            widthDp = appWidgetManager.getAppWidgetOptions(widgetId)
+                                ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
+                            identity = identity
+                        )
+
+                        val intent = Intent(context, MainActivity::class.java)
+                        val pendingIntent = PendingIntent.getActivity(
+                            context,
+                            0,
+                            intent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                        appWidgetManager.updateAppWidget(widgetId, views)
+                    } catch (t: Throwable) {
+                        t.printStackTrace() // one widget must not keep the others from refreshing
+                    }
+                }
+            } catch (e: Throwable) {
+                e.printStackTrace()
+            }
+        }
 
         fun updateAllWidgets(context: Context) {
             try {
                 val appWidgetManager = AppWidgetManager.getInstance(context)
-                val providers = arrayOf(
-                    ScreenPulseWidgetProvider2x2::class.java,
-                    ScreenPulseWidgetProvider4x2::class.java,
-                    ScreenPulseWidgetProvider4x4::class.java,
-                    ScreenPulseWidgetProvider2x4::class.java,
-                    ScreenPulseWidgetProvider1x4::class.java,
-                    ScreenPulseWidgetProvider4x1::class.java,
-                    ScreenPulseWidgetProvider2x1::class.java
-                )
-                for (providerClass in providers) {
+                for ((providerClass, _) in sizes) {
                     val component = android.content.ComponentName(context, providerClass)
                     val ids = appWidgetManager.getAppWidgetIds(component)
                     if (ids.isNotEmpty()) {

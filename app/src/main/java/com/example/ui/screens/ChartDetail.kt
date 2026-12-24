@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -74,10 +73,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.battery.PowerReading
 import com.example.data.database.BatteryLogEntity
 import com.example.data.database.UsageHistoryEntity
 import com.example.data.model.AppUsageItem
@@ -90,8 +89,11 @@ import com.example.ui.components.BatteryDrainChart
 import com.example.ui.components.Bars3D
 import com.example.ui.components.CarouselBattery
 import com.example.ui.components.FitText
+import com.example.ui.components.PowerDial
+import com.example.ui.components.PowerRing
 import com.example.ui.components.Ring3D
 import com.example.ui.components.RingSegment
+import com.example.ui.components.rememberPowerNow
 import com.example.ui.theme.PulseAmber
 import com.example.ui.theme.PulseAqua
 import com.example.ui.theme.PulseBlue
@@ -100,6 +102,7 @@ import com.example.ui.theme.PulseGreen
 import com.example.ui.theme.PulsePeriwinkle
 import com.example.ui.theme.PulseViolet
 import com.example.ui.viewmodel.MainUiState
+import com.example.widget.PowerWidgets
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -116,7 +119,7 @@ import kotlinx.coroutines.launch
  * right, apps below, Close / Apps at the bottom); a tab turns the chart over to the new data.
  */
 
-enum class ChartKind { SCREEN, BATTERY, CHARGES, RATIO }
+enum class ChartKind { SCREEN, BATTERY, CHARGES, RATIO, POWER }
 
 // Same curves and lengths as the phone's flight (scene.js): in quickly, back gently.
 private val EaseFly = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -165,7 +168,10 @@ fun ChartDetailHost(
     controller: ChartDetailController,
     uiState: MainUiState,
     loadRangeApps: RangeAppsLoader,
-    onOpenApps: () -> Unit
+    onOpenApps: () -> Unit,
+    samplePower: PowerReading? = null, // the tests' own watts instead of the battery's
+    startTab: Int = 0, // the tests' (the power view's only)
+    startPick: Float? = null
 ) {
     val kind = controller.kind ?: return
     val state = uiState as? MainUiState.Success ?: return
@@ -202,7 +208,8 @@ fun ChartDetailHost(
             val listH = if (hasList) 132.dp.toPx() else 0f
             val objBottom = maxOf(barTop - listH - 18.dp.toPx(), objTop + 170.dp.toPx())
             val left = 12.dp.toPx()
-            val right = full.width - (if (kind == ChartKind.BATTERY) 92.dp else 104.dp).toPx()
+            // The power's tabs have longer names ("Diese Ladung") beside a ring that is widest there.
+            val right = full.width - (when (kind) { ChartKind.BATTERY -> 92.dp; ChartKind.POWER -> 114.dp; else -> 104.dp }).toPx()
             // On a tall screen the chart keeps its shape (the curve would stand on end), centred in the room.
             val h = minOf(objBottom - objTop, (right - left) * (if (kind == ChartKind.BATTERY) 0.8f else 1.15f))
             val t = objTop + (objBottom - objTop - h) / 2
@@ -228,6 +235,7 @@ fun ChartDetailHost(
             ChartKind.BATTERY -> BatteryDetail(g, state, loadRangeApps, close, onOpenApps)
             ChartKind.CHARGES -> ChargesDetail(g, state, loadRangeApps, close, onOpenApps)
             ChartKind.RATIO -> RatioDetail(g, state, close, onOpenApps)
+            ChartKind.POWER -> PowerDetail(g, state, samplePower, startTab, startPick, close)
         }
     }
 }
@@ -254,15 +262,14 @@ private class AppRow(val app: AppUsageItem, val value: String, val frac: Float)
 /** null = still loading. */
 private class AppRows(val rows: List<AppRow>?, val empty: String)
 
-private fun Modifier.placeAt(r: Rect) = this
-    // Absolute: the rects are screen positions (the card's, from boundsInRoot), not mirrored.
-    .absoluteOffset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
-    .layout { measurable, _ ->
-        val w = r.width.roundToInt().coerceAtLeast(0)
-        val h = r.height.roundToInt().coerceAtLeast(0)
-        val placeable = measurable.measure(Constraints.fixed(w, h))
-        layout(w, h) { placeable.place(0, 0) }
-    }
+private fun Modifier.placeAt(r: Rect) = layout { measurable, room ->
+    val w = r.width.roundToInt().coerceAtLeast(0)
+    val h = r.height.roundToInt().coerceAtLeast(0)
+    val placeable = measurable.measure(Constraints.fixed(w, h))
+    // As big as the page, the chart put inside it at a screen position (the card's, from
+    // boundsInRoot). An offset alone starts at the right edge in Arabic, and the chart left the page.
+    layout(room.maxWidth, room.maxHeight) { placeable.place(r.left.roundToInt(), r.top.roundToInt()) }
+}
 
 @Composable
 private fun isDark() = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -280,10 +287,12 @@ private fun BoxScope.DetailFrame(
     tabs: List<Pair<String, Color>>,
     tab: Int,
     onTab: (Int) -> Unit,
-    more: String,
+    more: String?,
     onMore: () -> Unit,
     onClose: () -> Unit,
     apps: AppRows?,
+    slot: Rect = g.obj,
+    below: (@Composable (Modifier) -> Unit)? = null, // instead of the apps
     chart: @Composable (Modifier) -> Unit
 ) {
     val dark = isDark()
@@ -322,7 +331,7 @@ private fun BoxScope.DetailFrame(
         }
     }
 
-    Box(Modifier.placeAt(g.obj)) { chart(Modifier.fillMaxSize()) }
+    Box(Modifier.placeAt(slot)) { chart(Modifier.fillMaxSize()) }
 
     if (g.ui <= 0f) return
     val ui = g.ui
@@ -422,6 +431,15 @@ private fun BoxScope.DetailFrame(
         }
     }
 
+    if (below != null) {
+        val listTop = with(density) { (g.target.bottom + 12.dp.toPx()).toDp() }
+        val barTop = with(density) { (g.full.height - g.bottom - 18.dp.toPx() - 46.dp.toPx()).toDp() }
+        // Not on a phone held sideways, where the buttons are in its place.
+        if (barTop - listTop > 80.dp) below(
+            Modifier.align(Alignment.TopCenter).padding(start = 20.dp, end = 20.dp, top = listTop + 6.dp).widthIn(max = 640.dp).graphicsLayer { alpha = ui }
+        )
+    }
+
     // Close / more.
     Row(
         Modifier
@@ -431,8 +449,8 @@ private fun BoxScope.DetailFrame(
             .graphicsLayer { alpha = ui },
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        DetailButton("← " + stringResource(R.string.detail_close), fg, null, g.interactive, onClose)
-        DetailButton("$more →", fg, accent, g.interactive, onMore)
+        DetailButton("${Fmt.back} " + stringResource(R.string.detail_close), fg, null, g.interactive, onClose)
+        if (more != null) DetailButton("$more ${Fmt.onward}", fg, accent, g.interactive, onMore)
     }
 }
 
@@ -651,7 +669,7 @@ private fun BoxScope.BatteryDetail(g: DetailGeometry, state: MainUiState.Success
         val hours = (logs.last().timestamp - logs.first().timestamp) / 3600_000.0
         val rate = if (hours > 0) (logs.first().batteryLevel - logs.last().batteryLevel).coerceAtLeast(0) / hours else 0.0
         eyebrow = stringResource(R.string.chart3d_battery_title) + " · " + tabs[shown].first
-        value = Fmt.percent(ctx, logs.first().batteryLevel) + " → " + Fmt.percent(ctx, logs.last().batteryLevel)
+        value = Fmt.percent(ctx, logs.first().batteryLevel) + " ${Fmt.onward} " + Fmt.percent(ctx, logs.last().batteryLevel)
         text = stringResource(R.string.chart3d_rate, stringResource(R.string.fmt_percent_decimal, rate)) + "\n" + stringResource(R.string.chart3d_curve_hint)
     } else {
         eyebrow = stringResource(R.string.chart3d_battery_title) + " · " + tabs[shown].first
@@ -712,7 +730,7 @@ internal fun formatPeriodRange(period: ChargePeriod): String {
         dayKey.format(start) == dayKey.format(end) -> timeOnly.format(end)
         else -> dayTime.format(end)
     }
-    return "${dayTime.format(start)} → $endStr"
+    return "${dayTime.format(start)} ${Fmt.onward} $endStr"
 }
 
 /** The batteries of the charge-history ring (also the Analytics card's). */
@@ -883,6 +901,133 @@ private fun BoxScope.RatioDetail(g: DetailGeometry, state: MainUiState.Success, 
             yaw = lerp(-18f, yaw.value, g.p),
             labels = hourLabels,
             labelAlpha = g.ui
+        )
+    }
+}
+
+// ------------------------------------------------------------------------------ charging power
+
+private val PowerBlue = Color(0xFF4FB4F0)
+
+/** This charging (or the last one), the week's chargings, and what the battery gives: each a
+ *  ring from its start to its end; a finger on it shows the time and the watts of that moment. */
+@Composable
+private fun BoxScope.PowerDetail(g: DetailGeometry, state: MainUiState.Success, sample: PowerReading?, startTab: Int, startPick: Float?, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val dark = isDark()
+    val fg = if (dark) Color(0xFFF1F4FA) else Color(0xFF0E1220)
+    val dim = if (dark) Color(0xFFAAB3C8) else Color(0xFF4E5668)
+    val now by rememberPowerNow(sample = sample)
+    val point = rememberPowerPoint(now, state)
+    var tab by remember { mutableIntStateOf(startTab) }
+    var opened by remember { mutableStateOf<Long?>(null) } // the start of the charging opened from the list
+    var picked by remember { mutableStateOf(startPick) }
+    // A new ring comes up from a little smaller.
+    val rise = remember { Animatable(1f) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(tab, opened) {
+        if (first) { first = false; return@LaunchedEffect }
+        rise.snapTo(0f)
+        rise.animateTo(1f, tween(420, easing = EaseFly))
+    }
+    val live = liveCharge(state, now, point)
+    val charges = chargesNow(state, now, live)
+    val fromList = charges.firstOrNull { it.start == opened }
+    BackHandler(enabled = tab == 1 && fromList != null && g.interactive) { opened = null; picked = null }
+    val list = tab == 1 && fromList == null
+    val session = when {
+        tab == 2 -> liveBattery(state, now, point)
+        list -> null
+        tab == 1 -> fromList
+        else -> charges.firstOrNull()
+    }
+    val charging = tab != 2
+    val accent = if (charging) PulseAmber else PowerBlue
+    val tabs = listOf(
+        stringResource(if (live != null) R.string.chart3d_tab_this_charge else R.string.power_tab_last) to PulseAmber,
+        stringResource(R.string.power_tab_charges) to PulseAmber,
+        stringResource(R.string.power_tab_out) to PowerBlue
+    )
+    val ring = remember(session) { session?.let { PowerRing.of(it) } }
+    val pick = picked?.takeIf { ring != null && !(session?.ongoing == true && it >= ring.done - 0.002f) }
+    // The moment in the ring's middle: under the finger, or now, or the ending.
+    val top = pick?.let { ring?.topNear(it) }
+    val time = if (ring == null) 0L else if (pick != null) top?.time ?: ring.time(pick) else ring.session.end
+    val at = if (pick != null) top ?: session?.at(time) else session?.points?.last()
+    val title = stringResource(if (charging) R.string.power_in else R.string.power_out)
+    val hint = stringResource(R.string.power_hint)
+    val nowText = stringResource(R.string.history_now)
+    val since = session?.let { Fmt.duration(ctx, time - it.start) } ?: ""
+    // The last charging is over, but the cable is still in.
+    val stillIn = charging && session != null && !session.ongoing && now?.fromCharger == true && session === charges.firstOrNull()
+    val eyebrow: String
+    val value: String
+    val text: String
+    when {
+        list -> {
+            eyebrow = title + " · " + tabs[1].first
+            value = stringResource(R.string.chart3d_tab_7d)
+            text = stringResource(if (charges.isEmpty()) R.string.power_empty else R.string.power_list_hint)
+        }
+        session == null -> {
+            eyebrow = title
+            value = "—"
+            text = stringResource(if (charging) R.string.power_empty else R.string.power_empty_out)
+        }
+        pick != null -> {
+            eyebrow = title + " · " + stringResource(R.string.power_selected)
+            value = clock(time) + " · " + since
+            text = if (session.ongoing) clock(session.start) + " ${Fmt.onward} " + nowText else sessionTimes(session)
+        }
+        session.ongoing -> {
+            eyebrow = title + " · " + stringResource(R.string.power_live)
+            value = now?.let { stringResource(PowerWidgets.stateLabel(it.state)) } ?: since
+            text = clock(session.start) + " ${Fmt.onward} " + nowText + " · " + since + "\n" + hint
+        }
+        else -> {
+            eyebrow = title + " · " + if (tab == 0) tabs[0].first else clock(session.start)
+            val full = stillIn && session.endLevel >= 99
+            value = if (full) stringResource(R.string.status_full) else Fmt.duration(ctx, session.durationMs)
+            text = sessionTimes(session) + (if (full) " · " + since else "") + "\n" + hint
+        }
+    }
+    val plugged = stringResource(R.string.power_plugged)
+    val unplugged = stringResource(R.string.power_unplugged)
+    val feet = (if (charging) plugged else unplugged) to when {
+        session == null || (session.ongoing && charging) -> ""
+        session.ongoing -> nowText
+        !charging -> plugged
+        session.endLevel >= 99 -> stringResource(R.string.status_full)
+        // Still plugged in, but the phone holds the charging (a limit, too warm).
+        stillIn -> ""
+        else -> unplugged
+    }
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The list has the whole room between the texts and the buttons.
+    val slot = if (list) with(density) { Rect(g.target.left + (if (rtl) 12.dp.toPx() else 0f), g.top + 178.dp.toPx(), g.target.right - (if (rtl) 0f else 12.dp.toPx()), g.full.height - g.bottom - 78.dp.toPx()) } else g.obj
+    DetailFrame(
+        g, accent, eyebrow, value, text, tabs, tab,
+        { tab = it; opened = null; picked = null },
+        if (tab == 1 && fromList != null) tabs[1].first else null, { opened = null; picked = null },
+        onClose, null, slot,
+        below = if (session == null) null else ({ m -> PowerTiles(session, dark, fg, dim, m) })
+    ) { m ->
+        if (list) PowerList(charges, dark, fg, dim, g.interactive, m.graphicsLayer { alpha = g.ui * rise.value }) { opened = it.start; picked = null }
+        else PowerDial(
+            ring = ring, picked = pick,
+            modifier = m.graphicsLayer { alpha = rise.value; scaleX = 0.92f + 0.08f * rise.value; scaleY = scaleX },
+            labelAlpha = g.ui,
+            top = session?.let { stringResource(R.string.power_max) + " " + PowerWidgets.roundWatts(it.top.peak) + " · " + clock(it.top.time) } ?: "",
+            times = ring?.let { r -> listOf(r.start, r.time(1 / 3f), r.time(2 / 3f), r.end).map { clock(it) } } ?: emptyList(),
+            feet = feet,
+            value = at?.let { PowerWidgets.watts(it.watts) } ?: "—",
+            unit = if (at != null) stringResource(R.string.widgets_kind_power) else stringResource(R.string.power_gap),
+            line1 = clock(time),
+            line2 = (if (pick == null && session?.ongoing == true) nowText else since) + (at?.let { " · " + Fmt.percent(ctx, it.level) } ?: ""),
+            charging = charging,
+            // Live: back to now when the finger is lifted. A finished one stays where it was left.
+            onPick = if (g.interactive && ring != null) ({ f -> if (f != null || session?.ongoing == true) picked = f }) else null
         )
     }
 }

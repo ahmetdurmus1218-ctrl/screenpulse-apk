@@ -477,6 +477,11 @@ function fmt(ms) {
     ? labels.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60)
     : labels.m.replace('{m}', m);
 }
+// "3sa 25dk" as its hours and its minutes ("3時間25分" has no space, "3 godz. 25 min" several).
+function timeRows(text) {
+  const m = /^(.*\P{Nd})(\p{Nd}+\P{Nd}*)$/u.exec(text);
+  return m && /\p{Nd}/u.test(m[1]) ? [m[1].trim(), m[2].trim()] : [text];
+}
 // Largest font (from sizePx down) at which text fits in maxW.
 function fitFont(g, text, weight, sizePx, maxW) {
   let px = Math.round(sizePx);
@@ -511,7 +516,7 @@ function drawScreen() {
 
   const on = state.data.screenOnMs, off = state.data.screenOffMs;
   const frac = on + off > 0 ? on / (on + off) : 0;
-  const cx = w / 2, cy = h * 0.43, r = w * 0.3, sw = w * 0.055;
+  const cx = w / 2, cy = h * 0.42, r = w * 0.375, sw = w * 0.06;
   const start = -Math.PI / 2, end = start + frac * Math.PI * 2;
   g.lineWidth = sw; g.lineCap = 'butt';
   g.strokeStyle = L ? '#dde4f3' : '#1c2742'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
@@ -537,23 +542,48 @@ function drawScreen() {
     g.lineTo(sx + Math.cos(a) * sw * 0.72, sy + Math.sin(a) * sw * 0.72);
     g.stroke();
   }
-  // centre text, shrunk to stay inside the ring in longer languages
+  // centre text, hours over minutes: as big as the ring's round hole lets every language be
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const hole = (r - sw / 2) * 2 * 0.86;
-  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; fitFont(g, fmt(on), 800, w * 0.13, hole);
-  g.fillText(fmt(on), cx, cy + w * 0.03);
-  g.fillStyle = L ? '#5d6577' : '#aab3c8'; fitFont(g, labels.screenOn, 500, w * 0.05, hole);
-  g.fillText(labels.screenOn, cx, cy + w * 0.1);
+  const rtl = /[\u0590-\u06ff]/.test(labels.hm); // the number first, read from the right
+  g.direction = rtl ? 'rtl' : 'ltr';
+  const rows = timeRows(fmt(on)), hole = (r - sw / 2) * 0.88;
+  let px = w * (rows.length > 1 ? 0.24 : 0.22), lab, base, labY;
+  const inside = (half, y) => half * half + y * y <= hole * hole;
+  for (; ; px *= 0.97) {
+    lab = Math.max(w * 0.052, Math.min(w * 0.068, px * 0.34));
+    // Placed by what the letters really take: some scripts reach higher and lower than others.
+    g.font = `800 ${px}px sans-serif`;
+    const box = rows.map((row) => g.measureText(row));
+    g.font = `500 ${lab}px sans-serif`;
+    const under = g.measureText(labels.screenOn);
+    const up = (m) => m.actualBoundingBoxAscent, down = (m) => m.actualBoundingBoxDescent;
+    const gap = px * 0.17, labGap = lab * 0.5;
+    let y = -(box.reduce((sum, m) => sum + up(m) + down(m), 0) + gap * (rows.length - 1) + labGap + up(under) + down(under)) / 2;
+    let fits = true;
+    base = box.map((m, n) => {
+      if (n) y += gap;
+      fits &&= inside(m.width / 2, y) && inside(m.width / 2, y + up(m) + down(m));
+      y += up(m) + down(m);
+      return y - down(m);
+    });
+    labY = y + labGap + up(under);
+    if ((fits && inside(under.width / 2, labY + down(under))) || px < w * 0.09) break;
+  }
+  g.fillStyle = L ? '#0e1220' : '#f1f4fa'; g.font = `800 ${px}px sans-serif`;
+  rows.forEach((row, n) => g.fillText(row, cx, cy + base[n]));
+  g.fillStyle = L ? '#5d6577' : '#aab3c8';
+  fitFont(g, labels.screenOn, 500, lab, 2 * Math.sqrt(Math.max(1, hole * hole - labY * labY)));
+  g.fillText(labels.screenOn, cx, cy + labY);
   // legend: one line each (side by side they ran off the screen)
   const a = labels.on.replace('{t}', fmt(on)), b = labels.off.replace('{t}', fmt(off));
   const dot = w * 0.022, maxW = w * 0.8 - dot * 2 - 10;
-  [[a, '#5b8cff', cy + r + w * 0.15], [b, '#a9bcff', cy + r + w * 0.215]].forEach(([text, colour, ly]) => {
-    fitFont(g, text, 500, w * 0.045, maxW);
+  [[a, '#5b8cff', cy + r + w * 0.17], [b, '#a9bcff', cy + r + w * 0.255]].forEach(([text, colour, ly]) => {
+    fitFont(g, text, 500, w * 0.062, maxW);
     const total = dot * 2 + 10 + g.measureText(text).width;
     const x = cx - total / 2;
     g.textAlign = 'left';
-    g.fillStyle = colour; g.beginPath(); g.arc(x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
-    g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(text, x + dot * 2 + 10, ly);
+    g.fillStyle = colour; g.beginPath(); g.arc(rtl ? x + total - dot : x + dot, ly - dot, dot, 0, Math.PI * 2); g.fill();
+    g.fillStyle = L ? '#4e5668' : '#c9cfdc'; g.fillText(text, rtl ? x : x + dot * 2 + 10, ly);
   });
   screenTex.needsUpdate = true;
 }
@@ -675,7 +705,9 @@ for (let i = 0; i < WAVE_LINES; i++) {
   waveGroup.add(line);
   waves.push(line);
 }
+let waveOpacity = 0.7;
 function setWaveColour(r, g, b, blending, opacity) {
+  waveOpacity = opacity;
   waves.forEach((line) => {
     const col = line.geometry.attributes.color;
     for (let j = 0; j < WAVE_PTS; j++) col.setXYZ(j, r, g, b);
@@ -743,12 +775,31 @@ const ease = (x) => 1 - Math.pow(1 - x, 4);           // easeOutQuart (position)
 const easeTurn = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // back stays in view, then turns
 const lerp = (a, b, t) => a + (b - a) * t;
 const DEG = Math.PI / 180;
+// How much of the flight between card and detail view the stage takes to cover the card; out
+// quicker than back, so the card's texts are gone before the detail view's come.
+const coverK = () => (detail.closing || detail.parked ? 0.42 : 0.24);
+const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 let smoothScroll = 0;
 const clock = new THREE.Clock();
 
+// Where the phone rests in the card and how big: as big as the room between the card's texts
+// and its edge, and the "Tap for details" pill under it, allow. A tablet keeps its place.
+function restingPlace() {
+  const cp = state.cardPart;
+  if (!cp || TABLET) return { x: 0.52, y: 0, s: 1 };
+  const page = cp.cw - cp.ox;
+  const from = cp.rtl ? 0 : Math.max(cp.tx, 14), to = cp.rtl && cp.tx > 0 ? Math.min(cp.tx, page - 14) : page;
+  const fov = (cp.cw / cp.ch < 0.85 ? 34 : 30) * DEG, unit = cp.ch / (2 * Math.tan(fov / 2) * 5.3); // px
+  const s = Math.max(1, Math.min((to - from - 20) / (W * 1.1 * unit), PHONE_HIGH * cp.ch / (H * 1.055 * unit)));
+  // The camera looks at x = 0.15; turned, the phone shows a little right of its middle.
+  const mid = cp.ox + (from + to) / 2 - cp.cw / 2;
+  return { x: 0.15 + mid / unit - 0.06, y: 18 / unit, s };
+}
+const PHONE_HIGH = 0.775; // of the card
+
 function frame() {
   requestAnimationFrame(frame);
-  if (state.paused) return;
+  if (state.paused || holdFrames) return;
   const t = clock.getElapsedTime();
   smoothScroll = lerp(smoothScroll, state.scroll, 0.12);
   const p = smoothScroll;
@@ -764,19 +815,25 @@ function frame() {
   const ki = ease(k);
   const kr = easeTurn(k);
 
-  const baseX = 0.52, baseY = 0.0;
-  phone.position.x = lerp(0.6, baseX, ki) - p * 0.25;
-  phone.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
-  phone.position.z = lerp(-0.3, 0, ki) - p * 1.1;
-  phone.rotation.y = lerp(-0.6, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
-  phone.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
-  phone.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
+  const { x: baseX, y: baseY, s: size } = restingPlace();
+  const pose = (o, ki, kr) => {
+    o.position.x = lerp(0.6, baseX, ki) - p * 0.25;
+    o.position.y = lerp(-0.1, baseY, ki) + Math.sin(t * 1.1) * 0.025 + p * 0.55;
+    o.position.z = lerp(-0.3, 0, ki) - p * 1.1;
+    o.rotation.y = lerp(-0.6, -0.32, kr) - p * 1.25 + state.tiltY * DEG + Math.sin(t * 0.5) * 0.03;
+    o.rotation.x = lerp(0.12, 0.06, ki) + p * 0.25 + state.tiltX * DEG;
+    o.rotation.z = lerp(0, 0.05, kr) + p * 0.12;
+  };
+  pose(phone, ki, kr);
+  pose(settled, 1, 1);
+  settled.scale.setScalar(size);
 
   // Camera breathes slightly and drifts with scroll, so it never feels like a turntable.
   camera.position.set(Math.sin(t * 0.2) * 0.05 + p * 0.3, Math.cos(t * 0.17) * 0.04 - p * 0.15, 5.3);
   const look = new THREE.Vector3(0.15 + p * 0.1, 0, 0);
 
   const dk = detailFrame(t);
+  phone.scale.setScalar(lerp(size, 1, dk));
   if (dk > 0) {
     camera.position.lerp(new THREE.Vector3(0, 0, 5.3), dk);
     look.lerp(new THREE.Vector3(0, 0, 0), dk);
@@ -784,8 +841,14 @@ function frame() {
   camera.lookAt(look);
 
   // In the card the app draws the stage (waves included) around the phone's part.
-  const showStage = !state.cardPart || detail.on;
+  // In the detail view this page's own stage covers the card, but not at once: near the card
+  // it lets the app's card (texts, waves) through, so those come and go with the phone's flight
+  // instead of all in one frame after it.
+  const cover = detail.on && state.cardPart ? smooth(detail.k / coverK()) : 1;
+  const showStage = !state.cardPart || (detail.on && cover > 0);
   waveGroup.visible = showStage; particles.visible = showStage;
+  waves.forEach((line) => { line.material.opacity = waveOpacity * cover; });
+  if (detail.on) stageEl.style.opacity = cover;
   updateWaves(t, 1 + p * 0.8 + dk * 0.6);
   waveGroup.position.y = -1.05 + p * 0.25;
   const pp = pGeo.attributes.position;
@@ -795,20 +858,38 @@ function frame() {
     pp.setY(i, y);
   }
   pp.needsUpdate = true;
-  pMat.opacity = (lightTheme ? 0.3 : 0.4) + Math.sin(t * 0.8) * 0.1;
+  pMat.opacity = ((lightTheme ? 0.3 : 0.4) + Math.sin(t * 0.8) * 0.1) * cover;
   rim.intensity = 2.2 + Math.sin(t * 0.6) * 0.3;
 
   renderer.render(scene, camera);
-  placeTapHint(k >= 1, p);
+  placeTapHint(p);
   // Only once drawn at the card's size: the first frames are drawn at the size the view
   // had before the app placed it, which then showed shrunk inside the card for a moment.
-  if (state.playing && !firstFrameSent && atCardSize()) {
+  // And with the app's own data, so the phone and the hint under it come in together.
+  if (state.playing && !firstFrameSent && dataSet && atCardSize()) {
     firstFrameSent = true;
-    window.AndroidShowcase?.onFirstFrame?.();
+    whenDrawn(() => {
+      // The turn starts now: it ran behind the hidden view while the phone's graphics were still
+      // busy with this frame, and the phone popped in halfway through it.
+      const now = performance.now();
+      if (!state.skipIntro && state.introStart !== null && now - state.introStart < INTRO_MS) state.introStart = now;
+      window.AndroidShowcase?.onFirstFrame?.();
+    });
   }
   if (detail.on && !detail.frameSent) {
     detail.frameSent = true;
-    window.AndroidShowcase?.onDetailFrame?.();
+    // The flight waits until this frame is really there and the app has taken its picture of the
+    // phone off it: started before, it was partly over (or doubled) by then.
+    whenDrawn(() => {
+      if (!detail.on || detail.closing || detail.parked) return;
+      detail.start = performance.now() + 45;
+      window.AndroidShowcase?.onDetailFrame?.();
+    }, true);
+  }
+  // Back in the card: told once that is drawn, as the app takes its picture of the phone then.
+  if (detail.closedPending) {
+    detail.closedPending = false;
+    whenDrawn(() => { if (detail.parked) window.AndroidShowcase?.onDetailClosed?.(); }, true);
   }
   if (cardFramePending) {
     cardFramePending = false;
@@ -816,34 +897,71 @@ function frame() {
   }
 }
 let cardFramePending = false;
+// Calls back once the graphics side has really drawn what was sent to it so far: the first frame
+// takes it a good while (it builds the shaders), long after render() has returned here.
+// With [hold] nothing more is drawn until then: on a slow phone every further frame queued up
+// behind it made the wait longer (the detail view took over 6 s to open on an emulator).
+let holdFrames = false;
+function whenDrawn(then, hold = false) {
+  const cap = hold ? 1000 : 2000;
+  const gl = renderer.getContext(), from = performance.now();
+  let sync = null;
+  try { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) {}
+  if (!sync) { then(); return; }
+  if (hold) holdFrames = true;
+  const look = () => {
+    const done = gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
+    if (!done && performance.now() - from < cap) { setTimeout(look, 16); return; }
+    gl.deleteSync(sync);
+    if (hold) holdFrames = false;
+    then();
+  };
+  setTimeout(look, 0);
+}
 
 // "Tap for details" under the phone in the card, so it's clear the phone opens something.
-// A page element (sharp text), placed under the phone's bottom edge every frame.
+// A page element (sharp text), placed under the phone's bottom edge every frame: there from
+// the first frame, where the phone will rest (waiting for the intro turn to end, it came
+// ~1.5 s after the phone and read as something loading late).
+const settled = new THREE.Object3D();
+const cardCam = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
 const tapEl = document.getElementById('tap');
 const tapText = tapEl.querySelector('span');
 const phoneBottom = new THREE.Vector3();
-function placeTapHint(introDone, p) {
-  const show = !!state.cardPart && !detail.on && introDone && !!labels.tap;
-  const alpha = show ? Math.max(0, 1 - p * 3) : 0;
+function placeTapHint(p) {
+  const show = !!state.cardPart && !!labels.tap;
+  const alpha = show ? Math.max(0, 1 - p * 3) * (detail.on ? 1 - smooth(detail.k / (coverK() * 0.6)) : 1) : 0;
   tapEl.style.opacity = alpha.toFixed(3);
   if (alpha === 0) return;
   if (tapText.textContent !== labels.tap) tapText.textContent = labels.tap;
   phoneBottom.set(0, -H / 2, FRONT_Z);
-  phone.localToWorld(phoneBottom).project(camera);
-  const vw = window.innerWidth, vh = window.innerHeight;
-  // The card's texts (left of the phone) end at (tx, ty) in the page: where the pill would
-  // reach down beside them, it starts right of them (and wraps if it has to), so a long
-  // label, a big font or a long model name never runs into it.
+  settled.updateMatrixWorld();
+  settled.localToWorld(phoneBottom);
+  // Beside the detail view it stays where it is in the card: the card's page and camera, at the
+  // card's place on the full screen.
+  const r = detail.on ? detail.rect : null, c0 = state.cardPart;
+  const vw = r ? c0.cw - c0.ox : window.innerWidth, vh = r ? c0.ch : window.innerHeight;
+  if (r) {
+    cardCam.position.copy(camera.position); cardCam.quaternion.copy(camera.quaternion);
+    cardCam.aspect = c0.cw / c0.ch; cardCam.fov = cardCam.aspect < 0.85 ? 34 : 30;
+    cardCam.setViewOffset(c0.cw, c0.ch, c0.ox, 0, vw, vh);
+    cardCam.updateProjectionMatrix(); cardCam.updateMatrixWorld();
+  }
+  phoneBottom.project(r ? cardCam : camera);
+  // The card's texts (left of the phone; right of it in Arabic) end at (tx, ty) in the page:
+  // where the pill would reach down beside them, it keeps to its side of them (and wraps if it
+  // has to), so a long label, a big font or a long model name never runs into it.
   const cp = state.cardPart;
   const yAt = (th) => Math.min((1 - phoneBottom.y) / 2 * vh + 10, vh - th - 10);
   const clear = cp.tx > 0 && yAt(tapEl.offsetHeight) < cp.ty + 8;
-  const minLeft = clear ? Math.min(cp.tx + 8, vw - 90) : 6;
-  const maxW = `${Math.round(vw - 6 - minLeft)}px`;
+  const minLeft = clear && !cp.rtl ? Math.min(cp.tx + 8, vw - 90) : 6;
+  const maxRight = clear && cp.rtl ? Math.max(cp.tx - 8, 90) : vw - 6;
+  const maxW = `${Math.round(maxRight - minLeft)}px`;
   if (tapEl.style.maxWidth !== maxW) tapEl.style.maxWidth = maxW;
   const hw = tapEl.offsetWidth / 2, th = tapEl.offsetHeight;
-  const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, minLeft + hw), vw - hw - 6);
+  const x = Math.min(Math.max((phoneBottom.x + 1) / 2 * vw, minLeft + hw), maxRight - hw);
   const y = yAt(th);
-  tapEl.style.transform = `translate(${(x - hw).toFixed(1)}px, ${y.toFixed(1)}px)`;
+  tapEl.style.transform = `translate(${(x - hw + (r ? r.x + c0.ox : 0)).toFixed(1)}px, ${(y + (r ? r.y : 0)).toFixed(1)}px)`;
 }
 // The page has the size of the card's part the app gave (setCardPart).
 function atCardSize() {
@@ -880,14 +998,13 @@ function detailFrame(t) {
       // Back at the card's framing; stay parked there until the app shrinks the view.
       k = 0;
       if (!detail.parked) {
-        detail.parked = true; detail.closing = false;
-        window.AndroidShowcase?.onDetailClosed?.();
+        detail.parked = true; detail.closing = false; detail.closedPending = true;
       }
     }
   } else if (detail.parked) {
     k = 0;
   } else {
-    k = Math.min(1, (now - detail.start) / DETAIL_OPEN_MS);
+    k = Math.max(0, Math.min(1, (now - detail.start) / DETAIL_OPEN_MS));
   }
   detail.k = k;
   // Closing eases in and out: the phone lingers a moment on the left, then glides back
@@ -945,7 +1062,7 @@ function detailFrame(t) {
 function beginDetail() {
   if (!detail.waiting) return;
   detail.vw = window.innerWidth; detail.vh = window.innerHeight;
-  detail.waiting = false; detail.on = true; detail.frameSent = false; detail.start = performance.now();
+  detail.waiting = false; detail.on = true; detail.frameSent = false; detail.closedPending = false; detail.start = Infinity; detail.k = 0;
   document.body.classList.add('detail');
   fitUi();
 }
@@ -969,6 +1086,10 @@ function renderUi() {
   if (!it) return;
   const copy = document.getElementById('copy');
   copy.classList.remove('in'); void copy.offsetWidth; copy.classList.add('in');
+  renderTexts(it);
+  fitUi();
+}
+function renderTexts(it) {
   document.getElementById('eyebrow').textContent = it.title;
   document.getElementById('eyebrow').style.color = it.color;
   document.getElementById('value').textContent = it.value;
@@ -978,7 +1099,6 @@ function renderUi() {
     b.style.setProperty('--c', detail.items[k].color);
   });
   document.getElementById('more').style.setProperty('--c', it.color);
-  fitUi();
 }
 // Shrinks a text until it fits its box (some languages run much longer than others).
 function fitEl(el, max, min, over) {
@@ -1021,7 +1141,7 @@ function buildUi(ui) {
 }
 document.getElementById('close').onclick = () => { window.Showcase.closeDetail(); window.AndroidShowcase?.onDetailAction?.('close'); };
 document.getElementById('more').onclick = () => { window.AndroidShowcase?.onDetailAction?.('more'); };
-let firstFrameSent = false;
+let firstFrameSent = false, dataSet = false;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -1061,6 +1181,7 @@ frame();
 
 window.Showcase = {
   setData(d) {
+    dataSet = true;
     const familyChanged = d.family && d.family !== state.data.family;
     const brandChanged = d.brand && d.brand !== state.data.brand;
     Object.assign(state.data, d);
@@ -1086,8 +1207,9 @@ window.Showcase = {
   snapshot(w = 360, h = 560) {
     const prev = { w: canvas.width, h: canvas.height, aspect: camera.aspect, fov: camera.fov };
     const pose = {
-      p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(),
+      p: phone.position.clone(), r: phone.rotation.clone(), c: camera.position.clone(), s: phone.scale.x,
     };
+    phone.scale.setScalar(1);
     waveGroup.visible = false; particles.visible = false;
     drawWallpaper();
     renderer.setPixelRatio(1);
@@ -1102,7 +1224,7 @@ window.Showcase = {
     const url = renderer.domElement.toDataURL('image/png');
     // restore
     waveGroup.visible = true; particles.visible = true;
-    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c);
+    phone.position.copy(pose.p); phone.rotation.copy(pose.r); camera.position.copy(pose.c); phone.scale.setScalar(pose.s);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     camera.fov = prev.fov;
     resize();
@@ -1195,16 +1317,24 @@ window.Showcase = {
     buildUi(ui || {});
     if (Math.abs(window.innerWidth - vw) < 3 && Math.abs(window.innerHeight - vh) < 3) beginDetail();
   },
+  // New values while it's open: its texts and screens go on with the ring's (setData).
+  updateItems(items) {
+    if (!detail.on || detail.closing || detail.parked || !items || items.length !== detail.items.length) return;
+    if (JSON.stringify(items) === JSON.stringify(detail.items)) return;
+    detail.items = items;
+    prepareItems();
+    renderTexts(items[detail.item]); fitUi();
+  },
   selectItem(k) {
     if (!detail.on || detail.closing || k === detail.item) return;
     startTurn(k); detail.item = k; detail.swapped = false;
     renderUi();
   },
   // (tx, ty): where the card's texts end, in this page (CSS px; tx <= 0: nothing to avoid).
-  setCardPart(cw, ch, ox, tx = -1, ty = 0) {
+  setCardPart(cw, ch, ox, tx = -1, ty = 0, rtl = false) {
     const cp = state.cardPart;
-    if (cp && cp.cw === cw && cp.ch === ch && cp.ox === ox) { cp.tx = tx; cp.ty = ty; return; }
-    state.cardPart = { cw, ch, ox, tx, ty };
+    if (cp && cp.cw === cw && cp.ch === ch && cp.ox === ox) { cp.tx = tx; cp.ty = ty; cp.rtl = rtl; return; }
+    state.cardPart = { cw, ch, ox, tx, ty, rtl };
     document.body.classList.add('card');
     if (!detail.on) applyCardCamera();
     if (!detail.on && atCardSize()) cardFramePending = true;

@@ -679,6 +679,17 @@ class UsageRepository(
         usageDao.deleteOldBatteryLogs(oneWeekAgo)
     }
 
+    // --- The battery's power (PowerLog) ---
+
+    suspend fun savePowerSample(sample: com.example.data.database.PowerSampleEntity) = usageDao.insertPowerSample(sample)
+
+    /** The last week's samples, oldest first; older ones are deleted. */
+    suspend fun getPowerSamples(): List<com.example.data.database.PowerSampleEntity> {
+        val oneWeekAgo = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L
+        usageDao.deleteOldPowerSamples(oneWeekAgo)
+        return usageDao.getPowerSamples(oneWeekAgo)
+    }
+
     // --- Background media playback tracking (requires Notification Access) ---
 
     suspend fun openBackgroundMediaSession(packageName: String, startTime: Long): Long {

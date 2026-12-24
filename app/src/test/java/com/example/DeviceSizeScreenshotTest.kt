@@ -85,6 +85,7 @@ class DeviceSizeScreenshotTest(
         )
 
         private const val FULL_H = 3200
+        private val SAMPLE_POWER = com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.SUPER_FAST, 30.6f, 7.33f, 4.18f, 58)
     }
 
     @get:Rule val compose = createComposeRule()
@@ -122,7 +123,7 @@ class DeviceSizeScreenshotTest(
                     Box(Modifier.requiredSize(widthDp.dp, (if (full == 1) FULL_H else heightDp).dp).testTag("device")) {
                         when (screen) {
                             0 -> DashboardContent(state = state, onRefresh = {})
-                            1 -> AnalyticsChartsContent(uiState = state, detail = androidx.compose.runtime.remember { com.example.ui.screens.ChartDetailController() })
+                            1 -> AnalyticsChartsContent(uiState = state, detail = androidx.compose.runtime.remember { com.example.ui.screens.ChartDetailController() }, samplePower = SAMPLE_POWER)
                             2 -> AppUsageContent(
                                 uiState = state,
                                 searchQuery = "",
@@ -163,14 +164,22 @@ class DeviceSizeScreenshotTest(
         // Launcher cell (dp): phone, tablet portrait, tablet landscape (wide, short).
         val cells = listOf("phone" to (80 to 92), "tablet_port" to (124 to 132), "tablet_land" to (160 to 104))
         val density = context.resources.displayMetrics.density
-        for ((cellName, cell) in cells) for ((layout, span) in sizes) {
-            val views = provider.populateWidgetViews(
+        for ((cellName, cell) in cells) for ((layout, span) in sizes + com.example.widget.PowerWidgets.sizes.map { (_, layout) ->
+            layout to context.resources.getResourceEntryName(layout).takeLast(3).split("x").let { it[0].toInt() to it[1].toInt() }
+        }) {
+            val views = if (com.example.widget.PowerWidgets.isPower(layout)) com.example.widget.PowerWidgets.views(
+                context, layout, com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.FAST, 18.1f, 4.2f, 4.31f, 75), state.batteryInfo,
+                3 * 3_600_000L + 25 * 60_000L, 2 * 3_600_000L, true, span.first * cell.first, span.second * cell.second
+            ) else provider.populateWidgetViews(
                 context = context,
                 targetLayoutResId = layout,
                 batteryInfo = state.batteryInfo,
                 screenOnMs = 3 * 3_600_000L + 25 * 60_000L,
                 screenOffMs = 9 * 3_600_000L + 40 * 60_000L,
-                isDark = true
+                isDark = true,
+                identity = com.example.data.model.DeviceIdentity(
+                    "vivo", "Pad3 Pro", com.example.data.model.DeviceIdentity.Family.VIVO, "Android 16"
+                )
             )
             val host = FrameLayout(context)
             val view: View = views.apply(context, host)

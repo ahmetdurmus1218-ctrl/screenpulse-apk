@@ -36,9 +36,8 @@ body.light #ui{color:#0e1220;--dim:#4e5668}
 #tap{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:7px 13px 7px 10px;border-radius:999px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f4fa;background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.5);max-width:calc(100vw - 12px);box-sizing:border-box;line-height:1.25;opacity:0;pointer-events:none;will-change:transform}
 body.light #tap{color:#0e1220;background:rgba(47,91,255,.10);border-color:rgba(47,91,255,.4)}
 #tap i{flex:none;width:8px;height:8px;border-radius:50%;background:#5b8cff;animation:tapPulse 1.8s ease-out infinite}
-#tap span::after{content:" ›";font-weight:700}
+#tap span::after{content:" ›";font-weight:700}
 @keyframes tapPulse{0%{box-shadow:0 0 0 0 rgba(91,140,255,.6)}100%{box-shadow:0 0 0 10px rgba(91,140,255,0)}}
-body.detail #tap{display:none}
 </style></head><body><div id="stage"></div><canvas id="c"></canvas>
 <div id="tap" dir="auto"><i></i><span></span></div>
 <div id="ui"><div id="copy"><div id="eyebrow" dir="auto"></div><div id="value" dir="auto"></div><div id="text" dir="auto"></div></div>
