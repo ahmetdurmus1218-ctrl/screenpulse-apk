@@ -125,9 +125,24 @@ internal object PowerWidgets {
     /** What the widgets show of [r]: the same text means nothing to send. */
     fun shown(r: PowerReading): String = listOf(r.state, watts(r), amps(r), volts(r), r.percent).joinToString("|")
 
-    private fun watts(r: PowerReading) = r.watts?.let { number(if (it < 99.95f) "%.1f" else "%.0f", it) }
+    private fun watts(r: PowerReading) = r.watts?.let { watts(it) }
     private fun amps(r: PowerReading) = r.amps?.let { number("%.2f", it) + " A" } ?: "—"
     private fun volts(r: PowerReading) = r.volts?.let { number("%.2f", it) + " V" }
+    /** "30,6", from 100 on without the decimal. */
+    internal fun watts(value: Float) = number(if (value < 99.95f) "%.1f" else "%.0f", value)
+
+    /** "61 W", for the highest and the average ones; small ones keep a decimal ("3,9 W"). */
+    internal fun roundWatts(value: Float) = number(if (value < 9.95f) "%.1f" else "%.0f", value) + " W"
+
+    internal fun stateLabel(state: PowerReading.State) = when (state) {
+        PowerReading.State.BATTERY -> R.string.power_draining
+        PowerReading.State.CHARGING -> R.string.status_charging
+        PowerReading.State.FAST -> R.string.power_fast
+        PowerReading.State.SUPER_FAST -> R.string.power_super_fast
+        PowerReading.State.FULL -> R.string.status_full
+        PowerReading.State.NOT_CHARGING -> R.string.status_not_charging
+    }
+
     private fun number(format: String, value: Float) = String.format(Locale.getDefault(), format, value)
 
     /** The power box's height in dp ([heightDp]: the widget's, 0 = usual cells). */
@@ -210,17 +225,7 @@ internal object PowerWidgets {
             views.setTextViewTextSize(R.id.power_value, TypedValue.COMPLEX_UNIT_SP, size(context, if (watts == null) full else watts + "00", maxSp, room(layout, roomDp, widthDp), minSp))
             views.setTextColor(R.id.power_value, if (watts == null) dim(isDark) else accent)
         }
-        val state = L10n.s(
-            context,
-            when (r.state) {
-                PowerReading.State.BATTERY -> R.string.power_draining
-                PowerReading.State.CHARGING -> R.string.status_charging
-                PowerReading.State.FAST -> R.string.power_fast
-                PowerReading.State.SUPER_FAST -> R.string.power_super_fast
-                PowerReading.State.FULL -> R.string.status_full
-                PowerReading.State.NOT_CHARGING -> R.string.status_not_charging
-            }
-        )
+        val state = L10n.s(context, stateLabel(r.state))
         fun rows() {
             val rows = listOf(
                 Triple(R.id.power_k1, R.id.power_v1, L10n.s(context, R.string.detail_battery_title) to (r.percent?.let { Fmt.percent(context, it) } ?: "—")),

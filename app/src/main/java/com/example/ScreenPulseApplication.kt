@@ -33,6 +33,7 @@ class ScreenPulseApplication : Application() {
         schedulePeriodicBatteryStateCheck()
         reapplyLockScreenNotificationMode()
         refreshWidgetsWithTheScreen()
+        com.example.data.battery.PowerLog.start(this)
     }
 
     /** While the process is alive: the widgets are current the moment the screen comes on, and

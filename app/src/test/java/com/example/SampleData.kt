@@ -1,7 +1,9 @@
 package com.example
 
 import android.content.Context
+import com.example.data.battery.PowerSession
 import com.example.data.database.BatteryLogEntity
+import com.example.data.database.PowerSampleEntity
 import com.example.data.database.UsageHistoryEntity
 import com.example.data.model.AppUsageItem
 import com.example.data.model.BatteryInfo
@@ -12,6 +14,36 @@ import java.util.Locale
 
 /** The made-up stats every screenshot test shows (same numbers in every language and size). */
 object SampleData {
+    /** A fast charging as phones do it: up to [most] W in a few minutes, then less and less. */
+    private fun charge(start: Long, minutes: Int, most: Float, end: Float, from: Int, to: Int, ongoing: Boolean = false): PowerSession {
+        val points = (0..minutes * 6).map { i ->
+            val m = i / 6f
+            val w = if (m < 4f) most * (0.1f + 0.9f * kotlin.math.sqrt(m / 4f)) else end + (most - end) * kotlin.math.exp(-(m - 4f) / (minutes * 0.35f))
+            PowerSampleEntity(start + i * 10_000L, w, w, from + (to - from) * i / (minutes * 6), 34.2f, true)
+        }
+        return PowerSession(true, points, ongoing)
+    }
+
+    private fun charges(now: Long): List<PowerSession> {
+        val h = 3_600_000L
+        return listOf(
+            charge(now - 34 * 60_000L, 34, 61f, 30f, 12, 58, ongoing = true),
+            charge(now - 15 * h, 67, 58f, 7f, 18, 100),
+            charge(now - 42 * h, 21, 46f, 28f, 35, 62),
+            charge(now - 66 * h, 163, 18f, 4f, 9, 100)
+        )
+    }
+
+    /** On battery, with the screen off now and then. */
+    private fun onBattery(now: Long): PowerSession {
+        val start = now - 13 * 3_600_000L
+        val points = (0..780).filter { (it / 47) % 3 != 1 }.map { i ->
+            val w = 2.4f + 1.3f * kotlin.math.sin(i / 23f) + (if (i in 300..340) 4.5f else 0f)
+            PowerSampleEntity(start + i * 60_000L, w, w + 0.4f, 100 - i * 36 / 780, 31.5f, false)
+        }
+        return PowerSession(false, points, true)
+    }
+
     fun state(context: Context): MainUiState.Success {
         val now = System.currentTimeMillis()
         val h = 3_600_000L
@@ -73,6 +105,8 @@ object SampleData {
             hourlyBuckets = listOf(10 * m, 0L, 35 * m, 62 * m, 48 * m, 50 * m),
             unlockCount = 57,
             chargePeriods = periods,
+            charges = charges(now),
+            onBattery = onBattery(now),
             hasPermission = true
         )
     }

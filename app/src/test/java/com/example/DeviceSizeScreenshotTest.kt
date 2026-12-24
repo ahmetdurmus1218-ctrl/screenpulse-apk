@@ -85,6 +85,7 @@ class DeviceSizeScreenshotTest(
         )
 
         private const val FULL_H = 3200
+        private val SAMPLE_POWER = com.example.data.battery.PowerReading(com.example.data.battery.PowerReading.State.SUPER_FAST, 30.6f, 7.33f, 4.18f, 58)
     }
 
     @get:Rule val compose = createComposeRule()
@@ -122,7 +123,7 @@ class DeviceSizeScreenshotTest(
                     Box(Modifier.requiredSize(widthDp.dp, (if (full == 1) FULL_H else heightDp).dp).testTag("device")) {
                         when (screen) {
                             0 -> DashboardContent(state = state, onRefresh = {})
-                            1 -> AnalyticsChartsContent(uiState = state, detail = androidx.compose.runtime.remember { com.example.ui.screens.ChartDetailController() })
+                            1 -> AnalyticsChartsContent(uiState = state, detail = androidx.compose.runtime.remember { com.example.ui.screens.ChartDetailController() }, samplePower = SAMPLE_POWER)
                             2 -> AppUsageContent(
                                 uiState = state,
                                 searchQuery = "",

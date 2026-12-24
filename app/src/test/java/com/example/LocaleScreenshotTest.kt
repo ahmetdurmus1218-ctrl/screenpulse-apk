@@ -99,7 +99,7 @@ class LocaleScreenshotTest(private val lang: String) {
                 Box(Modifier.fillMaxSize()) {
                     when (screen) {
                         0 -> DashboardContent(state = state, onRefresh = {})
-                        1 -> AnalyticsChartsContent(uiState = state, detail = remember { ChartDetailController() })
+                        1 -> AnalyticsChartsContent(uiState = state, detail = remember { ChartDetailController() }, samplePower = samplePower(true))
                         2 -> AppUsageContent(
                             uiState = state,
                             searchQuery = "",
@@ -111,6 +111,21 @@ class LocaleScreenshotTest(private val lang: String) {
                         3 -> SettingsContent(notificationMode = "periodic", onSetNotificationMode = {}, onBack = {})
                         4 -> WidgetsContent(state = state, isDark = true, onBack = {})
                         9 -> WidgetsContent(state = state, isDark = true, onBack = {}, startWithPower = true, samplePower = samplePower(true))
+                        in 10..13 -> {
+                            // The watts: charging, a finger on the ring, the list, on battery.
+                            val detail = remember(screen) { ChartDetailController() }
+                            LaunchedEffect(screen) {
+                                detail.open(ChartKind.POWER, Rect(180f, 300f, 400f, 420f), Rect(190f, 310f, 390f, 390f))
+                            }
+                            Box(Modifier.size(400.dp, 860.dp).testTag("chartDetail")) {
+                                androidx.compose.runtime.key(screen) {
+                                    ChartDetailHost(
+                                        detail, state, loadRangeApps = { _, _ -> emptyList() }, onOpenApps = {}, samplePower = samplePower(screen != 13),
+                                        startTab = (screen - 11).coerceAtLeast(0), startPick = if (screen == 11) 0.2f else null
+                                    )
+                                }
+                            }
+                        }
                         else -> {
                             // The charts' detail views, opened from a card-sized spot.
                             val detail = remember(screen) { ChartDetailController() }
@@ -126,13 +141,13 @@ class LocaleScreenshotTest(private val lang: String) {
                 }
             }
         }
-        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio", "10_widgets_watt")
+        val names = listOf("1_summary", "2_analytics", "3_apps", "4_settings", "5_widgets", "6_chart_screen", "7_chart_battery", "8_chart_charges", "9_chart_ratio", "10_widgets_watt", "11_watt_live", "12_watt_moment", "13_watt_charges", "14_watt_battery")
         for ((i, name) in names.withIndex()) {
             screen = i
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
             findCutComposeTexts(name)
-            (if (i in 5..8) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
+            (if (i in 5..8 || i >= 10) compose.onNodeWithTag("chartDetail") else compose.onRoot()).captureRoboImage("$out/$name.png")
         }
         reportCutTexts("cut_screens.txt")
     }

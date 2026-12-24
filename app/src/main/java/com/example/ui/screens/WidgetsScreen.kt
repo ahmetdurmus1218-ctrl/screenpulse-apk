@@ -40,9 +40,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import com.example.R
 import com.example.data.battery.PowerMeter
 import com.example.data.battery.PowerReading
@@ -51,6 +48,7 @@ import com.example.ui.components.FitText
 import com.example.ui.components.PulseCard
 import com.example.ui.components.ScreenOnOffRing
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.rememberPowerNow
 import com.example.ui.theme.PulseViolet
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.ScreenPulseViewModel
@@ -213,18 +211,7 @@ private fun WidgetGalleryCard(
     var power by rememberSaveable { mutableStateOf(startWithPower) }
     val sizes = if (power) powerWidgetSizes else widgetSizes
     // The watts now, every second while they are on the page.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val reading by produceState(samplePower, power) {
-        if (!power || samplePower != null) return@produceState
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) {
-                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    PowerMeter.read(context).also { ScreenPulseWidgetProvider.refreshPower(context, it) }
-                }
-                kotlinx.coroutines.delay(1_000L)
-            }
-        }
-    }
+    val reading by rememberPowerNow(enabled = power, sample = samplePower)
 
     PulseCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(

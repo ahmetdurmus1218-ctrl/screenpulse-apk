@@ -27,6 +27,15 @@ interface UsageDao {
     @Query("DELETE FROM battery_logs WHERE timestamp < :before")
     suspend fun deleteOldBatteryLogs(before: Long)
 
+    @Query("SELECT * FROM power_samples WHERE time >= :since ORDER BY time ASC")
+    suspend fun getPowerSamples(since: Long): List<PowerSampleEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPowerSample(sample: PowerSampleEntity)
+
+    @Query("DELETE FROM power_samples WHERE time < :before")
+    suspend fun deleteOldPowerSamples(before: Long)
+
     @Insert
     suspend fun insertBackgroundMediaLog(log: BackgroundMediaLogEntity): Long
 

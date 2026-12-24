@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [UsageHistoryEntity::class, BatteryLogEntity::class, BackgroundMediaLogEntity::class, DischargeSessionEntity::class],
-    version = 3,
+    entities = [UsageHistoryEntity::class, BatteryLogEntity::class, BackgroundMediaLogEntity::class, DischargeSessionEntity::class, PowerSampleEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class ScreenPulseDatabase : RoomDatabase() {
@@ -55,6 +55,25 @@ abstract class ScreenPulseDatabase : RoomDatabase() {
             }
         }
 
+        // Adds power_samples (the charging power's history); nothing existing is touched.
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `power_samples` (
+                        `time` INTEGER NOT NULL,
+                        `watts` REAL NOT NULL,
+                        `peak` REAL NOT NULL,
+                        `level` INTEGER NOT NULL,
+                        `temperature` REAL NOT NULL,
+                        `charging` INTEGER NOT NULL,
+                        PRIMARY KEY(`time`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): ScreenPulseDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -62,7 +81,7 @@ abstract class ScreenPulseDatabase : RoomDatabase() {
                     ScreenPulseDatabase::class.java,
                     "screenpulse_database"
                 )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .fallbackToDestructiveMigration() // safety net only if the migration above ever fails
                 .build()
                 INSTANCE = instance
