@@ -235,6 +235,8 @@ The owner found it "the same video again" and asked for new scenarios and looks 
 trailer (34 s) and "Pilinin bir günü" (34 s, a day under a drawn sky). Turkish only so far. For another video: a new look, not these again.
 Of the three the owner liked the wide trailer best (2026-12-25) and asked for it twice more: `cine.html` (same film, cinematic words)
 and `epic.html` (every effect: tiles, lightning, sparks, shake); both share `cinema.js`.
+The owner then went on with the first white trailer: `pick.html` = it plus the ring's running light, the lightning (not at the end) and
+coloured captions only from "Fişten fişe" to "Watt watt"; everything else stays as it was.
 Words in videos: the app's own look (Inter bold, white + the ring's blue-turquoise, amber for watts, small signs), or tall capitals
 (Anton). Serif letters in grey metal were rejected ("yazılar çok kötü, uyumsuz").
 

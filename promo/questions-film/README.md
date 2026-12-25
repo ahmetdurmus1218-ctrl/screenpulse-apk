@@ -36,6 +36,13 @@ sign before each caption) and, with `?yazi=3` after the page's name, tall traile
     node render.js h fragman-sinematik.mp4 cine.html music-trailer.wav
     node render.js h fragman-tam-efekt.mp4 epic.html music-epic.wav
 
+Chosen in the end (2026-12-25): the first white-lettered trailer (`trailer.html`) with three things out of `epic.html`, in `pick.html`:
+a light going round the ring (8-11 s), lightning from the watts to the end of the fast part (17-26 s, never on the phone at the end),
+and the coloured captions with signs only from "Fişten fişe" to "Watt watt". Nothing else may change: its other frames equal
+`trailer.html`'s. `pick.html?alt` adds white captions in the fast part.
+
+    node render.js h fragman.mp4 pick.html music-trailer.wav
+
 The effects film's grain makes it ~280 MB; for sending (under 20 MB): `-vf hqdn3d=2.5:2:4:4 -c:v libx264 -b:v 4150k -maxrate 9000k
 -bufsize 12000k -aq-mode 3`, two passes, `-c:a aac -b:a 224k`. The score was raised to the others' loudness first:
 `-af volume=2.6dB,alimiter=limit=0.94:attack=2:release=60:level=0`.
