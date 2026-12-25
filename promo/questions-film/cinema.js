@@ -72,7 +72,7 @@ export class Mix { // renders a scene and gives it its last look
 export class Words {
   constructor(scene, cam, fx) {
     this.fx = fx; const T = (s, o) => new Title(o.cam ? cam : scene, s, o); this.scene = scene; this.dust = new Dots(scene, 260, 12);
-    this.w1 = T('HER SABAH %100', { size: 138, track: .1 }); this.w2 = T('HER AKŞAM AYNI SORU', { size: 124, track: .08 }); this.w3 = T('NEREYE GİTTİ?', { size: 186, track: .04 }); this.w4 = T('CEVAP?', { size: 235, track: .1 });
+    this.w1 = T('HER SABAH %100', { size: 138, track: .1 }); this.w2 = T('HER AKŞAM AYNI SORU', { size: 104, track: .08 }); this.w3 = T('NEREYE GİTTİ?', { size: 186, track: .04 }); this.w4 = T('CEVAP?', { size: 235, track: .1 });
     this.caps = [[8.5, 11, 'FİŞTEN FİŞE, DAKİKASI DAKİKASINA'], [11.5, 14, 'UYGULAMA UYGULAMA'], [14.5, 17, 'SAAT SAAT'], [17.5, 20, 'WATT WATT'], ...(fx ? [[20, 21, 'ANA EKRANDA'], [21, 22, 'KİLİT EKRANINDA'], [22, 24, 'ŞARJ OLURKEN'], [24, 25, 'BÜTÜN HAFTA'], [25, 26, 'SICAKLIK, VOLTAJ, DÖNGÜ']] : [])].map(([a, b, s]) => { const c = T(s, { size: 74, track: .09, y: -(H / 2 - BAR / 2) + 1, order: 60, cam: 1 }); c.g.position.z = -D; return [a, b, c]; });
     this.name = T('ScreenPulse', { size: 160, track: .02, y: 62 }); this.name.g.position.x = -W / 2 + 118 + this.name.width / 2; this.tag = T('EKRANININ VE PİLİNİN GERÇEK HİKÂYESİ', { size: 42, track: .09, y: -72 }); this.tag.g.position.x = -W / 2 + 122 + this.tag.width / 2;
     this.sparks = new Dots(scene, 420, 58);
