@@ -1,0 +1,26 @@
+# Three promo films (2026-12-25, Turkish)
+
+Made because the owner found the 40 s space cut "the same video again" and asked for new scenarios, looks and cuts, with
+questions at the start. No recordings needed: the app draws its own screens (`PromoFilm.kt`, `../space-video/PromoFrames.kt`).
+
+| film | page | score | look |
+|---|---|---|---|
+| "Nereye gitti?" 48 s | `index.html`, `film.js` | `music.py` (`times.json`: the cuts, shared) | bright colours; seven questions fill the screen, each answer is lifted out of the phone |
+| Trailer, 34 s | `trailer.html`, `trailer.js` | `music-trailer.py` | dark cinema, very close to the screens, faster and faster |
+| "Pilinin bir günü" 34 s | `day.html`, `day.js` | `music-day.py` | one day under one drawn sky, from unplugging to plugging in |
+
+Every page has `window.renderAt(t)` (a pure function of time) and an upright version, `?v=1` (1080x1920).
+
+    WIDGETS=<dist/screens/tr/widgets> bash make-pictures.sh <work dir>     # a/, b/, fonts/ (not in git)
+    python3 music.py music.wav; python3 music-trailer.py music-trailer.wav; python3 music-day.py music-day.wav
+    node render.js h soru.mp4                                              # v: upright
+    node render.js h fragman.mp4 trailer.html music-trailer.wav
+    node render.js h gun.mp4 day.html music-day.wav
+    PAGE=day.html node still.js out h 5 14 25                              # single frames to look at first
+
+A film takes 5-10 minutes on 4 cores. `render.js` keeps its 2 s parts in `<out>.parts`: delete the ones whose scenes changed
+and run it again.
+
+The numbers tell one day, keep them together: unplugged 07:05 at 100 %, 28 % at 20:05, 3 h 25 min screen on, most of the
+battery gone around lunch (`day()` in PromoFilm.kt), the curve at lunch must not show the evening (`curveNoon`). The app icons in
+the list are drawn stand-ins (`tile` in prepare.py): a test machine has no real ones.

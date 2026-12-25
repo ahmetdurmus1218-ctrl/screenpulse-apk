@@ -230,6 +230,9 @@ store listing's video field (Turkish listing / English listing).
 Short cut (asked for 2026-12-25): `ScreenPulse-tr-40s.mp4`, 40 s, "Neden ScreenPulse?" with six reasons and 2.2's
 new features (charging power ring, Watt widgets). Made without the owner's recordings: `PromoFrames.kt` lets the
 app draw its own screens and moving widgets at 1080 px (README there). Turkish only so far.
+The owner found it "the same video again" and asked for new scenarios and looks with question openings: three new films in
+`promo/questions-film/` (README there), wide and upright each: "Nereye gitti?" (48 s, bright, seven questions and answers), a dark
+trailer (34 s) and "Pilinin bir günü" (34 s, a day under a drawn sky). Turkish only so far. For another video: a new look, not these again.
 
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
