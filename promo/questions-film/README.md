@@ -21,7 +21,10 @@ Every page has `window.renderAt(t)` (a pure function of time) and an upright ver
 ## The trailer with cinema titles, and with every effect (wide only)
 
 The owner liked the wide trailer best and asked for its words to be "cinematic", and for a try with full effects.
-`cinema.js` (three.js): `Title` = letters in bevelled 3D metal (Cinzel, a light running along them), `Mix` = the last look
+The first try, serif capitals in grey metal (Cinzel), was rejected: "colour and letters don't suit the app". Now two letterings:
+the app's own look (the owner's choice: Inter, sentence case, white with the ring's blue-turquoise on one word, amber on watts, a small
+sign before each caption) and, with `?yazi=3` after the page's name, tall trailer capitals (Anton; the owner liked it too).
+`cinema.js` (three.js): `Title` = letters as thin solids (a light running along them), `Mix` = the last look
 (bloom, long blue lens streaks, shake, shock wave, zoom blur, glitch, grain), `Words` = the trailer's texts, shared by:
 - `cine.html`: the trailer untouched, `trailer.js` underneath, only its words replaced (same score).
 - `epic.html`, `epic.js`: the same seconds shot again in 3D: screens build themselves out of tiles and burst, cards rise out

@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><!-- The trailer as it is, its words in 3D metal: the words' picture lies over the page as light (screen). -->
+<!doctype html><html lang="tr"><meta charset="utf-8"><!-- The trailer as it is, its words made cinematic (cinema.js): the words' picture lies over the page as light (screen). -->
 <style>
 @font-face{font-family:D;font-weight:400;src:url(fonts/InterDisplay-Regular.otf)}@font-face{font-family:D;font-weight:600;src:url(fonts/InterDisplay-SemiBold.otf)}@font-face{font-family:D;font-weight:800;src:url(fonts/InterDisplay-ExtraBold.otf)}
 *{box-sizing:border-box}html,body{margin:0;background:#000;overflow:hidden;font-family:D;color:#fff;-webkit-font-smoothing:antialiased}
@@ -6,6 +6,6 @@
 .cam img{position:absolute;display:block}.v{position:absolute;inset:0;pointer-events:none}.t{display:none!important}#gl{position:absolute;left:0;top:0;width:1920px;height:1080px;mix-blend-mode:screen;z-index:50}
 </style><script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <body><div id="film"></div><canvas id="gl"></canvas><script type="module">
-let ok = false; Object.defineProperty(window, 'ready', { get: () => ok, set() {} }); await import('./trailer.js'); const { Mix, Words } = await import('./cinema.js'); const page = window.renderAt, m = new Mix(document.getElementById('gl')), w = new Words(m.scene, m.cam, 0); m.u.vig.value = 0; m.u.streak.value = .7; m.u.bloom.value = .5; m.u.grain.value = .02;
+let ok = false; Object.defineProperty(window, 'ready', { get: () => ok, set() {} }); await import('./trailer.js'); const { Mix, Words } = await import('./cinema.js'); const page = window.renderAt, m = new Mix(document.getElementById('gl')), w = new Words(m.scene, m.cam, 0); m.u.vig.value = 0; m.u.streak.value = .3; m.u.bloom.value = .4; m.u.grain.value = .02;
 window.renderAt = async t => { w.at(t); m.cam.position.set(0, 0, 1700); m.render(t); await page(t); return true; }; ok = true;
 </script></body></html>
