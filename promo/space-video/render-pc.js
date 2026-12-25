@@ -1,9 +1,10 @@
 // ScreenPulse tanıtım videosu: bilgisayarın ekran kartıyla render.
 // Kullanım: node render-pc.js [dil=tr] [paralel=2]
 // 1) Kayıtlardan kareleri çıkarır (bir kez), 2) her kareyi çizer, 3) müzikle birleştirir.
+// Kısa (40 s) kurgu: node render-pc.js tr 4 40 (short/ ve music-short.wav hazır olmalı, bkz. README)
 // Yarıda kalırsa tekrar çalıştırın: biten parçaları atlar.
 const { chromium } = require('playwright');
-const ffmpeg = require('ffmpeg-static');
+const ffmpeg = process.env.SP_FFMPEG || require('ffmpeg-static');
 const { spawn, spawnSync } = require('child_process');
 const http = require('http');
 const fs = require('fs');
@@ -12,10 +13,11 @@ const path = require('path');
 const ROOT = __dirname;
 const LANG = process.argv[2] || 'tr';
 const WORKERS = Math.max(1, +(process.argv[3] || 2));
-const FPS = 60, DURATION = 86, CH = 120;
+const SHORT = process.argv[4] === '40';
+const FPS = 60, DURATION = SHORT ? 40 : 86, CH = 120;
 const TOTAL = +(process.env.SP_FRAMES || DURATION * FPS); // SP_FRAMES: only for a quick test
-const OUT = path.join(ROOT, `ScreenPulse-${LANG}.mp4`);
-const CHUNKS = path.join(ROOT, `parcalar_${LANG}`);
+const OUT = path.join(ROOT, `ScreenPulse-${LANG}${SHORT ? '-40s' : ''}.mp4`);
+const CHUNKS = path.join(ROOT, `parcalar_${LANG}${SHORT ? '_40' : ''}`);
 
 function run(args) {
   const r = spawnSync(ffmpeg, ['-v', 'error', '-y', ...args], { stdio: 'inherit' });
@@ -61,7 +63,7 @@ function serve() {
 async function openPage(browser, port) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => { if (!/404|Failed to fetch|decode/i.test(e.message)) console.log('sayfa hatası:', e.message); });
-  await page.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}`);
+  await page.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}${SHORT ? '&cut=40' : ''}`);
   await page.waitForFunction(() => window.ready, null, { timeout: 120000 });
   await page.evaluate(async () => { await window.ready; await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); });
   return page;
@@ -85,24 +87,25 @@ async function renderChunks(page, wi) {
 }
 
 (async () => {
-  extractFrames();
+  if (!SHORT) extractFrames();
   fs.mkdirSync(CHUNKS, { recursive: true });
   const srv = await serve(), port = srv.address().port;
   // a visible window, so the browser uses the graphics card (headless may fall back to the CPU)
-  const browser = await chromium.launch({
+  const launch = () => chromium.launch({
     headless: !!process.env.SP_HEADLESS, executablePath: process.env.SP_CHROME || undefined,
     args: [...(process.env.SP_HEADLESS ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),'--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-renderer-backgrounding',
       '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'],
   });
-  const pages = [];
-  for (let i = 0; i < WORKERS; i++) pages.push(await openPage(browser, port));
+  // without a graphics card a browser of its own per worker is faster (each draws on its own CPU cores)
+  const browsers = [await launch()], pages = [];
+  for (let i = 0; i < WORKERS; i++) { if (i && process.env.SP_HEADLESS) browsers.push(await launch()); pages.push(await openPage(browsers[browsers.length - 1], port)); }
   const gpu = await pages[0].evaluate(() => { const gl = document.createElement('canvas').getContext('webgl'); const x = gl && gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'bilinmiyor'; });
   console.log('Ekran kartı:', gpu);
   if (/swiftshader|llvmpipe|software/i.test(gpu)) console.log('UYARI: ekran kartı kullanılamadı, render yavaş olacak.');
   console.log('Render başladı. Açılan pencereleri küçültmeyin; bilgisayar uykuya geçmesin.');
   const t0 = Date.now();
   await Promise.all(pages.map((p, i) => renderChunks(p, i)));
-  await browser.close(); srv.close();
+  for (const b of browsers) await b.close(); srv.close();
   console.log(`Render bitti (${((Date.now() - t0) / 60000).toFixed(1)} dk). Müzikle birleştiriliyor...`);
 
   // ---- 3) join + music ----
@@ -110,7 +113,7 @@ async function renderChunks(page, wi) {
   if (files.length !== Math.ceil(TOTAL / CH)) throw new Error('Eksik parça var, tekrar çalıştırın.');
   const list = path.join(CHUNKS, 'liste.txt');
   fs.writeFileSync(list, files.map(f => `file '${path.join(CHUNKS, f).replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'));
-  run(['-f', 'concat', '-safe', '0', '-i', list, '-i', path.join(ROOT, fs.existsSync(path.join(ROOT, 'music.flac')) ? 'music.flac' : 'music.wav'), '-map', '0:v', '-map', '1:a',
+  run(['-f', 'concat', '-safe', '0', '-i', list, '-i', path.join(ROOT, SHORT ? 'music-short.wav' : fs.existsSync(path.join(ROOT, 'music.flac')) ? 'music.flac' : 'music.wav'), '-map', '0:v', '-map', '1:a',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '60',
     '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT]);
   console.log('HAZIR:', OUT);

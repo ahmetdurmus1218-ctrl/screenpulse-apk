@@ -227,6 +227,10 @@ Latest versions sent: `ScreenPulse-uzay-tr-v5.mp4` and `ScreenPulse-space-en-v1.
 same cut; the English one from the owner's English recordings). They go to YouTube and the
 store listing's video field (Turkish listing / English listing).
 
+Short cut (asked for 2026-12-25): `ScreenPulse-tr-40s.mp4`, 40 s, "Neden ScreenPulse?" with six reasons and 2.2's
+new features (charging power ring, Watt widgets). Made without the owner's recordings: `PromoFrames.kt` lets the
+app draw its own screens and moving widgets at 1080 px (README there). Turkish only so far.
+
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted
   to production; the source already says versionName 2.2 for the next build.

@@ -27,3 +27,22 @@ Each feature's caption lands on a DAN-DAN-DAN hit 0.5/0.75/1.0 s after its cut.
 gallery); frames from the English recordings `rec_en/e1..e3.mp4` (not in git) with
 `extract_en.sh`, after which the phone's grey side-bar handles on the right edge
 (x 1046+, y 130-320 and 405-735) were painted over. render-pc.js only does Turkish.
+
+## The short cut (40 s, Turkish, 2.2's features): "Neden ScreenPulse?"
+`?cut=40`: `short.js` holds its scenes and times, on main.js's engine (space, phones, cards, captions).
+0 title · 4 NEDEN 1 plug to plug · 10 NEDEN 2 charging power, a finger on the ring · 16 NEDEN 3 the four Watt
+widget looks · 20 NEDEN 4 lock screen + widget, "Pili yormaz" · 24 NEDEN 5 cycles, temperature, voltage ·
+28 analytics cards · 31 NEDEN 6 privacy · 34 logo.
+
+No recordings needed: the app draws its own screens (1080 wide, moving widgets included) with the
+screenshot tests' sample numbers. Not in git: `short/` and `music-short.wav`. To remake them, from the repo root:
+
+    tools/local-build/setup.sh
+    cp promo/space-video/PromoFrames.kt app/src/test/java/com/example/      # don't commit it there
+    PROMO_OUT=/tmp/promo PROMO_FRAMES=135 /opt/gradle-9.3.1/bin/gradle testDebugUnitTest --tests '*PromoFrames*' -Proborazzi.test.record=true
+    rm app/src/test/java/com/example/PromoFrames.kt
+    cd promo/space-video && python3 prepare-short.py /tmp/promo && python3 music-short.py music-short.wav
+    SP_HEADLESS=1 node render-pc.js tr 4 40      # a cloud container with 4 cores: about 10-15 min
+
+`tex/short-{home,lock}.jpg` are `short-screens.html?s=home|lock` at 1080x2344. If the app's layout changes, check
+the crops in `prepare-short.py` (analytics cards, the scroll to the battery card) and `RING_Y` in PromoFrames.kt.

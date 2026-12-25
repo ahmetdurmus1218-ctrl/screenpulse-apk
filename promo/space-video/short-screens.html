@@ -1,0 +1,20 @@
+<!doctype html><!-- The short cut's home and lock screens without the widgets / notification (prepare-short.py puts the app's own in). ?s=home | lock, 1080x2344 -->
+<meta charset="utf-8"><style>
+@font-face{font-family:D;font-weight:400;src:url(fonts/InterDisplay-Regular.otf)}@font-face{font-family:D;font-weight:600;src:url(fonts/InterDisplay-SemiBold.otf)}
+body{margin:0;width:1080px;height:2344px;overflow:hidden;position:relative;font-family:D;color:#fff;background:radial-gradient(900px 900px at 85% 12%,#4a3aa8 0,transparent 70%),radial-gradient(1100px 1000px at 5% 60%,#1b4f9e 0,transparent 70%),radial-gradient(900px 700px at 90% 95%,#6a2f86 0,transparent 70%),#0a1030}
+.l{position:absolute;left:0;right:0;text-align:center}
+.row{position:absolute;left:60px;right:60px;display:flex;justify-content:space-between}
+.i{width:240px;text-align:center;font-size:30px}.i b{display:flex;width:150px;height:150px;margin:0 auto 16px;border-radius:44px;align-items:center;justify-content:center;box-shadow:0 10px 24px #0005}
+.i svg{width:80px;height:80px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.i img{width:150px;height:150px;border-radius:44px}
+.dock{position:absolute;left:36px;right:36px;bottom:60px;height:220px;border-radius:70px;background:#ffffff1c}
+.k{position:absolute;bottom:90px;width:120px;height:120px;border-radius:60px;background:#ffffff22;display:flex;align-items:center;justify-content:center}.k svg{width:56px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style><body><script>
+const G={tel:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',cam:'<path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',pic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',mus:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',map:'<path d="M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="9" r="2.5"/>',set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/>',lamp:'<path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/>'};
+const ic=(g,c,n='')=>`<div class="i"><b style="background:${c}"><svg viewBox="0 0 24 24">${G[g]}</svg></b>${n}</div>`;
+document.body.innerHTML=location.search.includes('lock')?`<div class="l" style="top:300px;font-size:46px;font-weight:600">Cuma, 25 Aralık</div><div class="l" style="top:350px;font-size:260px;font-weight:600;letter-spacing:-.03em">08:19</div>
+<div class="k" style="left:80px"><svg viewBox="0 0 24 24">${G.lamp}</svg></div><div class="k" style="right:80px"><svg viewBox="0 0 24 24">${G.cam}</svg></div>`
+:`<div class="row" style="top:1440px">${ic('cal','linear-gradient(#ff7a6b,#e0483f)','Takvim')}${ic('pic','linear-gradient(#ffc15a,#ef8f2f)','Galeri')}${ic('mus','linear-gradient(#b77bff,#7a45e0)','Müzik')}${ic('map','linear-gradient(#4fd08a,#1f9d62)','Harita')}</div>
+<div class="row" style="top:1720px"><div class="i"><img src="../../play-store/store-graphics/icon-512.png"><br>ScreenPulse</div>${ic('set','linear-gradient(#8a94ad,#5a6480)','Ayarlar')}<div class="i"></div><div class="i"></div></div>
+<div class="dock"></div><div class="row" style="top:2100px">${ic('tel','linear-gradient(#4fd08a,#1f9d62)')}${ic('msg','linear-gradient(#5a9bff,#2f63ff)')}${ic('web','linear-gradient(#45c8e8,#1d86c4)')}${ic('cam','linear-gradient(#8a94ad,#4c5570)')}</div>`;
+</script>

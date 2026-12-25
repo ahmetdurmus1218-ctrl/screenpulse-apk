@@ -6,9 +6,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as SHORT from './short.js';
 
 const W = 1920, H = 1080;
 const LANG = new URLSearchParams(location.search).get('lang') || 'tr';
+const CUT = new URLSearchParams(location.search).get('cut') || '86'; // '40': the short cut (short.js)
 const V3 = THREE.Vector3;
 
 const TXT = {
@@ -91,6 +93,7 @@ const space = new THREE.Group(); scene.add(space);
 
 // ---------- travel (how far the stars have flown) ----------
 function speedAt(t) {
+  if (CUT === '40') return SHORT.speedAt(t, { seg, lerp, E });
   if (t < 3.5) return 6;
   if (t < 6) return 6 + 900 * Math.pow((t - 3.5) / 2.5, 3);
   if (t < 7.3) return 2;
@@ -543,7 +546,7 @@ const wordEl = $('word'), sloganEl = $('slogan'), subEl = $('sub'), flareEl = $(
 sloganEl.textContent = TXT.slogan;
 function caption(key, side, u, a, b, accent = '#8fb0ff') {
   const [eb, tt] = TXT[key]; if (capTt.textContent !== tt) { capTt.textContent = tt; capEb.textContent = eb; }
-  const hero = /^(FARK|DIFFERENCE)/.test(eb); capEb.className = 'eb' + (hero ? ' hero' : ''); if (hero) accent = '#ffc861';
+  const hero = /^(FARK|DIFFERENCE|NEDEN)/.test(eb); capEb.className = 'eb' + (hero ? ' hero' : ''); if (hero) accent = '#ffc861';
   a = HIT0; const kin = E.outC(seg(u, a, a + .25)), kt = seg(u, a + .5, a + .62), kout = E.inQ(seg(u, b - .4, b)), k = kin * (1 - kout);
   capEl.style.opacity = k; capEb.style.color = accent; capBar.style.background = accent; capBar.style.color = accent;
   capBar.style.width = (80 * E.outC(seg(u, a, a + .5))) + 'px';
@@ -930,16 +933,23 @@ function reset() {
   bloom.strength = .85;
   capEl.style.opacity = 0; wordEl.style.opacity = 0; sloganEl.style.opacity = 0; subEl.style.opacity = 0; flareEl.style.opacity = 0; sweepEl.style.opacity = 0; statsEl.style.opacity = 0; privEl.style.opacity = 0; plEl.style.opacity = 0; lwEl.style.opacity = 0; moreW.style.opacity = 0; rcEl.style.opacity = 0; cards.w4.u.uHi.value = 0; cards.w4.u.uSweep.value = -1;
 }
-const SCENES = [[0, 8, opening], [8, 14, plugScene], [14, 18, home], [18, 24, lockWidget], [24, 28, info], [28, 32, widget4], [32, 34, more],
+let SCENES = [[0, 8, opening], [8, 14, plugScene], [14, 18, home], [18, 24, lockWidget], [24, 28, info], [28, 32, widget4], [32, 34, more],
   [34, 40, detail], [40, 44, cardsScene], [44, 48, pattern], [48, 52, curve], [52, 56, charge], [56, 60, ratio], [60, 64, apps], [64, 68, stats], [68, 72, privacy], [72, 76, recap], [76, 86.1, finale]];
 
-const ACCENTS = [11.7, 21.5]; // single extra hits: "your phone doesn't show this", "easy on the battery"
+let ACCENTS = [11.7, 21.5]; // single extra hits: "your phone doesn't show this", "easy on the battery"
+
+let FIRST = 8; // the first scene with DAN-DAN-DAN hits
+if (CUT === '40') {
+  ({ SCENES, ACCENTS, FIRST } = SHORT.build({ THREE, V3, W, H, HIT0, ACC, E, TXT, clamp, seg, lerp, shake, scene, camera, phones, Phone, Card, cards, logo, setReveal, pulsePointAt, spark, pulseLayers, pulseMat,
+    ringMat, ringMesh, beacon, logoGlow, energy, orbitU, shockAt, burst, burstU, bloom, fx, wordEl, sloganEl, caption, bottomText, sweep, flare, orbit, front, pop, showPlanet, travelAt,
+    plugScene, privacy, finale, loadBitmap }));
+}
 
 async function update(t) {
   reset();
   const s = SCENES.find(([a, b]) => t >= a && t < b) || SCENES[SCENES.length - 1]; s[2](t, s[0]);
   // punch-in on each DAN of a feature (and the logo), and on the single accents
-  if (s[0] >= 8) { const u = t - s[0]; let p = s[2] === more ? 0 : [0, .25, .5].reduce((acc, h) => acc + (u >= HIT0 + h ? Math.exp(-(u - HIT0 - h) * 16) * (h === .5 ? 1.3 : .8) : 0), 0);
+  if (s[0] >= FIRST) { const u = t - s[0]; let p = s[2] === more || s[2].quiet ? 0 : [0, .25, .5].reduce((acc, h) => acc + (u >= HIT0 + h ? Math.exp(-(u - HIT0 - h) * 16) * (h === .5 ? 1.3 : .8) : 0), 0);
     for (const a of ACCENTS) if (t >= a) p += Math.exp(-(t - a) * 14) * 1.2;
     camera.fov = 35 - p * .9; camera.updateProjectionMatrix(); fx.uniforms.uCA.value += p * .0035; } else if (camera.fov !== 35) { camera.fov = 35; camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld();
@@ -954,6 +964,7 @@ async function update(t) {
   // screen images
   const loads = [];
   for (const p of phones) if (p.g.visible && p.src && p.src !== p.url) loads.push(loadBitmap(p.src).then(b => { const o = p.tex.image; if (o && (o.width !== b.width || o.height !== b.height)) p.tex.dispose(); p.tex.image = b; p.tex.needsUpdate = true; p.url = p.src; }));
+  for (const c of Object.values(cards)) if (c.g.visible && c.src && c.src !== c.url) loads.push(loadBitmap(c.src).then(b => { c.tex.image = b; c.tex.needsUpdate = true; c.url = c.src; }));
   await Promise.all(loads);
   // prefetch the next frames
   for (const p of phones) if (p.src && p.src.match(/\/(\d{4})\.jpg$/)) { const n = +RegExp.$1; for (let k = 1; k <= 3; k++) loadBitmap(p.src.replace(/\d{4}\.jpg$/, String(Math.min(n + k, 360)).padStart(4, '0') + '.jpg')).catch(() => {}); }
