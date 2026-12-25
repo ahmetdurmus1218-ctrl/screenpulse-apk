@@ -233,6 +233,8 @@ app draw its own screens and moving widgets at 1080 px (README there). Turkish o
 The owner found it "the same video again" and asked for new scenarios and looks with question openings: three new films in
 `promo/questions-film/` (README there), wide and upright each: "Nereye gitti?" (48 s, bright, seven questions and answers), a dark
 trailer (34 s) and "Pilinin bir günü" (34 s, a day under a drawn sky). Turkish only so far. For another video: a new look, not these again.
+Of the three the owner liked the wide trailer best (2026-12-25) and asked for it twice more: `cine.html` (same film, words in 3D metal)
+and `epic.html` (every effect: tiles, lightning, sparks, shake); both share `cinema.js`.
 
 ## Open items (2026-12)
 - Play: production access granted (2026-12-11). Release 195 ("2.1" inside the app) is being promoted

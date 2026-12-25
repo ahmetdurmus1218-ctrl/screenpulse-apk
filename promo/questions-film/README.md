@@ -18,6 +18,21 @@ Every page has `window.renderAt(t)` (a pure function of time) and an upright ver
     node render.js h gun.mp4 day.html music-day.wav
     PAGE=day.html node still.js out h 5 14 25                              # single frames to look at first
 
+## The trailer with cinema titles, and with every effect (wide only)
+
+The owner liked the wide trailer best and asked for its words to be "cinematic", and for a try with full effects.
+`cinema.js` (three.js): `Title` = letters in bevelled 3D metal (Cinzel, a light running along them), `Mix` = the last look
+(bloom, long blue lens streaks, shake, shock wave, zoom blur, glitch, grain), `Words` = the trailer's texts, shared by:
+- `cine.html`: the trailer untouched, `trailer.js` underneath, only its words replaced (same score).
+- `epic.html`, `epic.js`: the same seconds shot again in 3D: screens build themselves out of tiles and burst, cards rise out
+  of the list, light runs round the ring, lightning on the watts, "Cevap?" gathers out of light; five captions more in the
+  fast part; `music-epic.py` = the same score plus glass, electricity, metal and deep drops.
+
+    sh cinema-lib.sh                                                       # three.js, opentype.js, the font (not in git)
+    python3 music-epic.py music-epic.wav
+    node render.js h fragman-sinematik.mp4 cine.html music-trailer.wav
+    node render.js h fragman-tam-efekt.mp4 epic.html music-epic.wav
+
 A film takes 5-10 minutes on 4 cores. `render.js` keeps its 2 s parts in `<out>.parts`: delete the ones whose scenes changed
 and run it again.
 
