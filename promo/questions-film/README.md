@@ -33,6 +33,10 @@ The owner liked the wide trailer best and asked for its words to be "cinematic",
     node render.js h fragman-sinematik.mp4 cine.html music-trailer.wav
     node render.js h fragman-tam-efekt.mp4 epic.html music-epic.wav
 
+The effects film's grain makes it ~280 MB; for sending (under 20 MB): `-vf hqdn3d=2.5:2:4:4 -c:v libx264 -b:v 4150k -maxrate 9000k
+-bufsize 12000k -aq-mode 3`, two passes, `-c:a aac -b:a 224k`. The score was raised to the others' loudness first:
+`-af volume=2.6dB,alimiter=limit=0.94:attack=2:release=60:level=0`.
+
 A film takes 5-10 minutes on 4 cores. `render.js` keeps its 2 s parts in `<out>.parts`: delete the ones whose scenes changed
 and run it again.
 
